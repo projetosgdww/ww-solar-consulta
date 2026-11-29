@@ -4,16 +4,39 @@
  const fmt=(x,d=2)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),money=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const C=window.WWSolarGrupoA,F=window.WWSolarGrupoAFinanceiro,R=window.WWSolarGrupoAReg,S=window.WWSolarGrupoAEstudo;
  let ref,tab;
- function sync(){const sub=$('ga-sub').value,m=$('ga-mode');if(['A1','A2','A3'].includes(sub))m.value='azul';m.options[0].disabled=['A1','A2','A3'].includes(sub);const verde=m.value==='verde';for(const key of ['unica','ponta','fora']){$('ga-demand-'+key).hidden=verde?key!=='unica':key==='unica';$('ga-demand-'+key).disabled=$('ga-demand-'+key).hidden;}submit.disabled=!ref||sub!=='A4';$('ga-scope').textContent=sub==='A4'?'A4 — disponível apenas para estudo local GD I/II.':'Subgrupo previsto, faturamento ainda não homologado.';result.hidden=true;}
+ function perfilQuery(){return {distribuidoraCNPJ:'07047251000170',classe:'Não se aplica',subclasse:'Não se aplica',detalhe:'Não se aplica',subgrupo:$('ga-sub').value,modalidade:$('ga-mode').value,regime:$('ga-regime').value,data:$('ga-date').value};}
+ function syncDemand(){for(const key of ['unica','ponta','fora'])for(const type of ['contract','measured']){const before=$(key+'-'+type+'-before'),after=$(key+'-'+type+'-after');after.readOnly=$('ga-same-demand').checked;if(after.readOnly)after.value=before.value;}}
+ function generation(){
+  const ratio=number('ga-ratio')/100,prod=number('ga-prod'),gp=number('ga-gp'),dp=number('ga-dp'),cp=number('ga-cp'),cf=number('ga-cf'),pct=number('ga-direct-pct');
+  if(ratio<=0||prod<=0||pct>100)throw Error('Relação, produtividade ou percentual inválido');
+  const auto=$('ga-sizing').value==='auto';$('ga-ac').readOnly=auto;
+  if(auto){
+   if(!ref||!tab)throw Error('Aguarde a referência tarifária');
+   if(gp!==0||dp!==0)throw Error('Dimensionamento automático considera geração somente fora ponta. Use potência manual se houver geração na ponta.');
+   const p=S.perfil(ref,tab,perfilQuery());
+   const required=cf+cp*p.energia.ponta.teEnergia/p.energia.fora.teEnergia;
+   $('ga-ac').value=String(Math.ceil(required/(ratio*prod)*100)/100);
+  }
+  const ac=number('ga-ac'),cc=ac*ratio,total=cc*prod;
+  if(!Number.isFinite(total)||ac<=0||gp>total||dp>Math.min(gp,cp))throw Error('Potência ou geração/autoconsumo na ponta incompatível');
+  const gf=total-gp,df=Math.min(cf,gf*pct/100);
+  return {ac,cc,total,gp,dp,gf,df,cp,cf,pct};
+ }
+ function preview(){
+  syncDemand();$('ga-ac').readOnly=$('ga-sizing').value==='auto';
+  const box=$('ga-auto-preview');
+  try{const g=generation();box.textContent='Estimativa automática: '+fmt(g.cc)+' kWp · '+fmt(g.total,0)+' kWh/mês · autoconsumo direto fora ponta: '+fmt(g.df,0)+' kWh'+(g.gf*g.pct/100>g.cf?' (limitado ao consumo informado).':'.');}
+  catch(e){box.textContent=e.message;}
+ }
+ function sync(){const sub=$('ga-sub').value,m=$('ga-mode');if(['A1','A2','A3'].includes(sub))m.value='azul';m.options[0].disabled=['A1','A2','A3'].includes(sub);const verde=m.value==='verde';for(const key of ['unica','ponta','fora']){$('ga-demand-'+key).hidden=verde?key!=='unica':key==='unica';$('ga-demand-'+key).disabled=$('ga-demand-'+key).hidden;}submit.disabled=!ref||sub!=='A4';$('ga-scope').textContent=sub==='A4'?'A4 — disponível apenas para estudo local GD I/II.':'Subgrupo previsto, faturamento ainda não homologado.';result.hidden=true;preview();}
  function demand(key,when){return {contratada:number(key+'-contract-'+when),medida:number(key+'-measured-'+when)};}
  function simulate(){
-  const mode=$('ga-mode').value,regime=$('ga-regime').value,subgrupo=$('ga-sub').value,ac=number('ga-ac'),ratio=number('ga-ratio')/100,prod=number('ga-prod');
+  const mode=$('ga-mode').value,regime=$('ga-regime').value,subgrupo=$('ga-sub').value;
   if(subgrupo!=='A4'||!ref||!tab)throw Error('Perfil indisponível');
-  if(ac<=0||ratio<=0||prod<=0)throw Error('Potência, relação CC/CA e produtividade devem ser positivas');
-  const cc=ac*ratio,total=cc*prod,gp=number('ga-gp');if(gp>total)throw Error('Geração na ponta não pode superar a geração total');
+  syncDemand();const {ac,cc,total,gp,dp,gf,df,cp,cf}=generation();
   const d=when=>mode==='verde'?{unica:demand('unica',when)}:{ponta:demand('ponta',when),fora:demand('fora',when)};
-  const p={distribuidoraCNPJ:'07047251000170',classe:'Não se aplica',subclasse:'Não se aplica',detalhe:'Não se aplica',subgrupo,modalidade:mode,regime,data:$('ga-date').value};
-  const x=S.simular({escopoConfirmado:$('ga-confirm').checked,perfil:p,enquadramento:{potenciaCA:ac,geracao:'local',art26:regime==='GD I'?'confirmado':'nao',mercado:'cativo',fonte:'fv-nao-despachavel',bOptante:false},financeiro:{ponta:{consumo:number('ga-cp'),geracao:gp,direto:number('ga-dp')},fora:{consumo:number('ga-cf'),geracao:total-gp,direto:number('ga-df')},demandaAntes:d('before'),demandaDepois:d('after'),injecao:{contratada:number('ga-ic'),medida:number('ga-im')},outrosAntes:number('ga-other-before'),outrosDepois:number('ga-other-after'),investimento:number('ga-inv')}},ref,tab,C,F,R);
+  const p=perfilQuery();
+  const x=S.simular({escopoConfirmado:$('ga-confirm').checked,perfil:p,enquadramento:{potenciaCA:ac,geracao:'local',art26:regime==='GD I'?'confirmado':'nao',mercado:'cativo',fonte:'fv-nao-despachavel',bOptante:false},financeiro:{ponta:{consumo:cp,geracao:gp,direto:dp},fora:{consumo:cf,geracao:gf,direto:df},demandaAntes:d('before'),demandaDepois:d('after'),injecao:{contratada:number('ga-ic'),medida:number('ga-im')},outrosAntes:number('ga-other-before'),outrosDepois:number('ga-other-after'),investimento:number('ga-inv')}},ref,tab,C,F,R);
   const metric=(label,value)=>'<div class="ga-metric"><span>'+label+'</span><strong>'+value+'</strong></div>';
   const row=(label,a,b)=>'<tr><td>'+label+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
   const b=x.balanco,pf=x.perfil;
@@ -22,7 +45,7 @@
   result.hidden=false;status.textContent='Estudo experimental concluído — tarifas sem tributos.';
  }
  form.addEventListener('submit',ev=>{ev.preventDefault();error.textContent='';result.hidden=true;try{simulate()}catch(e){error.textContent=e.message;status.textContent='Revise os parâmetros.';}});
- form.addEventListener('input',()=>{result.hidden=true;error.textContent='';if(ref)status.textContent='Parâmetros alterados — calcule novamente.';});
- $('ga-sub').addEventListener('change',sync);$('ga-mode').addEventListener('change',sync);sync();
+ form.addEventListener('input',()=>{result.hidden=true;error.textContent='';preview();if(ref)status.textContent='Parâmetros alterados — calcule novamente.';});
+ $('ga-sub').addEventListener('change',sync);$('ga-mode').addEventListener('change',sync);$('ga-sizing').addEventListener('change',preview);$('ga-same-demand').addEventListener('change',preview);sync();
  Promise.all(['./dados/economia-grupo-a-enel-ce-2026-08-26-referencia.json','./dados/economia-grupo-a-enel-ce-2026-08-26-scee-estudo.json'].map(url=>fetch(url).then(r=>{if(!r.ok)throw Error('Base indisponível');return r.json()}))).then(([a,b])=>{ref=a;tab=b;sync();status.textContent='Referência carregada. Confirme as premissas e calcule.';}).catch(()=>{status.textContent='Base tarifária não carregada. Cálculo bloqueado.';});
 })();
