@@ -43,6 +43,7 @@
   return {...base,corrente,categoria,status:categoria?'referencia':'insuficiente'};
  }
  const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+ const formatFases=(f,sec)=>f===1?sec+' mm²':f+' cabos de '+sec+' mm²';
  function renderKit(doc,kit){
   const r=avaliarKit(kit),details=doc.createElement('details');details.className='ww-kit-pe';
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
@@ -60,19 +61,23 @@
    ['Categoria de referência — Enel Ceará',c.categoria],
    ['Disjuntor da categoria',c.disjuntor+' A'],
    ['Capacidade nominal teórica',fmt(c.capacidade)+' kVA'],
-   ['Cabo do ramal de conexão',c.conexao+' mm²'],
-   ['Cabo do ramal de entrada (fase e neutro)',c.entrada?c.entrada+' mm²':'Seção não indicada no Anexo F'],
-   ['Cabo de saída do disjuntor','A dimensionar conforme NBR 5410'],
+   ['Ramal de conexão — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.conexao.split('+')[0].trim().split('×').pop().trim())],
+   ['Ramal de conexão — neutro',c.conexao.split('+')[1].trim()+' mm²'],
+   ...(c.entrada?[
+    ['Ramal de entrada — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.entrada.split('(')[0].trim())],
+    ['Ramal de entrada — neutro',c.entrada.split('(')[1].replace(')','').trim()+' mm²']
+   ]:[]),
+   ['Cabo de saída do disjuntor','Dimensionar em projeto — ABNT NBR 5410'],
    ['Aterramento (cobre)',c.terra+' mm²'],
-   ['Eletroduto de conexão',c.dutoConexao?c.dutoConexao+' mm':'—'],
-   ['Eletroduto de entrada',c.dutoEntrada?c.dutoEntrada+' mm':'—'],
+   ...(c.dutoConexao?[['Eletroduto de conexão',c.dutoConexao+' mm']]:[]),
+   ...(c.dutoEntrada?[['Eletroduto de entrada',c.dutoEntrada+' mm']]:[]),
    ['Eletroduto de aterramento','20 mm'],
    ['Poste aço / fibra / concreto',[c.aco,c.fibra,c.concreto].map(n=>n??'—').join(' / ')+' daN'],
    ['Medição / caixa',c.medicao+' / '+c.caixa],
    ['Ponto de conexão',c.ponto]
   ]){const item=doc.createElement('div');add('dt',label,item);add('dd',value,item);dl.append(item);}
   details.append(dl);
-  add('p','Valores da categoria, não recomendação de instalação. A saída do disjuntor exige cálculo de corrente, proteção e queda de tensão (item 7.12.5). Verifique a corrente máxima CA da ficha, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
+  add('p','Referência preliminar, não dimensionamento executivo. Saída do disjuntor: verificar capacidade de corrente, proteção e queda de tensão (item 7.12.5.1 da norma Enel e ABNT NBR 5410). Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
   return details;
  }
  return Object.freeze({rows,avaliarKit,renderKit});
