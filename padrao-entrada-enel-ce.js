@@ -44,6 +44,48 @@
  }
  const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
  const formatFases=(f,sec)=>f===1?sec+' mm²':f+' cabos de '+sec+' mm²';
+ // Pré-estudo de alimentador geral, NÃO circuito CA exclusivo do inversor.
+ // Recorte de referência: NBR 5410:2004 corrigida 2008, 6.2.5, 6.2.6, 6.2.7.
+ // Cobre/PVC 70°C, método B1, 2 ou 3 condutores carregados; sem agrupamento.
+ const cabos=Object.freeze([[2.5,24,21],[4,32,28],[6,41,36],[10,57,50],[16,76,68],[25,101,89],[35,125,110],[50,151,134],[70,192,171]].map(Object.freeze));
+ const fatores=Object.freeze({30:1,35:.94,40:.87,45:.79,50:.71});
+ function estimarSaida({fases,metros,disjuntor,temperatura=40,limite=2}){
+  if(![1,3].includes(fases)||!Number.isFinite(metros)||metros<1||metros>100||!Number.isFinite(disjuntor)||disjuntor<10||disjuntor>100||!Object.hasOwn(fatores,temperatura)||![1,2,3].includes(limite))return {status:'invalido'};
+  // Hipótese de carga até In. Resistividade aproximada a quente; despreza reatância.
+  // No trifásico, verificar também cenário conservador de carga fase-neutro.
+  const fator=fatores[temperatura],rho=.024;
+  for(const [sec,i2,i3] of cabos){
+   const iz=(fases===1?i2:i3)*fator;
+   const r=rho*metros/sec;
+   const mono=100*2*r*disjuntor/220;
+   const tri=fases===3?100*Math.sqrt(3)*r*disjuntor/380:null;
+   if(iz>=disjuntor&&mono<=limite&&(tri===null||tri<=limite))return {status:'estimativa',sec,iz,mono,tri,limite,metros,disjuntor,fator};
+  }
+  return {status:'fora'};
+ }
+ function renderSaida(doc,c){
+  const box=doc.createElement('details');box.className='ww-kit-cabo';
+  const add=(tag,t,parent=box)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
+  add('summary','Simular cabo de saída do disjuntor');
+  add('p','Pré-estudo do trecho entre o disjuntor geral e o quadro de distribuição. Não é o circuito exclusivo do inversor.');
+  const fields=add('div','');fields.className='ww-kit-cabo-fields';
+  const field=(label,tag,value,opts)=>{const l=add('label',label,fields),e=add(tag,'',l);if(tag==='input'){e.type='number';e.min=opts[0];e.max=opts[1];e.step='1';}else for(const [v,t] of opts){const o=add('option',t,e);o.value=String(v);}e.value=String(value);return e;};
+  const dist=field('Distância do percurso (m)','input',15,[1,100]);
+  const dj=field('Disjuntor geral (A)','input',c.disjuntor,[10,100]);
+  const temp=field('Temperatura ambiente (°C)','select',40,[30,35,40,45,50].map(v=>[v,v+' °C']));
+  const lim=field('Meta de queda neste trecho','select',2,[1,2,3].map(v=>[v,v+'%']));
+  add('p','Hipóteses editáveis: 15 m, disjuntor da categoria e 40 °C. Cobre/PVC 70 °C, método B1 (condutores em eletroduto), circuito único, sem agrupamento, sol direto ou harmônicas relevantes. Meta de 2% é uma escolha de estudo, não limite universal da norma.');
+  const out=add('p','');out.className='ww-kit-cabo-result';out.setAttribute?.('role','status');
+  function render(){
+   const r=estimarSaida({fases:c.fases,metros:Number(dist.value),disjuntor:Number(dj.value),temperatura:Number(temp.value),limite:Number(lim.value)});
+   if(r.status!=='estimativa'){out.textContent=r.status==='invalido'?'Informe distância de 1 a 100 m e disjuntor de 10 a 100 A.':'Nenhuma seção do recorte atende às hipóteses. Necessária avaliação técnica.';return;}
+   out.textContent='Seção estimada (fase e neutro): '+fmt(r.sec)+' mm² cada · Capacidade corrigida: '+fmt(r.iz)+' A · Queda resistiva fase-neutro: '+fmt(r.mono)+'%'+(r.tri===null?'':' · Trifásica equilibrada: '+fmt(r.tri)+'%')+'.';
+  }
+  for(const e of [dist,dj,temp,lim])e.addEventListener?.('input',render);
+  render();
+  add('p','Estimativa para orçamento, não autorização de instalação. Usa a corrente nominal do disjuntor como hipótese, resistência aproximada a quente (0,024 Ω·mm²/m) e desconsidera reatância. Valide corrente de projeto, condições reais, neutro, PE, curto-circuito, proteção, seccionamento e queda de tensão acumulada conforme ABNT NBR 5410:2004 (corrigida 2008), itens 5.3, 6.2.5 a 6.2.7. Não utilize para comprar ou instalar cabos sem projeto.');
+  return box;
+ }
  function renderKit(doc,kit){
   const r=avaliarKit(kit),details=doc.createElement('details');details.className='ww-kit-pe';
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
@@ -67,7 +109,7 @@
     ['Ramal de entrada — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.entrada.split('(')[0].trim())],
     ['Ramal de entrada — neutro',c.entrada.split('(')[1].replace(')','').trim()+' mm²']
    ]:[]),
-   ['Cabo de saída do disjuntor','Dimensionar em projeto — ABNT NBR 5410'],
+
    ['Aterramento (cobre)',c.terra+' mm²'],
    ...(c.dutoConexao?[['Eletroduto de conexão',c.dutoConexao+' mm']]:[]),
    ...(c.dutoEntrada?[['Eletroduto de entrada',c.dutoEntrada+' mm']]:[]),
@@ -76,9 +118,9 @@
    ['Medição / caixa',c.medicao+' / '+c.caixa],
    ['Ponto de conexão',c.ponto]
   ]){const item=doc.createElement('div');add('dt',label,item);add('dd',value,item);dl.append(item);}
-  details.append(dl);
+  details.append(dl,renderSaida(doc,c));
   add('p','Referência preliminar, não dimensionamento executivo. Saída do disjuntor: verificar capacidade de corrente, proteção e queda de tensão (item 7.12.5.1 da norma Enel e ABNT NBR 5410). Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
   return details;
  }
- return Object.freeze({rows,avaliarKit,renderKit});
+ return Object.freeze({rows,avaliarKit,renderKit,estimarSaida});
 });
