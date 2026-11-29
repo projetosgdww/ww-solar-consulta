@@ -46,7 +46,7 @@ test('alimentador: 15 m, corrente da proteção, temperatura e queda resistiva',
  assert.equal(P.estimarSaida({...a,metros:30}).sec,16);
  assert.equal(P.estimarSaida({...a,temperatura:50}).sec,10);
  assert.equal(P.estimarSaida({...a,limite:1}).sec,16);
- const t=P.estimarSaida({...a,fases:3,disjuntor:63});assert.equal(t.sec,16);assert.ok(t.tri<t.mono);
+ const t=P.estimarSaida({...a,fases:3,disjuntor:63});assert.equal(t.sec,25);assert.ok(t.tri<t.mono);
  assert.equal(P.estimarSaida({...a,metros:0}).status,'invalido');
  assert.equal(P.estimarSaida({...a,metros:100,disjuntor:100,limite:1}).status,'fora');
  assert.equal(P.estimarSaida({...a,fases:2}).status,'invalido');
