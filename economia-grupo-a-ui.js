@@ -15,7 +15,7 @@
    if(gp!==0||dp!==0)throw Error('Dimensionamento automático considera geração somente fora ponta. Use potência manual se houver geração na ponta.');
    const p=S.perfil(ref,tab,perfilQuery());
    const required=cf+cp*p.energia.ponta.teEnergia/p.energia.fora.teEnergia;
-   $('ga-ac').value=String(Math.ceil(required/(ratio*prod)*100)/100);
+   $('ga-ac').value=String(Math.ceil(required/(ratio*prod)*100-1e-8)/100);
   }
   const ac=number('ga-ac'),cc=ac*ratio,total=cc*prod;
   if(!Number.isFinite(total)||ac<=0||gp>total||dp>Math.min(gp,cp))throw Error('Potência ou geração/autoconsumo na ponta incompatível');
