@@ -39,3 +39,11 @@ body{background:var(--paper)}.ga-main{padding:36px 0 64px}.ga-main h1{font-size:
 @media(max-width:430px){.ga-chart{padding:10px}.ga-chart-table{font-size:11px}.ga-chart-table td,.ga-chart-table th{padding:7px 2px}.ga-chart .ga-metric strong{font-size:15px}.ga-chart-values{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.ga-chart-segment{transition:none}}
 @media print{.ga-chart{break-inside:avoid}.ga-chart-track,.ga-chart-segment,.ga-chart-swatch,.ga-signed-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Dicas próprias e instantâneas, sem temporizador nativo do navegador. */
+.ga-chart-tooltip{position:fixed;z-index:10000;pointer-events:none;max-width:min(280px,calc(100vw - 16px));padding:8px 11px;border-radius:8px;background:#172123;color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:1.4;box-shadow:0 3px 12px #17212333;overflow-wrap:anywhere;transition:none}
+.ga-chart-tooltip[hidden]{display:none!important}
+.ga-chart [data-ga-tip]{cursor:help;outline-offset:2px}
+.ga-chart [data-ga-tip]:focus-visible{outline:2px solid #172123}
+.ga-chart-hit{pointer-events:all}
+@media print{.ga-chart-tooltip{display:none!important}}
