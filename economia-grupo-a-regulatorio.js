@@ -50,6 +50,7 @@
   if(ano>=2027)avisos.push('ECR e referências futuras exigem validação separada');
   if(garantiaPercentual>0)avisos.push('Garantia indicativa para projeto novo, quando exigível; não é custo mensal');
   avisos.push('Tensão e capacidade de conexão dependem da distribuidora; classificação não autoriza instalação');
+  if(fonte!=='fv-nao-despachavel')bloqueios.push('Armazenamento ou outra fonte: modelo energético e financeiro ainda não homologado');
   if(v.geracao!=='local')bloqueios.push('Rateio e faturamento de beneficiárias ainda não homologados');
   if(v.subgrupo!=='A4')bloqueios.push('Motor financeiro inicial restrito ao A4; perfil e faturamento deste subgrupo pendentes');
   return {classificacao,limiteCA:limite,regime,fioB,garantiaPercentual,optanteElegivel,modalidades:modalidades(v.subgrupo),bloqueios,avisos,aptoEstudoFinanceiro:bloqueios.length===0};
