@@ -25,6 +25,15 @@ for(const file of allowed){
   if(!info.isFile())throw Error('Arquivo esperado não encontrado: '+file);
   await cp(source,join(out,file));
 }
+// Grupo A experimental: publicação apenas no preview dedicado. Falha fechada em release.
+if(process.env.CF_PAGES_BRANCH==='feat/economia-grupo-a-dev'){
+  execFileSync(process.execPath,['--test','tests/economia-grupo-a-core.test.cjs','tests/economia-grupo-a-financeiro.test.cjs','tests/economia-grupo-a-regulatorio.test.cjs','tests/economia-grupo-a-tarifas.test.cjs','tests/economia-grupo-a-estudo.test.cjs'],{stdio:'inherit'});
+  execFileSync(process.execPath,['--check','economia-grupo-a-ui.js'],{stdio:'inherit'});
+  await mkdir(join(out,'dados'),{recursive:true});
+  for(const file of ['economia-grupo-a.html','economia-grupo-a.css','economia-grupo-a-ui.js','economia-grupo-a-core.js','economia-grupo-a-financeiro.js','economia-grupo-a-regulatorio.js','economia-grupo-a-estudo.js','dados/economia-grupo-a-enel-ce-2026-08-26-referencia.json','dados/economia-grupo-a-enel-ce-2026-08-26-scee-estudo.json']){
+    await cp(resolve(root,file),join(out,file));
+  }
+}
 // Snapshot estático de homologação: nunca publicar em produção sem feed seguro dinâmico.
 // Apenas a branch de homologação recebe o snapshot estático.
 // Falha fechada quando CF_PAGES_BRANCH estiver ausente, em release ou em outra branch.
