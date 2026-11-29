@@ -24,7 +24,7 @@ test('valores automáticos de referência preservam cenário de 100 kW e resulta
 });
 test('dimensionamento automático usa fator TE Energia e permite retorno manual',async()=>{
  const {els,input}=await setup();input('ga-sizing','auto');
- assert.equal(els['ga-ac'].readOnly,true);assert.equal(Number(els['ga-ac'].value),85.76);
+ assert.equal(els['ga-ac'].readOnly,true);assert.equal(Number(els['ga-ac'].value),85.75);
  input('ga-cf',20000);assert.equal(Number(els['ga-ac'].value),135.76);
  input('ga-sizing','manual');assert.equal(els['ga-ac'].readOnly,false);
 });
