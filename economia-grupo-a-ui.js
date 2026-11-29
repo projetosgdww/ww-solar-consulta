@@ -3,7 +3,8 @@
  const number=id=>{const raw=$(id).value;if(raw.trim()==='')throw Error('Preencha todos os valores');const x=Number(raw);if(!Number.isFinite(x)||x<0)throw Error('Valor inválido em '+id);return x;};
  const fmt=(x,d=2)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),money=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const C=window.WWSolarGrupoA,F=window.WWSolarGrupoAFinanceiro,R=window.WWSolarGrupoAReg,S=window.WWSolarGrupoAEstudo;
- let ref,tab;
+ const G=window.WWSolarGrupoAGraficos;
+ let ref,tab,chartData=null,horizon=10;
  function perfilQuery(){return {distribuidoraCNPJ:'07047251000170',classe:'Não se aplica',subclasse:'Não se aplica',detalhe:'Não se aplica',subgrupo:$('ga-sub').value,modalidade:$('ga-mode').value,regime:$('ga-regime').value,data:$('ga-date').value};}
  function syncDemand(){for(const key of ['unica','ponta','fora'])for(const type of ['contract','measured']){const before=$(key+'-'+type+'-before'),after=$(key+'-'+type+'-after');after.readOnly=$('ga-same-demand').checked;if(after.readOnly)after.value=before.value;}}
  function generation(){
@@ -46,8 +47,11 @@
   const demandTable='<h3 class="ga-result-heading">Detalhamento da demanda de consumo</h3><table class="ga-table"><thead><tr><th>Componente</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+demandRows+'</tbody></table>';
   const table=(title,rows)=>'<h3 class="ga-result-heading">'+title+'</h3><table class="ga-table"><thead><tr><th>Componente</th><th>Ponta</th><th>Fora ponta</th></tr></thead><tbody>'+rows+'</tbody></table>';
   result.innerHTML='<div class="ga-metrics">'+metric('Fatura antes (sem tributos)',money(x.antes))+metric('Fatura depois (sem tributos)',money(x.depois))+metric('Economia mensal',money(x.economia))+metric('Economia anual extrapolada',money(x.anual))+metric('Payback simples',x.paybackAnos===null?'Não aplicável':fmt(x.paybackAnos)+' anos')+metric('Potência CC',fmt(cc)+' kWp')+metric('Geração mensal',fmt(total,0)+' kWh')+metric('Fator TE Energia',fmt(pf.energia.ponta.teEnergia/pf.energia.fora.teEnergia,4))+'</div>'+benchmark+table('Balanço energético (kWh)',[['Consumo bruto','consumo'],['Autoconsumo direto','direto'],['Consumo da rede','rede'],['Injeção','injetado'],['Compensação mesmo posto','mesmo'],['Recebido de outro posto','recebidoOutroPosto'],['Consumido de créditos de outro posto (origem)','utilizadoOutroPosto'],['Consumo residual','residual'],['Saldo remanescente','saldo']].map(([l,k])=>row(l,fmt(b.ponta[k]),fmt(b.fora[k]))).join(''))+table('Tarifas (R$/kWh)',row('TE',fmt(pf.energia.ponta.te,5),fmt(pf.energia.fora.te,5))+row('TUSD',fmt(pf.energia.ponta.tusd,5),fmt(pf.energia.fora.tusd,5))+row('Energia compensada',fmt(pf.energia.ponta.custoCompensado,6),fmt(pf.energia.fora.custoCompensado,6)))+'<h3 class="ga-result-heading">Demanda e injeção</h3><div class="ga-metrics">'+metric('Demanda antes',money(x.antesD.total))+metric('Demanda depois',money(x.depoisD.total))+metric('Parcela regular de injeção',money(x.injecao.regular))+metric('Ultrapassagem de injeção',money(x.injecao.ultrapassagem))+'</div>'+demandTable;
+  chartData=G.dados(x,{cc,investimento:number('ga-inv'),outrosAntes:number('ga-other-before'),outrosDepois:number('ga-other-after')});
+  result.innerHTML+=G.render(chartData,horizon);
   result.hidden=false;status.textContent='Estudo experimental concluído — tarifas sem tributos.';
  }
+ result.addEventListener('change',ev=>{if(ev.target.id!=='ga-chart-horizon'||!chartData||result.hidden)return;const n=Number(ev.target.value);if(![10,15,25].includes(n))return;horizon=n;const chart=result.querySelector('#ga-payback-chart');if(chart)chart.innerHTML=G.payback(chartData,horizon);});
  form.addEventListener('submit',ev=>{ev.preventDefault();error.textContent='';result.hidden=true;try{simulate()}catch(e){error.textContent=e.message;status.textContent='Revise os parâmetros.';}});
  form.addEventListener('input',()=>{result.hidden=true;error.textContent='';preview();if(ref)status.textContent='Parâmetros alterados — calcule novamente.';});
  $('ga-sub').addEventListener('change',sync);$('ga-mode').addEventListener('change',sync);$('ga-sizing').addEventListener('change',preview);$('ga-same-demand').addEventListener('change',preview);sync();
