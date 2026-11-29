@@ -46,23 +46,44 @@
   return {...out,perfil:p,enquadramento:r,anualizacaoHipotetica:true,observacao:'Economia anual e payback extrapolam um mês a tarifa constante. Sem tributos, bandeiras, ECR ou créditos anteriores. Não é fatura real.'};
  }
 
- // Bandeiras por competência, sem rateio de ciclos que atravessam meses.
+ // Bandeiras por competência ou proporcionais aos dias do ciclo (REN 1000 art. 307).
  // ANEEL: https://www.gov.br/aneel/pt-br/assuntos/tarifas/bandeiras-tarifarias
  // Lei 14.300 art. 19: não incidem sobre energia compensada.
  const flags=Object.freeze({verde:0,amarela:.01885,vermelha1:.04463,vermelha2:.07877});
  const meses=Object.freeze({'2026-08':'amarela','2026-09':'amarela','2026-10':'verde','2026-11':'verde','2026-12':'verde'});
  const nomes=Object.freeze({verde:'Verde',amarela:'Amarela',vermelha1:'Vermelha patamar 1',vermelha2:'Vermelha patamar 2'});
- function bandeira(data,modo='auto'){
-  if(!validDate(data)||data<'2026-08-26'||data>'2026-12-31')throw Error('Bandeira fora da competência suportada');
+ const diaEmMs=86400000;
+ const unidadesPorReal=100000; // As tarifas oficiais em R$/kWh têm até cinco casas decimais.
+ const dataBandeira=d=>validDate(d)&&d>='2026-08-26'&&d<='2026-12-31';
+ function bandeiraCiclo(inicio,fim){
+  if(!inicio)throw Error('Informe o primeiro dia do ciclo.');
+  if(!dataBandeira(inicio)||inicio>fim)throw Error('O ciclo deve estar na vigência suportada, do primeiro ao último dia faturado.');
+  const fimMs=Date.parse(fim+'T00:00:00Z');
+  const diasPorTipo=new Map();
+  for(let dia=Date.parse(inicio+'T00:00:00Z');dia<=fimMs;dia+=diaEmMs){
+   const tipo=meses[new Date(dia).toISOString().slice(0,7)];
+   if(!Object.hasOwn(flags,tipo))throw Error('Bandeira não confirmada para todo o ciclo');
+   diasPorTipo.set(tipo,(diasPorTipo.get(tipo)||0)+1);
+  }
+  const faixas=Array.from(diasPorTipo,([tipo,dias])=>({nome:nomes[tipo],dias,tarifa:flags[tipo]}));
+  const totalDias=faixas.reduce((s,f)=>s+f.dias,0);
+  const unidadesPonderadas=faixas.reduce((s,f)=>s+f.dias*Math.round(f.tarifa*unidadesPorReal),0);
+  const tarifa=unidadesPonderadas/(totalDias*unidadesPorReal);
+  return {nome:'Proporcional ao ciclo',tarifa,modo:'oficial-proporcional',faixas,totalDias,unidadesPonderadas};
+ }
+ function bandeira(data,modo='auto',inicioCiclo){
+  if(!dataBandeira(data))throw Error('Bandeira fora da competência suportada');
+  if(modo==='ciclo')return bandeiraCiclo(inicioCiclo,data);
   const tipo=modo==='auto'?meses[data.slice(0,7)]:modo;
   if(!Object.hasOwn(flags,tipo))throw Error('Bandeira não confirmada');
   return {tipo,nome:nomes[tipo],tarifa:flags[tipo],modo:modo==='auto'?'oficial-mensal':'cenario-manual'};
  }
  function complementar(x,v){
   const n=(a,k)=>{if(typeof a!=='number'||!Number.isFinite(a)||a<0)throw Error('Valor inválido: '+k);return a;};
-  const b=bandeira(x.perfil.data,v.bandeira);
+  const b=bandeira(x.perfil.data,v.bandeira,v.inicioCiclo);
   const antesKwh=x.balanco.ponta.consumo+x.balanco.fora.consumo,depoisKwh=x.balanco.ponta.residual+x.balanco.fora.residual;
-  const antesB=n(antesKwh*b.tarifa,'bandeira antes'),depoisB=n(depoisKwh*b.tarifa,'bandeira depois');
+  const valorBandeira=kwh=>b.faixas?kwh*b.unidadesPonderadas/(b.totalDias*unidadesPorReal):kwh*b.tarifa;
+  const antesB=n(valorBandeira(antesKwh),'bandeira antes'),depoisB=n(valorBandeira(depoisKwh),'bandeira depois');
   const tributos=v.tributos===null?null:Object.fromEntries(['icms','pis','cofins'].map(k=>[k,{antes:n(v.tributos?.[k]?.antes,k+' antes'),depois:n(v.tributos?.[k]?.depois,k+' depois')}]));
   const total=(k)=>tributos?Object.values(tributos).reduce((s,t)=>s+t[k],0):0;
   const antesT=n(total('antes'),'tributos antes'),depoisT=n(total('depois'),'tributos depois');
