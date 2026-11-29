@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "status": "experimental-reproducao-textual",
+  "distribuidoraCNPJ": "07047251000170",
+  "inicio": "2026-08-26",
+  "fim": "2027-04-21",
+  "fonteDescontos": {
+    "ato": "Despacho 3.324/2026",
+    "tabela": "4",
+    "url": "https://leis.org/institucionais/br/aneel/lei/despacho/2026/3324/despacho-n-3324-2026-decide-art-1o-homologar-o-resultado-do-recalculo-de-que-trata-o-item-vi-do-despacho-no-3-111-2026-aneel-do-reajuste-tarif",
+    "tipo": "reprodução textual; original integral pendente"
+  },
+  "fonteTEEnergia": {
+    "arquivo": "componentes-enel-ce-2026(1).csv",
+    "componente": "TE_ENERGIA",
+    "unidade": "R$/MWh",
+    "base": "Tarifa de Aplicação"
+  },
+  "linhas": [
+    {
+      "subgrupo": "A3",
+      "modalidade": "azul",
+      "posto": "Ponta",
+      "teEnergiaMWh": 392.254094259,
+      "descontos": {
+        "GD I": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2026": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2027": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD III": {
+          "tusd": 99.66,
+          "te": 126
+        }
+      }
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "azul",
+      "posto": "Fora ponta",
+      "teEnergiaMWh": 228.054705964,
+      "descontos": {
+        "GD I": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2026": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2027": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD III": {
+          "tusd": 99.66,
+          "te": 126
+        }
+      }
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "azul",
+      "posto": "Ponta",
+      "teEnergiaMWh": 392.254094259,
+      "descontos": {
+        "GD I": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2026": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2027": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD III": {
+          "tusd": 99.06,
+          "te": 111.77
+        }
+      }
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "azul",
+      "posto": "Fora ponta",
+      "teEnergiaMWh": 228.054705964,
+      "descontos": {
+        "GD I": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2026": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2027": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD III": {
+          "tusd": 99.06,
+          "te": 111.77
+        }
+      }
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "verde",
+      "posto": "Ponta",
+      "teEnergiaMWh": 392.254094259,
+      "descontos": {
+        "GD I": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2026": {
+          "tusd": 56.16,
+          "te": 100
+        },
+        "GD II 2027": {
+          "tusd": 45.2,
+          "te": 100
+        },
+        "GD III": {
+          "tusd": 18.02,
+          "te": 111.77
+        }
+      }
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "verde",
+      "posto": "Fora ponta",
+      "teEnergiaMWh": 228.054705964,
+      "descontos": {
+        "GD I": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2026": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD II 2027": {
+          "tusd": 100,
+          "te": 100
+        },
+        "GD III": {
+          "tusd": 99.06,
+          "te": 111.77
+        }
+      }
+    }
+  ]
+}
