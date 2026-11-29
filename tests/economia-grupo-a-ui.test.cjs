@@ -9,7 +9,7 @@ async function setup(mode='manual'){
  for(const match of html.matchAll(/<(input|select|fieldset|form|button|div|p)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
   const tag=match[0],id=match[2];els[id]={value:tag.match(/\bvalue="([^"]*)"/)?.[1]||'',checked:/\schecked\b/.test(tag),events:{},options:[{},{}],addEventListener(k,fn){this.events[k]=fn;}};
  }
- Object.assign(els['ga-sub'],{value:'A4'});els['ga-mode'].value='verde';els['ga-regime'].value='GD II';els['ga-sizing'].value=mode==='default'?(html.match(/<option value="(auto|manual)" selected>/)||[])[1]:mode;
+ Object.assign(els['ga-sub'],{value:'A4'});els['ga-flag'].value='auto';els['ga-mode'].value='verde';els['ga-regime'].value='GD II';els['ga-sizing'].value=mode==='default'?(html.match(/<option value="(auto|manual)" selected>/)||[])[1]:mode;
  if(mode==='manual')els['ga-ac'].value='100';
  els['ga-result'].querySelector=()=>null;
  vm.runInNewContext(js,{document:{getElementById:id=>els[id]},window:{WWSolarGrupoA:C,WWSolarGrupoAFinanceiro:F,WWSolarGrupoAReg:R,WWSolarGrupoAEstudo:S,WWSolarGrupoAGraficos:G},fetch:async url=>({ok:true,json:async()=>url.includes('scee')?tab:ref})});
@@ -44,7 +44,7 @@ test('não dimensiona automaticamente com geração na ponta ou percentual invá
 
 test('cada campo de dados possui orientação de preenchimento associada',()=>{
  const controls=[...html.matchAll(/<(?:input|select)\b[^>]*\bid="([^"]+)"[^>]*>/g)].filter(x=>x[1]!=='ga-confirm');
- assert.equal(controls.length,31);
+ assert.equal(controls.length,39);
  for(const [tag,id] of controls){
   assert.ok(tag.includes('aria-describedby="'+id+'-help"'),id);
   assert.ok(html.includes('id="'+id+'-help"'),id);
@@ -68,3 +68,20 @@ test('A4 Azul GD II: demanda independente por posto, compensação e resultado d
 });
 
 test('dashboard recebe resultados reais e troca horizonte sem recalcular fatura',async()=>{const {els,calculate}=await setup('default');const rendered=calculate();assert.match(rendered,/Fatura antes × depois/);assert.match(rendered,/Retorno do investimento/);assert.match(rendered,/297\.439,65/);const chart={};els['ga-result'].querySelector=id=>id==='#ga-payback-chart'?chart:null;els['ga-result'].events.change({target:{id:'ga-chart-horizon',value:'25'}});assert.match(chart.innerHTML,/25 anos/);assert.match(chart.innerHTML,/1\.193\.599,11/);assert.match(els['ga-result'].innerHTML,/7\.557,84/);});
+
+test('bandeira de setembro é aplicada só aos kWh residuais, novembro permanece verde',async()=>{
+ const {els,input,calculate}=await setup('default');assert.match(calculate(),/7\.557,84/);
+ input('ga-date','2026-09-15');assert.match(els['ga-flag-status'].textContent,/Amarela/);const h=calculate();assert.match(h,/7\.802,89/);assert.match(h,/2\.579,18/);assert.match(h,/245,05/);
+ input('ga-flag','vermelha2');assert.match(calculate(),/1\.024,01/);
+});
+test('tributos manuais entram uma única vez e alteram payback e gráfico',async()=>{
+ const {els,input,calculate}=await setup('default');
+ els['ga-tax-enabled'].checked=true;els['ga-form'].events.input();
+ for(const k of ['icms','pis','cofins']){input('ga-tax-'+k+'-antes',100);input('ga-tax-'+k+'-depois',50);}
+ const h=calculate();assert.match(h,/7\.857,84/);assert.match(h,/2\.729,18/);assert.match(h,/5\.128,66/);assert.match(h,/Tributos manuais/);
+ els['ga-tax-enabled'].checked=false;els['ga-form'].events.input();assert.match(calculate(),/7\.557,84/);
+});
+test('GD I Verde e Azul, sem custo da energia compensada',async()=>{
+ const {els,input,calculate}=await setup('default');input('ga-regime','GD I');assert.match(calculate(),/5\.475,84/);assert.match(els['ga-result'].innerHTML,/2\.082,00/);
+ input('ga-mode','azul');els['ga-mode'].events.change();assert.match(calculate(),/6\.247,00/);assert.match(els['ga-result'].innerHTML,/4\.465,58/);
+});
