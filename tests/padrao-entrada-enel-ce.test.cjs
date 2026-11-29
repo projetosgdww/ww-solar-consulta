@@ -31,11 +31,23 @@ test('ramais distintos e saída exige dimensionamento; módulo somente no catál
  assert.match(b,/Ramal de conexão — fases 3 cabos de 16 mm²/);
  assert.match(b,/Ramal de entrada — fases 3 cabos de 16 mm²/);
  assert.match(b,/Ramal de entrada — neutro 16 mm²/);
- assert.match(b,/Cabo de saída do disjuntor Dimensionar em projeto — ABNT NBR 5410/);
+ assert.match(b,/Simular cabo de saída do disjuntor/);assert.match(b,/ABNT NBR 5410:2004/);
  const c=flatten(P.renderKit(doc,kit('60','Trifásico')));
  assert.match(c,/Ramal de conexão — fases 3 cabos de 35 mm²/);
  assert.match(c,/Ramal de conexão — neutro 54,5 mm²/);
  assert.match(c,/Ramal de entrada — fases 3 cabos de 35 mm²/);
  assert.match(c,/Ramal de entrada — neutro 25 mm²/);
  assert.match(b,/Categoria de referência — Enel Ceará C5/);assert.match(b,/Materiais CA não inclusos/);
+});
+
+test('alimentador: 15 m, corrente da proteção, temperatura e queda resistiva',()=>{
+ const a={fases:1,metros:15,disjuntor:32,temperatura:40,limite:2};
+ const r=P.estimarSaida(a);assert.equal(r.sec,6);assert.ok(Math.abs(r.iz-35.67)<1e-8);assert.ok(Math.abs(r.mono-1.7454545454545454)<1e-8);
+ assert.equal(P.estimarSaida({...a,metros:30}).sec,16);
+ assert.equal(P.estimarSaida({...a,temperatura:50}).sec,10);
+ assert.equal(P.estimarSaida({...a,limite:1}).sec,16);
+ const t=P.estimarSaida({...a,fases:3,disjuntor:63});assert.equal(t.sec,16);assert.ok(t.tri<t.mono);
+ assert.equal(P.estimarSaida({...a,metros:0}).status,'invalido');
+ assert.equal(P.estimarSaida({...a,metros:100,disjuntor:100,limite:1}).status,'fora');
+ assert.equal(P.estimarSaida({...a,fases:2}).status,'invalido');
 });
