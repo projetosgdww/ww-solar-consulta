@@ -17,22 +17,28 @@
  ['C6',3,80,'3 × 35 + 54,5','25 (25)',16,null,60,null,300,300,null,'Poste'],
  ['C7',3,100,'3 × 35 + 54,5','35 (25)',16,null,60,null,300,300,null,'Poste']
  ].map(([categoria,fases,disjuntor,conexao,entrada,terra,dutoConexao,dutoEntrada,aco,fibra,concreto,pontalete,ponto])=>Object.freeze({categoria,fases,disjuntor,conexao,entrada,terra,dutoConexao,dutoEntrada,aco,fibra,concreto,pontalete,ponto,medicao:'Direta',caixa:fases===1?'Monofásica':'Polifásica',capacidade:fases===1?220*disjuntor/1000:fases===3?Math.sqrt(3)*380*disjuntor/1000:null})));
- // Apenas SKU FOTUS com potência CA expressa e um único inversor.
- // Não inferir fases da potência nem confundir potência dos módulos com CA.
+ // Reconhece potência CA explicitamente identificada no SKU ou na composição.
+ // Nunca usa kWp dos módulos, nem presume a quantidade para SKUs desconhecidos.
+ const normal=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const kw=v=>[...new Set([...v.matchAll(/\b(\d+(?:[.,]\d+)?)\s*kw\b/g)].map(m=>Number(m[1].replace(',','.'))))];
  function avaliarKit(kit){
-  const x=kit?.payload??{},sku=/^FOTUS-\d+-[A-Z0-9]+-(\d+(?:P\d+)?)(?:X(\d+))?$/.exec(String(kit?.id??''));
-  const tipo=String(x.tipoRede??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const inv=String(x.inversor??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const combined=tipo+' '+inv;
+  const x=kit?.payload??{},id=String(kit?.id??'').toUpperCase();
+  const fotus=/^FOTUS-\d+-[A-Z0-9]+-(\d+(?:P\d+)?)(?:X(\d+))?$/.exec(id);
+  const comercial=/^[A-Z][A-Z0-9]*-(\d+(?:[P,]\d+)?)(?:X(\d+))?KW-\d+$/.exec(id);
+  const sku=fotus||comercial,tipo=normal(x.tipoRede),inv=normal(x.inversor);
+  const components=Array.isArray(x.componentesIncluidos)?x.componentesIncluidos.map(normal).filter(t=>/\b(?:micro[- ]?inversor(?:es)?|inversor(?:es)?)\b/.test(t)):[]; 
+  const combined=[tipo,inv,...components].join(' ');
   const mono=/\bmonofasic[oa]\b|\bmonofase\b/.test(combined),tri=/\btrifasic[oa]\b|\btrifase\b/.test(combined),bi=/\bbifasic[oa]\b/.test(combined);
   const fases=mono&&!tri&&!bi?1:tri&&!mono&&!bi?3:null;
-  if(!sku)return {status:'sem-potencia'};
-  const unit=Number(sku[1].replace('P','.')),q=sku[2]?Number(sku[2]):1;
-  if(!Number.isFinite(unit)||unit<=0||!Number.isSafeInteger(q)||q<1)return {status:'sem-potencia'};
-  const ca=unit*q;
-  if(!Number.isFinite(ca))return {status:'sem-potencia'};
-  const base={ca,q,fases};
-  if(q!==1||/\b(?:microinversor(?:es)?|micro-inversor(?:es)?)\b/.test(inv))return {...base,status:'multiplo'};
+  const explicit=kw(inv),parts=components.map(t=>({q:Number((/^\s*(\d+)\s*[x×]\s*/.exec(t)||[])[1]),kw:kw(t)}));
+  if(/\bmicro[- ]?inversor(?:es)?\b/.test(combined)||parts.length>1||parts.some(p=>p.q>1)||(sku?.[2]&&Number(sku[2])!==1))return {status:'multiplo'};
+  if(explicit.length>1||parts.some(p=>p.kw.length>1))return {status:'divergente'};
+  const skuPower=sku?Number(sku[1].replace(/[P,]/,'.')):null;
+  const values=[skuPower,...explicit,...parts.flatMap(p=>p.kw)].filter(v=>v!==null);
+  if(!values.length||values.some(v=>!Number.isFinite(v)||v<=0))return {status:'sem-potencia'};
+  if(values.some(v=>v!==values[0]))return {status:'divergente'};
+  if(parts.some(p=>p.q!==1)||(!fotus&&parts.length!==1))return {status:'sem-quantidade'};
+  const ca=values[0],q=1,base={ca,q,fases};
   if(!fases)return {...base,status:'sem-fases'};
   // Tensão assumida apenas para comparação de uma rede aérea 220/380 V.
   // Se a ficha declara outra tensão, não emitir categoria.
@@ -91,8 +97,8 @@
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
   add('summary','Referência de conexão elétrica — RDA');
   add('p','Enel Ceará · Rede aérea 220/380 V · Anexo F, versão 02 de 06/03/2025.');
-  if(r.ca!=null)add('p','Potência CA identificada no SKU: '+fmt(r.ca)+' kW.');
-  const msg={'sem-potencia':'Potência CA não confirmada no cadastro. Consulte a ficha técnica.','multiplo':'Composição com múltiplos inversores ou microinversores: avaliar corrente por fase e distribuição dos circuitos.','sem-fases':'Tipo de ligação não confirmado ou divergente. Consulte a ficha técnica.','tensao':'Tensão indicada não corresponde à hipótese de rede desta consulta.','insuficiente':'Sem categoria correspondente na comparação nominal. Solicite avaliação técnica.'};
+  if(r.ca!=null)add('p','Potência CA identificada no cadastro: '+fmt(r.ca)+' kW.');
+  const msg={'divergente':'Potência CA divergente entre SKU e composição. Consulte a ficha técnica.','sem-quantidade':'Quantidade de inversores não confirmada na composição. Consulte a ficha técnica.','sem-potencia':'Potência CA não confirmada no cadastro. Consulte a ficha técnica.','multiplo':'Composição com múltiplos inversores ou microinversores: avaliar corrente por fase e distribuição dos circuitos.','sem-fases':'Tipo de ligação não confirmado ou divergente. Consulte a ficha técnica.','tensao':'Tensão indicada não corresponde à hipótese de rede desta consulta.','insuficiente':'Sem categoria correspondente na comparação nominal. Solicite avaliação técnica.'};
   if(r.status!=='referencia'){add('p',msg[r.status]);return details;}
   const c=r.categoria;
   add('p','Comparação teórica em '+(r.fases===1?'220 V monofásico':'380 V trifásico')+', fator de potência unitário'+(r.fases===3?' e fases equilibradas':'')+'. Não confirma a tensão nem a corrente máxima do equipamento.');
