@@ -110,3 +110,12 @@ test('preço público e navegação não contradizem a vitrine nem escondem tít
  assert.ok(css.includes('#simulador,#catalogo,#projetos{scroll-margin-top:105px}'));
  assert.ok(css.includes('#simulador,#catalogo,#projetos{scroll-margin-top:148px}'));
 });
+
+test('domínio DEV de economia abre vitrine sem login, mantendo hosts restritos',()=>{
+ const line=js.split('\n').find(row=>row.trim().startsWith('const GUEST_QUOTE_MODE='));
+ const check=Function('cfg','window',line+';return GUEST_QUOTE_MODE;');
+ for(const hostname of ['713f85d7.ww-solar-economia-dev.pages.dev','feat-economia-padrao-entrada-dev.ww-solar-economia-dev.pages.dev','catalogo.wwplatform.com.br'])assert.equal(check({publicQuoteEnabled:true},{location:{hostname}}),true);
+ for(const hostname of ['ww-solar-economia-dev.pages.dev.evil.example','example.com','ww-solar.pages.dev'])assert.equal(check({publicQuoteEnabled:true},{location:{hostname}}),false);
+ assert.equal(check({publicQuoteEnabled:false},{location:{hostname:'713f85d7.ww-solar-economia-dev.pages.dev'}}),false);
+ assert.match(js,/if\(GUEST_QUOTE_MODE\)\{\s*try\{await showPublicCatalog\(\);\}/);
+});
