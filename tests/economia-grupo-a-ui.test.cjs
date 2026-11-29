@@ -11,6 +11,7 @@ async function setup(mode='manual'){
  }
  Object.assign(els['ga-sub'],{value:'A4'});els['ga-mode'].value='verde';els['ga-regime'].value='GD II';els['ga-sizing'].value=mode==='default'?(html.match(/<option value="(auto|manual)" selected>/)||[])[1]:mode;
  if(mode==='manual')els['ga-ac'].value='100';
+ els['ga-result'].querySelector=()=>null;
  vm.runInNewContext(js,{document:{getElementById:id=>els[id]},window:{WWSolarGrupoA:C,WWSolarGrupoAFinanceiro:F,WWSolarGrupoAReg:R,WWSolarGrupoAEstudo:S,WWSolarGrupoAGraficos:G},fetch:async url=>({ok:true,json:async()=>url.includes('scee')?tab:ref})});
  await new Promise(resolve=>setImmediate(resolve));
  const input=(id,value)=>{els[id].value=String(value);els['ga-form'].events.input();};
