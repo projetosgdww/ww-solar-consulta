@@ -59,6 +59,20 @@ test('Solplanet 17 kW e Auxsol 15 kW: identifica CA e quantidade pela composiç�
  assert.equal(P.avaliarKit(a).ca,15);assert.equal(P.avaliarKit(a).categoria.categoria,'C1');
  assert.equal(P.avaliarKit({...a,id:'AUXSOL-20KW-16120'}).status,'divergente');
  assert.equal(P.avaliarKit({...a,payload:{...a.payload,componentesIncluidos:[]}}).status,'sem-quantidade');
- assert.equal(P.avaliarKit({...a,payload:{...a.payload,componentesIncluidos:['2 × inversor Auxsol 15 kW']}}).status,'multiplo');
+ assert.equal(P.avaliarKit({...a,payload:{...a.payload,componentesIncluidos:['2 × inversor Auxsol 15 kW']}}).status,'divergente');
  assert.equal(P.avaliarKit({...a,id:'KIT-CUSTOM'}).ca,15);
+});
+
+test('Rockcore e outros microinversores: quantidade real, não quantidade de MLPE',()=>{
+ const micro=(id,inversor,componentesIncluidos)=>({id,payload:{inversor,tipoRede:'Monofásica 220 V',componentesIncluidos}});
+ const one=micro('FOTUS-2400-ROCKCORE-2P5','Rockcore 2,5 kW (MI2S-2500Q), monofásico 220 V (2 MLPE)',['1 microinversor Rockcore 2,5 kW','1 kit de fixação para microinversor']);
+ const two=micro('FOTUS-3600-ROCKCORE-2P5X2','2 × Rockcore 2,5 kW',['2 microinversor(es)']);
+ assert.equal(P.avaliarKit(one).ca,2.5);assert.equal(P.avaliarKit(one).q,1);assert.equal(P.avaliarKit(one).categoria.categoria,'A1');
+ assert.equal(P.avaliarKit(two).ca,5);assert.equal(P.avaliarKit(two).q,2);assert.equal(P.avaliarKit(two).categoria.categoria,'A2');
+ assert.equal(P.avaliarKit({...two,payload:{...two.payload,componentesIncluidos:['1 microinversor']}}).status,'divergente');
+ assert.equal(P.avaliarKit({...two,payload:{...two.payload,tipoRede:'Trifásica 380 V'}}).status,'multiplo');
+ const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
+ const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
+ assert.match(flat(P.renderKit(doc,one)),/Simular cabo de saída do disjuntor/);
+ assert.match(flat(P.renderKit(doc,two)),/mesma fase de 220 V/);
 });
