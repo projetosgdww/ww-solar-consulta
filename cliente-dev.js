@@ -629,6 +629,7 @@
         detailSpecs.append(item);
       }
       detailPanel.append(detailSpecs);
+      if(window.WWSolarPadraoEntrada)detailPanel.append(window.WWSolarPadraoEntrada.renderKit(document,p));
       if(Array.isArray(x.componentesIncluidos)&&x.componentesIncluidos.length){
         const componentsTitle=el('strong','Componentes incluídos na composição','ww-kit-detail-title');
         componentsTitle.style.display='block';
