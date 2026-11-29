@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "status": "dados-cruzados-sem-homologacao-do-motor",
+  "distribuidora": "ENEL CE",
+  "distribuidoraCNPJ": "07047251000170",
+  "dataGeracaoConjuntoDados": "2026-11-29",
+  "ato": "Despacho 3.324 de 24/08/2026 (rotulado RESOLUÇÃO HOMOLOGATÓRIA no CSV)",
+  "inicio": "2026-08-26",
+  "fim": "2027-04-21",
+  "base": "Tarifa de Aplicação",
+  "classe": "Não se aplica",
+  "subclasse": "Não se aplica",
+  "acessante": "Não se aplica",
+  "fontes": [
+    {
+      "arquivo": "tarifas-homologadas-distribuidoras-energia-eletrica(1).csv",
+      "sha256": "7b73b9ccf81fbc6c6ae027211a45d65d9a39b46fa192eecae7b6b0bd63d55217",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica"
+    },
+    {
+      "arquivo": "componentes-enel-ce-2026(1).csv",
+      "sha256": "d8d7427e91b497ee2f9ef2d8d0aa1b9a0da26547f901f2b926b8c39e2ec7694a",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/componentes-tarifarias/resource/e8717aa8-2521-453f-bf16-fbb9a16eea39"
+    }
+  ],
+  "auditoria": {
+    "registrosComponentesArquivo": 27552,
+    "registrosGrupoAAplicacaoVigente": 1476,
+    "linhasTarifariasCruzadasSemAcessanteEspecifico": 30,
+    "componentesCruzados": 1230,
+    "linhasSelecionadas": 19,
+    "criterio": "TE e TUSD coincidiram nas 30 linhas; seleção exclui APE e acessantes específicos; Fio B arredondado a nove casas na unidade original."
+  },
+  "observacao": "Tarifas SCEE são valores de origem, não custo líquido da compensação. Não aplicar automaticamente descontos, TUSDg ou Fio B. Perfis de cálculo permanecem bloqueados. Dados sem tributos; não extrapolar para outra vigência.",
+  "linhas": [
+    {
+      "subgrupo": "A3",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Ponta",
+      "unidade": "R$/MWh",
+      "te": 382.2,
+      "tusd": 70.27,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Fora ponta",
+      "unidade": "R$/MWh",
+      "te": 218.32,
+      "tusd": 70.27,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Ponta",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 13.27,
+      "fioB": 3.749295803
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Fora ponta",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 8.93,
+      "fioB": 0.374970438
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "Azul",
+      "detalhe": "SCEE",
+      "posto": "Ponta",
+      "unidade": "R$/MWh",
+      "te": -9.3,
+      "tusd": 70.27,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "Azul",
+      "detalhe": "SCEE",
+      "posto": "Fora ponta",
+      "unidade": "R$/MWh",
+      "te": -9.3,
+      "tusd": 70.27,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A3",
+      "modalidade": "Geração",
+      "detalhe": "Não se aplica",
+      "posto": "Não se aplica",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 18.97,
+      "fioB": 17.438928618
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Ponta",
+      "unidade": "R$/MWh",
+      "te": 370.97,
+      "tusd": 123.81,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Fora ponta",
+      "unidade": "R$/MWh",
+      "te": 207.09,
+      "tusd": 123.81,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Ponta",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 41.65,
+      "fioB": 34.454481971
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Azul",
+      "detalhe": "Não se aplica",
+      "posto": "Fora ponta",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 20.82,
+      "fioB": 16.911258679
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Azul",
+      "detalhe": "SCEE",
+      "posto": "Ponta",
+      "unidade": "R$/MWh",
+      "te": -20.53,
+      "tusd": 123.81,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Azul",
+      "detalhe": "SCEE",
+      "posto": "Fora ponta",
+      "unidade": "R$/MWh",
+      "te": -20.53,
+      "tusd": 123.81,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Verde",
+      "detalhe": "Não se aplica",
+      "posto": "Ponta",
+      "unidade": "R$/MWh",
+      "te": 370.97,
+      "tusd": 1134.07,
+      "fioB": 828.631757179
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Verde",
+      "detalhe": "Não se aplica",
+      "posto": "Fora ponta",
+      "unidade": "R$/MWh",
+      "te": 207.09,
+      "tusd": 123.81,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Verde",
+      "detalhe": "Não se aplica",
+      "posto": "Não se aplica",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 20.82,
+      "fioB": 16.911258679
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Verde",
+      "detalhe": "SCEE",
+      "posto": "Ponta",
+      "unidade": "R$/MWh",
+      "te": -20.53,
+      "tusd": 1134.07,
+      "fioB": 828.631757179
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Verde",
+      "detalhe": "SCEE",
+      "posto": "Fora ponta",
+      "unidade": "R$/MWh",
+      "te": -20.53,
+      "tusd": 123.81,
+      "fioB": 0
+    },
+    {
+      "subgrupo": "A4",
+      "modalidade": "Geração",
+      "detalhe": "Não se aplica",
+      "posto": "Não se aplica",
+      "unidade": "R$/kW",
+      "te": 0,
+      "tusd": 15.12,
+      "fioB": 15.739361148
+    }
+  ]
+}
