@@ -38,3 +38,14 @@ test('não dimensiona automaticamente com geração na ponta ou percentual invá
  const {els,input}=await setup();input('ga-sizing','auto');input('ga-gp',1);assert.match(els['ga-auto-preview'].textContent,/somente fora ponta/);
  input('ga-sizing','manual');input('ga-direct-pct',101);assert.match(els['ga-auto-preview'].textContent,/percentual inválido/);
 });
+
+test('cada campo de dados possui orientação de preenchimento associada',()=>{
+ const controls=[...html.matchAll(/<(?:input|select)\b[^>]*\bid="([^"]+)"[^>]*>/g)].filter(x=>x[1]!=='ga-confirm');
+ assert.equal(controls.length,31);
+ for(const [tag,id] of controls){
+  assert.ok(tag.includes('aria-describedby="'+id+'-help"'),id);
+  assert.ok(html.includes('id="'+id+'-help"'),id);
+ }
+ assert.match(html,/125 kWp ÷ 100 kW = 125%/);
+ assert.match(html,/50% é apenas uma referência/);
+});
