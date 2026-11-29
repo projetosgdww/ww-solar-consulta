@@ -51,3 +51,14 @@ test('alimentador: 15 m, corrente da proteção, temperatura e queda resistiva',
  assert.equal(P.estimarSaida({...a,metros:100,disjuntor:100,limite:1}).status,'fora');
  assert.equal(P.estimarSaida({...a,fases:2}).status,'invalido');
 });
+
+test('Solplanet 17 kW e Auxsol 15 kW: identifica CA e quantidade pela composição real',()=>{
+ const s={id:'SOLPLANET-17KW-19840',payload:{potenciaKwp:19.84,inversor:'Solplanet ASW 17 kW (LTG2 PRO), trifásico 380 V, 2 MPPT, AFCI',tipoRede:'Trifásica 380 V',componentesIncluidos:['32 × módulo RONMA SOLAR 620W','1 × inversor Solplanet ASW 17 kW (LTG2 PRO), trifásico 380 V']}};
+ const a={id:'AUXSOL-15KW-16120',payload:{potenciaKwp:16.12,inversor:'Auxsol 15 kW (TL-G2), trifásico 380 V, 2 MPPT, AFCI',tipoRede:'Trifásica 380 V',componentesIncluidos:['26 × módulo RONMA SOLAR 620W','1 × inversor Auxsol 15 kW (TL-G2), trifásico 380 V']}};
+ assert.equal(P.avaliarKit(s).ca,17);assert.equal(P.avaliarKit(s).categoria.categoria,'C2');
+ assert.equal(P.avaliarKit(a).ca,15);assert.equal(P.avaliarKit(a).categoria.categoria,'C1');
+ assert.equal(P.avaliarKit({...a,id:'AUXSOL-20KW-16120'}).status,'divergente');
+ assert.equal(P.avaliarKit({...a,payload:{...a.payload,componentesIncluidos:[]}}).status,'sem-quantidade');
+ assert.equal(P.avaliarKit({...a,payload:{...a.payload,componentesIncluidos:['2 × inversor Auxsol 15 kW']}}).status,'multiplo');
+ assert.equal(P.avaliarKit({...a,id:'KIT-CUSTOM'}).ca,15);
+});
