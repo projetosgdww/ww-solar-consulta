@@ -45,5 +45,30 @@
   const out=F.simular({...f,referenciaConfirmada:true,modalidade:p.modalidade,tarifas:p.energia,demandaAntes:aplicar(f.demandaAntes),demandaDepois:aplicar(f.demandaDepois),injecao:{...f.injecao,tarifa:p.tusdg}},adapter);
   return {...out,perfil:p,enquadramento:r,anualizacaoHipotetica:true,observacao:'Economia anual e payback extrapolam um mês a tarifa constante. Sem tributos, bandeiras, ECR ou créditos anteriores. Não é fatura real.'};
  }
- return Object.freeze({perfil,dimensionar,simular});
+
+ // Bandeiras por competência, sem rateio de ciclos que atravessam meses.
+ // ANEEL: https://www.gov.br/aneel/pt-br/assuntos/tarifas/bandeiras-tarifarias
+ // Lei 14.300 art. 19: não incidem sobre energia compensada.
+ const flags=Object.freeze({verde:0,amarela:.01885,vermelha1:.04463,vermelha2:.07877});
+ const meses=Object.freeze({'2026-08':'amarela','2026-09':'amarela','2026-10':'verde','2026-11':'verde','2026-12':'verde'});
+ const nomes=Object.freeze({verde:'Verde',amarela:'Amarela',vermelha1:'Vermelha patamar 1',vermelha2:'Vermelha patamar 2'});
+ function bandeira(data,modo='auto'){
+  if(!validDate(data)||data<'2026-08-26'||data>'2026-12-31')throw Error('Bandeira fora da competência suportada');
+  const tipo=modo==='auto'?meses[data.slice(0,7)]:modo;
+  if(!Object.hasOwn(flags,tipo))throw Error('Bandeira não confirmada');
+  return {tipo,nome:nomes[tipo],tarifa:flags[tipo],modo:modo==='auto'?'oficial-mensal':'cenario-manual'};
+ }
+ function complementar(x,v){
+  const n=(a,k)=>{if(typeof a!=='number'||!Number.isFinite(a)||a<0)throw Error('Valor inválido: '+k);return a;};
+  const b=bandeira(x.perfil.data,v.bandeira);
+  const antesKwh=x.balanco.ponta.consumo+x.balanco.fora.consumo,depoisKwh=x.balanco.ponta.residual+x.balanco.fora.residual;
+  const antesB=n(antesKwh*b.tarifa,'bandeira antes'),depoisB=n(depoisKwh*b.tarifa,'bandeira depois');
+  const tributos=v.tributos===null?null:Object.fromEntries(['icms','pis','cofins'].map(k=>[k,{antes:n(v.tributos?.[k]?.antes,k+' antes'),depois:n(v.tributos?.[k]?.depois,k+' depois')}]));
+  const total=(k)=>tributos?Object.values(tributos).reduce((s,t)=>s+t[k],0):0;
+  const antesT=n(total('antes'),'tributos antes'),depoisT=n(total('depois'),'tributos depois');
+  const antes=n(x.antes+antesB+antesT,'total antes'),depois=n(x.depois+depoisB+depoisT,'total depois'),economia=antes-depois,anual=economia*12,investimento=n(v.investimento,'investimento');
+  if(!Number.isFinite(anual))throw Error('Resultado fora do limite');
+  return {...x,antes,depois,economia,anual,paybackAnos:anual>0?investimento/anual:null,complementos:{bandeira:{...b,antes:antesB,depois:depoisB,antesKwh,depoisKwh},tributos,antesT,depoisT,subtotalAntes:x.antes,subtotalDepois:x.depois},observacao:'Estudo experimental de mês único. Tributos, quando incluídos, são valores manuais, não cálculo fiscal. Sem ECR ou créditos anteriores; projeção a tarifa constante.'};
+ }
+ return Object.freeze({perfil,dimensionar,simular,bandeira,complementar});
 });
