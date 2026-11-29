@@ -26,19 +26,31 @@
   const fotus=/^FOTUS-\d+-[A-Z0-9]+-(\d+(?:P\d+)?)(?:X(\d+))?$/.exec(id);
   const comercial=/^[A-Z][A-Z0-9]*-(\d+(?:[P,]\d+)?)(?:X(\d+))?KW-\d+$/.exec(id);
   const sku=fotus||comercial,tipo=normal(x.tipoRede),inv=normal(x.inversor);
-  const components=Array.isArray(x.componentesIncluidos)?x.componentesIncluidos.map(normal).filter(t=>/\b(?:micro[- ]?inversor(?:es)?|inversor(?:es)?)\b/.test(t)):[]; 
+  // Somente linhas de equipamentos, não kits de fixação ou acessórios.
+  const equip=/^(?:(\d+)\s*(?:[x×]\s*)?)?(?:micro[- ]?inversor|inversor)(?:es|\(es\))?(?=\s|$)/;
+  const components=Array.isArray(x.componentesIncluidos)?x.componentesIncluidos.map(normal).filter(t=>equip.test(t)):[];
   const combined=[tipo,inv,...components].join(' ');
   const mono=/\bmonofasic[oa]\b|\bmonofase\b/.test(combined),tri=/\btrifasic[oa]\b|\btrifase\b/.test(combined),bi=/\bbifasic[oa]\b/.test(combined);
   const fases=mono&&!tri&&!bi?1:tri&&!mono&&!bi?3:null;
-  const explicit=kw(inv),parts=components.map(t=>({q:Number((/^\s*(\d+)\s*[x×]\s*/.exec(t)||[])[1]),kw:kw(t)}));
-  if(/\bmicro[- ]?inversor(?:es)?\b/.test(combined)||parts.length>1||parts.some(p=>p.q>1)||(sku?.[2]&&Number(sku[2])!==1))return {status:'multiplo'};
+  const explicit=kw(inv),parts=components.map(t=>({q:Number(equip.exec(t)?.[1]),kw:kw(t)}));
+  const micro=/\bmicro[- ]?inversor(?:es)?\b/.test(combined)||/\bmlpe\b/.test(inv);
+  const skuQ=sku?Number(sku[2]||1):null;
+  const invQ=Number((/^\s*(\d+)\s*[x×]\s*/.exec(inv)||[])[1])||null;
+  // Composição com várias linhas pode ter potências e fases distintas.
+  if(parts.length>1)return {status:'multiplo'};
   if(explicit.length>1||parts.some(p=>p.kw.length>1))return {status:'divergente'};
   const skuPower=sku?Number(sku[1].replace(/[P,]/,'.')):null;
   const values=[skuPower,...explicit,...parts.flatMap(p=>p.kw)].filter(v=>v!==null);
   if(!values.length||values.some(v=>!Number.isFinite(v)||v<=0))return {status:'sem-potencia'};
   if(values.some(v=>v!==values[0]))return {status:'divergente'};
-  if(parts.some(p=>p.q!==1)||(!fotus&&parts.length!==1))return {status:'sem-quantidade'};
-  const ca=values[0],q=1,base={ca,q,fases};
+  if(parts.some(p=>!Number.isSafeInteger(p.q)||p.q<1))return {status:'sem-quantidade'};
+  const counts=[skuQ,invQ,...parts.map(p=>p.q)].filter(v=>v!==null);
+  if(counts.some(v=>!Number.isSafeInteger(v)||v<1||v>100)||counts.some(v=>v!==counts[0]))return {status:'divergente'};
+  // Microinversores e múltiplos exigem quantidade explícita na composição.
+  if(!parts.length&&(micro||(skuQ??1)>1||(invQ??1)>1))return {status:'multiplo'};
+  if(!parts.length&&!fotus)return {status:'sem-quantidade'};
+  const q=counts[0]??1,ca=values[0]*q,base={ca,q,fases,micro,unit:values[0]};
+  if(q>1&&fases!==1)return {...base,status:'multiplo'};
   if(!fases)return {...base,status:'sem-fases'};
   // Tensão assumida apenas para comparação de uma rede aérea 220/380 V.
   // Se a ficha declara outra tensão, não emitir categoria.
@@ -97,10 +109,11 @@
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
   add('summary','Referência de conexão elétrica — RDA');
   add('p','Enel Ceará · Rede aérea 220/380 V · Anexo F, versão 02 de 06/03/2025.');
-  if(r.ca!=null)add('p','Potência CA identificada no cadastro: '+fmt(r.ca)+' kW.');
+  if(r.ca!=null)add('p','Potência CA identificada no cadastro: '+fmt(r.ca)+' kW'+(r.q>1?' ('+r.q+' inversores de '+fmt(r.unit)+' kW)':'')+'.');
   const msg={'divergente':'Potência CA divergente entre SKU e composição. Consulte a ficha técnica.','sem-quantidade':'Quantidade de inversores não confirmada na composição. Consulte a ficha técnica.','sem-potencia':'Potência CA não confirmada no cadastro. Consulte a ficha técnica.','multiplo':'Composição com múltiplos inversores ou microinversores: avaliar corrente por fase e distribuição dos circuitos.','sem-fases':'Tipo de ligação não confirmado ou divergente. Consulte a ficha técnica.','tensao':'Tensão indicada não corresponde à hipótese de rede desta consulta.','insuficiente':'Sem categoria correspondente na comparação nominal. Solicite avaliação técnica.'};
   if(r.status!=='referencia'){add('p',msg[r.status]);return details;}
   const c=r.categoria;
+  if(r.q>1)add('p','Hipótese de comparação: todos os inversores ligados à mesma fase de 220 V. Confirme a distribuição real dos circuitos e a soma das correntes máximas.');
   add('p','Comparação teórica em '+(r.fases===1?'220 V monofásico':'380 V trifásico')+', fator de potência unitário'+(r.fases===3?' e fases equilibradas':'')+'. Não confirma a tensão nem a corrente máxima do equipamento.');
   const dl=doc.createElement('dl');dl.className='ww-kit-detail-specs';
   for(const [label,value] of [
