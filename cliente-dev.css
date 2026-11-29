@@ -708,3 +708,10 @@ body .header{position:sticky;top:0;z-index:80}
 #consumo #ww-consumo-suggestion-explanation{font-size:11px;line-height:1.6;color:#597165;margin:0}
 #consumo .ww-consumo-suggestion .button{width:100%;min-height:42px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 #consumo .ww-consumo-suggestion .button[hidden]{display:none!important}
+
+/* Referência técnica apenas nos detalhes do kit. */
+#client-product-grid .ww-kit-pe{border:1px solid #dce5da;background:#f8faf7;border-radius:8px;padding:10px;margin-top:10px;color:#193b45}
+#client-product-grid .ww-kit-pe summary{cursor:pointer;font-size:11px;font-weight:750;color:#196541;line-height:1.5}
+#client-product-grid .ww-kit-pe p{font-size:10px;line-height:1.5;color:#53716d;margin:8px 0;overflow-wrap:anywhere}
+#client-product-grid .ww-kit-pe .ww-kit-detail-specs>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#client-product-grid .ww-kit-pe summary:focus-visible{outline:2px solid #fa4100;outline-offset:3px}
