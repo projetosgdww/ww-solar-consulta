@@ -37,3 +37,29 @@ test('alteração dos parâmetros modifica os gráficos, com GD I e saldo zero',
  const a=fixture().d,b=fixture({regime:'GD I',geracao:13720}).d;
  near(b.balanco.fora.saldo,0);assert.notEqual(G.render(a),G.render(b));assert.match(G.render(b),/Balanço energético — Ponta/);assert.doesNotMatch(G.render(b),/https?:\/\//);
 });
+
+test('todos os gráficos usam dicas próprias e payback possui pontos anuais',()=>{
+ const {d}=fixture(),html=G.render(d);
+ assert.doesNotMatch(html,/<title>|\stitle="/);
+ assert.match(html,/data-ga-tip="TE total: R\$/);
+ assert.match(html,/data-ga-tip="Autoconsumo: /);
+ assert.match(html,/data-ga-tip="Créditos de outro posto: /);
+ assert.match(html,/data-ga-tip="Ano 10 · Saldo acumulado: /);
+ assert.match(html,/data-ga-tip="Payback: /);
+ assert.match(html,/role="tooltip" hidden/);
+ assert.match(G.render(fixture({outrosDepois:1000}).d),/data-ga-tip="Outros custos: /);
+});
+test('dica aparece sincronamente ao entrar com mouse, acompanha cursor, toque e teclado',()=>{
+ const events={},outer={},tip={hidden:true,style:{},offsetWidth:150,offsetHeight:40};
+ const root={hidden:false,querySelector:()=>tip,addEventListener:(k,fn)=>events[k]=fn,contains:e=>e===mark};
+ const mark={closest:()=>mark,getAttribute:()=> 'TE total: R$ 2.856,05',contains:()=>false,getBoundingClientRect:()=>({left:200,top:90,width:50})};
+ const hide=G.bindTooltips(root,{innerWidth:300,innerHeight:200,document:{addEventListener:(k,fn)=>outer[k]=fn},addEventListener:(k,fn)=>outer[k]=fn});
+ events.pointerover({target:mark,type:'pointerover',clientX:290,clientY:100});assert.equal(tip.hidden,false);assert.equal(tip.textContent,'TE total: R$ 2.856,05');assert.equal(tip.style.left,'142px');
+ events.pointermove({target:mark,type:'pointermove',clientX:50,clientY:90});assert.equal(tip.style.left,'60px');
+ events.pointerout({target:mark,relatedTarget:null});assert.equal(tip.hidden,true);
+ events.focusin({target:mark,type:'focusin'});assert.equal(tip.hidden,false);
+ events.keydown({key:'Escape'});assert.equal(tip.hidden,true);
+ events.click({target:mark,type:'click',clientX:20,clientY:20,detail:1});assert.equal(tip.hidden,false);
+ outer.pointerdown({target:{}});assert.equal(tip.hidden,true);
+ events.pointerover({target:mark,type:'pointerover',clientX:20,clientY:20});hide();assert.equal(tip.hidden,true);
+});
