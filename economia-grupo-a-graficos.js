@@ -1,8 +1,8 @@
 /* Gráficos locais Grupo A. Somente apresentação dos resultados do motor; sem CDN. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WWSolarGrupoAGraficos=api;})(globalThis,function(){
  'use strict';
- const colors=['#196541','#91b95a','#fa4100','#637e82','#a1aaa6'], red='#c52f39';
- const labels=['TE total','TUSD','Demanda de consumo','Demanda de injeção','Outros custos'];
+ const colors=['#196541','#91b95a','#fa4100','#637e82','#a1aaa6','#c2a02d','#877ba3'], red='#c52f39';
+ const labels=['TE total','TUSD','Demanda de consumo','Demanda de injeção','Outros custos','Bandeira','Tributos manuais'];
  const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const fmt=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
  const sum=a=>a.reduce((s,v)=>s+v,0);
@@ -40,6 +40,7 @@
   const b=x.balanco,t=x.perfil.energia;
   const before=[sum(['ponta','fora'].map(k=>b[k].consumo*t[k].te)),sum(['ponta','fora'].map(k=>b[k].consumo*t[k].tusd)),x.antesD.total,0,inputs.outrosAntes].map(finite);
   const after=[sum(['ponta','fora'].map(k=>b[k].residual*t[k].te+x[k].kwhCompensado*t[k].custoTE)),sum(['ponta','fora'].map(k=>b[k].residual*t[k].tusd+x[k].kwhCompensado*t[k].custoTUSD)),x.depoisD.total,x.injecao.total,inputs.outrosDepois].map(finite);
+  before.push(x.complementos?.bandeira.antes??0,x.complementos?.antesT??0);after.push(x.complementos?.bandeira.depois??0,x.complementos?.depoisT??0);
   const savings=before.map((v,i)=>v-after[i]);
   if(!close(sum(before),x.antes)||!close(sum(after),x.depois)||!close(sum(savings),x.economia))throw Error('Composição gráfica não conciliada com o motor');
   const investimento=finite(inputs.investimento),cc=finite(inputs.cc);
@@ -60,7 +61,7 @@
   const max=Math.max(d.antes,d.depois,1);
   const rows=labels.map((l,i)=>'<tr><td>'+sw(colors[i])+l+'</td><td>'+money(d.before[i])+'</td><td>'+money(d.after[i])+'</td></tr>').join('');
   const bars=d.before.concat(d.after).every(v=>v>=0)?bar('Antes',d.before,max,colors,labels,money)+bar('Depois',d.after,max,colors,labels,money)+legend(labels,colors):'<p class="ga-muted">Há parcelas negativas; consulte a composição assinada abaixo.</p>';
-  return title('Fatura antes × depois (R$/mês)',bars+'<table class="ga-table ga-chart-table"><thead><tr><th>Componente</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+rows+'<tr class="ga-chart-total"><td>Total</td><td>'+money(d.antes)+'</td><td>'+money(d.depois)+'</td></tr></tbody></table>','Valores sem tributos. TE total de faturamento, distinta do componente TE Energia utilizado na conversão de créditos.');
+  return title('Fatura antes × depois (R$/mês)',bars+'<table class="ga-table ga-chart-table"><thead><tr><th>Componente</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+rows+'<tr class="ga-chart-total"><td>Total</td><td>'+money(d.antes)+'</td><td>'+money(d.depois)+'</td></tr></tbody></table>','Tributos somente quando informados manualmente. TE total de faturamento, distinta do componente TE Energia utilizado na conversão de créditos.');
  }
  function waterfall(b){
   const values=[b.consumo,b.direto,b.rede,b.injetado,b.mesmo,b.utilizadoOutroPosto,b.saldo];
