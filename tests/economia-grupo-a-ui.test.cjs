@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const C=require('../economia-grupo-a-core.js'),F=require('../economia-grupo-a-financeiro.js'),R=require('../economia-grupo-a-regulatorio.js'),S=require('../economia-grupo-a-estudo.js');
+const G=require('../economia-grupo-a-graficos.js');
 const ref=require('../dados/economia-grupo-a-enel-ce-2026-08-26-referencia.json'),tab=require('../dados/economia-grupo-a-enel-ce-2026-08-26-scee-estudo.json');
 const html=fs.readFileSync('economia-grupo-a.html','utf8'),js=fs.readFileSync('economia-grupo-a-ui.js','utf8');
 async function setup(mode='manual'){
@@ -10,7 +11,7 @@ async function setup(mode='manual'){
  }
  Object.assign(els['ga-sub'],{value:'A4'});els['ga-mode'].value='verde';els['ga-regime'].value='GD II';els['ga-sizing'].value=mode==='default'?(html.match(/<option value="(auto|manual)" selected>/)||[])[1]:mode;
  if(mode==='manual')els['ga-ac'].value='100';
- vm.runInNewContext(js,{document:{getElementById:id=>els[id]},window:{WWSolarGrupoA:C,WWSolarGrupoAFinanceiro:F,WWSolarGrupoAReg:R,WWSolarGrupoAEstudo:S},fetch:async url=>({ok:true,json:async()=>url.includes('scee')?tab:ref})});
+ vm.runInNewContext(js,{document:{getElementById:id=>els[id]},window:{WWSolarGrupoA:C,WWSolarGrupoAFinanceiro:F,WWSolarGrupoAReg:R,WWSolarGrupoAEstudo:S,WWSolarGrupoAGraficos:G},fetch:async url=>({ok:true,json:async()=>url.includes('scee')?tab:ref})});
  await new Promise(resolve=>setImmediate(resolve));
  const input=(id,value)=>{els[id].value=String(value);els['ga-form'].events.input();};
  const calculate=()=>{els['ga-confirm'].checked=true;els['ga-form'].events.submit({preventDefault(){}});assert.equal(els['ga-error'].textContent,'');return els['ga-result'].innerHTML;};
@@ -64,3 +65,5 @@ test('A4 Azul GD II: demanda independente por posto, compensação e resultado d
  const html=calculate();assert.match(html,/10\.712,58/);assert.match(html,/6\.247,00/);assert.match(html,/4\.465,58/);assert.match(html,/4\.165,00/);assert.match(html,/2\.082,00/);
  input('ponta-measured-before',110);assert.match(calculate(),/833,00/);
 });
+
+test('dashboard recebe resultados reais e troca horizonte sem recalcular fatura',async()=>{const {els,calculate}=await setup('default');const rendered=calculate();assert.match(rendered,/Fatura antes × depois/);assert.match(rendered,/Retorno do investimento/);assert.match(rendered,/297\.439,64/);const chart={};els['ga-result'].querySelector=id=>id==='#ga-payback-chart'?chart:null;els['ga-result'].events.change({target:{id:'ga-chart-horizon',value:'25'}});assert.match(chart.innerHTML,/25 anos/);assert.match(chart.innerHTML,/1\.193\.599,11/);assert.match(els['ga-result'].innerHTML,/7\.557,84/);});
