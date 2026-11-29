@@ -3,12 +3,12 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const C=require('../economia-grupo-a-core.js'),F=require('../economia-grupo-a-financeiro.js'),R=require('../economia-grupo-a-regulatorio.js'),S=require('../economia-grupo-a-estudo.js');
 const ref=require('../dados/economia-grupo-a-enel-ce-2026-08-26-referencia.json'),tab=require('../dados/economia-grupo-a-enel-ce-2026-08-26-scee-estudo.json');
 const html=fs.readFileSync('economia-grupo-a.html','utf8'),js=fs.readFileSync('economia-grupo-a-ui.js','utf8');
-async function setup(){
+async function setup(mode='manual'){
  const els={};
  for(const match of html.matchAll(/<(input|select|fieldset|form|button|div|p)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
   const tag=match[0],id=match[2];els[id]={value:tag.match(/\bvalue="([^"]*)"/)?.[1]||'',checked:/\schecked\b/.test(tag),events:{},options:[{},{}],addEventListener(k,fn){this.events[k]=fn;}};
  }
- Object.assign(els['ga-sub'],{value:'A4'});els['ga-mode'].value='verde';els['ga-regime'].value='GD II';els['ga-sizing'].value='manual';
+ Object.assign(els['ga-sub'],{value:'A4'});els['ga-mode'].value='verde';els['ga-regime'].value='GD II';els['ga-sizing'].value=mode==='default'?(html.match(/<option value="(auto|manual)" selected>/)||[])[1]:mode;
  vm.runInNewContext(js,{document:{getElementById:id=>els[id]},window:{WWSolarGrupoA:C,WWSolarGrupoAFinanceiro:F,WWSolarGrupoAReg:R,WWSolarGrupoAEstudo:S},fetch:async url=>({ok:true,json:async()=>url.includes('scee')?tab:ref})});
  await new Promise(resolve=>setImmediate(resolve));
  const input=(id,value)=>{els[id].value=String(value);els['ga-form'].events.input();};
@@ -48,4 +48,18 @@ test('cada campo de dados possui orientação de preenchimento associada',()=>{
  }
  assert.match(html,/125 kWp ÷ 100 kW = 125%/);
  assert.match(html,/50% é apenas uma referência/);
+});
+
+test('dimensionamento automático é padrão e painel distingue geração necessária e simulada',async()=>{
+ const {els,input,calculate}=await setup('default');
+ assert.equal(els['ga-sizing'].value,'auto');assert.equal(els['ga-ac'].readOnly,true);assert.equal(Number(els['ga-ac'].value),85.75);
+ const html=calculate();assert.match(html,/Geração mensal de referência/);assert.match(html,/13\.720,00 kWh/);assert.match(html,/1\.720,00 kWh/);
+ input('ga-sizing','manual');input('ga-ac',100);
+ const manual=calculate();assert.match(manual,/16\.000,00 kWh/);assert.match(manual,/13\.720,00 kWh/);
+});
+test('A4 Azul GD II: demanda independente por posto, compensação e resultado de referência',async()=>{
+ const {els,input,calculate}=await setup('default');input('ga-mode','azul');els['ga-mode'].events.change();
+ assert.equal(els['ga-demand-unica'].hidden,true);assert.equal(els['ga-demand-ponta'].hidden,false);assert.equal(els['ga-demand-fora'].hidden,false);
+ const html=calculate();assert.match(html,/10\.712,58/);assert.match(html,/6\.247,00/);assert.match(html,/4\.465,58/);assert.match(html,/4\.165,00/);assert.match(html,/2\.082,00/);
+ input('ponta-measured-before',110);assert.match(calculate(),/833,00/);
 });
