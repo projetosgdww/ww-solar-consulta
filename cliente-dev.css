@@ -715,3 +715,9 @@ body .header{position:sticky;top:0;z-index:80}
 #client-product-grid .ww-kit-pe p{font-size:10px;line-height:1.5;color:#53716d;margin:8px 0;overflow-wrap:anywhere}
 #client-product-grid .ww-kit-pe .ww-kit-detail-specs>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #client-product-grid .ww-kit-pe summary:focus-visible{outline:2px solid #fa4100;outline-offset:3px}
+
+#client-product-grid .ww-kit-cabo{border-top:1px solid #dce5da;margin-top:10px;padding-top:10px}
+#client-product-grid .ww-kit-cabo-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+#client-product-grid .ww-kit-cabo-fields label{font-size:10px;display:grid;gap:4px;font-weight:700;min-width:0}
+#client-product-grid .ww-kit-cabo-fields input,#client-product-grid .ww-kit-cabo-fields select{font:inherit;width:100%;min-width:0;box-sizing:border-box;border:1px solid #b9cfc2;border-radius:6px;padding:7px;background:#fff;color:#193b45}
+#client-product-grid .ww-kit-cabo .ww-kit-cabo-result{background:#edf4e8;border:1px solid #d3e5c8;border-radius:6px;padding:8px;font-size:12px;font-weight:700;color:#196541}
