@@ -16,6 +16,22 @@ test('injeção regular diferencial e ultrapassagem de 1%',()=>{
  near(F.injecao({contratada:100,medida:100,tarifa:15},200).total,0);
  near(F.injecao({contratada:250,medida:260,tarifa:15},200).total,1050);
 });
+test('TUSDg usa o maior kW faturado no Azul e a ultrapassagem usa o contrato de injeção',()=>{
+ const consumo=F.demandaConsumo('azul',{
+  ponta:{contratada:100,medida:80,tarifa:41.65},
+  fora:{contratada:90,medida:120,tarifa:20.82},
+ });
+ const noLimite=F.injecao({contratada:150,medida:151.5,tarifa:15.12},consumo.maiorFaturavel);
+ near(noLimite.diferenca,30);
+ near(noLimite.regular,453.60);
+ near(noLimite.ultrapassagem,0);
+ const acima=F.injecao({contratada:150,medida:151.51,tarifa:15.12},consumo.maiorFaturavel);
+ near(acima.regular,453.60);
+ near(acima.ultrapassagem,1.51*2*15.12);
+ const semParcelaRegular=F.injecao({contratada:110,medida:113,tarifa:15.12},consumo.maiorFaturavel);
+ near(semParcelaRegular.regular,0);
+ near(semParcelaRegular.ultrapassagem,90.72);
+});
 const base={referenciaConfirmada:true,modalidade:'verde',ponta:{consumo:100,geracao:0,direto:0},fora:{consumo:300,geracao:500,direto:200},
  tarifas:{ponta:{te:.5,tusd:1,custoCompensado:.2},fora:{te:.25,tusd:.15,custoCompensado:.1}},
  demandaAntes:{unica:{contratada:100,medida:100,tarifa:20}},demandaDepois:{unica:{contratada:100,medida:80,tarifa:20}},

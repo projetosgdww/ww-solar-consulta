@@ -23,9 +23,19 @@
   const gf=total-gp,df=Math.min(cf,gf*pct/100);
   return {ac,cc,total,gp,dp,gf,df,cp,cf,pct};
  }
+ function bandeiraSelecionada(){
+  return S.bandeira($('ga-date').value,$('ga-flag').value,$('ga-cycle-start').value);
+ }
+ function descricaoBandeira(b){
+  if(b.faixas)return b.nome+' ('+b.faixas.map(f=>f.nome+': '+f.dias+(f.dias===1?' dia':' dias')).join(' · ')+')';
+  return b.nome+(b.modo==='cenario-manual'?' — cenário manual':' — referência mensal oficial');
+ }
  function syncExtras(){
   for(const k of ['icms','pis','cofins'])for(const t of ['antes','depois']){const el=$('ga-tax-'+k+'-'+t);el.disabled=!$('ga-tax-enabled').checked;el.required=!el.disabled;}
-  try{const b=S.bandeira($('ga-date').value,$('ga-flag').value);$('ga-flag-status').textContent=b.nome+' · '+money(b.tarifa*100)+' por 100 kWh'+(b.modo==='cenario-manual'?' — hipótese manual':' — referência oficial do mês');}catch(e){$('ga-flag-status').textContent=e.message;}
+  const inicio=$('ga-cycle-start'),ciclo=$('ga-flag').value==='ciclo';
+  $('ga-cycle-start-field').hidden=!ciclo;
+  inicio.required=ciclo;inicio.disabled=!ciclo;inicio.max=$('ga-date').value;
+  try{const b=bandeiraSelecionada();$('ga-flag-status').textContent=descricaoBandeira(b)+' · R$ '+fmt(b.tarifa*100,b.faixas?5:3)+' por 100 kWh';}catch(e){$('ga-flag-status').textContent=e.message;}
  }
  function preview(){syncExtras();
   syncDemand();$('ga-ac').readOnly=$('ga-sizing').value==='auto';
@@ -43,7 +53,7 @@
   const p=perfilQuery();
   const base=S.simular({escopoConfirmado:$('ga-confirm').checked,perfil:p,enquadramento:{potenciaCA:ac,geracao:'local',art26:regime==='GD I'?'confirmado':'nao',mercado:'cativo',fonte:'fv-nao-despachavel',bOptante:false},financeiro:{ponta:{consumo:cp,geracao:gp,direto:dp},fora:{consumo:cf,geracao:gf,direto:df},demandaAntes:d('before'),demandaDepois:d('after'),injecao:{contratada:number('ga-ic'),medida:number('ga-im')},outrosAntes:number('ga-other-before'),outrosDepois:number('ga-other-after'),investimento:number('ga-inv')}},ref,tab,C,F,R);
   const tributos=$('ga-tax-enabled').checked?Object.fromEntries(['icms','pis','cofins'].map(k=>[k,{antes:number('ga-tax-'+k+'-antes'),depois:number('ga-tax-'+k+'-depois')}])):null;
-  const x=S.complementar(base,{bandeira:$('ga-flag').value,tributos,investimento:number('ga-inv')});
+  const x=S.complementar(base,{bandeira:$('ga-flag').value,inicioCiclo:$('ga-cycle-start').value,tributos,investimento:number('ga-inv')});
   const extra=x.complementos,tag=tributos?'com tributos manuais':'sem tributos';
   const metric=(label,value)=>'<div class="ga-metric"><span>'+label+'</span><strong>'+value+'</strong></div>';
   const row=(label,a,b)=>'<tr><td>'+label+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
@@ -54,7 +64,7 @@
   const demandTable='<h3 class="ga-result-heading">Detalhamento da demanda de consumo</h3><table class="ga-table"><thead><tr><th>Componente</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+demandRows+'</tbody></table>';
   const table=(title,rows)=>'<h3 class="ga-result-heading">'+title+'</h3><table class="ga-table"><thead><tr><th>Componente</th><th>Ponta</th><th>Fora ponta</th></tr></thead><tbody>'+rows+'</tbody></table>';
   chartData=G.dados(x,{cc,investimento:number('ga-inv'),outrosAntes:number('ga-other-before'),outrosDepois:number('ga-other-after')});
-  result.innerHTML='<div class="ga-metrics">'+metric('Fatura antes ('+tag+')',money(x.antes))+metric('Fatura depois ('+tag+')',money(x.depois))+metric('Economia mensal',money(x.economia))+metric('Economia anual extrapolada',money(x.anual))+metric('Payback simples',x.paybackAnos===null?'Não aplicável':fmt(x.paybackAnos)+' anos')+metric('Potência CC',fmt(cc)+' kWp')+metric('Geração mensal',fmt(total,0)+' kWh')+metric('Fator TE Energia',fmt(pf.energia.ponta.teEnergia/pf.energia.fora.teEnergia,4))+'</div>'+benchmark+G.render(chartData,horizon)+table('Balanço energético (kWh)',[['Consumo bruto','consumo'],['Autoconsumo direto','direto'],['Consumo da rede','rede'],['Injeção','injetado'],['Compensação mesmo posto','mesmo'],['Recebido de outro posto','recebidoOutroPosto'],['Consumido de créditos de outro posto (origem)','utilizadoOutroPosto'],['Consumo residual','residual'],['Saldo remanescente','saldo']].map(([l,k])=>row(l,fmt(b.ponta[k]),fmt(b.fora[k]))).join(''))+table('Tarifas (R$/kWh)',row('TE',fmt(pf.energia.ponta.te,5),fmt(pf.energia.fora.te,5))+row('TUSD',fmt(pf.energia.ponta.tusd,5),fmt(pf.energia.fora.tusd,5))+row('Energia compensada',fmt(pf.energia.ponta.custoCompensado,6),fmt(pf.energia.fora.custoCompensado,6)))+'<h3 class="ga-result-heading">Demanda e injeção</h3><div class="ga-metrics">'+metric('Demanda antes',money(x.antesD.total))+metric('Demanda depois',money(x.depoisD.total))+metric('Parcela regular de injeção',money(x.injecao.regular))+metric('Ultrapassagem de injeção',money(x.injecao.ultrapassagem))+'</div>'+demandTable+'<h3 class="ga-result-heading">Bandeira e tributos</h3><p class="ga-muted">'+extra.bandeira.nome+' — '+(extra.bandeira.modo==='oficial-mensal'?'referência mensal oficial':'cenário manual')+'. Tributos: '+(tributos?'valores manuais, sem apuração fiscal':'não incluídos')+'.</p><table class="ga-table"><thead><tr><th>Componente</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+row('Bandeira',money(extra.bandeira.antes),money(extra.bandeira.depois))+(tributos?Object.entries(tributos).map(([k,v])=>row(k.toUpperCase(),money(v.antes),money(v.depois))).join(''):'')+'</tbody></table>';
+  result.innerHTML='<div class="ga-metrics">'+metric('Fatura antes ('+tag+')',money(x.antes))+metric('Fatura depois ('+tag+')',money(x.depois))+metric('Economia mensal',money(x.economia))+metric('Economia anual extrapolada',money(x.anual))+metric('Payback simples',x.paybackAnos===null?'Não aplicável':fmt(x.paybackAnos)+' anos')+metric('Potência CC',fmt(cc)+' kWp')+metric('Geração mensal',fmt(total,0)+' kWh')+metric('Fator TE Energia',fmt(pf.energia.ponta.teEnergia/pf.energia.fora.teEnergia,4))+'</div>'+benchmark+G.render(chartData,horizon)+table('Balanço energético (kWh)',[['Consumo bruto','consumo'],['Autoconsumo direto','direto'],['Consumo da rede','rede'],['Injeção','injetado'],['Compensação mesmo posto','mesmo'],['Recebido de outro posto','recebidoOutroPosto'],['Consumido de créditos de outro posto (origem)','utilizadoOutroPosto'],['Consumo residual','residual'],['Saldo remanescente','saldo']].map(([l,k])=>row(l,fmt(b.ponta[k]),fmt(b.fora[k]))).join(''))+table('Tarifas (R$/kWh)',row('TE',fmt(pf.energia.ponta.te,5),fmt(pf.energia.fora.te,5))+row('TUSD',fmt(pf.energia.ponta.tusd,5),fmt(pf.energia.fora.tusd,5))+row('Energia compensada',fmt(pf.energia.ponta.custoCompensado,6),fmt(pf.energia.fora.custoCompensado,6)))+'<h3 class="ga-result-heading">Demanda e injeção</h3><div class="ga-metrics">'+metric('Demanda antes',money(x.antesD.total))+metric('Demanda depois',money(x.depoisD.total))+metric('Parcela regular de injeção',money(x.injecao.regular))+metric('Ultrapassagem de injeção',money(x.injecao.ultrapassagem))+'</div>'+demandTable+'<h3 class="ga-result-heading">Bandeira e tributos</h3><p class="ga-muted">'+descricaoBandeira(extra.bandeira)+'. Tributos: '+(tributos?'valores manuais, sem apuração fiscal':'não incluídos')+'.</p><table class="ga-table"><thead><tr><th>Componente</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+row('Bandeira',money(extra.bandeira.antes),money(extra.bandeira.depois))+(tributos?Object.entries(tributos).map(([k,v])=>row(k.toUpperCase(),money(v.antes),money(v.depois))).join(''):'')+'</tbody></table>';
   result.hidden=false;status.textContent='Estudo experimental concluído — '+tag+'.';
  }
  const hideChartTooltip=G.bindTooltips(result,window);

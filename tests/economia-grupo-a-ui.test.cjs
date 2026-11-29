@@ -44,7 +44,7 @@ test('não dimensiona automaticamente com geração na ponta ou percentual invá
 
 test('cada campo de dados possui orientação de preenchimento associada',()=>{
  const controls=[...html.matchAll(/<(?:input|select)\b[^>]*\bid="([^"]+)"[^>]*>/g)].filter(x=>x[1]!=='ga-confirm');
- assert.equal(controls.length,39);
+ assert.equal(controls.length,40);
  for(const [tag,id] of controls){
   assert.ok(tag.includes('aria-describedby="'+id+'-help"'),id);
   assert.ok(html.includes('id="'+id+'-help"'),id);
@@ -73,6 +73,20 @@ test('bandeira de setembro é aplicada só aos kWh residuais, novembro permanece
  const {els,input,calculate}=await setup('default');assert.match(calculate(),/7\.557,84/);
  input('ga-date','2026-09-15');assert.match(els['ga-flag-status'].textContent,/Amarela/);const h=calculate();assert.match(h,/7\.802,89/);assert.match(h,/2\.579,18/);assert.match(h,/245,05/);
  input('ga-flag','vermelha2');assert.match(calculate(),/1\.024,01/);
+});
+test('modo proporcional pede o primeiro dia e exibe a divisão do ciclo no resultado',async()=>{
+ const {els,input,calculate}=await setup('default');
+ assert.equal(els['ga-cycle-start'].disabled,true);
+ input('ga-date','2026-10-15');input('ga-flag','ciclo');
+ assert.equal(els['ga-cycle-start'].required,true);
+ assert.equal(els['ga-cycle-start'].max,'2026-10-15');
+ assert.match(els['ga-flag-status'].textContent,/Informe o primeiro dia/);
+ input('ga-cycle-start','2026-09-16');
+ assert.match(calculate(),/Amarela: 15 dias · Verde: 15 dias/);
+ assert.match(els['ga-result'].innerHTML,/122,53/);
+ input('ga-flag','auto');
+ assert.equal(els['ga-cycle-start-field'].hidden,true);
+ assert.match(calculate(),/7\.557,84/);
 });
 test('tributos manuais entram uma única vez e alteram payback e gráfico',async()=>{
  const {els,input,calculate}=await setup('default');
