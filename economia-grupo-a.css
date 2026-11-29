@@ -3,3 +3,39 @@ body{background:var(--paper)}.ga-main{padding:36px 0 64px}.ga-main h1{font-size:
 
 /* Orientações de preenchimento por campo, sem alterar o motor. */
 .ga-panel .ga-fields label{align-content:start;grid-template-rows:auto auto 1fr}.ga-field-help{display:block;color:#52635f;font-size:11px;line-height:1.45;font-weight:400;overflow-wrap:anywhere}.ga-check .ga-field-help{margin-top:4px}
+
+/* Painel de gráficos — identidade WW Solar, independente de bibliotecas. */
+.ga-dashboard{display:grid;gap:14px;margin-top:20px;min-width:0}
+.ga-chart{min-width:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:clamp(12px,1.5vw,18px);break-inside:avoid}
+.ga-chart h3{font-size:15px;font-weight:800;letter-spacing:0;margin:0 0 14px}
+.ga-chart p{margin-top:10px}
+.ga-bar-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;margin:12px 0 5px;flex-wrap:wrap}
+.ga-chart-track{display:flex;height:30px;background:#edf1ed;border-radius:6px;overflow:hidden;min-width:0}
+.ga-chart-segment{display:block;flex:none;min-width:0;transition:opacity .15s}
+.ga-chart-segment:hover{opacity:.8}
+.ga-chart-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:#52635f;margin:12px 0}
+.ga-chart-legend span{display:inline-flex;gap:5px;align-items:center}
+.ga-chart-swatch{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;margin-right:4px}
+.ga-chart-table{font-variant-numeric:tabular-nums;font-size:12px}
+.ga-chart-table td,.ga-chart-table th{padding:8px 3px}
+.ga-chart-total{font-weight:800;border-top:1px solid var(--line)}
+.ga-chart-svg{width:100%;height:auto;display:block;overflow:visible;font-family:inherit}
+.ga-axis{font-family:inherit;fill:#52635f;font-size:9px}
+.ga-chart-grid{stroke:#dce4de;stroke-width:1}
+.ga-zero{stroke:#84938c;stroke-width:1.2;stroke-dasharray:4 4}
+.ga-donut{display:block;width:min(100%,300px);height:auto;margin:auto;font-family:inherit}
+.ga-donut-value{fill:#196541;font-size:13px;font-weight:800}
+.ga-chart-values{display:grid;gap:7px;font-size:12px;font-variant-numeric:tabular-nums}
+.ga-chart-values>div{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:5px 0}
+.ga-chart-values>div span{flex:1}
+.ga-chart-values strong{text-align:right}
+.ga-signed-track{height:12px;position:relative;background:#edf1ed;border-radius:3px}
+.ga-signed-track::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #84938c}
+.ga-signed-track span{display:block;position:absolute;top:0;bottom:0;border-radius:3px}
+.ga-panel .ga-period{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ga-panel .ga-period select{width:auto;min-width:90px}
+.ga-payback-label{color:#196541;font-weight:800;font-size:13px;text-align:center}
+.ga-metric strong.ga-negative{color:#c52f39}
+@media(max-width:430px){.ga-chart{padding:10px}.ga-chart-table{font-size:11px}.ga-chart-table td,.ga-chart-table th{padding:7px 2px}.ga-chart .ga-metric strong{font-size:15px}.ga-chart-values{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ga-chart-segment{transition:none}}
+@media print{.ga-chart{break-inside:avoid}.ga-chart-track,.ga-chart-segment,.ga-chart-swatch,.ga-signed-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
