@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
-  "status": "aguardando-extracao-e-validacao",
+  "status": "dados-cruzados-aguardando-validacao-tabela-4-e-faturamento",
   "distribuidoraCNPJ": "07047251000170",
-  "perfis": []
+  "perfis": [],
+  "referencias": [
+    "economia-grupo-a-enel-ce-2026-08-26-referencia.json"
+  ]
 }
