@@ -92,7 +92,7 @@
   const dj=field('Disjuntor geral (A)','input',c.disjuntor,[10,100]);
   const temp=field('Temperatura ambiente (°C)','select',40,[30,35,40,45,50].map(v=>[v,v+' °C']));
   const lim=field('Meta de queda neste trecho','select',2,[1,2,3].map(v=>[v,v+'%']));
-  add('p','Hipóteses editáveis: 15 m, disjuntor da categoria e 40 °C. Cobre/PVC 70 °C, método B1 (condutores em eletroduto), circuito único, sem agrupamento, sol direto ou harmônicas relevantes. Meta de 2% é uma escolha de estudo, não limite universal da norma.');
+  add('p','Hipóteses editáveis: 15 m, disjuntor da categoria e 40 °C. Cobre/PVC 70 °C, método B1 (condutores isolados ou cabos unipolares em eletroduto aparente junto à parede), 2 condutores carregados no monofásico ou 3 no trifásico, circuito único, sem agrupamento, sol direto ou harmônicas relevantes. Meta de 2% é uma escolha de estudo, não limite universal da norma.');
   const out=add('p','');out.className='ww-kit-cabo-result';out.setAttribute?.('role','status');
   function render(){
    const r=estimarSaida({fases:c.fases,metros:Number(dist.value),disjuntor:Number(dj.value),temperatura:Number(temp.value),limite:Number(lim.value)});
@@ -115,30 +115,42 @@
   const c=r.categoria;
   if(r.q>1)add('p','Hipótese de comparação: todos os inversores ligados à mesma fase de 220 V. Confirme a distribuição real dos circuitos e a soma das correntes máximas.');
   add('p','Comparação teórica em '+(r.fases===1?'220 V monofásico':'380 V trifásico')+', fator de potência unitário'+(r.fases===3?' e fases equilibradas':'')+'. Não confirma a tensão nem a corrente máxima do equipamento.');
-  const dl=doc.createElement('dl');dl.className='ww-kit-detail-specs';
-  for(const [label,value] of [
+  const group=(heading,pairs,note)=>{
+   const section=doc.createElement('section');section.className='ww-kit-pe-group';
+   add('h4',heading,section);
+   const dl=doc.createElement('dl');dl.className='ww-kit-detail-specs';
+   for(const [label,value] of pairs){const item=doc.createElement('div');add('dt',label,item);add('dd',value,item);dl.append(item);}
+   section.append(dl);if(note)add('p',note,section);details.append(section);return section;
+  };
+  group('Referência do fornecimento',[
    ['Tipo de referência',r.fases===1?'Monofásico':'Trifásico'],
    ['Corrente CA estimada',fmt(r.corrente)+' A'],
    ['Categoria de referência — Enel Ceará',c.categoria],
    ['Disjuntor da categoria',c.disjuntor+' A'],
    ['Capacidade nominal teórica',fmt(c.capacidade)+' kVA'],
+   ['Ponto de conexão',c.ponto]
+  ],'Categoria ilustrativa pela potência CA. O padrão definitivo depende da carga instalada, demanda, corrente máxima do inversor e condições da rede.');
+  group('1. Ramal de conexão — responsabilidade da Enel',[
    ['Ramal de conexão — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.conexao.split('+')[0].trim().split('×').pop().trim())],
    ['Ramal de conexão — neutro',c.conexao.split('+')[1].trim()+' mm²'],
+   ['Material e tipo do cabo','Definidos pela Enel'],
+   ['Equipamento de medição',c.medicao]
+  ],'Seções de referência do Anexo F, sem distinção por material. A Enel define e instala o cabo concêntrico ou multiplexado conforme sua padronização; não é uma lista de compra do cliente. Itens 7.12.1 e 7.12.2.');
+  group('2. Padrão de entrada — responsabilidade do consumidor',[
+   ['Material do ramal de entrada','Cobre unipolar · PVC 70 °C · 450/750 V'],
    ...(c.entrada?[
     ['Ramal de entrada — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.entrada.split('(')[0].trim())],
     ['Ramal de entrada — neutro',c.entrada.split('(')[1].replace(')','').trim()+' mm²']
-   ]:[]),
-
+   ]:[['Seção do ramal de entrada','Definir em projeto; tabela sem seção específica']]),
    ['Aterramento (cobre)',c.terra+' mm²'],
    ...(c.dutoConexao?[['Eletroduto de conexão',c.dutoConexao+' mm']]:[]),
    ...(c.dutoEntrada?[['Eletroduto de entrada',c.dutoEntrada+' mm']]:[]),
    ['Eletroduto de aterramento','20 mm'],
    ['Poste aço / fibra / concreto',[c.aco,c.fibra,c.concreto].map(n=>n??'—').join(' / ')+' daN'],
-   ['Medição / caixa',c.medicao+' / '+c.caixa],
-   ['Ponto de conexão',c.ponto]
-  ]){const item=doc.createElement('div');add('dt',label,item);add('dd',value,item);dl.append(item);}
-  details.append(dl,renderSaida(doc,c));
-  add('p','Referência preliminar, não dimensionamento executivo. Saída do disjuntor: verificar capacidade de corrente, proteção e queda de tensão (item 7.12.5.1 da norma Enel e ABNT NBR 5410). Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
+   ['Medição / caixa',c.medicao+' / '+c.caixa]
+  ],(c.ponto==='Medidor'?'Trecho entre o borne de carga do medidor e a proteção geral. ':'Trecho entre o ponto de conexão no poste e a proteção geral. ')+'O consumidor fornece a caixa, eletrodutos, proteção e os demais materiais do padrão. Confira o item 7.12.5 da norma Enel.');
+  const saida=doc.createElement('section');saida.className='ww-kit-pe-group';add('h4','3. Alimentador após o disjuntor — consumidor',saida);saida.append(renderSaida(doc,c));details.append(saida);
+  add('p','Referência preliminar, não dimensionamento executivo. Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
   return details;
  }
  return Object.freeze({rows,avaliarKit,renderKit,estimarSaida});
