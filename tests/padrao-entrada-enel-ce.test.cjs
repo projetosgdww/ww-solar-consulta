@@ -25,7 +25,7 @@ test('ramais distintos e saída exige dimensionamento; módulo somente no catál
  const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
  const flatten=e=>[e.textContent,...e.children.flatMap(flatten)].join(' ');
  const a=flatten(P.renderKit(doc,kit('5','Monofásico'))),b=flatten(P.renderKit(doc,kit('40','Trifásico')));
- assert.doesNotMatch(a,/Ramal de entrada —/);
+ assert.doesNotMatch(a,/Ramal de entrada — fase/);assert.match(a,/Seção do ramal de entrada Definir em projeto/);
  assert.match(a,/Ramal de conexão — fase 6 mm²/);
  assert.match(a,/Ramal de conexão — neutro 6 mm²/);
  assert.match(b,/Ramal de conexão — fases 3 cabos de 16 mm²/);
@@ -75,4 +75,19 @@ test('Rockcore e outros microinversores: quantidade real, não quantidade de MLP
  const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
  assert.match(flat(P.renderKit(doc,one)),/Simular cabo de saída do disjuntor/);
  assert.match(flat(P.renderKit(doc,two)),/mesma fase de 220 V/);
+});
+
+test('três trechos com responsabilidades e materiais separados em todas as categorias suportadas',()=>{
+ const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
+ const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
+ for(const [ca,rede] of [[3,'Monofásica 220 V'],[5,'Monofásica 220 V'],[8,'Monofásica 220 V'],[15,'Trifásica 380 V'],[20,'Trifásica 380 V'],[25,'Trifásica 380 V'],[30,'Trifásica 380 V'],[40,'Trifásica 380 V'],[50,'Trifásica 380 V'],[60,'Trifásica 380 V']]){
+  const h=flat(P.renderKit(doc,kit(String(ca),rede)));
+  assert.match(h,/1\. Ramal de conexão — responsabilidade da Enel/);
+  assert.match(h,/Material e tipo do cabo Definidos pela Enel/);
+  assert.match(h,/sem distinção por material/);
+  assert.match(h,/2\. Padrão de entrada — responsabilidade do consumidor/);
+  assert.match(h,/Cobre unipolar · PVC 70 °C · 450\/750 V/);
+  assert.match(h,/3\. Alimentador após o disjuntor — consumidor/);
+  assert.match(h,/Simular cabo de saída do disjuntor/);
+ }
 });
