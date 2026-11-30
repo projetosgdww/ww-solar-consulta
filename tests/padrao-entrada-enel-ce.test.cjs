@@ -84,10 +84,24 @@ test('três trechos com responsabilidades e materiais separados em todas as cate
   const h=flat(P.renderKit(doc,kit(String(ca),rede)));
   assert.match(h,/1\. Ramal de conexão — responsabilidade da Enel/);
   assert.match(h,/Material e tipo do cabo Definidos pela Enel/);
-  assert.match(h,/sem distinção por material/);
+  assert.match(h,/sem distinção por material/);assert.match(h,/Cobre × alumínio — referência histórica/);
   assert.match(h,/2\. Padrão de entrada — responsabilidade do consumidor/);
   assert.match(h,/Cobre unipolar · PVC 70 °C · 450\/750 V/);
   assert.match(h,/3\. Alimentador após o disjuntor — consumidor/);
   assert.match(h,/Simular cabo de saída do disjuntor/);
  }
+});
+
+test('comparação histórica por tipo de fornecimento e disjuntor, sem inferir alumínio ausente',()=>{
+ for(const [categoria,cu,al] of [['A1',4,6],['A2',6,10],['A3',6,10],['C1',4,6],['C2',6,10],['C3',6,10],['C4',16,null],['C5',16,null],['C6',35,null],['C7',35,null]]){
+  const r=P.compararMateriais(categoria);assert.equal(r.cobre,cu);assert.equal(r.aluminio,al);
+ }
+ assert.equal(P.compararMateriais('B1'),null);
+ const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
+ const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
+ const h=flat(P.renderKit(doc,kit('3','Monofásica 220 V')));
+ assert.match(h,/Ramal de conexão — fase 6 mm²/);
+ assert.match(h,/Cobre 4 mm² Alumínio 6 mm²/);
+ assert.match(h,/Norma substituída/);
+ assert.match(flat(P.renderKit(doc,kit('40','Trifásica 380 V'))),/Alumínio Não indicado na tabela anterior/);
 });
