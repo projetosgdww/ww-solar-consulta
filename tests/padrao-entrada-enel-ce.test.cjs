@@ -101,7 +101,7 @@ test('comparação histórica por tipo de fornecimento e disjuntor, sem inferir 
  const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
  const h=flat(P.renderKit(doc,kit('3','Monofásica 220 V')));
  assert.match(h,/Ramal de conexão — fase 6 mm²/);
- assert.match(h,/Cobre 4 mm² Alumínio 6 mm²/);
+ assert.match(h,/Cobre 4 mm²\s+Alumínio 6 mm²/);
  assert.match(h,/Norma substituída/);
  assert.match(flat(P.renderKit(doc,kit('40','Trifásica 380 V'))),/Alumínio Não indicado na tabela anterior/);
 });
