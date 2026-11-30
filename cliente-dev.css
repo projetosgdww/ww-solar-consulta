@@ -721,3 +721,9 @@ body .header{position:sticky;top:0;z-index:80}
 #client-product-grid .ww-kit-cabo-fields label{font-size:10px;display:grid;gap:4px;font-weight:700;min-width:0}
 #client-product-grid .ww-kit-cabo-fields input,#client-product-grid .ww-kit-cabo-fields select{font:inherit;width:100%;min-width:0;box-sizing:border-box;border:1px solid #b9cfc2;border-radius:6px;padding:7px;background:#fff;color:#193b45}
 #client-product-grid .ww-kit-cabo .ww-kit-cabo-result{background:#edf4e8;border:1px solid #d3e5c8;border-radius:6px;padding:8px;font-size:12px;font-weight:700;color:#196541}
+
+/* Separação de responsabilidades na referência RDA. */
+#client-product-grid .ww-kit-pe-group{border-top:1px solid #dce5da;margin-top:10px;padding-top:10px;min-width:0}
+#client-product-grid .ww-kit-pe-group h4{font-size:11px;line-height:1.45;font-weight:800;color:#196541;margin:0 0 8px}
+#client-product-grid .ww-kit-pe-group .ww-kit-cabo{border-top:0;margin-top:0;padding-top:0}
+#client-product-grid .ww-kit-pe-group dd{overflow-wrap:anywhere}
