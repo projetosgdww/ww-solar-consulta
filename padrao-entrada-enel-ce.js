@@ -104,6 +104,11 @@
   add('p','Estimativa para orçamento, não autorização de instalação. Usa a corrente nominal do disjuntor como hipótese, resistência aproximada a quente (0,024 Ω·mm²/m) e desconsidera reatância. Valide corrente de projeto, condições reais, neutro, PE, curto-circuito, proteção, seccionamento e queda de tensão acumulada conforme ABNT NBR 5410:2004 (corrigida 2008), itens 5.3, 6.2.5 a 6.2.7. Não utilize para comprar ou instalar cabos sem projeto.');
   return box;
  }
+ // Comparação HISTÓRICA: ET 0124 v04 (26/10/2023), tabela 1, p.33-34.
+ // Somente vão até 30 m. Não equivale à ET 0017 v02 de 2025.
+ // Não transpor categorias/correntes sem correspondência na tabela anterior.
+ const ramalHistorico=Object.freeze({A1:Object.freeze([4,6]),A2:Object.freeze([6,10]),A3:Object.freeze([6,10]),C1:Object.freeze([4,6]),C2:Object.freeze([6,10]),C3:Object.freeze([6,10]),C4:Object.freeze([16,null]),C5:Object.freeze([16,null]),C6:Object.freeze([35,null]),C7:Object.freeze([35,null])});
+ function compararMateriais(categoria){const r=ramalHistorico[categoria];return r?{cobre:r[0],aluminio:r[1],tipo:['C4','C5','C6','C7'].includes(categoria)?'multiplexado':'concêntrico'}:null;}
  function renderKit(doc,kit){
   const r=avaliarKit(kit),details=doc.createElement('details');details.className='ww-kit-pe';
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
@@ -130,12 +135,20 @@
    ['Capacidade nominal teórica',fmt(c.capacidade)+' kVA'],
    ['Ponto de conexão',c.ponto]
   ],'Categoria ilustrativa pela potência CA. O padrão definitivo depende da carga instalada, demanda, corrente máxima do inversor e condições da rede.');
+  const historico=compararMateriais(c.categoria);
   group('1. Ramal de conexão — responsabilidade da Enel',[
    ['Ramal de conexão — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.conexao.split('+')[0].trim().split('×').pop().trim())],
    ['Ramal de conexão — neutro',c.conexao.split('+')[1].trim()+' mm²'],
    ['Material e tipo do cabo','Definidos pela Enel'],
    ['Equipamento de medição',c.medicao]
-  ],'Seções de referência do Anexo F, sem distinção por material. A Enel define e instala o cabo concêntrico ou multiplexado conforme sua padronização; não é uma lista de compra do cliente. Itens 7.12.1 e 7.12.2.');
+  ],'Referência vigente: Anexo F (2025), sem distinção por material. A Enel fornece e instala o ramal.');
+  if(historico){
+   const comp=group('Cobre × alumínio — referência histórica (2023)',[
+    ['Cobre',historico.cobre+' mm²'],
+    ['Alumínio',historico.aluminio==null?'Não indicado na tabela anterior':historico.aluminio+' mm²']
+   ],'Tabela 1 de 26/10/2023, ramal '+historico.tipo+' até 30 m. Norma substituída: valores não autorizam a ligação nem substituem o Anexo F vigente. Uso de alumínio sujeito à Enel e à área de corrosão.');
+   comp.className+=' ww-kit-pe-historico';
+  }
   group('2. Padrão de entrada — responsabilidade do consumidor',[
    ['Material do ramal de entrada','Cobre unipolar · PVC 70 °C · 450/750 V'],
    ...(c.entrada?[
@@ -153,5 +166,5 @@
   add('p','Referência preliminar, não dimensionamento executivo. Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
   return details;
  }
- return Object.freeze({rows,avaliarKit,renderKit,estimarSaida});
+ return Object.freeze({rows,avaliarKit,renderKit,estimarSaida,compararMateriais});
 });
