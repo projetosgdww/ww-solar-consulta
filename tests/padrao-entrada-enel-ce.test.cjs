@@ -138,3 +138,19 @@ test('modal principal: as três telas compartilham uma janela, sem duplicar a co
  body.children[2].children[1].events.click();assert.equal(overview.hidden,false);
  root.children[1].events.click();assert.equal(dist.value,'30');host.reset();assert.equal(title.textContent,'Detalhes do kit');assert.equal(body.children[2].hidden,true);
 });
+
+test('navegação no cabeçalho: volta ao caminho de origem e preserva classe do modal principal',()=>{
+ const make=tag=>({tag,textContent:'',children:[],attrs:{},events:{},hidden:false,open:false,append(...nodes){this.children.push(...nodes);},prepend(...nodes){this.children.unshift(...nodes);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.events[k]=fn;},focus(){this.focused=true;},showModal(){this.open=true;},close(){this.open=false;this.events.close?.();}});
+ const doc={createElement:make,createElementNS:(ns,tag)=>make(tag)};
+ const dialog=make('dialog'),header=make('div'),title=make('h2'),close=make('button'),context=make('p'),body=make('div'),overview=make('div');dialog.className='ww-kit-pe-dialog ww-kit-detail-dialog';
+ header.append(title,close);body.append(overview);dialog.append(header,context,body);
+ const host={dialog,header,title,close,context,body,overview,overviewTitle:'Detalhes do kit'};
+ const root=P.renderKit(doc,kit('3','Monofásica 220 V'),host);overview.append(root);
+ const back=header.children.find(e=>e.className==='ww-kit-pe-header-back');
+ assert.equal(dialog.className,'ww-kit-pe-dialog ww-kit-detail-dialog');
+ assert.equal(back.attrs['aria-label'],'Voltar');assert.equal(back.children[0].tag,'svg');assert.equal(back.children[0].attrs['aria-hidden'],'true');
+ assert.equal(root.children[0].children[0].tag,'svg');assert.equal(root.children[1].children[0].tag,'svg');
+ host.reset();dialog.showModal();root.children[0].events.click();back.events.click();assert.equal(overview.hidden,false);
+ root.children[1].events.click();back.events.click();assert.equal(overview.hidden,false);
+ root.children[0].events.click();const all=e=>[e,...e.children.flatMap(all)];const go=all(body.children[1]).find(e=>e.tag==='button'&&e.textContent.startsWith('Simular cabo'));go.events.click();back.events.click();assert.equal(body.children[1].hidden,false);back.events.click();assert.equal(overview.hidden,false);back.events.click();assert.equal(dialog.open,false);
+});
