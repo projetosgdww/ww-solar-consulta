@@ -19,7 +19,7 @@ test('JS e CSS recebem no-store e URLs de assets mudam nesta release',()=>{
  assert.match(seo,/\*\.js/);
  assert.match(seo,/\*\.css/);
  assert.match(seo,/pwa-release\.json/);
- assert.match(html,/cliente-dev\.js\?v=20261129-kit-rda/);
+ assert.match(html,/cliente-dev\.js\?v=20261201-geracao-dinamica-v1/);
  assert.match(html,/cliente-pwa\.js\?v=20261117-pwa-auto-update-v1/);
  assert.match(build,/'pwa-release\.json'/);
  assert.match(build,/CF_PAGES_COMMIT_SHA/);
