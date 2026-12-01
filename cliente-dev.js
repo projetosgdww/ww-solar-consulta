@@ -418,15 +418,37 @@
   }
   const number=n=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(Number(n)||0);
   const decimal=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
+  const TARGET_MIN=300,TARGET_FALLBACK_MAX=2200;
+  let importedTarget=null;
+  function catalogTargetMax(){
+    const generations=available().filter(p=>p.kind==='kit')
+      .map(p=>C.estimatedGeneration(p)).filter(n=>Number.isFinite(n)&&n>0);
+    return generations.length?Math.max(TARGET_MIN,Math.ceil(Math.max(...generations)/100)*100):TARGET_FALLBACK_MAX;
+  }
+  function syncTargetRange(){
+    const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
+    const max=Math.max(catalogTargetMax(),importedTarget??TARGET_MIN);
+    S.target=Math.max(min,Math.min(max,S.target));
+    const field=$('client-target'),slider=$('client-target-slider');
+    field.min=slider.min=String(min);field.max=slider.max=String(max);
+    field.value=slider.value=String(S.target);
+    slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(S.target-min)/(max-min)*100)):0)+'%');
+    $('client-target-min').textContent=number(min)+' kWh';
+    $('client-target-max').textContent=number(max)+' kWh';
+  }
   function setTarget(v,fromEconomia=false){
     const n=Number(v);if(!Number.isFinite(n))return;
-    S.target=Math.max(300,Math.min(2200,Math.round(n)));
-    // A Economia Solar pode solicitar uma geração fora da faixa normal da barra.
-    if(fromEconomia&&Number.isSafeInteger(n)&&n>0&&n<=100000)S.target=n;
-    const field=$('client-target'),slider=$('client-target-slider');
-    field.min=String(Math.min(300,S.target));field.max=String(Math.max(2200,S.target));
-    field.value=S.target;slider.value=Math.max(300,Math.min(2200,S.target));
-    slider.style.setProperty('--range-progress',Math.max(0,Math.min(100,(S.target-300)/(2200-300)*100))+'%');
+    const rounded=Math.round(n),max=catalogTargetMax();
+    // Mantém pedidos externos fora da faixa para cotação personalizada.
+    if(fromEconomia&&Number.isSafeInteger(n)&&n>0&&n<=100000){
+      importedTarget=n<TARGET_MIN||n>max?n:null;
+      S.target=n;
+    }else{
+      const keep=importedTarget!==null&&rounded===S.target;
+      if(!keep)importedTarget=null;
+      S.target=keep?rounded:Math.max(TARGET_MIN,Math.min(max,rounded));
+    }
+    syncTargetRange();
     renderRecommendation();
     if(S.kind==='kit')renderProducts();
   }
@@ -1016,7 +1038,7 @@
   }
   function renderAll(){
     $('client-available-count').textContent=String(available().filter(p=>p.kind==='kit').length);
-    renderRecommendation();renderCategories();renderProducts();renderStandaloneProjects();renderCart();setTarget(S.target,economiaTargetApplied);applyEconomiaTarget();
+    syncTargetRange();renderRecommendation();renderCategories();renderProducts();renderStandaloneProjects();renderCart();applyEconomiaTarget();
   }
   async function refreshQuote(){
     if(!S.user&&!GUEST_QUOTE_MODE)return;
@@ -1028,7 +1050,7 @@
       await S.saveQueue;
       const newCatalog=GUEST_QUOTE_MODE?
         await enrichDevKitDetails(await readPublicCatalog()):await getFreshCatalog();
-      S.catalog=newCatalog;
+      S.catalog=newCatalog;syncTargetRange();
       const invalid=S.lines.filter(line=>!newCatalog.some(p=>p.id===line.id&&quotableProduct(p)));
       renderProducts();
       renderRecommendation();
@@ -1250,7 +1272,7 @@
     if(!item||C.estimatedGeneration(item)<kwh)return;
     // Reutiliza os filtros de kits existentes, sem selecionar automaticamente compras.
     S.query='';$('client-search').value='';
-    setTarget(Math.max(300,Math.min(2200,kwh)));
+    setTarget(Math.round(kwh),true);
     setKind('kit');
     const card=Array.from(document.querySelectorAll('#client-product-grid [data-product-id]'))
       .find(node=>node.dataset.productId===id);
