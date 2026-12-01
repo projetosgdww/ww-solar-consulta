@@ -105,3 +105,19 @@ test('comparação histórica por tipo de fornecimento e disjuntor, sem inferir 
  assert.match(h,/Norma substituída/);
  assert.match(flat(P.renderKit(doc,kit('40','Trifásica 380 V'))),/Alumínio Não indicado na tabela anterior/);
 });
+
+test('um modal por kit: abertura direta, troca de tela, edição de distância e fechamento',()=>{
+ const doc={createElement:tag=>({tag,textContent:'',children:[],attrs:{},events:{},hidden:false,open:false,append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.events[k]=fn;},focus(){this.focused=true;},showModal(){this.open=true;},close(){this.open=false;this.events.close?.();}})};
+ const root=P.renderKit(doc,kit('3','Monofásica 220 V'));
+ const all=e=>[e,...e.children.flatMap(all)],nodes=all(root);
+ const ds=nodes.filter(e=>e.tag==='dialog');assert.equal(ds.length,1);
+ const d=ds[0],rda=root.children[0],cabo=root.children[1],body=nodes.find(e=>e.className==='ww-kit-pe-modal-body'),title=nodes.find(e=>e.tag==='h2');
+ assert.equal(d.open,false);assert.equal(root.children.length,3);assert.equal(rda.type,'button');assert.equal(cabo.type,'button');
+ rda.events.click();assert.equal(d.open,true);assert.equal(body.children[0].hidden,false);assert.equal(body.children[1].hidden,true);
+ const go=all(body.children[0]).find(e=>e.tag==='button');go.events.click();assert.equal(d.open,true);assert.equal(body.children[0].hidden,true);assert.equal(body.children[1].hidden,false);assert.match(title.textContent,/Cobre/);
+ const dist=nodes.find(e=>e.tag==='input'),result=nodes.find(e=>e.className==='ww-kit-cabo-result');dist.value='30';dist.events.input();assert.match(result.textContent,/10 mm²/);
+ body.children[1].children[0].events.click();assert.equal(body.children[0].hidden,false);assert.equal(body.children[1].hidden,true);
+ nodes.find(e=>e.className==='ww-kit-pe-close').events.click();assert.equal(d.open,false);assert.equal(rda.focused,true);
+ cabo.events.click();assert.equal(d.open,true);assert.equal(body.children[1].hidden,false);assert.equal(dist.value,'30');d.close();assert.equal(cabo.focused,true);
+ const unsupported=P.renderKit(doc,kit('5',''));assert.equal(unsupported.children.length,2);
+});
