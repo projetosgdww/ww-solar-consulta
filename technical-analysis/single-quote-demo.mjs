@@ -56,8 +56,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const placeholder=el('option','Selecione um município do Ceará');placeholder.value='';placeholder.disabled=true;
  municipalityField.append(placeholder);
  for(const {id,name} of CEARA_MUNICIPALITIES){const option=el('option',name);option.value=name;option.dataset.ibge=id;municipalityField.append(option);}
- municipalityField.value=authenticatedCatalog?'':'Canindé';originalMunicipality.replaceWith(municipalityField);fields.municipality=municipalityField;
- const uf=field('state','UF','CE');uf.readOnly=true;uf.maxLength=2;uf.title='Estado fixo: Ceará';
+ municipalityField.value=authenticatedCatalog?'':'Canindé';originalMunicipality.replaceWith(municipalityField);fields.municipality=municipalityField;municipalityField.parentElement.classList.add('ta-municipality-field');
+ const uf=field('state','UF','CE');uf.readOnly=true;uf.maxLength=2;uf.title='Estado fixo: Ceará';uf.parentElement.classList.add('ta-uf-field');
  n('year','Ano de referência',2027,1900,2200,1);
  n('moduleCount','Quantidade de módulos',20,1,100000,1);n('moduleWp','Potência por módulo (W)',500,1,2000,1);field('moduleManufacturer','Fabricante do módulo','Fabricante exemplo');field('moduleModel','Modelo do módulo','M500');
  n('inverterCount','Quantidade de inversores',1,1,1000,1);n('inverterKw','Potência CA unitária (kW)',8,.01,100000,.01);field('inverterManufacturer','Fabricante do inversor','Fabricante exemplo');field('inverterModel','Modelo do inversor','I8');
