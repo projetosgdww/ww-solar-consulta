@@ -1,0 +1,76 @@
+import {prepareQuote} from './quote-core.mjs';
+import {hashShareToken,generateShareToken} from './share-core.mjs';
+import {reviewImportedKit} from './catalog-import.mjs';
+export const DAY_MS=86400000;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TOKEN=/^[0-9a-f]{64}$/;
+const BASE='https://drutoqwkjzdsirqthdux.supabase.co';
+const HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
+class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
+const response=(status,data)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
+async function body(req){
+ if(!(req.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))throw new HttpError(415,'Formato inválido.');
+ const reader=req.body?.getReader();if(!reader)throw new HttpError(400,'Corpo obrigatório.');
+ const chunks=[];let total=0;while(true){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>32768){await reader.cancel();throw new HttpError(413,'Dados acima do limite.');}chunks.push(value);}
+ const buf=new Uint8Array(total);let off=0;for(const c of chunks){buf.set(c,off);off+=c.byteLength;}
+ try{const j=JSON.parse(new TextDecoder().decode(buf));if(!j||typeof j!=='object'||Array.isArray(j))throw Error();return j;}catch{throw new HttpError(400,'Dados inválidos.');}
+}
+async function admin(req,env,fetcher){
+ const auth=req.headers.get('authorization')||'';
+ if(!/^Bearer [A-Za-z0-9._-]{30,8192}$/.test(auth))throw new HttpError(401,'Sessão administrativa obrigatória.');
+ if(!env.CATALOG_PUBLISHABLE_KEY)throw new HttpError(503,'Autorização ainda não configurada.');
+ const h={apikey:env.CATALOG_PUBLISHABLE_KEY,Authorization:auth};
+ const r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'error'});
+ if(!r.ok)throw new HttpError(401,'Sessão inválida.');
+ const u=await r.json();if(!UUID.test(u.id||'')||u.app_metadata?.wwsolar_role!=='admin'||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');
+ const row=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_admins WHERE user_id=? AND enabled=1').bind(u.id).first();
+ if(!row)throw new HttpError(403,'Acesso técnico não habilitado.');
+ return {id:u.id,headers:h};
+}
+async function validatedDraft(d,actor,fetcher){
+ if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
+ // DEV guard: no real customer publication until technical/authorization homologation.
+ if(d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
+ if(d.quoteMode==='catalog'){
+  if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
+  const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
+  const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'error'});
+  if(!r.ok)throw new HttpError(400,'Consulta do kit indisponível.');
+  const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
+  const k=reviewImportedKit(rows[0]);if(!k.priceCents)throw new HttpError(400,'Kit sem preço de venda.');
+  for(const key of ['moduleCount','moduleWp','moduleManufacturer','inverterCount','structureCount','protectionCount']){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
+  d={...d,catalogPriceCents:k.priceCents,reviewedComposition:k.lines};
+ }
+ // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
+ let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
+ return snapshot;
+}
+export async function handleShare(request,env,{clock=Date.now,fetcher=fetch,cryptoImpl=globalThis.crypto}={}){
+ try{
+  if(request.method!=='POST')return response(405,{error:'Método não permitido.'});
+  const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return response(403,{error:'Origem não permitida.'});
+  if(!env.TECHNICAL_DB)return response(503,{error:'Armazenamento indisponível.'});
+  const data=await body(request),now=clock();
+  if(data.action==='read'){
+   if(typeof data.token!=='string'||!TOKEN.test(data.token))throw new HttpError(404,'Relatório indisponível.');
+   const hash=await hashShareToken(data.token,cryptoImpl);
+   const row=await env.TECHNICAL_DB.prepare('SELECT r.snapshot_json,l.expires_ms FROM technical_links l JOIN technical_reports r ON r.id=l.report_id WHERE l.token_hash=? AND l.revoked_ms IS NULL AND l.expires_ms>?').bind(hash,now).first();
+   if(!row||!Number.isSafeInteger(row.expires_ms)||row.expires_ms<=clock())throw new HttpError(404,'Relatório indisponível ou expirado.');
+   return response(200,{snapshot:JSON.parse(row.snapshot_json),expiresAt:new Date(row.expires_ms).toISOString()});
+  }
+  if(!['create','revoke'].includes(data.action))throw new HttpError(400,'Ação inválida.');
+  const actor=await admin(request,env,fetcher);
+  if(data.action==='revoke'){
+   if(!UUID.test(data.reportId||''))throw new HttpError(400,'Identificador inválido.');
+   await env.TECHNICAL_DB.prepare('UPDATE technical_links SET revoked_ms=? WHERE report_id IN (SELECT id FROM technical_reports WHERE id=? AND owner_id=?) AND revoked_ms IS NULL').bind(now,data.reportId,actor.id).run();
+   return response(200,{ok:true});
+  }
+  const snapshot=await validatedDraft(data.draft,actor,fetcher);
+  const id=cryptoImpl.randomUUID(),token=await generateShareToken(cryptoImpl),hash=await hashShareToken(token,cryptoImpl),created=clock(),expires=created+DAY_MS;
+  await env.TECHNICAL_DB.batch([
+   env.TECHNICAL_DB.prepare('INSERT INTO technical_reports(id,owner_id,snapshot_json,created_ms) VALUES(?,?,?,?)').bind(id,actor.id,JSON.stringify(snapshot),created),
+   env.TECHNICAL_DB.prepare('INSERT INTO technical_links(token_hash,report_id,created_ms,expires_ms,revoked_ms) VALUES(?,?,?,?,NULL)').bind(hash,id,created,expires)
+  ]);
+  return response(201,{reportId:id,token,expiresAt:new Date(expires).toISOString()});
+ }catch(e){if(e instanceof HttpError)return response(e.status,{error:e.message});return response(503,{error:'Serviço temporariamente indisponível.'});}
+}
