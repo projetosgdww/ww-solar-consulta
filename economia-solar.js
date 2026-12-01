@@ -82,7 +82,7 @@ const rateioEnabled=document.getElementById('eco-rateio-enabled');
 const rateioFields=document.getElementById('eco-rateio-fields');
 const rateioResult=document.getElementById('eco-rateio-result');
 let beneficiaries=[],editingBeneficiary=-1;
-const rateioDialog=byId('eco-rateio-dialog');
+const rateioDialog=document.getElementById('eco-rateio-dialog');
 let rateioScreen='overview',rateioOpener=null;
 function showRateioScreen(screen){
  rateioScreen=screen;
