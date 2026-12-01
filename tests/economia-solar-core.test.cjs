@@ -283,7 +283,7 @@ test('rateio usa mesma tarifa central em ambas unidades e ECR somente sobre comp
 });
 test('interface de rateio inicia desativada e nao interfere em FormData da geradora',()=>{
  const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');
- assert.match(html,/id="eco-rateio-enabled" type="checkbox">/);
+ assert.match(html,/id="eco-rateio-enabled" type="checkbox" disabled aria-describedby="eco-rateio-prerequisite">/);
  assert.match(html,/id="eco-rateio-fields" hidden disabled/);
  assert.match(html,/id="eco-rateio-result" class="eco-rateio-result" hidden/);
  assert.match(js,/if\(!rateioEnabled.checked\)return/);
@@ -336,6 +336,12 @@ test('dashboard principal executa com o motor real, troca escopo e conserva flux
  get('eco-rateio-cancel').events.click();
  assert.equal(get('eco-rateio-list').children.length,2);
  assert.match(get('eco-rateio-allocation').textContent,/80%.*20%/);
+ // Invalid source suspends rateio, preserves saved beneficiaries and blocks all entry points.
+ data.geracao=0;form.events.input();
+ assert.equal(get('eco-rateio-enabled').disabled,true);assert.equal(get('eco-rateio-enabled').checked,false);assert.equal(get('eco-rateio-fields').hidden,true);assert.equal(get('eco-rateio-prerequisite').hidden,false);assert.equal(get('eco-tab-rateio').hidden,true);
+ get('eco-rateio-dialog').close();get('eco-rateio-configure').events.click();get('eco-rateio-add-result').events.click();assert.equal(get('eco-rateio-dialog').open,false);
+ data.geracao=1000;form.events.input();assert.equal(get('eco-rateio-enabled').disabled,false);assert.equal(get('eco-rateio-prerequisite').hidden,true);assert.equal(get('eco-rateio-enabled').checked,false);
+ get('eco-rateio-enabled').checked=true;form.events.input();assert.match(get('eco-rateio-allocation').textContent,/80%.*20%/);assert.equal(get('eco-rateio-list').children.length,2);
  const source=C.calculate(data,2027),group=C.calculateGroup(data,[{consumo:400,min:30,cip:25,percent:50},{consumo:100,min:50,cip:15,percent:30}],2027),money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  assert.equal(get('saving').textContent,money(source.saving));
  assert.equal(get('eco-dash-bill-label').textContent,'Fatura com energia solar');
@@ -360,11 +366,13 @@ test('dashboard principal executa com o motor real, troca escopo e conserva flux
  assert.equal(get('eco-kit-link').hidden,true);
  get('eco-rateio-enabled').checked=true;
  for(const id of ['eco-rateio-consumo','eco-rateio-cip','eco-rateio-percent'])get(id).value='0';
- form.events.input();assert.equal(get('eco-rateio-kpi-beneficiary').textContent,money(0));
+ form.events.input();assert.equal(get('eco-rateio-enabled').checked,false);assert.equal(get('eco-rateio-enabled').disabled,true);assert.equal(get('eco-rateio-result').hidden,true);
  scopes[1].events.click();assert.equal(get('after').textContent,money(0));
  Object.assign(data,{consumo:10});
  form.events.input();assert.equal(get('after').textContent,money(C.calculate(data,2026).after));
- assert.equal(get('eco-rateio-beneficiary-after').textContent,money(0));
+ assert.equal(get('eco-rateio-enabled').disabled,true);assert.equal(get('eco-rateio-result').hidden,true);
+ Object.assign(data,{consumo:0,geracao:500});form.events.input();assert.equal(get('eco-rateio-enabled').disabled,true);
+ Object.assign(data,{consumo:100,geracao:50});form.events.input();assert.equal(get('eco-rateio-enabled').disabled,false);
  assert.ok(C.calculate({...data,consumo:0},2026).after>0,'motor preserva disponibilidade');
  for(const name of ['consumo','geracao','sim','cip','invest'])assert.match(html,new RegExp('name="'+name+'"[^>]*value="0"'));
  for(const id of ['eco-rateio-consumo','eco-rateio-cip','eco-rateio-percent'])assert.match(html,new RegExp('id="'+id+'"[^>]*value="0"'));
