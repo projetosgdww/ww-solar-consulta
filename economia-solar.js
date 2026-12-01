@@ -9,6 +9,19 @@ let activeProfile=null,referenceState=isCommercial?'loading':'default',revision=
 const money = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const qty = n => n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const form = document.getElementById('form');
+const sourceDialog=document.getElementById('eco-source-dialog');
+let sourceOpener=null;
+function openSourceDialog(){
+ if(sourceDialog.open||rateioDialog.open)return;
+ sourceOpener=document.activeElement;
+ sourceDialog.showModal();
+ byId('eco-source-dialog-title').focus();
+}
+function closeSourceDialog(){if(sourceDialog.open)sourceDialog.close();}
+function updateSourceSummary(v,year){
+ const values={year:String(year),consumo:qty(v.consumo)+' kWh/mês',geracao:qty(v.geracao)+' kWh/mês',sim:qty(v.sim)+'%',gd:v.gd===1?'GD I':'GD II',min:({30:'Monofásico',50:'Bifásico',100:'Trifásico'})[v.min]??'—',invest:money(v.invest)};
+ for(const [key,value] of Object.entries(values))byId('eco-source-'+key).textContent=value;
+}
 const kitLink=document.getElementById('eco-kit-link');
 let centralEcr=null,ecrReferenceState=isCommercial?'loading':'default',ecrRequestVersion=0;
 async function refreshEcr(){
@@ -406,6 +419,7 @@ function render(){
  const v=Object.fromEntries([...new FormData(form)].map(([k,x])=>[k,Number(x)]));
  if(Object.values(v).some(n=>!Number.isFinite(n)||n<0)){document.getElementById('eco-ecr-study').hidden=true;return;}
  const year=Number(document.getElementById('eco-year').value);
+ updateSourceSummary(v,year);
  const calculated=activeProfile?calculateDraft(v,activeProfile,year):calculate(v,year);
  if(!calculated)return;
  const r=sourcePending(v)?pendingBill(calculated):calculated;
@@ -451,6 +465,10 @@ for(const id of ['eco-rateio-close','eco-rateio-done'])byId(id).addEventListener
 rateioDialog.addEventListener('cancel',e=>{if(rateioScreen==='editor'){e.preventDefault();backRateio();}});
 rateioDialog.addEventListener('close',()=>{if(rateioDialog.open)return;showRateioScreen('overview');if(rateioOpener?.isConnected&&!rateioOpener.disabled)rateioOpener.focus();rateioOpener=null;});
 byId('eco-rateio-dialog-form').addEventListener('submit',saveBeneficiary);
-byId('eco-reset').addEventListener('click',()=>{if(rateioDialog.open)rateioDialog.close();form.reset();beneficiaries=[];editingBeneficiary=-1;byId('eco-year').selectedIndex=0;byId('eco-ecr-factor').value=String(Number(((centralEcr?.factor??globalThis.WWSolarECR.reference.factor)*100).toFixed(12)));dashScope='source';dashTab='overview';render();});
-form.addEventListener('submit',e=>{e.preventDefault();render();void refreshReference();});form.addEventListener('input',render);document.getElementById('eco-year').addEventListener('change',render);render();void refreshReference();void refreshEcr();window.addEventListener('pageshow',e=>{if(e.persisted){void refreshReference();void refreshEcr();}});
+byId('eco-source-configure').addEventListener('click',openSourceDialog);
+for(const id of ['eco-source-back','eco-source-close'])byId(id).addEventListener('click',closeSourceDialog);
+sourceDialog.addEventListener('close',()=>{if(sourceDialog.open)return;if(sourceOpener?.isConnected&&!sourceOpener.disabled)sourceOpener.focus();sourceOpener=null;});
+byId('eco-calculate').addEventListener('click',e=>{if(!form.checkValidity()){e.preventDefault();openSourceDialog();form.reportValidity();}});
+byId('eco-reset').addEventListener('click',()=>{closeSourceDialog();if(rateioDialog.open)rateioDialog.close();form.reset();beneficiaries=[];editingBeneficiary=-1;byId('eco-year').selectedIndex=0;byId('eco-ecr-factor').value=String(Number(((centralEcr?.factor??globalThis.WWSolarECR.reference.factor)*100).toFixed(12)));dashScope='source';dashTab='overview';render();});
+form.addEventListener('submit',e=>{e.preventDefault();render();closeSourceDialog();void refreshReference();});form.addEventListener('input',render);document.getElementById('eco-year').addEventListener('change',render);render();void refreshReference();void refreshEcr();window.addEventListener('pageshow',e=>{if(e.persisted){void refreshReference();void refreshEcr();}});
 })();
