@@ -82,9 +82,8 @@
   return {status:'fora'};
  }
  function renderSaida(doc,c){
-  const box=doc.createElement('details');box.className='ww-kit-cabo';
+  const box=doc.createElement('section');box.className='ww-kit-cabo';
   const add=(tag,t,parent=box)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
-  add('summary','Simular cabo de saída do disjuntor — Cobre (Cu)');
   add('p','Pré-estudo do trecho entre o disjuntor geral e o quadro de distribuição. Não é o circuito exclusivo do inversor.');
   const fields=add('div','');fields.className='ww-kit-cabo-fields';
   const field=(label,tag,value,opts)=>{const l=add('label',label,fields),e=add(tag,'',l);if(tag==='input'){e.type='number';e.min=opts[0];e.max=opts[1];e.step='1';}else for(const [v,t] of opts){const o=add('option',t,e);o.value=String(v);}e.value=String(value);return e;};
@@ -110,13 +109,49 @@
  const ramalHistorico=Object.freeze({A1:Object.freeze([4,6]),A2:Object.freeze([6,10]),A3:Object.freeze([6,10]),C1:Object.freeze([4,6]),C2:Object.freeze([6,10]),C3:Object.freeze([6,10]),C4:Object.freeze([16,null]),C5:Object.freeze([16,null]),C6:Object.freeze([35,null]),C7:Object.freeze([35,null])});
  function compararMateriais(categoria){const r=ramalHistorico[categoria];return r?{cobre:r[0],aluminio:r[1],tipo:['C4','C5','C6','C7'].includes(categoria)?'multiplexado':'concêntrico'}:null;}
  function renderKit(doc,kit){
-  const r=avaliarKit(kit),details=doc.createElement('details');details.className='ww-kit-pe';
+  const r=avaliarKit(kit),root=doc.createElement('div');root.className='ww-kit-pe';
+  const details=doc.createElement('section'),dialog=doc.createElement('dialog');
+  dialog.className='ww-kit-pe-dialog';
+  const rdaTitle='Referência de conexão elétrica — RDA',caboTitle='Simular cabo de saída do disjuntor — Cobre (Cu)';
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
-  add('summary','Referência de conexão elétrica — RDA');
+  const header=add('div','',dialog);header.className='ww-kit-pe-modal-header';
+  const title=add('h2',rdaTitle,header);title.tabIndex=-1;
+  const close=add('button','×',header);close.type='button';close.className='ww-kit-pe-close';close.setAttribute?.('aria-label','Fechar detalhes técnicos');
+  const context=add('p','',dialog);context.className='ww-kit-pe-modal-context';
+  context.textContent=(r.ca!=null?'Inversores: '+fmt(r.ca)+' kW · ':'')+'Kit '+String(kit?.id??'');
+  const body=add('div','',dialog);body.className='ww-kit-pe-modal-body';
+  body.append(details);
+  const cable=add('section','',body);cable.hidden=true;
+  const back=add('button','← Voltar à referência RDA',cable);back.type='button';back.className='ww-kit-pe-action';
+  let opener=null;
+  function view(which){
+   const showCable=which==='cabo'&&r.status==='referencia';
+   details.hidden=showCable;cable.hidden=!showCable;
+   title.textContent=showCable?caboTitle:rdaTitle;dialog.setAttribute?.('aria-label',title.textContent);
+   body.scrollTop=0;title.focus?.();
+  }
+  function launch(which,button){
+   opener=button;
+   if(!dialog.open){if(typeof dialog.showModal!=='function')return;dialog.showModal();}
+   view(which);
+  }
+  function action(label,parent,which){
+   const b=add('button',label,parent);b.type='button';b.className='ww-kit-pe-action';
+   b.setAttribute?.('aria-haspopup','dialog');
+   b.addEventListener?.('click',()=>launch(which,b));return b;
+  }
+  action(rdaTitle,root,'rda');
+  if(r.status==='referencia')action(caboTitle,root,'cabo');
+  root.append(dialog);
+  back.addEventListener?.('click',()=>view('rda'));
+  close.addEventListener?.('click',()=>dialog.close());
+  dialog.addEventListener?.('close',()=>{if(opener?.isConnected!==false)opener?.focus?.();opener=null;});
+  // Native dialog handles Escape, focus containment and background inertness.
+
   add('p','Enel Ceará · Rede aérea 220/380 V · Anexo F, versão 02 de 06/03/2025.');
   if(r.ca!=null)add('p','Potência CA identificada no cadastro: '+fmt(r.ca)+' kW'+(r.q>1?' ('+r.q+' inversores de '+fmt(r.unit)+' kW)':'')+'.');
   const msg={'divergente':'Potência CA divergente entre SKU e composição. Consulte a ficha técnica.','sem-quantidade':'Quantidade de inversores não confirmada na composição. Consulte a ficha técnica.','sem-potencia':'Potência CA não confirmada no cadastro. Consulte a ficha técnica.','multiplo':'Composição com múltiplos inversores ou microinversores: avaliar corrente por fase e distribuição dos circuitos.','sem-fases':'Tipo de ligação não confirmado ou divergente. Consulte a ficha técnica.','tensao':'Tensão indicada não corresponde à hipótese de rede desta consulta.','insuficiente':'Sem categoria correspondente na comparação nominal. Solicite avaliação técnica.'};
-  if(r.status!=='referencia'){add('p',msg[r.status]);return details;}
+  if(r.status!=='referencia'){add('p',msg[r.status]);return root;}
   const c=r.categoria;
   if(r.q>1)add('p','Hipótese de comparação: todos os inversores ligados à mesma fase de 220 V. Confirme a distribuição real dos circuitos e a soma das correntes máximas.');
   add('p','Comparação teórica em '+(r.fases===1?'220 V monofásico':'380 V trifásico')+', fator de potência unitário'+(r.fases===3?' e fases equilibradas':'')+'. Não confirma a tensão nem a corrente máxima do equipamento.');
@@ -162,9 +197,11 @@
    ['Poste aço / fibra / concreto',[c.aco,c.fibra,c.concreto].map(n=>n??'—').join(' / ')+' daN'],
    ['Medição / caixa',c.medicao+' / '+c.caixa]
   ],(c.ponto==='Medidor'?'Trecho entre o borne de carga do medidor e a proteção geral. ':'Trecho entre o ponto de conexão no poste e a proteção geral. ')+'O consumidor fornece a caixa, eletrodutos, proteção e os demais materiais do padrão. Confira o item 7.12.5 da norma Enel.');
-  const saida=doc.createElement('section');saida.className='ww-kit-pe-group';add('h4','3. Alimentador após o disjuntor — consumidor',saida);saida.append(renderSaida(doc,c));details.append(saida);
+  const saida=doc.createElement('section');saida.className='ww-kit-pe-group';add('h4','3. Alimentador após o disjuntor — consumidor',saida);
+  const go=add('button',caboTitle,saida);go.type='button';go.className='ww-kit-pe-action';go.addEventListener?.('click',()=>view('cabo'));details.append(saida);
+  cable.append(renderSaida(doc,c));
   add('p','Referência preliminar, não dimensionamento executivo. Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
-  return details;
+  return root;
  }
  return Object.freeze({rows,avaliarKit,renderKit,estimarSaida,compararMateriais});
 });
