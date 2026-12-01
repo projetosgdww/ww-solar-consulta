@@ -31,7 +31,7 @@ test('ramais distintos e saída exige dimensionamento; módulo somente no catál
  assert.match(b,/Ramal de conexão — fases 3 cabos de 16 mm²/);
  assert.match(b,/Ramal de entrada — fases 3 cabos de 16 mm²/);
  assert.match(b,/Ramal de entrada — neutro 16 mm²/);
- assert.match(b,/Simular cabo de saída do disjuntor/);assert.match(b,/ABNT NBR 5410:2004/);
+ assert.match(b,/Simular cabo de saída do disjuntor — Cobre \(Cu\)/);assert.match(b,/ABNT NBR 5410:2004/);
  const c=flatten(P.renderKit(doc,kit('60','Trifásico')));
  assert.match(c,/Ramal de conexão — fases 3 cabos de 35 mm²/);
  assert.match(c,/Ramal de conexão — neutro 54,5 mm²/);
@@ -73,7 +73,7 @@ test('Rockcore e outros microinversores: quantidade real, não quantidade de MLP
  assert.equal(P.avaliarKit({...two,payload:{...two.payload,tipoRede:'Trifásica 380 V'}}).status,'multiplo');
  const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
  const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
- assert.match(flat(P.renderKit(doc,one)),/Simular cabo de saída do disjuntor/);
+ assert.match(flat(P.renderKit(doc,one)),/Simular cabo de saída do disjuntor — Cobre \(Cu\)/);
  assert.match(flat(P.renderKit(doc,two)),/mesma fase de 220 V/);
 });
 
@@ -88,7 +88,7 @@ test('três trechos com responsabilidades e materiais separados em todas as cate
   assert.match(h,/2\. Padrão de entrada — responsabilidade do consumidor/);
   assert.match(h,/Cobre unipolar · PVC 70 °C · 450\/750 V/);
   assert.match(h,/3\. Alimentador após o disjuntor — consumidor/);
-  assert.match(h,/Simular cabo de saída do disjuntor/);
+  assert.match(h,/Simular cabo de saída do disjuntor — Cobre \(Cu\)/);
  }
 });
 
