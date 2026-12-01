@@ -84,7 +84,7 @@ test('sugestão utiliza catálogo real com geração igual ou superior, sem inve
  assert.match(app,/wwsolar:consumo-recommend/);
  assert.match(app,/C\.recommendedKit\(products,target\)/);
  assert.match(app,/wwsolar:consumo-open-kit/);
- assert.match(app,/setTarget\(Math\.max\(300,Math\.min\(2200,kwh\)\)\)/);
+ assert.match(app,/setTarget\(Math\.round\(kwh\),true\)/);
  assert.match(js,/wwsolar:consumo-result/);
  assert.match(js,/wwsolar:consumo-open-kit/);
  assert.match(html,/id="ww-consumo-suggestion"/);
@@ -92,4 +92,24 @@ test('sugestão utiliza catálogo real com geração igual ou superior, sem inve
  assert.match(html,/Prévia comercial/);
  assert.match(js,/https:\/\/wa\.me\/5585992723637/);
  assert.doesNotMatch(js,/\.insert\(|\.update\(|\.upsert\(|wwsolar-quote/);
+});
+
+
+test('limite de geração acompanha kits ativos e aprovados, preserva sincronismo e pedido externo',()=>{
+ const vm=require('node:vm'),app=fs.readFileSync('cliente-dev.js','utf8'),html=fs.readFileSync('cliente-dev.html','utf8'),C=require('../cliente-core.js');
+ const start=app.indexOf('  const TARGET_MIN='),end=app.indexOf('  function renderRecommendation(){',start);
+ assert.ok(start>=0&&end>start);assert.match(html,/id="client-target-slider"[^>]*step="1"/);assert.match(html,/id="client-target-max"/);
+ const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{style:{setProperty(k,v){this[k]=v}}});return elements.get(id);};
+ const S={target:300,kind:'kit'},kit=(kwp,active=true,approved=true)=>({kind:'kit',active,approved,price:1,payload:{potenciaKwp:kwp}});
+ let rows=[kit(78.74),kit(90,false),kit(100,true,false),{kind:'piece',active:true,approved:true,price:1,payload:{potenciaKwp:99}}];
+ const ctx={S,C,$,available:()=>rows.filter(p=>p.active&&p.approved&&p.price>0),number:n=>n.toLocaleString('pt-BR'),renderRecommendation(){},renderProducts(){}};
+ vm.runInNewContext(app.slice(start,end)+'\\nthis.setTarget=setTarget;this.syncTargetRange=syncTargetRange;this.catalogTargetMax=catalogTargetMax;',ctx);
+ assert.equal(ctx.catalogTargetMax(),10100);ctx.setTarget(10000);assert.equal(S.target,10000);assert.equal($('client-target').value,'10000');assert.equal($('client-target-slider').value,'10000');assert.equal($('client-target-slider').max,'10100');assert.equal($('client-target-max').textContent,'10.100 kWh');
+ ctx.setTarget(10079);assert.equal($('client-target-slider').value,'10079');
+ ctx.setTarget(12000);assert.equal(S.target,10100);
+ ctx.setTarget(15000,true);assert.equal(S.target,15000);assert.equal($('client-target-slider').max,'15000');assert.equal($('client-target-slider').value,'15000');
+ ctx.setTarget(10000);assert.equal($('client-target-slider').max,'10100');
+ rows=[kit(20)];ctx.syncTargetRange();assert.equal(S.target,2600);assert.equal($('client-target-max').textContent,'2.600 kWh');
+ rows=[{kind:'kit',active:true,approved:true,price:1,payload:{placas:200,moduloWp:620}}];ctx.syncTargetRange();assert.equal(ctx.catalogTargetMax(),15900);assert.equal($('client-target').max,'15900');
+ rows=[];assert.equal(ctx.catalogTargetMax(),2200);
 });
