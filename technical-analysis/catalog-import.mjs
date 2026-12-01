@@ -1,5 +1,6 @@
 import {importCatalogKit} from './quote-core.mjs';
 import {lookupTechnicalSku} from './technical-inventory.mjs';
+import {inferCommercialFields,autoEngineeringForKit} from './auto-engineering.mjs';
 const text=v=>typeof v==='string'?v.trim():'';
 export function reviewImportedKit(row){
  const k=importCatalogKit(row),p=row.payload;
@@ -10,7 +11,8 @@ export function reviewImportedKit(row){
  const parsed=lines.map(parse).filter(Boolean),find=re=>parsed.filter(x=>re.test(x.description));
  const modules=find(/^(?:m[oó]dulo|painel)\b/i),structures=find(/^(?:kit\s+(?:telhado|fixa[cç][aã]o|solo|estrutura)|estrutura)\b/i),protections=find(/^string\s*box\b/i);
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
- return {sourceKitId:k.sourceKitId,priceCents,lines,moduleDescription:modules.length===1?modules[0].description:'',inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,suggestions:{title:k.title,moduleCount:k.moduleCount,moduleWp:k.moduleWp,moduleManufacturer:k.moduleManufacturer,moduleModel:'',inverterCount:Number.isSafeInteger(k.inverterCount)&&k.inverterCount>0?k.inverterCount:'',inverterKw:'',inverterManufacturer:'',inverterModel:'',structureManufacturer:'',structureModel:'',structureCount:structures.length===1?structures[0].quantity:'',protectionCount:protections.length===1?protections[0].quantity:'',protectionManufacturer:'',protectionModel:'',costReais:''},needsReview:true};
+ const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row);
+ return {sourceKitId:k.sourceKitId,priceCents,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 export async function readApprovedKits(db){
  const {data,error}=await db.auth.getUser(),user=data?.user;
