@@ -19,7 +19,32 @@ export function equipmentFacts(e,s,synthetic){
 }
 export function renderEquipmentFacts(e,s,synthetic){return facts(equipmentFacts(e,s,synthetic));}
 function diagram(spec){const s=svg('svg',{viewBox:'0 0 620 235',role:'img','aria-label':'Esquema conceitual de duas strings e dois MPPTs'});const box=(x,y,w,h,t,dark=false)=>{s.append(svg('rect',{x,y,width:w,height:h,rx:10,fill:dark?'#172123':'#f8faf7',stroke:dark?'#172123':'#c7d7ca'}));txt(s,x+w/2,y+h/2+4,t,dark?'#fff':'#172123');};const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#FA4100','stroke-width':2.5}));txt(s,310,20,'TOPOLOGIA CONCEITUAL · EXEMPLO', '#536962',11);for(let i=0;i<2;i++){const y=55+100*i;box(12,y,175,52,'String '+(i+1)+' · '+spec.mppts[i][0]+' módulos');line(187,y+26,235,y+26);box(235,y,140,52,'MPPT '+(i+1),true);line(375,y+26,450,130);}box(450,104,155,52,'Saída CA · 8 kW',true);return s;}
-export function technicalPanel(s,synthetic){
+function documentedMpptPanel(s,engineering){
+ const panel=el('section',undefined,'ta-card ta-technical-full');panel.id='ta-electrical';
+ panel.append(el('h3','Dimensionamento automático — estudo preliminar'),el('p','Arranjo sugerido automaticamente com base na composição cadastral e em documentos técnicos associados por descrição. Não é projeto executivo nem aprovação para instalação.'));
+ const layout=engineering.layout;
+ if(!layout){panel.append(el('p',engineering.reason||'A distribuição não pôde ser calculada com os limites disponíveis.','ta-tech-note'));return panel;}
+ const m=engineering.module,v=engineering.inverter,active=layout.mppts.filter(x=>x.strings>0);
+ panel.append(facts([['Potência instalada',fmt(s.project.dcKwp,2)+' kWp'],['Potência nominal CA',fmt(s.project.acKw,2)+' kW'],['Relação CC/CA',fmt(s.project.dcKwp/s.project.acKw*100,1)+'%'],['Total de strings',String(layout.strings)],['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(m.wp,0)+' W'],['Módulo associado',m.model],['Inversor associado',v.model],['Voc / Vmp do módulo (STC)',fmt(m.voc,2)+' / '+fmt(m.vmp,2)+' V'],['Imp / Isc do módulo (STC)',fmt(m.imp,2)+' / '+fmt(m.isc,2)+' A']]));
+ const grid=el('div',undefined,'ta-mppt-grid');
+ for(const x of layout.mppts){
+  const card=el('div',undefined,'ta-option');card.append(el('small','Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Não utilizado nesta proposta'));
+  if(x.strings){
+   card.append(facts([['Voc corrigida (cenário frio)',fmt(x.vocCold,1)+' V'],['Vmp por string (STC)',fmt(x.vmpStc,1)+' V'],['Corrente Imp total',fmt(x.impTotal,2)+' / '+fmt(x.maxImp,1)+' A'],['Corrente Isc de estudo',fmt(x.iscDesignTotal,2)+' / '+fmt(x.maxIsc,1)+' A']]));
+   for(const [name,percent] of [['Utilização da corrente de operação',x.utilizationImpPercent],['Utilização da corrente de curto-circuito',x.utilizationIscPercent]]){
+    const row=el('div',undefined,'ta-limit'+(percent>100?' ta-over':'')),bar=el('progress');bar.max=100;bar.value=Math.max(0,Math.min(percent,100));bar.setAttribute('aria-label',name);row.append(el('span',name),el('strong',fmt(percent,1)+'%'),bar);card.append(row);
+   }
+  }grid.append(card);
+ }
+ panel.append(grid);
+ const caveat=el('p','Cenário adotado para conferência preliminar: temperatura mínima da célula '+layout.minCellC+' °C, ganho hipotético de corrente '+fmt(layout.rearCurrentGainPercent,0)+'% e fator de curto-circuito '+fmt(layout.designShortFactor,2)+'. Não são dados meteorológicos validados para o local.','ta-tech-note');panel.append(caveat);
+ const more=el('details',undefined,'ta-customer-details'),list=el('ul');
+ for(const item of [...(engineering.documentSources||[]),engineering.association,engineering.structureReview,...(layout.alerts||[])].filter(Boolean))list.append(el('li',item));
+ more.append(el('summary','Fontes documentais e verificações ainda pendentes'),list);panel.append(more);
+ return panel;
+}
+export function technicalPanel(s,synthetic,engineering=null){
+ if(engineering?.status==='preliminary_unvalidated'||engineering?.status==='needs_configuration')return documentedMpptPanel(s,engineering);
  const root=el('section',undefined,'ta-card ta-technical-full');root.id='ta-electrical';
  root.append(el('h3','Dimensionamento elétrico'),el('p','Arranjo dos módulos, tensões, correntes e limites do inversor. Pré-cálculo, não projeto executivo.'));
  const spec=demoSpec(s,synthetic);
