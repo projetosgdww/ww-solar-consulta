@@ -21,7 +21,7 @@ async function admin(req,env,fetcher){
  if(!env.CATALOG_PUBLISHABLE_KEY)throw new HttpError(503,'Autorização ainda não configurada.');
  const h={apikey:env.CATALOG_PUBLISHABLE_KEY,Authorization:auth};
  let r;
- try{r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'error'});}catch{throw new HttpError(503,'Autenticação indisponível [AUTH_NETWORK].');}
+ try{r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'error'});}catch(e){const name=e?.name==='TypeError'?'TYPE_ERROR':e?.name==='Error'?'ERROR':'OTHER';const msg=String(e?.message||'').toLowerCase();const code=msg.includes('redirect')?'REDIRECT':msg.includes('fetch')?'FETCH':msg.includes('network')?'NETWORK':'UNKNOWN';throw new HttpError(503,'Autenticação indisponível [AUTH_NETWORK_'+name+'_'+code+'].');}
  if(r.status===401||r.status===403)throw new HttpError(401,'Sessão inválida.');
  if(!r.ok)throw new HttpError(503,'Autenticação indisponível [AUTH_UPSTREAM].');
  let u;try{u=await r.json();}catch{throw new HttpError(503,'Resposta de autenticação inválida [AUTH_JSON].');}if(!UUID.test(u.id||'')||u.app_metadata?.wwsolar_role!=='admin'||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');

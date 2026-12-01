@@ -16,7 +16,8 @@ export async function buildTechnicalWorker(here){
  if(path==='/api/technical-share')return modules['share-service.mjs'].handleShare(request,env);
  if(path==='/api/technical-health'&&request.method==='GET'){
  let ready=false,adminSchema=false;try{ready=!!(await env.TECHNICAL_DB.prepare("SELECT 1 AS ok").first())?.ok;await env.TECHNICAL_DB.prepare('SELECT count(*) AS total FROM technical_admins').first();adminSchema=true;}catch{}
- return new Response(JSON.stringify({service:'ww-solar-technical-dev',database:ready,adminSchema,authConfigured:!!env.CATALOG_PUBLISHABLE_KEY,revision:'auth-runtime-v2'}),{status:ready?200:503,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
+ let upstream={reachable:false};try{const r=await fetch('https://drutoqwkjzdsirqthdux.supabase.co/auth/v1/health',{headers:{apikey:env.CATALOG_PUBLISHABLE_KEY||''},redirect:'manual'});upstream={reachable:true,status:r.status,redirected:r.status>=300&&r.status<400};}catch(e){upstream={reachable:false,exception:e?.name||'unknown',code:String(e?.message||'').toLowerCase().includes('fetch')?'FETCH_FAILURE':'OTHER'};}
+ return new Response(JSON.stringify({service:'ww-solar-technical-dev',database:ready,adminSchema,authConfigured:!!env.CATALOG_PUBLISHABLE_KEY,revision:'auth-upstream-diagnostic-v3',upstream}),{status:ready?200:503,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
  }
  if(path.startsWith('/api/'))return new Response(JSON.stringify({error:'Rota indisponível.'}),{status:404,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  return env.ASSETS.fetch(request);
