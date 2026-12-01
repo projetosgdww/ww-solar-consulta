@@ -84,7 +84,7 @@
  function renderSaida(doc,c){
   const box=doc.createElement('details');box.className='ww-kit-cabo';
   const add=(tag,t,parent=box)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
-  add('summary','Simular cabo de saída do disjuntor');
+  add('summary','Simular cabo de saída do disjuntor — Cobre (Cu)');
   add('p','Pré-estudo do trecho entre o disjuntor geral e o quadro de distribuição. Não é o circuito exclusivo do inversor.');
   const fields=add('div','');fields.className='ww-kit-cabo-fields';
   const field=(label,tag,value,opts)=>{const l=add('label',label,fields),e=add(tag,'',l);if(tag==='input'){e.type='number';e.min=opts[0];e.max=opts[1];e.step='1';}else for(const [v,t] of opts){const o=add('option',t,e);o.value=String(v);}e.value=String(value);return e;};
