@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 // Only explicit, audited local modules. No runtime eval or external dependencies.
 export async function buildTechnicalWorker(here){
- const names=['core.mjs','share-core.mjs','quote-core.mjs','technical-inventory.mjs','catalog-import.mjs','share-service.mjs'],parts=['const modules=Object.create(null);'];
+ const names=['core.mjs','share-core.mjs','quote-core.mjs','technical-inventory.mjs','auto-engineering.mjs','catalog-import.mjs','share-service.mjs'],parts=['const modules=Object.create(null);'];
  for(const name of names){
   let src=await readFile(join(here,name),'utf8'),exports=[];
   src=src.replace(/^import \{([\w,\s]+)\} from '\.\/([\w.-]+)';$/gm,(_,keys,dep)=>{if(!names.slice(0,names.indexOf(name)).includes(dep))throw Error('Invalid dependency '+dep);return 'const {'+keys+'}=modules['+JSON.stringify(dep)+'];';});
