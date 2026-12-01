@@ -750,3 +750,9 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-fields input,#client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-fields select{font-size:16px;min-height:44px}
 #client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-result{font-size:14px}
 @media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{padding:12px 14px 8px}#client-product-grid .ww-kit-pe-modal-header h2{font-size:15px}#client-product-grid .ww-kit-pe-modal-body{padding:12px 14px 16px}#client-product-grid .ww-kit-pe .ww-kit-pe-modal-context{padding:0 14px 10px}}
+
+/* Indicação visual de abertura dos modais técnicos. */
+#client-product-grid .ww-kit-pe-action{position:relative;padding-right:34px}
+#client-product-grid .ww-kit-pe-action::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg);pointer-events:none}
+#client-product-grid .ww-kit-pe-modal-body>section:nth-child(2)>button.ww-kit-pe-action{padding-right:10px}
+#client-product-grid .ww-kit-pe-modal-body>section:nth-child(2)>button.ww-kit-pe-action::after{content:none}
