@@ -769,3 +769,14 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-detail-dialog .ww-kit-add{min-height:46px;font-size:14px}
 #client-product-grid .ww-kit-detail-dialog .ww-kit-components-list{font-size:14px;overflow-wrap:anywhere}
 @media(max-width:480px){#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context{padding:0 14px 10px}#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div{grid-template-columns:minmax(80px,36%) minmax(0,1fr);font-size:12px}}
+
+/* Navegação SVG e cabeçalho estável nas três telas do kit. */
+#client-product-grid .ww-kit-pe-modal-header h2{flex:1;min-width:0}
+#client-product-grid .ww-kit-pe-modal-header h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
+#client-product-grid .ww-kit-pe-header-back{order:-1;flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dce5da;border-radius:8px;background:#f8faf7;color:#196541;cursor:pointer}
+#client-product-grid .ww-kit-pe-header-back:hover,#client-product-grid .ww-kit-pe-close:hover{background:#edf4e8}
+#client-product-grid .ww-kit-pe-header-back:focus-visible{outline:2px solid #fa4100;outline-offset:2px}
+#client-product-grid .ww-kit-pe-icon{flex:none;display:block;width:20px;height:20px}
+#client-product-grid .ww-kit-pe-action:has(>svg){display:flex;align-items:center;gap:10px}
+#client-product-grid .ww-kit-pe-action:has(>svg)::after{right:14px}
+@media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{gap:8px}#client-product-grid .ww-kit-pe-header-back,#client-product-grid .ww-kit-pe-close{flex-basis:40px}}
