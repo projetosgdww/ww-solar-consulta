@@ -1,6 +1,7 @@
 import {prepareQuote} from './quote-core.mjs';
 import {hashShareToken,generateShareToken} from './share-core.mjs';
 import {reviewImportedKit} from './catalog-import.mjs';
+import {findCearaMunicipality} from './ceara-municipios.mjs';
 import {autoEngineeringForKit} from './auto-engineering.mjs';
 export const DAY_MS=86400000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,6 +38,7 @@ async function validatedDraft(d,actor,fetcher){
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
  if(d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
+ if(d.state!=='CE'||!findCearaMunicipality(d.municipality)||d.municipalityIbgeId!==findCearaMunicipality(d.municipality).id)throw new HttpError(400,'Município deve ser selecionado da lista oficial do Ceará.');
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
   const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
