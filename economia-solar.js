@@ -82,6 +82,31 @@ const rateioEnabled=document.getElementById('eco-rateio-enabled');
 const rateioFields=document.getElementById('eco-rateio-fields');
 const rateioResult=document.getElementById('eco-rateio-result');
 let beneficiaries=[],editingBeneficiary=-1;
+const rateioDialog=byId('eco-rateio-dialog');
+let rateioScreen='overview',rateioOpener=null;
+function showRateioScreen(screen){
+ rateioScreen=screen;
+ byId('eco-rateio-overview').hidden=screen!=='overview';
+ byId('eco-rateio-dialog-form').hidden=screen!=='editor';
+ if(screen==='overview'){
+  editingBeneficiary=-1;
+  byId('eco-rateio-dialog-title').textContent='Rateio de energia — autoconsumo remoto';
+  byId('eco-rateio-modal-error').textContent='';
+ }
+ byId('eco-rateio-dialog-body').scrollTop=0;
+}
+function ensureRateioOpen(){
+ if(!rateioDialog.open){rateioOpener=document.activeElement;rateioDialog.showModal();}
+}
+function openRateio(){
+ if(!rateioEnabled.checked)return;
+ showRateioScreen('overview');ensureRateioOpen();
+ byId('eco-rateio-dialog-title').focus();
+}
+function backRateio(){
+ if(rateioScreen==='editor'){showRateioScreen('overview');byId('eco-rateio-dialog-title').focus();}
+ else rateioDialog.close();
+}
 const rateioSum=(rows,key)=>rows.reduce((sum,row)=>sum+(row[key]||0),0);
 const totalPercent=()=>rateioSum(beneficiaries,'percent');
 const rateioUnits=g=>g?.beneficiaryTotals;
@@ -89,13 +114,15 @@ function aggregateRateioUnits(units){
  return Object.fromEntries(['before','after','saving','wire','compensated','usedReceived','remainingReceived','uncredited'].map(key=>[key,rateioSum(units,key)]));
 }
 function openBeneficiary(index=-1){
+ if(!rateioEnabled.checked)return;
  const existing=beneficiaries[index];editingBeneficiary=existing?index:-1;
+ showRateioScreen('editor');
  byId('eco-rateio-dialog-title').textContent=existing?'Editar beneficiária':'Adicionar beneficiária';
  const b=existing||{name:'',consumo:0,min:30,cip:0,percent:Math.min(100,Math.max(0,Math.round((100-totalPercent())*100)/100))};
  for(const key of ['name','consumo','min','cip','percent'])byId('eco-rateio-'+key).value=String(b[key]);
  byId('eco-rateio-modal-error').textContent='';
  byId('eco-rateio-modal-available').textContent='Limite disponível para esta unidade: '+qty(Math.max(0,100-totalPercent()+(existing?.percent??0)))+'%.';
- byId('eco-rateio-dialog').showModal();
+ ensureRateioOpen();
  byId('eco-rateio-name').focus();
 }
 function saveBeneficiary(event){
@@ -107,7 +134,7 @@ function saveBeneficiary(event){
  if(Math.round((totalPercent()-(old?.percent??0)+b.percent)*100)>10000){error.textContent='O total do rateio não pode ultrapassar 100%.';return;}
  if(!old&&beneficiaries.length>=100){error.textContent='Limite de 100 beneficiárias por simulação.';return;}
  if(old)beneficiaries[editingBeneficiary]=b;else beneficiaries.push(b);
- byId('eco-rateio-dialog').close();editingBeneficiary=-1;render();
+ render();showRateioScreen('overview');byId('eco-rateio-dialog-title').focus();
 }
 function rateioActions(index){
  const actions=kitEl('div',undefined,'rateio-unit-actions'),edit=kitEl('button','Editar','dash-reset'),remove=kitEl('button','Remover','dash-reset');
@@ -117,6 +144,7 @@ function rateioActions(index){
 function renderBeneficiaries(g=null){
  const list=byId('eco-rateio-list'),result=byId('eco-rateio-unit-results'),total=totalPercent(),remaining=Math.max(0,100-total),label='Percentual alocado: '+qty(total)+'% · Disponível: '+qty(remaining)+'%';
  list.replaceChildren();result.replaceChildren();byId('eco-rateio-allocation').textContent=label;byId('eco-rateio-result-allocation').textContent=label;
+ byId('eco-rateio-summary').textContent=(beneficiaries.length===0?'Nenhuma beneficiária':beneficiaries.length===1?'1 beneficiária':beneficiaries.length+' beneficiárias')+' · '+qty(total)+'% alocado';
  for(const id of ['eco-rateio-add','eco-rateio-add-result'])byId(id).disabled=remaining<0.01-1e-9||beneficiaries.length>=100;
  if(!beneficiaries.length){list.append(kitEl('p','Nenhuma beneficiária cadastrada.','eco-hint'));result.append(kitEl('p','Adicione uma beneficiária para simular o rateio.','eco-hint'));return;}
  beneficiaries.forEach((b,i)=>{
@@ -415,8 +443,14 @@ document.querySelectorAll('[data-eco-scope]').forEach(b=>b.addEventListener('cli
 document.querySelectorAll('[role="tab"]').forEach(b=>{b.addEventListener('click',()=>openTab(b.id.replace('eco-tab-','')));b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[role="tab"]')].filter(t=>!t.hidden),i=tabs.indexOf(b),n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;openTab(tabs[n].id.replace('eco-tab-',''),true);});});
 byId('eco-kits-refresh').addEventListener('click',()=>{if(lastDashboard?.v.geracao>0&&lastDashboard?.v.invest>0)void refreshBudgetKits();else renderBudgetKits();});
 for(const id of ['eco-rateio-add','eco-rateio-add-result'])byId(id).addEventListener('click',()=>openBeneficiary());
-for(const id of ['eco-rateio-close','eco-rateio-cancel'])byId(id).addEventListener('click',()=>byId('eco-rateio-dialog').close());
+byId('eco-rateio-configure').addEventListener('click',openRateio);
+rateioEnabled.addEventListener('change',()=>{if(rateioEnabled.checked)openRateio();else if(rateioDialog.open)rateioDialog.close();});
+byId('eco-rateio-back').addEventListener('click',backRateio);
+byId('eco-rateio-cancel').addEventListener('click',backRateio);
+for(const id of ['eco-rateio-close','eco-rateio-done'])byId(id).addEventListener('click',()=>rateioDialog.close());
+rateioDialog.addEventListener('cancel',e=>{if(rateioScreen==='editor'){e.preventDefault();backRateio();}});
+rateioDialog.addEventListener('close',()=>{if(rateioDialog.open)return;showRateioScreen('overview');if(rateioOpener?.isConnected&&!rateioOpener.disabled)rateioOpener.focus();rateioOpener=null;});
 byId('eco-rateio-dialog-form').addEventListener('submit',saveBeneficiary);
-byId('eco-reset').addEventListener('click',()=>{form.reset();beneficiaries=[];editingBeneficiary=-1;byId('eco-year').selectedIndex=0;byId('eco-ecr-factor').value=String(Number(((centralEcr?.factor??globalThis.WWSolarECR.reference.factor)*100).toFixed(12)));dashScope='source';dashTab='overview';render();});
+byId('eco-reset').addEventListener('click',()=>{if(rateioDialog.open)rateioDialog.close();form.reset();beneficiaries=[];editingBeneficiary=-1;byId('eco-year').selectedIndex=0;byId('eco-ecr-factor').value=String(Number(((centralEcr?.factor??globalThis.WWSolarECR.reference.factor)*100).toFixed(12)));dashScope='source';dashTab='overview';render();});
 form.addEventListener('submit',e=>{e.preventDefault();render();void refreshReference();});form.addEventListener('input',render);document.getElementById('eco-year').addEventListener('change',render);render();void refreshReference();void refreshEcr();window.addEventListener('pageshow',e=>{if(e.persisted){void refreshReference();void refreshEcr();}});
 })();
