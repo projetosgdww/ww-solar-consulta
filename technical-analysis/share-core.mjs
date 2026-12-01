@@ -3,7 +3,7 @@ function buildPublicSnapshot(input){
  const num=(v,n,min=0,max=Number.MAX_SAFE_INTEGER)=>{if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)throw Error("Número inválido: "+n);return v;};
  const int=(v,n,min=0)=>{num(v,n,min);if(!Number.isSafeInteger(v))throw Error("Inteiro inválido: "+n);return v;};
  const {project,generation,alternatives}=input;
- if(!Array.isArray(alternatives)||alternatives.length<1||alternatives.length>10)throw Error("Alternativas inválidas");
+ if(!Array.isArray(alternatives)||alternatives.length!==1)throw Error("Cada relatório exige exatamente um orçamento");
  if(!Array.isArray(generation.months)||generation.months.length!==12)throw Error("Geração incompleta");
  const year=int(generation.year,"ano",1900);if(year>2200)throw Error("Ano inválido");
  const dcKwp=num(project.dcKwp,"kWp",.001);
