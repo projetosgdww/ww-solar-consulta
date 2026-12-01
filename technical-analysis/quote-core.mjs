@@ -14,7 +14,13 @@ export function prepareQuote(d){
  if(!Number.isSafeInteger(d.inverterCount)||d.inverterCount<1||!Number.isFinite(d.inverterKw)||d.inverterKw<=0)throw Error('Confira quantidade e potência dos inversores');
  const dcKwp=d.moduleCount*d.moduleWp/1000,acKw=d.inverterCount*d.inverterKw;
  const generation=estimateGeneration({year:d.year,dcKwp,pr:d.pr,monthlyHsp:d.monthlyHsp,source:d.source});
- const salePriceCents=sellingPriceCents(d.costCents,2500);
+ const mode=d.quoteMode??'custom';
+ if(!['catalog','custom'].includes(mode))throw Error('Selecione a origem do orçamento');
+ let salePriceCents;
+ if(mode==='catalog'){
+  if(!text(d.sourceKitId)||!Number.isSafeInteger(d.catalogPriceCents)||d.catalogPriceCents<=0)throw Error('Kit sem preço de venda disponível');
+  salePriceCents=d.catalogPriceCents;
+ }else salePriceCents=sellingPriceCents(d.costCents,2500);
  const equipment=[{kind:'Módulo',manufacturer:d.moduleManufacturer,model:d.moduleModel,quantity:d.moduleCount},{kind:'Inversor',manufacturer:d.inverterManufacturer,model:d.inverterModel,quantity:d.inverterCount},{kind:'Estrutura',manufacturer:d.structureManufacturer,model:d.structureModel,quantity:d.structureCount}];
  if(d.protectionCount>0)equipment.push({kind:'Proteção CC',manufacturer:d.protectionManufacturer,model:d.protectionModel,quantity:d.protectionCount});
  const raw=buildPublicSnapshot({project:{title:d.title,municipality:d.municipality,state:d.state,dcKwp,acKw},generation,alternatives:[{label:'Kit fotovoltaico',salePriceCents,structure:{manufacturer:d.structureManufacturer,model:d.structureModel},equipment,technicalStatus:'pending'}]});
