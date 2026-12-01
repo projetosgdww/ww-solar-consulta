@@ -18,7 +18,10 @@ function buildPublicSnapshot(input){
  });
  const options=alternatives.map(a=>({
  label:str(a.label,"alternativa"),
- salePriceCents:int(a.salePriceCents,"preço de venda",1),
+ salePriceCents:a.priceStatus==="on_request"
+  ?(a.salePriceCents===null?null:(()=>{throw Error("Preço sob consulta não pode ter valor público")})())
+  :int(a.salePriceCents,"preço de venda",1),
+ priceStatus:a.priceStatus==="on_request"?"on_request":"fixed",
  structure:{manufacturer:str(a.structure.manufacturer,"fabricante"),model:str(a.structure.model,"modelo")},
  equipment:(Array.isArray(a.equipment)&&a.equipment.length>0&&a.equipment.length<=100?a.equipment:(()=>{throw Error("Equipamentos inválidos")})()).map(e=>({kind:str(e.kind,"tipo",50),manufacturer:str(e.manufacturer,"fabricante"),model:str(e.model,"modelo"),quantity:int(e.quantity,"quantidade",1)})),
  technicalStatus:["preliminary","pending","incompatible"].includes(a.technicalStatus)?a.technicalStatus:(()=>{throw Error("Status inválido")})()

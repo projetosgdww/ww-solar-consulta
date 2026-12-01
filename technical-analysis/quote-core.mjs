@@ -16,14 +16,21 @@ export function prepareQuote(d){
  const generation=estimateGeneration({year:d.year,dcKwp,pr:d.pr,monthlyHsp:d.monthlyHsp,source:d.source});
  const mode=d.quoteMode??'custom';
  if(!['catalog','custom'].includes(mode))throw Error('Selecione a origem do orçamento');
- let salePriceCents;
+ let salePriceCents,priceStatus='fixed';
  if(mode==='catalog'){
-  if(!text(d.sourceKitId)||!Number.isSafeInteger(d.catalogPriceCents)||d.catalogPriceCents<=0)throw Error('Kit sem preço de venda disponível');
-  salePriceCents=d.catalogPriceCents;
+  if(!text(d.sourceKitId))throw Error('Selecione um kit cadastrado');
+  if(d.catalogQuoteOnly===true){
+   // Supplier price is reference-only and may not be published as a firm quote.
+   salePriceCents=null;
+   priceStatus='on_request';
+  }else{
+   if(!Number.isSafeInteger(d.catalogPriceCents)||d.catalogPriceCents<=0)throw Error('Kit sem preço de venda disponível');
+   salePriceCents=d.catalogPriceCents;
+  }
  }else salePriceCents=sellingPriceCents(d.costCents,2500);
  const equipment=[{kind:'Módulo',manufacturer:d.moduleManufacturer,model:d.moduleModel,quantity:d.moduleCount},{kind:'Inversor',manufacturer:d.inverterManufacturer,model:d.inverterModel,quantity:d.inverterCount},{kind:'Estrutura',manufacturer:d.structureManufacturer,model:d.structureModel,quantity:d.structureCount}];
  if(d.protectionCount>0)equipment.push({kind:'Proteção CC',manufacturer:d.protectionManufacturer,model:d.protectionModel,quantity:d.protectionCount});
- const raw=buildPublicSnapshot({project:{title:d.title,municipality:d.municipality,state:d.state,dcKwp,acKw},generation,alternatives:[{label:'Kit fotovoltaico',salePriceCents,structure:{manufacturer:d.structureManufacturer,model:d.structureModel},equipment,technicalStatus:'pending'}]});
+ const raw=buildPublicSnapshot({project:{title:d.title,municipality:d.municipality,state:d.state,dcKwp,acKw},generation,alternatives:[{label:'Kit fotovoltaico',salePriceCents,priceStatus,structure:{manufacturer:d.structureManufacturer,model:d.structureModel},equipment,technicalStatus:'pending'}]});
  // Public fields are reconstructed, never spread the draft or internal data.
  const composition=Array.isArray(d.reviewedComposition)?d.reviewedComposition.map(v=>{if(typeof v!=='string'||!v.trim()||v.length>250||/R\$|preço de custo|margem comercial/i.test(v))throw Error('Revise a descrição pública dos componentes');return v.trim();}):[];
  if(composition.length>100)throw Error('Composição extensa demais');

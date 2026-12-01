@@ -5,14 +5,15 @@ const text=v=>typeof v==='string'?v.trim():'';
 export function reviewImportedKit(row){
  const k=importCatalogKit(row),p=row.payload;
  const rawPrice=typeof row.price==='number'||typeof row.price==='string'&&row.price.trim()?Number(row.price):NaN;
- const priceCents=Number.isFinite(rawPrice)&&rawPrice>0&&Number.isSafeInteger(Math.round(rawPrice*100))&&p.somenteCotacao!==true?Math.round(rawPrice*100):null;
+ const quoteOnly=p.somenteCotacao===true;
+ const priceCents=Number.isFinite(rawPrice)&&rawPrice>0&&Number.isSafeInteger(Math.round(rawPrice*100))&&!quoteOnly?Math.round(rawPrice*100):null;
  const lines=k.components.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
  const parse=line=>{const m=line.match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m&&Number.isSafeInteger(Number(m[1]))&&Number(m[1])>0?{quantity:Number(m[1]),description:m[2].trim()}:null;};
  const parsed=lines.map(parse).filter(Boolean),find=re=>parsed.filter(x=>re.test(x.description));
  const modules=find(/^(?:m[oó]dulo|painel)\b/i),structures=find(/^(?:kit\s+(?:telhado|fixa[cç][aã]o|solo|estrutura)|estrutura)\b/i),protections=find(/^string\s*box\b/i);
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
  const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row);
- return {sourceKitId:k.sourceKitId,priceCents,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+ return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 export async function readApprovedKits(db){
  const {data,error}=await db.auth.getUser(),user=data?.user;

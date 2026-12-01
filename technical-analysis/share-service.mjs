@@ -46,10 +46,10 @@ async function validatedDraft(d,actor,fetcher){
   if(r.status>=300&&r.status<400)throw new HttpError(503,'Consulta do kit redirecionada [CATALOG_REDIRECT].');
   if(!r.ok)throw new HttpError(400,'Consulta do kit indisponível.');
   const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
-  const k=reviewImportedKit(rows[0]);if(!k.priceCents)throw new HttpError(400,'Kit sem preço de venda.');
+  const k=reviewImportedKit(rows[0]);if(!k.priceCents&&!k.quoteOnly)throw new HttpError(400,'Kit sem preço de venda.');
   for(const key of ['moduleCount','moduleWp','moduleManufacturer','inverterCount','structureCount','protectionCount']){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
   engineering=autoEngineeringForKit(rows[0]);
-  d={...d,catalogPriceCents:k.priceCents,reviewedComposition:k.lines};
+  d={...d,catalogPriceCents:k.priceCents,catalogQuoteOnly:k.quoteOnly,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
  let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
