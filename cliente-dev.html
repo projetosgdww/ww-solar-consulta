@@ -100,8 +100,8 @@
           <div class="segmented" role="group" aria-label="Modo de consulta"><span class="segment active" style="display:inline-block">Geração desejada</span></div>
           <div class="sim-intro"><label for="client-target" id="target-label">Quanto você deseja gerar por mês?</label><p id="target-description">Selecione a geração mensal que procura.</p></div>
           <div class="client-target-entry"><label for="client-target">Digite a geração desejada ou ajuste a barra:</label><div class="client-target-input-row"><div class="target-input-wrap"><input id="client-target" type="number" min="300" max="2200" step="1" value="750" inputmode="numeric" aria-label="Energia mensal em quilowatt-hora"><span>kWh/mês</span></div><button type="button" id="client-target-apply" class="button button-dark">Encontrar kit ↗</button></div></div>
-          <input id="client-target-slider" type="range" min="300" max="2200" step="50" value="750" aria-label="Ajustar energia mensal desejada">
-          <div class="slider-endpoints"><span>300 kWh</span><span>2.200 kWh</span></div>
+          <input id="client-target-slider" type="range" min="300" max="2200" step="1" value="750" aria-label="Ajustar energia mensal desejada">
+          <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">2.200 kWh</span></div>
           <div class="sim-info"><span class="info-mark">i</span><span>A geração real varia com a localidade, as condições de instalação e as condições climáticas mês a mês.</span></div>
         </div>
         <div class="result-card" aria-live="polite" aria-atomic="true">
@@ -310,7 +310,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
 <script src="./cliente-core.js?v=20261116-quote-snapshot-v4" defer></script>
 <script src="./padrao-entrada-enel-ce.js?v=20261201-kit-rda-modal-v12" defer></script>
-<script src="./cliente-dev.js?v=20261129-kit-rda-kitmodal-v11" defer></script>
+<script src="./cliente-dev.js?v=20261201-geracao-dinamica-v1" defer></script>
 <script src="./consumo-core.js?v=20261117-consumo-v3" defer></script>
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>
