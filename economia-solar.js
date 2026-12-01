@@ -97,6 +97,20 @@ const rateioResult=document.getElementById('eco-rateio-result');
 let beneficiaries=[],editingBeneficiary=-1;
 const rateioDialog=document.getElementById('eco-rateio-dialog');
 let rateioScreen='overview',rateioOpener=null;
+function readSourceValues(){return Object.fromEntries([...new FormData(form)].map(([k,x])=>[k,Number(x)]));}
+function rateioReady(v=readSourceValues()){
+ return [v.consumo,v.geracao].every(n=>Number.isFinite(n)&&n>0&&n<=100000);
+}
+function rateioActive(){return rateioEnabled.checked&&rateioReady();}
+function syncRateioAvailability(v){
+ const ready=rateioReady(v);
+ rateioEnabled.disabled=!ready;
+ byId('eco-rateio-prerequisite').hidden=ready;
+ if(!ready){rateioEnabled.checked=false;if(rateioDialog.open)rateioDialog.close();}
+ const active=ready&&rateioEnabled.checked;
+ rateioFields.hidden=!active;rateioFields.disabled=!active;
+ byId('eco-rateio-configure').disabled=!active;
+}
 function showRateioScreen(screen){
  rateioScreen=screen;
  byId('eco-rateio-overview').hidden=screen!=='overview';
@@ -112,7 +126,7 @@ function ensureRateioOpen(){
  if(!rateioDialog.open){rateioOpener=document.activeElement;rateioDialog.showModal();}
 }
 function openRateio(){
- if(!rateioEnabled.checked)return;
+ if(!rateioActive())return;
  showRateioScreen('overview');ensureRateioOpen();
  byId('eco-rateio-dialog-title').focus();
 }
@@ -127,7 +141,7 @@ function aggregateRateioUnits(units){
  return Object.fromEntries(['before','after','saving','wire','compensated','usedReceived','remainingReceived','uncredited'].map(key=>[key,rateioSum(units,key)]));
 }
 function openBeneficiary(index=-1){
- if(!rateioEnabled.checked)return;
+ if(!rateioActive())return;
  const existing=beneficiaries[index];editingBeneficiary=existing?index:-1;
  showRateioScreen('editor');
  byId('eco-rateio-dialog-title').textContent=existing?'Editar beneficiária':'Adicionar beneficiária';
@@ -140,6 +154,7 @@ function openBeneficiary(index=-1){
 }
 function saveBeneficiary(event){
  event.preventDefault();
+ if(!rateioActive()){render();return;}
  const error=byId('eco-rateio-modal-error'),name=byId('eco-rateio-name').value.trim(),b={name};
  for(const key of ['consumo','min','cip','percent'])b[key]=Number(byId('eco-rateio-'+key).value);
  const old=beneficiaries[editingBeneficiary];
@@ -152,13 +167,13 @@ function saveBeneficiary(event){
 function rateioActions(index){
  const actions=kitEl('div',undefined,'rateio-unit-actions'),edit=kitEl('button','Editar','dash-reset'),remove=kitEl('button','Remover','dash-reset');
  edit.type=remove.type='button';edit.setAttribute('aria-label','Editar '+beneficiaries[index].name);remove.setAttribute('aria-label','Remover '+beneficiaries[index].name);
- edit.addEventListener('click',()=>openBeneficiary(index));remove.addEventListener('click',()=>{beneficiaries.splice(index,1);render();});actions.append(edit,remove);return actions;
+ edit.addEventListener('click',()=>openBeneficiary(index));remove.addEventListener('click',()=>{if(!rateioActive())return;beneficiaries.splice(index,1);render();});actions.append(edit,remove);return actions;
 }
 function renderBeneficiaries(g=null){
  const list=byId('eco-rateio-list'),result=byId('eco-rateio-unit-results'),total=totalPercent(),remaining=Math.max(0,100-total),label='Percentual alocado: '+qty(total)+'% · Disponível: '+qty(remaining)+'%';
  list.replaceChildren();result.replaceChildren();byId('eco-rateio-allocation').textContent=label;byId('eco-rateio-result-allocation').textContent=label;
  byId('eco-rateio-summary').textContent=(beneficiaries.length===0?'Nenhuma beneficiária':beneficiaries.length===1?'1 beneficiária':beneficiaries.length+' beneficiárias')+' · '+qty(total)+'% alocado';
- for(const id of ['eco-rateio-add','eco-rateio-add-result'])byId(id).disabled=remaining<0.01-1e-9||beneficiaries.length>=100;
+ for(const id of ['eco-rateio-add','eco-rateio-add-result'])byId(id).disabled=!rateioEnabled.checked||rateioEnabled.disabled||remaining<0.01-1e-9||beneficiaries.length>=100;
  if(!beneficiaries.length){list.append(kitEl('p','Nenhuma beneficiária cadastrada.','eco-hint'));result.append(kitEl('p','Adicione uma beneficiária para simular o rateio.','eco-hint'));return;}
  beneficiaries.forEach((b,i)=>{
   const card=kitEl('article',undefined,'rateio-unit-card');card.append(kitEl('h5',b.name),kitEl('p',qty(b.consumo)+' kWh/mês · '+qty(b.percent)+'%','eco-hint'),rateioActions(i));list.append(card);
@@ -182,6 +197,7 @@ function renderRateio(v,year){
  rateioResult.hidden=true;
  const ecrBox=document.getElementById('eco-rateio-ecr');ecrBox.hidden=true;
  if(!rateioEnabled.checked)return;
+ if(!rateioReady(v))return;
  let group=null;
  const status=document.getElementById('eco-rateio-status'),dashboard=document.getElementById('eco-rateio-dashboard');dashboard.hidden=true;
  for(const id of ['eco-rateio-energy','eco-rateio-source','eco-rateio-bill','eco-rateio-total','eco-rateio-ecr-values'])fillRateio(id,[]);
@@ -414,9 +430,9 @@ function dashboard(v,year,r,g){
 
 function render(){
  lastDashboard=null;updateKitLink(0);byId('eco-dash-content').hidden=true;byId('eco-dash-invalid').hidden=false;
- rateioFields.hidden=!rateioEnabled.checked;rateioFields.disabled=!rateioEnabled.checked;rateioResult.hidden=true;renderBeneficiaries();
+ const v=readSourceValues();
+ syncRateioAvailability(v);rateioResult.hidden=true;renderBeneficiaries();
  if(!form.checkValidity()){document.getElementById('eco-ecr-study').hidden=true;return;}
- const v=Object.fromEntries([...new FormData(form)].map(([k,x])=>[k,Number(x)]));
  if(Object.values(v).some(n=>!Number.isFinite(n)||n<0)){document.getElementById('eco-ecr-study').hidden=true;return;}
  const year=Number(document.getElementById('eco-year').value);
  updateSourceSummary(v,year);
@@ -458,7 +474,7 @@ document.querySelectorAll('[role="tab"]').forEach(b=>{b.addEventListener('click'
 byId('eco-kits-refresh').addEventListener('click',()=>{if(lastDashboard?.v.geracao>0&&lastDashboard?.v.invest>0)void refreshBudgetKits();else renderBudgetKits();});
 for(const id of ['eco-rateio-add','eco-rateio-add-result'])byId(id).addEventListener('click',()=>openBeneficiary());
 byId('eco-rateio-configure').addEventListener('click',openRateio);
-rateioEnabled.addEventListener('change',()=>{if(rateioEnabled.checked)openRateio();else if(rateioDialog.open)rateioDialog.close();});
+rateioEnabled.addEventListener('change',()=>{render();if(rateioActive())openRateio();else if(rateioDialog.open)rateioDialog.close();});
 byId('eco-rateio-back').addEventListener('click',backRateio);
 byId('eco-rateio-cancel').addEventListener('click',backRateio);
 for(const id of ['eco-rateio-close','eco-rateio-done'])byId(id).addEventListener('click',()=>rateioDialog.close());
