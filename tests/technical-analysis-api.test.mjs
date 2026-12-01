@@ -13,3 +13,20 @@ test('authorized kit listing excludes private payload properties',async()=>{cons
 
 test('auth transport failure has safe diagnostic code',async()=>{const env={TECHNICAL_DB:{},CATALOG_PUBLISHABLE_KEY:'test'};const r=await handleShare(req({action:'session'},{Authorization:'Bearer '+token}),env,{fetcher:async()=>{throw Error('private transport error');}});assert.equal(r.status,503);const data=await r.json();assert.match(data.error,/AUTH_NETWORK/);assert.doesNotMatch(data.error,/private transport/);});
 test('authorized session verifies D1 allowlist',async()=>{const db={prepare:()=>({bind:()=>({first:async()=>({user_id:'12345678-1234-1234-1234-123456789abc'})})})};const r=await handleShare(req({action:'session'},{Authorization:'Bearer '+token}),{TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'},{fetcher:async()=>new Response(JSON.stringify({id:'12345678-1234-1234-1234-123456789abc',app_metadata:{wwsolar_role:'admin'}}),{status:200})});assert.equal(r.status,200);assert.deepEqual(await r.json(),{authorized:true});});
+
+test('Cloudflare fetch uses supported manual redirect mode and rejects 302 without forwarding credentials',async()=>{
+ const db={prepare:()=>({bind:()=>({first:async()=>({user_id:'12345678-1234-1234-1234-123456789abc'})})})};
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};
+ let options;
+ const authFetcher=async(_url,o)=>{options=o;return new Response(null,{status:302,headers:{Location:'https://unauthorized.example/'}});};
+ const reply=await handleShare(req({action:'session'},{Authorization:'Bearer '+token}),env,{fetcher:authFetcher});
+ assert.equal(options.redirect,'manual');
+ assert.equal(reply.status,503);
+ assert.match((await reply.json()).error,/AUTH_REDIRECT/);
+});
+test('catalog query redirect blocked even if admin authenticated',async()=>{
+ const db={prepare:()=>({bind:()=>({first:async()=>({user_id:'12345678-1234-1234-1234-123456789abc'})})})};
+ const fetcher=async(url,o)=>{assert.equal(o.redirect,'manual');return url.includes('/auth/v1/user')?new Response(JSON.stringify({id:'12345678-1234-1234-1234-123456789abc',app_metadata:{wwsolar_role:'admin'}}),{status:200}):new Response(null,{status:307,headers:{Location:'https://other.example/'}});};
+ const r=await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),{TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'},{fetcher});
+ assert.equal(r.status,503);assert.match((await r.json()).error,/KITS_REDIRECT/);
+});
