@@ -41,8 +41,8 @@ test('preço e ações originais de login e carrinho são preservados',()=>{
  assert.match(card,/euro\(p\.price\)/);
  assert.match(card,/Ver Detalhes do Kit →/);
  assert.match(card,/if\(!S\.user&&!GUEST_QUOTE_MODE\)\{requestLoginFor\(p\.id\);return;\}/);
- assert.match(card,/btn\('Adicionar à cotação \+',\(\)=>add\(p\.id\)/);
- assert.match(card,/detailPanel\.hidden=!expanded/);
+ assert.match(card,/btn\('Adicionar à cotação \+',\(\)=>\{kitDialog\.close\(\);add\(p\.id\);\}/);
+ assert.match(card,/kitDialog\.showModal\(\)/);assert.match(card,/card\.append\(commercial,kitDialog\)/);assert.match(card,/action\.setAttribute\('aria-haspopup','dialog'\)/);assert.doesNotMatch(card,/Ocultar detalhes do kit/);
  assert.match(js,/function add\(id\)/);
  assert.match(js,/function requestLoginFor\(id\)/);
  assert.match(js,/function checkout\(\)/);
