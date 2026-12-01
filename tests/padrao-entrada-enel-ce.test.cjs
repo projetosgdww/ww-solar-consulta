@@ -21,7 +21,7 @@ test('não presume fases, potência, tensão ou distribuição de microinversore
 });
 test('ramais distintos e saída exige dimensionamento; módulo somente no catálogo',()=>{
  const html=fs.readFileSync('cliente-dev.html','utf8'),js=fs.readFileSync('cliente-dev.js','utf8'),eco=fs.readFileSync('economia-solar.html','utf8');
- assert.match(html,/padrao-entrada-enel-ce\.js/);assert.match(js,/WWSolarPadraoEntrada\.renderKit\(document,p\)/);assert.doesNotMatch(eco,/eco-padrao-entrada|padrao-entrada-enel-ce\.js/);
+ assert.match(html,/padrao-entrada-enel-ce\.js/);assert.match(js,/WWSolarPadraoEntrada\.renderKit\(document,p,modalHost\)/);assert.doesNotMatch(eco,/eco-padrao-entrada|padrao-entrada-enel-ce\.js/);
  const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
  const flatten=e=>[e.textContent,...e.children.flatMap(flatten)].join(' ');
  const a=flatten(P.renderKit(doc,kit('5','Monofásico'))),b=flatten(P.renderKit(doc,kit('40','Trifásico')));
@@ -120,4 +120,21 @@ test('um modal por kit: abertura direta, troca de tela, edição de distância e
  nodes.find(e=>e.className==='ww-kit-pe-close').events.click();assert.equal(d.open,false);assert.equal(rda.focused,true);
  cabo.events.click();assert.equal(d.open,true);assert.equal(body.children[1].hidden,false);assert.equal(dist.value,'30');d.close();assert.equal(cabo.focused,true);
  const unsupported=P.renderKit(doc,kit('5',''));assert.equal(unsupported.children.length,2);
+});
+
+test('modal principal: as três telas compartilham uma janela, sem duplicar a configuração',()=>{
+ const doc={createElement:tag=>({tag,textContent:'',children:[],attrs:{},events:{},hidden:false,open:false,append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.events[k]=fn;},focus(){this.focused=true;},showModal(){this.open=true;},close(){this.open=false;this.events.close?.();}})};
+ const dialog=doc.createElement('dialog'),header=doc.createElement('div'),title=doc.createElement('h2'),close=doc.createElement('button'),context=doc.createElement('p'),body=doc.createElement('div'),overview=doc.createElement('div');
+ header.append(title,close);body.append(overview);dialog.append(header,context,body);
+ const host={dialog,header,title,close,context,body,overview,overviewTitle:'Detalhes do kit'};
+ const root=P.renderKit(doc,kit('3','Monofásica 220 V'),host);overview.append(root);
+ const all=e=>[e,...e.children.flatMap(all)],nodes=all(dialog);
+ assert.equal(nodes.filter(e=>e.tag==='dialog').length,1);
+ assert.equal(root.children.length,2);host.reset();dialog.showModal();assert.equal(overview.hidden,false);
+ root.children[0].events.click();assert.equal(dialog.open,true);assert.equal(overview.hidden,true);assert.equal(body.children[1].hidden,false);
+ const rdaBack=body.children[1].children[0];assert.match(rdaBack.textContent,/Voltar aos detalhes/);rdaBack.events.click();assert.equal(overview.hidden,false);
+ root.children[1].events.click();assert.equal(body.children[2].hidden,false);assert.equal(body.children[1].hidden,true);
+ const dist=nodes.find(e=>e.tag==='input'),result=nodes.find(e=>e.className==='ww-kit-cabo-result');dist.value='30';dist.events.input();assert.match(result.textContent,/10 mm²/);
+ body.children[2].children[1].events.click();assert.equal(overview.hidden,false);
+ root.children[1].events.click();assert.equal(dist.value,'30');host.reset();assert.equal(title.textContent,'Detalhes do kit');assert.equal(body.children[2].hidden,true);
 });
