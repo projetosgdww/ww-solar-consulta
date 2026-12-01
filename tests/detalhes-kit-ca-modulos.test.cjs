@@ -16,6 +16,6 @@ test('estrutura e cabos só constam inclusos quando composição confirma ambos'
 });
 test('materiais CA não inclusos, com conteúdo curto e isolamento da cotação',()=>{
  assert.match(block,/\['Materiais CA','Não inclusos'\]/);
- assert.match(js,/btn\('Adicionar à cotação \+',\(\)=>add\(p\.id\)/);
+ assert.match(js,/btn\('Adicionar à cotação \+',\(\)=>\{kitDialog\.close\(\);add\(p\.id\);\}/);
  assert.match(js,/card\.dataset\.productId=p\.id/);
 });
