@@ -21,7 +21,8 @@ async function admin(req,env,fetcher){
  if(!env.CATALOG_PUBLISHABLE_KEY)throw new HttpError(503,'Autorização ainda não configurada.');
  const h={apikey:env.CATALOG_PUBLISHABLE_KEY,Authorization:auth};
  let r;
- try{r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'error'});}catch(e){const name=e?.name==='TypeError'?'TYPE_ERROR':e?.name==='Error'?'ERROR':'OTHER';const msg=String(e?.message||'').toLowerCase();const code=msg.includes('redirect')?'REDIRECT':msg.includes('fetch')?'FETCH':msg.includes('network')?'NETWORK':'UNKNOWN';throw new HttpError(503,'Autenticação indisponível [AUTH_NETWORK_'+name+'_'+code+'].');}
+ try{r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'manual'});}catch(e){const name=e?.name==='TypeError'?'TYPE_ERROR':e?.name==='Error'?'ERROR':'OTHER';const msg=String(e?.message||'').toLowerCase();const code=msg.includes('redirect')?'REDIRECT':msg.includes('fetch')?'FETCH':msg.includes('network')?'NETWORK':'UNKNOWN';throw new HttpError(503,'Autenticação indisponível [AUTH_NETWORK_'+name+'_'+code+'].');}
+ if(r.status>=300&&r.status<400)throw new HttpError(503,'Autenticação redirecionada inesperadamente [AUTH_REDIRECT].');
  if(r.status===401||r.status===403)throw new HttpError(401,'Sessão inválida.');
  if(!r.ok)throw new HttpError(503,'Autenticação indisponível [AUTH_UPSTREAM].');
  let u;try{u=await r.json();}catch{throw new HttpError(503,'Resposta de autenticação inválida [AUTH_JSON].');}if(!UUID.test(u.id||'')||u.app_metadata?.wwsolar_role!=='admin'||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');
@@ -37,7 +38,8 @@ async function validatedDraft(d,actor,fetcher){
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
   const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
-  const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'error'});
+  const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});
+  if(r.status>=300&&r.status<400)throw new HttpError(503,'Consulta do kit redirecionada [CATALOG_REDIRECT].');
   if(!r.ok)throw new HttpError(400,'Consulta do kit indisponível.');
   const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
   const k=reviewImportedKit(rows[0]);if(!k.priceCents)throw new HttpError(400,'Kit sem preço de venda.');
@@ -67,7 +69,8 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   if(data.action==='kits'){
    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
    url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','title.asc');url.searchParams.set('limit','200');
-   let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'error'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
+   let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
+   if(r.status>=300&&r.status<400)throw new HttpError(503,'Catálogo redirecionado [KITS_REDIRECT].');
    if(!r.ok)throw new HttpError(503,'Catálogo indisponível [KITS_UPSTREAM].');
    let rows;try{rows=await r.json();}catch{throw new HttpError(503,'Catálogo indisponível [KITS_JSON].');}if(!Array.isArray(rows))throw new HttpError(503,'Catálogo indisponível.');
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
