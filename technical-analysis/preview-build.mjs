@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
 const here=dirname(fileURLToPath(import.meta.url)),repo=join(here,'..');
 if(process.env.CF_PAGES_BRANCH!=='feat/wwsolar-analise-tecnica-dev')throw Error('Build exclusivo de homologação técnica');
-execFileSync(process.execPath,['--test','tests/technical-analysis-core.test.mjs','tests/technical-analysis-share.test.mjs','tests/technical-analysis-demo.test.mjs','tests/technical-analysis-extras.test.mjs','tests/technical-analysis-quote.test.mjs','tests/technical-analysis-import.test.mjs'],{cwd:repo,stdio:'inherit'});
+execFileSync(process.execPath,['--test','tests/technical-analysis-core.test.mjs','tests/technical-analysis-share.test.mjs','tests/technical-analysis-demo.test.mjs','tests/technical-analysis-extras.test.mjs','tests/technical-analysis-quote.test.mjs','tests/technical-analysis-import.test.mjs','tests/technical-analysis-detailed.test.mjs'],{cwd:repo,stdio:'inherit'});
 for(const file of ['core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','technical-inventory.mjs','single-quote-demo.mjs','preview-entry.mjs'])execFileSync(process.execPath,['--check',join(here,file)],{stdio:'inherit'});
 const out=join(here,'dist-preview');await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 for(const file of ['admin-demo.css','core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','technical-inventory.mjs','single-quote-demo.mjs','preview.css','preview-entry.mjs'])await copyFile(join(here,file),join(out,file));

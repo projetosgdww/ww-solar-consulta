@@ -19,5 +19,7 @@ export function prepareQuote(d){
  if(d.protectionCount>0)equipment.push({kind:'Proteção CC',manufacturer:d.protectionManufacturer,model:d.protectionModel,quantity:d.protectionCount});
  const raw=buildPublicSnapshot({project:{title:d.title,municipality:d.municipality,state:d.state,dcKwp,acKw},generation,alternatives:[{label:'Kit fotovoltaico',salePriceCents,structure:{manufacturer:d.structureManufacturer,model:d.structureModel},equipment,technicalStatus:'pending'}]});
  // Public fields are reconstructed, never spread the draft or internal data.
- return {schemaVersion:2,project:raw.project,generation:raw.generation,quote:raw.alternatives[0],disclaimer:raw.disclaimer};
+ const composition=Array.isArray(d.reviewedComposition)?d.reviewedComposition.map(v=>{if(typeof v!=='string'||!v.trim()||v.length>250||/R\$|preço de custo|margem comercial/i.test(v))throw Error('Revise a descrição pública dos componentes');return v.trim();}):[];
+ if(composition.length>100)throw Error('Composição extensa demais');
+ return {schemaVersion:2,project:raw.project,generation:raw.generation,quote:{...raw.alternatives[0],composition},disclaimer:raw.disclaimer};
 }
