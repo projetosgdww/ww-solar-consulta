@@ -606,7 +606,17 @@
       // sem alterar o modelo de apresentação do card fechado.
       const detailPanel=el('div',undefined,'ww-kit-detail-panel');
       detailPanel.id='ww-kit-detail-'+p.id;
-      detailPanel.hidden=true;
+      const kitDialog=el('dialog',undefined,'ww-kit-pe-dialog ww-kit-detail-dialog');
+      kitDialog.id=detailPanel.id+'-dialog';
+      const modalHeader=el('div',undefined,'ww-kit-pe-modal-header');
+      const modalTitle=el('h2','Detalhes do kit');modalTitle.tabIndex=-1;
+      const modalClose=btn('×',()=>kitDialog.close(),'ww-kit-pe-close');modalClose.setAttribute('aria-label','Fechar detalhes do kit');
+      modalHeader.append(modalTitle,modalClose);
+      const modalContext=el('p','Kit Solar '+decimal(kwp)+' kWp · SKU: '+displaySku(p.id)+' · '+euro(p.price),'ww-kit-pe-modal-context');
+      const modalBody=el('div',undefined,'ww-kit-pe-modal-body');modalBody.append(detailPanel);
+      kitDialog.append(modalHeader,modalContext,modalBody);
+      kitDialog.setAttribute('aria-label','Detalhes do kit');
+      const modalHost={dialog:kitDialog,header:modalHeader,title:modalTitle,close:modalClose,context:modalContext,body:modalBody,overview:detailPanel,overviewTitle:'Detalhes do kit'};
       const detailTitle=el('strong','Configuração do kit','ww-kit-detail-title');
       detailPanel.append(detailTitle);
       const detailSpecs=el('dl',undefined,'ww-kit-detail-specs');
@@ -629,7 +639,7 @@
         detailSpecs.append(item);
       }
       detailPanel.append(detailSpecs);
-      if(window.WWSolarPadraoEntrada)detailPanel.append(window.WWSolarPadraoEntrada.renderKit(document,p));
+      if(window.WWSolarPadraoEntrada)detailPanel.append(window.WWSolarPadraoEntrada.renderKit(document,p,modalHost));
       if(Array.isArray(x.componentesIncluidos)&&x.componentesIncluidos.length){
         const componentsTitle=el('strong','Componentes incluídos na composição','ww-kit-detail-title');
         componentsTitle.style.display='block';
@@ -651,7 +661,7 @@
           'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
-      const addButton=btn('Adicionar à cotação +',()=>add(p.id),'button button-accent ww-kit-add');
+      const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if(S.user||GUEST_QUOTE_MODE)detailPanel.append(addButton);
 
       const commercial=el('div',undefined,'ww-kit-commercial');
@@ -668,16 +678,17 @@
       // Sem login, manter a autenticação original antes de permitir cotação.
       const action=btn('Ver Detalhes do Kit →',()=>{
         if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(p.id);return;}
-        const expanded=detailPanel.hidden;
-        detailPanel.hidden=!expanded;
-        action.setAttribute('aria-expanded',String(expanded));
-        action.textContent=expanded?'Ocultar detalhes do kit ↑':'Ver Detalhes do Kit →';
+        if(kitDialog.open)return;
+        modalHost.reset?.();
+        kitDialog.showModal();
+        modalTitle.focus();
       },'details-button ww-kit-cta');
       action.setAttribute('aria-label',S.user||GUEST_QUOTE_MODE?'Ver detalhes de '+p.title:'Entrar para consultar detalhes de '+p.title);
-      action.setAttribute('aria-expanded','false');
-      action.setAttribute('aria-controls',detailPanel.id);
+      action.setAttribute('aria-haspopup','dialog');
+      action.setAttribute('aria-controls',kitDialog.id);
+      kitDialog.addEventListener('close',()=>{modalHost.reset?.();if(action.isConnected)action.focus();});
       commercial.append(action);
-      card.append(commercial,detailPanel);
+      card.append(commercial,kitDialog);
       card.append(el('p',
         'Venda exclusiva dos equipamentos fotovoltaicos. Projeto elétrico e instalação não inclusos. Preços, disponibilidade e frete sujeitos à cotação e confirmação comercial. A geração real varia conforme a localidade, as condições de instalação e as condições climáticas de cada mês.',
         'ww-kit-disclaimer'));
