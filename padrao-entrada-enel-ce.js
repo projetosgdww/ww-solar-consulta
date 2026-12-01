@@ -108,15 +108,31 @@
  // Não transpor categorias/correntes sem correspondência na tabela anterior.
  const ramalHistorico=Object.freeze({A1:Object.freeze([4,6]),A2:Object.freeze([6,10]),A3:Object.freeze([6,10]),C1:Object.freeze([4,6]),C2:Object.freeze([6,10]),C3:Object.freeze([6,10]),C4:Object.freeze([16,null]),C5:Object.freeze([16,null]),C6:Object.freeze([35,null]),C7:Object.freeze([35,null])});
  function compararMateriais(categoria){const r=ramalHistorico[categoria];return r?{cobre:r[0],aluminio:r[1],tipo:['C4','C5','C6','C7'].includes(categoria)?'multiplexado':'concêntrico'}:null;}
+ // SVGs locais, decorativos e sem dependências externas.
+ function navIcon(doc,name){
+  if(typeof doc.createElementNS!=='function')return null;
+  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');
+  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'ww-kit-pe-icon'}))svg.setAttribute(k,v);
+  const paths={back:['M19 12H5','m12 19-7-7 7-7'],close:['m6 6 12 12','M18 6 6 18'],rda:['m13 2-9 12h7l-1 8 10-12h-7z'],cabo:['M12 22v-5','M9 8V3','M15 8V3','M7 8h10v4a5 5 0 0 1-10 0z','M5 8h14']};
+  for(const d of paths[name]??[]){const p=doc.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}
+  return svg;
+ }
+ function decorateButton(doc,button,name,replace=false){
+  const svg=navIcon(doc,name);if(!svg)return;
+  if(replace){button.textContent='';button.append(svg);}
+  else button.prepend(svg);
+ }
  function renderKit(doc,kit,host=null){
   const r=avaliarKit(kit),root=doc.createElement('div');root.className='ww-kit-pe';
   const details=doc.createElement('section'),dialog=host?.dialog??doc.createElement('dialog');
-  dialog.className='ww-kit-pe-dialog';
+  if(!host)dialog.className='ww-kit-pe-dialog';
   const rdaTitle='Referência de conexão elétrica — RDA',caboTitle='Simular cabo de saída do disjuntor — Cobre (Cu)';
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
   const header=host?.header??add('div','',dialog);header.className='ww-kit-pe-modal-header';
   const title=host?.title??add('h2',rdaTitle,header);title.tabIndex=-1;
   const close=host?.close??add('button','×',header);close.type='button';close.className='ww-kit-pe-close';close.setAttribute?.('aria-label','Fechar detalhes do kit');
+  const headerBack=add('button','←',header);headerBack.type='button';headerBack.className='ww-kit-pe-header-back';headerBack.setAttribute?.('aria-label','Voltar');headerBack.setAttribute?.('title','Voltar');
+  decorateButton(doc,headerBack,'back',true);decorateButton(doc,close,'close',true);
   const context=host?.context??add('p','',dialog);context.className='ww-kit-pe-modal-context';
   if(!host)context.textContent=(r.ca!=null?'Inversores: '+fmt(r.ca)+' kW · ':'')+'Kit '+String(kit?.id??'');
   const body=host?.body??add('div','',dialog);body.className='ww-kit-pe-modal-body';
@@ -127,9 +143,11 @@
    const backKit=add('button','← Voltar aos detalhes do kit',details);backKit.type='button';backKit.className='ww-kit-pe-action ww-kit-pe-back';backKit.addEventListener?.('click',()=>view('kit'));
    const backCable=add('button','← Voltar aos detalhes do kit',cable);backCable.type='button';backCable.className='ww-kit-pe-action ww-kit-pe-back';backCable.addEventListener?.('click',()=>view('kit'));
   }
-  let opener=null;
+  let opener=null,current=host?'kit':'rda',cableOrigin=host?'kit':'rda';
+  headerBack.addEventListener?.('click',()=>{if(current==='kit'||(!host&&current==='rda'))dialog.close();else view(current==='cabo'?cableOrigin:'kit');});
   function view(which){
    const showKit=Boolean(host)&&which==='kit',showCable=which==='cabo'&&r.status==='referencia';
+   current=showKit?'kit':showCable?'cabo':'rda';
    if(host)host.overview.hidden=!showKit;
    details.hidden=showKit||showCable;cable.hidden=!showCable;
    title.textContent=showKit?host.overviewTitle:showCable?caboTitle:rdaTitle;dialog.setAttribute?.('aria-label',title.textContent);
@@ -137,11 +155,13 @@
   }
   function launch(which,button){
    if(!host)opener=button;
+   if(which==='cabo')cableOrigin=host?'kit':'rda';
    if(!dialog.open){if(typeof dialog.showModal!=='function')return;dialog.showModal();}
    view(which);
   }
   function action(label,parent,which){
    const b=add('button',label,parent);b.type='button';b.className='ww-kit-pe-action';
+   decorateButton(doc,b,which==='rda'?'rda':'cabo');
    b.setAttribute?.('aria-haspopup','dialog');
    b.addEventListener?.('click',()=>launch(which,b));return b;
   }
@@ -206,7 +226,7 @@
    ['Medição / caixa',c.medicao+' / '+c.caixa]
   ],(c.ponto==='Medidor'?'Trecho entre o borne de carga do medidor e a proteção geral. ':'Trecho entre o ponto de conexão no poste e a proteção geral. ')+'O consumidor fornece a caixa, eletrodutos, proteção e os demais materiais do padrão. Confira o item 7.12.5 da norma Enel.');
   const saida=doc.createElement('section');saida.className='ww-kit-pe-group';add('h4','3. Alimentador após o disjuntor — consumidor',saida);
-  const go=add('button',caboTitle,saida);go.type='button';go.className='ww-kit-pe-action';go.addEventListener?.('click',()=>view('cabo'));details.append(saida);
+  const go=add('button',caboTitle,saida);go.type='button';go.className='ww-kit-pe-action';decorateButton(doc,go,'cabo');go.addEventListener?.('click',()=>{cableOrigin='rda';view('cabo');});details.append(saida);
   cable.append(renderSaida(doc,c));
   add('p','Referência preliminar, não dimensionamento executivo. Confirme corrente máxima CA, carga, demanda, rede e aprovação da Enel. Materiais CA não inclusos.');
   return root;
