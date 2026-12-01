@@ -10,8 +10,8 @@ form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true
  password.value='';if(!r.ok)throw Error('Não foi possível entrar. Confira suas credenciais.');
  const session=await r.json();if(typeof session.access_token!=='string'||!Number.isFinite(session.expires_in)||session.expires_in<=0)throw Error('Sessão inválida.');
  accessToken=session.access_token;expires=Date.now()+Math.min(session.expires_in,3600)*1000;
- const auth=await shareRequest(getAccessToken,{action:'session'});if(auth.authorized!==true)throw Error('Acesso não autorizado.');
- const result=await shareRequest(getAccessToken,{action:'kits'});if(!Array.isArray(result.kits))throw Error('Catálogo indisponível.');
+ status.textContent='Validando autorização técnica…';const auth=await shareRequest(getAccessToken,{action:'session'});if(auth.authorized!==true)throw Error('Acesso não autorizado.');
+ status.textContent='Consultando kits cadastrados…';const result=await shareRequest(getAccessToken,{action:'kits'});if(!Array.isArray(result.kits))throw Error('Catálogo indisponível.');
  timer=setTimeout(()=>{clear();status.textContent='Sessão expirada. Entre novamente.';},Math.max(0,expires-Date.now()));
  form.hidden=true;logout.hidden=false;root.hidden=false;status.textContent='Acesso autorizado · '+result.kits.length+' kits ativos e aprovados. Homologação: não use dados de clientes.';
  mountSingleQuoteDemo(root,{authenticatedCatalog:true,getAccessToken,loadKits:async()=>result.kits});

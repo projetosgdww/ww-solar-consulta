@@ -20,10 +20,13 @@ async function admin(req,env,fetcher){
  if(!/^Bearer [A-Za-z0-9._-]{30,8192}$/.test(auth))throw new HttpError(401,'Sessão administrativa obrigatória.');
  if(!env.CATALOG_PUBLISHABLE_KEY)throw new HttpError(503,'Autorização ainda não configurada.');
  const h={apikey:env.CATALOG_PUBLISHABLE_KEY,Authorization:auth};
- const r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'error'});
- if(!r.ok)throw new HttpError(401,'Sessão inválida.');
- const u=await r.json();if(!UUID.test(u.id||'')||u.app_metadata?.wwsolar_role!=='admin'||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');
- const row=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_admins WHERE user_id=? AND enabled=1').bind(u.id).first();
+ let r;
+ try{r=await fetcher(BASE+'/auth/v1/user',{headers:h,redirect:'error'});}catch{throw new HttpError(503,'Autenticação indisponível [AUTH_NETWORK].');}
+ if(r.status===401||r.status===403)throw new HttpError(401,'Sessão inválida.');
+ if(!r.ok)throw new HttpError(503,'Autenticação indisponível [AUTH_UPSTREAM].');
+ let u;try{u=await r.json();}catch{throw new HttpError(503,'Resposta de autenticação inválida [AUTH_JSON].');}if(!UUID.test(u.id||'')||u.app_metadata?.wwsolar_role!=='admin'||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');
+ let row;
+ try{row=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_admins WHERE user_id=? AND enabled=1').bind(u.id).first();}catch{throw new HttpError(503,'Autorização técnica indisponível [ADMIN_DB].');}
  if(!row)throw new HttpError(403,'Acesso técnico não habilitado.');
  return {id:u.id,headers:h};
 }
@@ -45,12 +48,12 @@ async function validatedDraft(d,actor,fetcher){
  let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
  return snapshot;
 }
-export async function handleShare(request,env,{clock=Date.now,fetcher=fetch,cryptoImpl=globalThis.crypto}={}){
+export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto}={}){
  try{
   if(request.method!=='POST')return response(405,{error:'Método não permitido.'});
   const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return response(403,{error:'Origem não permitida.'});
   if(!env.TECHNICAL_DB)return response(503,{error:'Armazenamento indisponível.'});
-  const data=await body(request),now=clock();
+  let data;try{data=await body(request);}catch(e){if(e instanceof HttpError)throw e;throw new HttpError(400,'Não foi possível ler os dados [REQUEST_BODY].');}const now=clock();
   if(data.action==='read'){
    if(typeof data.token!=='string'||!TOKEN.test(data.token))throw new HttpError(404,'Relatório indisponível.');
    const hash=await hashShareToken(data.token,cryptoImpl);
@@ -64,8 +67,9 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=fetch,cryp
   if(data.action==='kits'){
    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
    url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','title.asc');url.searchParams.set('limit','200');
-   const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'error'});if(!r.ok)throw new HttpError(503,'Catálogo indisponível.');
-   const rows=await r.json();if(!Array.isArray(rows))throw new HttpError(503,'Catálogo indisponível.');
+   let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'error'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
+   if(!r.ok)throw new HttpError(503,'Catálogo indisponível [KITS_UPSTREAM].');
+   let rows;try{rows=await r.json();}catch{throw new HttpError(503,'Catálogo indisponível [KITS_JSON].');}if(!Array.isArray(rows))throw new HttpError(503,'Catálogo indisponível.');
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    return response(200,{kits:rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>({id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))}))});
   }
@@ -81,5 +85,5 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=fetch,cryp
    env.TECHNICAL_DB.prepare('INSERT INTO technical_links(token_hash,report_id,created_ms,expires_ms,revoked_ms) VALUES(?,?,?,?,NULL)').bind(hash,id,created,expires)
   ]);
   return response(201,{reportId:id,token,expiresAt:new Date(expires).toISOString()});
- }catch(e){if(e instanceof HttpError)return response(e.status,{error:e.message});return response(503,{error:'Serviço temporariamente indisponível.'});}
+ }catch(e){if(e instanceof HttpError)return response(e.status,{error:e.message});return response(503,{error:'Serviço temporariamente indisponível [SHARE_RUNTIME].'});}
 }

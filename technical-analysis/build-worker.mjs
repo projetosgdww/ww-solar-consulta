@@ -15,8 +15,8 @@ export async function buildTechnicalWorker(here){
  const path=new URL(request.url).pathname.replace(/\\/$/,'');
  if(path==='/api/technical-share')return modules['share-service.mjs'].handleShare(request,env);
  if(path==='/api/technical-health'&&request.method==='GET'){
- let ready=false;try{ready=!!(await env.TECHNICAL_DB.prepare("SELECT 1 AS ok").first())?.ok;}catch{}
- return new Response(JSON.stringify({service:'ww-solar-technical-dev',database:ready,authConfigured:!!env.CATALOG_PUBLISHABLE_KEY}),{status:ready?200:503,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
+ let ready=false,adminSchema=false;try{ready=!!(await env.TECHNICAL_DB.prepare("SELECT 1 AS ok").first())?.ok;await env.TECHNICAL_DB.prepare('SELECT count(*) AS total FROM technical_admins').first();adminSchema=true;}catch{}
+ return new Response(JSON.stringify({service:'ww-solar-technical-dev',database:ready,adminSchema,authConfigured:!!env.CATALOG_PUBLISHABLE_KEY,revision:'auth-runtime-v2'}),{status:ready?200:503,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
  }
  if(path.startsWith('/api/'))return new Response(JSON.stringify({error:'Rota indisponível.'}),{status:404,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  return env.ASSETS.fetch(request);
