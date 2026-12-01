@@ -253,7 +253,7 @@ test('Economia Solar transmite geração e abre o kit compatível, sem adicionar
   assert.equal(target,expected);assert.equal(scrolled,expected===null?'':match?'kit':'custom');
   if(expected!==null){assert.equal(kind,'kit');assert.equal(S.query,'');}
  }
- assert.match(client,/if\(fromEconomia&&Number\.isSafeInteger\(n\)&&n>0&&n<=100000\)S\.target=n/);
+ assert.match(client,/if\(fromEconomia&&Number\.isSafeInteger\(n\)&&n>0&&n<=100000\)\{[\s\S]*?S\.target=n;/);
 });
 
 test('autoconsumo remoto distribui somente excedente liquido e conserva energia',()=>{
