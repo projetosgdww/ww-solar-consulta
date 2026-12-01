@@ -756,3 +756,16 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-pe-action::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg);pointer-events:none}
 #client-product-grid .ww-kit-pe-modal-body>section:nth-child(2)>button.ww-kit-pe-action{padding-right:10px}
 #client-product-grid .ww-kit-pe-modal-body>section:nth-child(2)>button.ww-kit-pe-action::after{content:none}
+
+/* Detalhes completos do kit em uma única janela, com navegação técnica interna. */
+#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-panel{background:transparent;border:0;border-radius:0;padding:0;margin:0}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-title{font-size:14px;color:#0b3242;margin-bottom:12px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div{grid-template-columns:minmax(100px,36%) minmax(0,1fr);font-size:13px;gap:10px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context{margin:0;padding:0 18px 12px;border-bottom:1px solid #dce5da;font-size:12px;flex-shrink:0;overflow-wrap:anywhere}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-action{min-height:44px;font-size:13px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-back{padding-right:10px;margin-bottom:10px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-back::after{content:none}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-group h4{color:#196541;font-weight:800}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-add{min-height:46px;font-size:14px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-components-list{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:480px){#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context{padding:0 14px 10px}#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div{grid-template-columns:minmax(80px,36%) minmax(0,1fr);font-size:12px}}
