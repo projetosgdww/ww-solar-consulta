@@ -108,30 +108,35 @@
  // Não transpor categorias/correntes sem correspondência na tabela anterior.
  const ramalHistorico=Object.freeze({A1:Object.freeze([4,6]),A2:Object.freeze([6,10]),A3:Object.freeze([6,10]),C1:Object.freeze([4,6]),C2:Object.freeze([6,10]),C3:Object.freeze([6,10]),C4:Object.freeze([16,null]),C5:Object.freeze([16,null]),C6:Object.freeze([35,null]),C7:Object.freeze([35,null])});
  function compararMateriais(categoria){const r=ramalHistorico[categoria];return r?{cobre:r[0],aluminio:r[1],tipo:['C4','C5','C6','C7'].includes(categoria)?'multiplexado':'concêntrico'}:null;}
- function renderKit(doc,kit){
+ function renderKit(doc,kit,host=null){
   const r=avaliarKit(kit),root=doc.createElement('div');root.className='ww-kit-pe';
-  const details=doc.createElement('section'),dialog=doc.createElement('dialog');
+  const details=doc.createElement('section'),dialog=host?.dialog??doc.createElement('dialog');
   dialog.className='ww-kit-pe-dialog';
   const rdaTitle='Referência de conexão elétrica — RDA',caboTitle='Simular cabo de saída do disjuntor — Cobre (Cu)';
   const add=(tag,t,parent=details)=>{const e=doc.createElement(tag);e.textContent=t;parent.append(e);return e;};
-  const header=add('div','',dialog);header.className='ww-kit-pe-modal-header';
-  const title=add('h2',rdaTitle,header);title.tabIndex=-1;
-  const close=add('button','×',header);close.type='button';close.className='ww-kit-pe-close';close.setAttribute?.('aria-label','Fechar detalhes técnicos');
-  const context=add('p','',dialog);context.className='ww-kit-pe-modal-context';
-  context.textContent=(r.ca!=null?'Inversores: '+fmt(r.ca)+' kW · ':'')+'Kit '+String(kit?.id??'');
-  const body=add('div','',dialog);body.className='ww-kit-pe-modal-body';
-  body.append(details);
+  const header=host?.header??add('div','',dialog);header.className='ww-kit-pe-modal-header';
+  const title=host?.title??add('h2',rdaTitle,header);title.tabIndex=-1;
+  const close=host?.close??add('button','×',header);close.type='button';close.className='ww-kit-pe-close';close.setAttribute?.('aria-label','Fechar detalhes do kit');
+  const context=host?.context??add('p','',dialog);context.className='ww-kit-pe-modal-context';
+  if(!host)context.textContent=(r.ca!=null?'Inversores: '+fmt(r.ca)+' kW · ':'')+'Kit '+String(kit?.id??'');
+  const body=host?.body??add('div','',dialog);body.className='ww-kit-pe-modal-body';
+  details.hidden=Boolean(host);body.append(details);
   const cable=add('section','',body);cable.hidden=true;
-  const back=add('button','← Voltar à referência RDA',cable);back.type='button';back.className='ww-kit-pe-action';
+  const back=add('button','← Voltar à referência RDA',cable);back.type='button';back.className='ww-kit-pe-action ww-kit-pe-back';
+  if(host){
+   const backKit=add('button','← Voltar aos detalhes do kit',details);backKit.type='button';backKit.className='ww-kit-pe-action ww-kit-pe-back';backKit.addEventListener?.('click',()=>view('kit'));
+   const backCable=add('button','← Voltar aos detalhes do kit',cable);backCable.type='button';backCable.className='ww-kit-pe-action ww-kit-pe-back';backCable.addEventListener?.('click',()=>view('kit'));
+  }
   let opener=null;
   function view(which){
-   const showCable=which==='cabo'&&r.status==='referencia';
-   details.hidden=showCable;cable.hidden=!showCable;
-   title.textContent=showCable?caboTitle:rdaTitle;dialog.setAttribute?.('aria-label',title.textContent);
+   const showKit=Boolean(host)&&which==='kit',showCable=which==='cabo'&&r.status==='referencia';
+   if(host)host.overview.hidden=!showKit;
+   details.hidden=showKit||showCable;cable.hidden=!showCable;
+   title.textContent=showKit?host.overviewTitle:showCable?caboTitle:rdaTitle;dialog.setAttribute?.('aria-label',title.textContent);
    body.scrollTop=0;title.focus?.();
   }
   function launch(which,button){
-   opener=button;
+   if(!host)opener=button;
    if(!dialog.open){if(typeof dialog.showModal!=='function')return;dialog.showModal();}
    view(which);
   }
@@ -142,10 +147,13 @@
   }
   action(rdaTitle,root,'rda');
   if(r.status==='referencia')action(caboTitle,root,'cabo');
-  root.append(dialog);
+  if(!host)root.append(dialog);
   back.addEventListener?.('click',()=>view('rda'));
-  close.addEventListener?.('click',()=>dialog.close());
-  dialog.addEventListener?.('close',()=>{if(opener?.isConnected!==false)opener?.focus?.();opener=null;});
+  if(host)host.reset=()=>view('kit');
+  else{
+   close.addEventListener?.('click',()=>dialog.close());
+   dialog.addEventListener?.('close',()=>{if(opener?.isConnected!==false)opener?.focus?.();opener=null;});
+  }
   // Native dialog handles Escape, focus containment and background inertness.
 
   add('p','Enel Ceará · Rede aérea 220/380 V · Anexo F, versão 02 de 06/03/2025.');
