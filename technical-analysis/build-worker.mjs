@@ -1,0 +1,25 @@
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+// Only explicit, audited local modules. No runtime eval or external dependencies.
+export async function buildTechnicalWorker(here){
+ const names=['core.mjs','share-core.mjs','quote-core.mjs','technical-inventory.mjs','catalog-import.mjs','share-service.mjs'],parts=['const modules=Object.create(null);'];
+ for(const name of names){
+  let src=await readFile(join(here,name),'utf8'),exports=[];
+  src=src.replace(/^import \{([\w,\s]+)\} from '\.\/([\w.-]+)';$/gm,(_,keys,dep)=>{if(!names.slice(0,names.indexOf(name)).includes(dep))throw Error('Invalid dependency '+dep);return 'const {'+keys+'}=modules['+JSON.stringify(dep)+'];';});
+  src=src.replace(/^export \{([\w,\s]+)\};$/gm,(_,keys)=>{exports.push(...keys.split(',').map(x=>x.trim()));return '';});
+  src=src.replace(/^export ((?:async )?function|const) (\w+)/gm,(_,kind,key)=>{exports.push(key);return kind+' '+key;});
+  if(/^(import|export)\b/m.test(src))throw Error('Unsupported module syntax '+name);
+  parts.push('modules['+JSON.stringify(name)+']=(()=>{\n'+src+'\nreturn {'+exports.join(',')+'};\n})();');
+ }
+ parts.push(`export default {async fetch(request,env){
+ const path=new URL(request.url).pathname.replace(/\\/$/,'');
+ if(path==='/api/technical-share')return modules['share-service.mjs'].handleShare(request,env);
+ if(path==='/api/technical-health'&&request.method==='GET'){
+ let ready=false;try{ready=!!(await env.TECHNICAL_DB.prepare("SELECT 1 AS ok").first())?.ok;}catch{}
+ return new Response(JSON.stringify({service:'ww-solar-technical-dev',database:ready,authConfigured:!!env.CATALOG_PUBLISHABLE_KEY}),{status:ready?200:503,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
+ }
+ if(path.startsWith('/api/'))return new Response(JSON.stringify({error:'Rota indisponível.'}),{status:404,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+ return env.ASSETS.fetch(request);
+ }};`);
+ return parts.join('\n');
+}
