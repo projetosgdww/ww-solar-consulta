@@ -58,8 +58,17 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=fetch,cryp
    if(!row||!Number.isSafeInteger(row.expires_ms)||row.expires_ms<=clock())throw new HttpError(404,'Relatório indisponível ou expirado.');
    return response(200,{snapshot:JSON.parse(row.snapshot_json),expiresAt:new Date(row.expires_ms).toISOString()});
   }
-  if(!['create','revoke'].includes(data.action))throw new HttpError(400,'Ação inválida.');
+  if(!['create','revoke','session','kits'].includes(data.action))throw new HttpError(400,'Ação inválida.');
   const actor=await admin(request,env,fetcher);
+  if(data.action==='session')return response(200,{authorized:true});
+  if(data.action==='kits'){
+   const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
+   url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','title.asc');url.searchParams.set('limit','200');
+   const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'error'});if(!r.ok)throw new HttpError(503,'Catálogo indisponível.');
+   const rows=await r.json();if(!Array.isArray(rows))throw new HttpError(503,'Catálogo indisponível.');
+   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+   return response(200,{kits:rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>({id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))}))});
+  }
   if(data.action==='revoke'){
    if(!UUID.test(data.reportId||''))throw new HttpError(400,'Identificador inválido.');
    await env.TECHNICAL_DB.prepare('UPDATE technical_links SET revoked_ms=? WHERE report_id IN (SELECT id FROM technical_reports WHERE id=? AND owner_id=?) AND revoked_ms IS NULL').bind(now,data.reportId,actor.id).run();
