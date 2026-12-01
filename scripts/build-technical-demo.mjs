@@ -3,7 +3,7 @@ import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
 import {patchAdminForTechnicalDemo} from '../technical-analysis/admin-demo-build.mjs';
 const branch=process.env.CF_PAGES_BRANCH;
 if(branch!=='feat/wwsolar-analise-tecnica-dev')throw Error('Build exclusivo da branch de análise técnica DEV');
-execFileSync(process.execPath,['--test','tests/technical-analysis-core.test.mjs','tests/technical-analysis-share.test.mjs','tests/technical-analysis-demo.test.mjs','tests/technical-analysis-extras.test.mjs','tests/technical-analysis-quote.test.mjs','tests/technical-analysis-import.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--test','tests/technical-analysis-core.test.mjs','tests/technical-analysis-share.test.mjs','tests/technical-analysis-demo.test.mjs','tests/technical-analysis-extras.test.mjs','tests/technical-analysis-quote.test.mjs','tests/technical-analysis-import.test.mjs','tests/technical-analysis-detailed.test.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','technical-analysis/admin-demo.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-cliente-dev.mjs'],{stdio:'inherit'});
 const out='dist-cliente-dev';
