@@ -1,4 +1,5 @@
 import {evaluateElectrical} from './core.mjs';
+import {buildWiringDiagramModel} from './wiring-diagram-model.mjs';
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
@@ -19,6 +20,36 @@ export function equipmentFacts(e,s,synthetic){
 }
 export function renderEquipmentFacts(e,s,synthetic){return facts(equipmentFacts(e,s,synthetic));}
 function diagram(spec){const s=svg('svg',{viewBox:'0 0 620 235',role:'img','aria-label':'Esquema conceitual de duas strings e dois MPPTs'});const box=(x,y,w,h,t,dark=false)=>{s.append(svg('rect',{x,y,width:w,height:h,rx:10,fill:dark?'#172123':'#f8faf7',stroke:dark?'#172123':'#c7d7ca'}));txt(s,x+w/2,y+h/2+4,t,dark?'#fff':'#172123');};const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#FA4100','stroke-width':2.5}));txt(s,310,20,'TOPOLOGIA CONCEITUAL · EXEMPLO', '#536962',11);for(let i=0;i<2;i++){const y=55+100*i;box(12,y,175,52,'String '+(i+1)+' · '+spec.mppts[i][0]+' módulos');line(187,y+26,235,y+26);box(235,y,140,52,'MPPT '+(i+1),true);line(375,y+26,450,130);}box(450,104,155,52,'Saída CA · 8 kW',true);return s;}
+// Schematic uses only the validated MPPT arrangement. No specific circuit-to-protection connection is asserted.
+function documentedWiringDiagram(layout,inverterKw){
+ const model=buildWiringDiagramModel(layout),first=90,rowH=98,h=first+model.rows.length*rowH+24;
+ const s=svg('svg',{viewBox:'0 0 1050 '+h,role:'img','aria-label':'Esquema conceitual: '+model.totalStrings+' strings, '+model.totalModules+' módulos e '+model.rows.length+' MPPTs'});
+ const rect=(x,y,w,height,fill,stroke='#dbe6da',radius=10)=>s.append(svg('rect',{x,y,width:w,height,rx:radius,fill,stroke,'stroke-width':1.2}));
+ const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#FA4100','stroke-width':2.4,'stroke-linecap':'round'}));
+ txt(s,165,34,'STRINGS DE MÓDULOS','#536962',14);txt(s,489,34,'ENTRADAS MPPT','#536962',14);txt(s,801,34,'INVERSOR','#536962',14);txt(s,992,34,'SAÍDA CA','#536962',14);
+ rect(715,first-9,164,model.rows.length*rowH-4,'#172123','#172123',17);
+ txt(s,797,first+31,'INVERSOR','#81F002',17);txt(s,797,first+60,fmt(inverterKw,1)+' kW','#fff',19);
+ const center=first+(model.rows.length*rowH-4)/2;
+ line(879,center,920,center);rect(920,center-36,125,72,'#f0f9df','#cbe4ab');
+ txt(s,982,center-5,'REDE CA','#172123',14);txt(s,982,center+17,'A confirmar','#536962',11);
+ for(let i=0;i<model.rows.length;i++){
+  const r=model.rows[i],top=first+i*rowH,mid=top+46;
+  rect(391,top+9,193,74,r.strings?'#fff8f4':'#f4f5f3',r.strings?'#FA4100':'#d0d9d2');
+  txt(s,487,top+37,'MPPT '+r.mppt,'#172123',16);
+  txt(s,487,top+61,r.strings?r.strings+' '+(r.strings===1?'string':'strings')+' · '+r.modules+' módulos':'Sem utilização','#536962',12);
+  if(!r.strings)continue;
+  r.strings.forEach((st,k)=>{
+   const y=top+18+(k+.5)*60/r.strings;
+   rect(25,y-15,240,30,'#f8faf7','#cbdaca',6);
+   for(let cell=0;cell<4;cell++)rect(34+cell*11,y-9,8,18,'#243c37','#172123',1);
+   txt(s,174,y+4,'String '+st.number+' · '+st.modules+' módulos','#172123',12);
+   line(265,y,330,y);line(330,y,391,mid-(r.strings-1)*10+k*20);
+  });
+  line(584,mid,715,mid);
+ }
+ return s;
+}
+
 function documentedMpptPanel(s,engineering){
  const panel=el('section',undefined,'ta-card ta-technical-full');panel.id='ta-electrical';
  panel.append(el('h3','Dimensionamento automático — estudo preliminar'),el('p','Arranjo sugerido automaticamente com base na composição cadastral e em documentos técnicos associados por descrição. Não é projeto executivo nem aprovação para instalação.'));
@@ -26,6 +57,13 @@ function documentedMpptPanel(s,engineering){
  if(!layout){panel.append(el('p',engineering.reason||'A distribuição não pôde ser calculada com os limites disponíveis.','ta-tech-note'));return panel;}
  const m=engineering.module,v=engineering.inverter,active=layout.mppts.filter(x=>x.strings>0);
  panel.append(facts([['Potência instalada',fmt(s.project.dcKwp,2)+' kWp'],['Potência nominal CA',fmt(s.project.acKw,2)+' kW'],['Relação CC/CA',fmt(s.project.dcKwp/s.project.acKw*100,1)+'%'],['Total de strings',String(layout.strings)],['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(m.wp,0)+' W'],['Módulo associado',m.model],['Inversor associado',v.model],['Voc / Vmp do módulo (STC)',fmt(m.voc,2)+' / '+fmt(m.vmp,2)+' V'],['Imp / Isc do módulo (STC)',fmt(m.imp,2)+' / '+fmt(m.isc,2)+' A']]));
+ const schematic=el('div',undefined,'ta-schematic');
+ schematic.append(el('h4','Diagrama elétrico simplificado — arranjo preliminar'),documentedWiringDiagram(layout,s.project.acKw));
+ const protection=s.quote.equipment.find(x=>x.kind==='Proteção CC');
+ const protectionLabel=protection?protection.quantity+' × '+protection.manufacturer+' — '+protection.model:'Nenhuma proteção externa identificada no cadastro';
+ schematic.append(el('p','Proteção CC cadastrada: '+protectionLabel+'. Distribuição física das strings, circuitos, dispositivos e cabos pendente de projeto executivo.','ta-tech-note'));
+ schematic.append(el('p','Ligações conceituais, sem escala e sem representar um diagrama unifilar para instalação.','ta-schematic-caption'));
+ panel.append(schematic);
  const grid=el('div',undefined,'ta-mppt-grid');
  for(const x of layout.mppts){
   const card=el('div',undefined,'ta-option');card.append(el('small','Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Não utilizado nesta proposta'));

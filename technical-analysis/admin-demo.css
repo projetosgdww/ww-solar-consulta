@@ -27,3 +27,5 @@
 .ta-demo .ta-form .ta-uf-field input{background:#f3f6f2;color:#536962}
 .ta-demo .ta-form select:focus-visible{outline:2px solid #FA4100;outline-offset:2px}
 @media(max-width:520px){.ta-demo .ta-form .ta-municipality-field{grid-column:1/-1}}
+
+.ta-schematic{min-width:0;overflow:hidden;border:1px solid #dbe6da;background:#fff;border-radius:12px;padding:14px;margin-top:18px}.ta-schematic h4{margin:0 0 10px;color:#172123;font-size:1.05rem}.ta-schematic svg{display:block;width:100%;height:auto;max-height:none}.ta-schematic .ta-tech-note{font-size:.83rem;margin:12px 0}.ta-schematic-caption{font-size:.78rem!important;color:#536962}
