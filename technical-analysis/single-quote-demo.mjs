@@ -1,4 +1,5 @@
 import {prepareQuote} from './quote-core.mjs';
+import {reviewImportedKit,syntheticKits} from './catalog-import.mjs';
 import {performanceProjection} from './core.mjs';
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
@@ -31,11 +32,12 @@ function renderCustomer(root,s){
  technical.append(detail('Geração acumulada no ano',acc),detail('Projeção de 30 anos',el('p','Curva ilustrativa de degradação; a garantia real depende do modelo e da documentação.'),long),detail('Irradiação e perdas',el('p','Fonte: '+g.source),el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),detail('Dimensionamento, proteções e certificações',el('p','Inversor: '+fmt(p.acKw,2)+' kW · relação CC/CA: '+fmt(p.dcKwp/p.acKw*100,1)+'%.'),el('p','Validação das strings, MPPTs, garantias e registros documentais pendente. Não representa aprovação técnica.')));wrap.append(technical);
  const conclusion=section('Condições da proposta',s.disclaimer);conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));wrap.append(conclusion);root.replaceChildren(wrap);
 }
-export function mountSingleQuoteDemo(root){
+export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false}={}){
  if(root.querySelector('.ta-single-root'))return;
  const outer=el('div',undefined,'ta-single-root ta-demo');const toolbar=el('div',undefined,'ta-filter'),edit=el('button','Definir informações'),view=el('button','Prévia do cliente');edit.type=view.type='button';toolbar.append(edit,view);outer.append(toolbar);
  const panel=el('section',undefined,'ta-card'),customer=el('div');outer.append(panel,customer);root.replaceChildren(outer);
- panel.append(el('h3','Dados do orçamento único'),el('p','Use somente informações fictícias nesta homologação. Não há persistência. Margem interna padrão: 25%.'));
+ panel.append(el('h3','Dados do orçamento único'),el('p',authenticatedCatalog?'Consulta administrativa em modo leitura. Sem gravação ou publicação.':'Use somente informações fictícias nesta homologação. Não há persistência. Margem interna padrão: 25%.'));
+ const kitPanel=el('div',undefined,'ta-card ta-kit-import'),kitLabel=el('label','Selecionar kit cadastrado'),kitSelect=el('select'),kitStatus=el('p','Carregando kits…','ta-status'),kitDetail=el('details');kitDetail.append(el('summary','Composição original e referências técnicas'));const kitInfo=el('div');kitDetail.append(kitInfo);kitSelect.setAttribute('aria-label','Kit cadastrado');kitSelect.disabled=true;kitLabel.append(kitSelect);kitPanel.append(kitLabel,kitStatus,kitDetail);panel.append(kitPanel);
  const form=el('form',undefined,'ta-form'),fields={};form.addEventListener('submit',e=>e.preventDefault());panel.append(form);
  function field(key,title,value,type='text',min,max,step){const l=el('label',title),i=el('input');i.type=type;i.value=String(value);i.required=true;if(min!==undefined)i.min=String(min);if(max!==undefined)i.max=String(max);if(step!==undefined)i.step=String(step);l.append(i);form.append(l);fields[key]=i;return i;}
  const n=(k,t,v,min,max,step)=>field(k,t,v,'number',min,max,step);
@@ -49,5 +51,9 @@ export function mountSingleQuoteDemo(root){
  function show(which){panel.hidden=which==='view';customer.hidden=which!=='view';edit.setAttribute('aria-pressed',String(which==='edit'));view.setAttribute('aria-pressed',String(which==='view'));}
  function read(){if(!form.checkValidity())throw Error('Confira os campos obrigatórios.');const d={};for(const [k,i] of Object.entries(fields))d[k]=i.type==='number'?Number(i.value):i.value;d.costCents=Math.round(d.costReais*100);d.pr/=100;d.monthlyHsp=inputs.map(i=>Number(i.value));return prepareQuote(d);}
  function preview(){try{renderCustomer(customer,read());status.textContent='Prévia atualizada.';show('view');}catch(e){customer.replaceChildren();status.textContent=e.message;show('edit');}}
- edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',preview);action.addEventListener('click',preview);form.addEventListener('input',()=>{status.textContent='Dados alterados. Gere uma nova prévia.';customer.replaceChildren();});preview();
+ let kitRows=[];
+ function renderKit(){try{const row=kitRows.find(r=>r.id===kitSelect.value);if(!row)return;const review=reviewImportedKit(row);for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+review.sourceKitId),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));kitDetail.open=true;kitStatus.textContent='Composição copiada. Dados não confirmados ficam em branco; nenhum preço de venda é usado como custo.';show('edit');}catch(e){kitStatus.textContent=e.message;customer.replaceChildren();}}
+ kitSelect.addEventListener('change',renderKit);
+ void loadKits().then(rows=>{if(!root.contains(outer))return;kitRows=rows;const empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);for(const row of rows){const opt=el('option',row.title+' · '+row.id);opt.value=row.id;kitSelect.append(opt);}kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits disponíveis para importação.';}).catch(()=>{kitStatus.textContent='Consulta indisponível. Nenhum dado importado.';});
+ edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',preview);action.addEventListener('click',preview);form.addEventListener('input',()=>{status.textContent='Dados alterados. Gere uma nova prévia.';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr'].includes(key))input.value='';for(const i of inputs)i.value='';show('edit');}else preview();
 }
