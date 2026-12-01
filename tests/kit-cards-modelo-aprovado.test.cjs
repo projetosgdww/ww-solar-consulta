@@ -80,5 +80,5 @@ test('estilos seguem o card aprovado e permanecem isolados do restante do site',
  assert.match(css,/@media\(max-width:360px\)/);
  assert.match(css, /prefers-reduced-motion:reduce/);
  assert.match(html,/cliente-dev\.css\?v=20261201-kit-rda-modal-v9/);
- assert.match(html,/cliente-dev\.js\?v=20261129-kit-rda/);
+ assert.match(html,/cliente-dev\.js\?v=20261201-geracao-dinamica-v1/);
 });
