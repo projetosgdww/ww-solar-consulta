@@ -6,6 +6,7 @@ test('real equipment remains pending, not assigned synthetic limits',()=>{assert
 
 import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
 import {renderProposal} from '../technical-analysis/single-quote-demo.mjs';
+import {prepareProposal,prepareQuote} from '../technical-analysis/quote-core.mjs';
 
 test('the report draws documented, unresolved and microinverter kits using their own counts',t=>{
  function element(tag){
@@ -33,7 +34,7 @@ test('the report draws documented, unresolved and microinverter kits using their
  assert.match(demo.attrs['aria-label'],/2 strings.*20 módulos.*2 MPPTs/);
 });
 
-test('simple proposal shows the customer, price and equipment in one view',t=>{
+test('previously issued summary links still show their original proposal data',t=>{
  const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes);},
   replaceChildren(...nodes){this.children=nodes;}});
  const old=globalThis.document;
@@ -58,4 +59,38 @@ test('simple proposal shows the customer, price and equipment in one view',t=>{
  assert.match(text,/Sob consulta.*5,63 kWp.*706 kWh\/mês.*DMEGC 9 un\..*SAJ 1 un\..*Conjuntos de fixação 3 un\./);
  assert.doesNotMatch(text,/R\$|700 kWh\/mês|5,625 kWp/);
  assert.equal(text.match(/kWh\/mês/g).length,1);
+});
+
+test('full named proposal shows every technical section with one headline generation estimate',t=>{
+ const element=tag=>({tag,children:[],attrs:{},style:{},append(...nodes){this.children.push(...nodes);},
+  setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},replaceChildren(...nodes){this.children=nodes;},
+  get childElementCount(){return this.children.length;}});
+ const old=globalThis.document;
+ globalThis.document={createElement:element,createElementNS:(_,tag)=>element(tag)};
+ t.after(()=>{globalThis.document=old;});
+ const draft={customerName:'Érica Exemplo',title:'Kit solar 1.200 kWh/mês',municipality:'Canindé',state:'CE',
+  year:2027,pr:.77,source:'Sintético',monthlyHsp:Array(12).fill(5),costCents:900000,
+  moduleCount:20,moduleWp:500,moduleManufacturer:m.manufacturer,moduleModel:m.model,
+  inverterCount:1,inverterKw:8,inverterManufacturer:i.manufacturer,inverterModel:i.model,
+  structureManufacturer:'CCM',structureModel:'Cobertura',reviewedComposition:['5 × kit estrutura de cobertura para 4 módulos']};
+ const structure={brand:'CCM',installation:'Cobertura',suppliedSets:5,capacityPerSet:4,requiredSets:5,totalCapacity:20,
+  modules:20,remainingPositions:0,nominalStatus:'sufficient',warnings:[]};
+ const root=element('main');
+ const proposal=prepareProposal(draft,prepareQuote(draft),null,structure);
+ renderProposal(root,proposal,true);
+ const descendants=node=>[node,...node.children.flatMap(descendants)];
+ const nodes=descendants(root),text=nodes.map(node=>node.textContent||'').join(' ');
+ assert.match(text,/Érica Exemplo.*R\$\s*12\.000,00.*Geração média estimada/);
+ assert.doesNotMatch(text,/1\.200 kWh\/mês/);
+ assert.equal(text.match(/kWh\/mês/g).length,1);
+ for(const name of ['Geração e irradiação mensal','Desempenho e perdas globais',
+  'Energia acumulada de janeiro a cada mês, em MWh','Geração anual individual ao longo de 30 anos, cenário hipotético']){
+  assert.ok(nodes.some(node=>node.tag==='svg'&&node.attrs['aria-label']===name),name);
+ }
+ assert.ok(nodes.some(node=>node.tag==='svg'&&/2 strings.*20 módulos/.test(node.attrs['aria-label'])));
+ for(const id of ['ta-equipment','ta-electrical','ta-structure','ta-security','ta-technical','ta-conclusion']){
+  assert.ok(nodes.some(node=>node.id===id),id);
+ }
+ assert.match(text,/Ver composição completa do kit.*5 × kit estrutura de cobertura para 4 módulos/);
+ assert.match(text,/Capacidade nominal 20 módulos/);
 });
