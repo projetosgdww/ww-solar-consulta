@@ -64,3 +64,40 @@ test('candidate detail cannot claim technical approval or disclose internal raw 
  const r=await handleShare(req({action:'knowledge_detail',id:123},{Authorization:'Bearer '+token}),{TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'},{fetcher});
  assert.equal(r.status,200);const j=await r.json();assert.equal(j.approvedForCalculation,false);assert.equal(j.specifications[0].value_raw,'52.16');assert.equal(JSON.stringify(j).includes('dados_originais'),false);
 });
+
+import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
+import {findCearaMunicipality} from '../technical-analysis/ceara-municipios.mjs';
+
+test('a temporary report freezes the server-calculated string diagram of the selected kit',async()=>{
+ const kit={id:'FOTUS-3600-DEYE-3',title:'Kit solar de teste',kind:'kit',price:1000,active:true,approved:true,payload:{
+  placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
+  inversor:'Deye 3 kW (G05P1-EU-CM1)',quantidadeInversores:1,componentesIncluidos:['6 módulos PULLING ENERGY 600 W']
+ }};
+ const {suggestions}=reviewImportedKit(kit);
+ const draft={...suggestions,demoConfirmed:true,quoteMode:'catalog',sourceKitId:kit.id,
+  municipality:'Canindé',municipalityIbgeId:findCearaMunicipality('Canindé').id,state:'CE',year:2027,pr:.77,
+  source:'Sintético',monthlyHsp:Array(12).fill(5),structureCount:0,structureManufacturer:'Fabricante não identificado',
+  structureModel:'Modelo de fixação não identificado',technical:{layout:{strings:99}}};
+ const uid='12345678-1234-1234-1234-123456789abc';
+ let frozen;
+ const db={
+  prepare:sql=>({bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')
+   ?{user_id:uid}:{snapshot_json:frozen,expires_ms:now+DAY_MS}})}),
+  batch:async statements=>{frozen=statements[0].args[2];}
+ };
+ const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')
+  ?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};
+ const options={clock:()=>now,fetcher,cryptoImpl:webcrypto};
+ const create=await handleShare(req({action:'create',draft},{Authorization:'Bearer '+token}),env,options);
+ assert.equal(create.status,201,JSON.stringify(await create.clone().json()));
+ const issued=await create.json();
+ const read=await handleShare(req({action:'read',token:issued.token}),env,options);
+ assert.equal(read.status,200);
+ const {snapshot}=await read.json();
+ assert.equal(snapshot.technical.layout.strings,1);
+ assert.equal(snapshot.technical.layout.mppts[0].modulesPerString,6);
+ assert.equal(snapshot.technical.inverter.model,'SUN-3K-G05P1-EU-CM1');
+ const inconsistent=await handleShare(req({action:'create',draft:{...draft,inverterKw:5}},{Authorization:'Bearer '+token}),env,options);
+ assert.equal(inconsistent.status,400);
+});

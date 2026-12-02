@@ -7,3 +7,45 @@ test('drawing cannot hide an inconsistent or duplicate electrical arrangement',(
 
 import {mpptRowLabel} from '../technical-analysis/wiring-visual.mjs';
 test('SVG labels use numeric string counts, never object stringification',()=>{const layout=autoEngineeringForKit(row).layout;const d=buildWiringDiagramModel(layout);assert.equal(mpptRowLabel(d.rows[0]),'2 strings · 36 módulos');assert.equal(mpptRowLabel(d.rows[4]),'1 string · 19 módulos');assert.equal(mpptRowLabel(d.rows[0]).includes('[object Object]'),false);});
+
+const kit3600 = (inversor) => ({payload:{
+ placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',
+ tipoModulo:'N-Type bifacial 600 W',quantidadeInversores:1,inversor,
+ componentesIncluidos:['6 módulos PULLING ENERGY 600 W','1 inversor(es)']
+}});
+
+test('6-module Fotus variants build diagrams using their own inverter and documentary limits',()=>{
+ const cases=[
+  ['Deye 3 kW (G05P1-EU-CM1)','SUN-3K-G05P1-EU-CM1',20,'preliminary_unvalidated'],
+  ['Auxsol 3 kW (SL)','ASN-3SL',18,'preliminary_unvalidated'],
+  ['Solis 3 kW (S6-GR1P-M)','S6-GR1P3K-M',14,'constraint_exceeded']
+ ];
+ for(const [description,model,curr,status] of cases){
+  const result=autoEngineeringForKit(kit3600(description));
+  assert.equal(result.status,status);
+  assert.equal(result.inverter.model,model);
+  assert.equal(result.layout.mppts[0].maxImp,curr);
+  assert.equal(result.moduleCandidates.length,3);
+  const diagram=buildWiringDiagramModel(result.layout);
+  assert.deepEqual(diagram.rows.map(r=>[r.mppt,r.strings.length,r.modules]),[[1,1,6]]);
+ }
+ const deye=autoEngineeringForKit(kit3600(cases[0][0]));
+ assert.ok(deye.layout.alerts.some(a=>a.includes('270 V')));
+ const solis=autoEngineeringForKit(kit3600(cases[2][0]));
+ assert.ok(solis.layout.alerts.some(a=>a.includes('corrente de operação acima')));
+});
+
+test('a two-MPPT kit uses its own inputs and a restricted scenario retains its limits',()=>{
+ const auxsol=autoEngineeringForKit(kit3600('Auxsol 5 kW (SL-G2)'));
+ assert.deepEqual(buildWiringDiagramModel(auxsol.layout).rows.map(r=>r.modules),[3,3]);
+ const solplanet=autoEngineeringForKit(kit3600('Solplanet ASW 5 kW (S-G2)'));
+ assert.equal(solplanet.status,'constraint_exceeded');
+ assert.deepEqual(buildWiringDiagramModel(solplanet.layout).rows.map(r=>r.modules),[3,3]);
+ assert.ok(solplanet.layout.mppts.every(m=>m.impTotal>m.maxImp));
+});
+
+test('other hardware variants do not inherit an inverter profile from the same power or model prefix',()=>{
+ assert.equal(autoEngineeringForKit(kit3600('Deye 3 kW (G05P1-EU-AM1)')),null);
+ assert.equal(autoEngineeringForKit(kit3600('Auxsol 3 kW (ASN-3SL-G2)')),null);
+ assert.equal(autoEngineeringForKit(kit3600('Solis 3 kW (S6-GR1P3K-M 16 A)')),null);
+});
