@@ -93,7 +93,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    go.disabled=true;status.textContent='Consultando o índice privado…';results.replaceChildren();
    try{
     const data=await shareRequest(getAccessToken,{action:'knowledge',query});
-    status.textContent=data.candidates.length+' candidato(s) exibidos; '+data.total+' no índice DEV. Nenhuma ficha está aprovada para dimensionamento.';
+    status.textContent=data.candidates.length+' candidato(s) exibidos; '+data.total+' no índice DEV. Fontes sincronizadas: '+(data.coverage?.sources??0)+'; especificações sincronizadas: '+(data.coverage?.specifications??0)+(data.coverage?.complete?' · índice completo.':' · índice documental parcial.')+' Nenhuma ficha está aprovada para dimensionamento.';
     for(const item of data.candidates){
      const card=el('div',undefined,'ta-kb-result'),head=el('strong',item.manufacturer+' · '+item.model),info=el('small','Candidato não validado'),details=el('button','Consultar fontes');
      details.type='button';
@@ -102,7 +102,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
       try{
        const data=await shareRequest(getAccessToken,{action:'knowledge_detail',id:item.id});
        const panel=el('div',undefined,'ta-kb-detail');
-       panel.append(el('p',data.sources.length+' fonte(s); '+data.specifications.length+' parâmetro(s) extraídos. Candidatos, não aprovados.'));
+       panel.append(el('p',data.sources.length+' fonte(s) sincronizada(s); '+data.specifications.length+' parâmetro(s) disponíveis no DEV. A ausência de fontes pode decorrer de sincronização parcial, não da inexistência de datasheet. Candidatos, não aprovados.'))
        for(const s of data.sources)panel.append(el('p',(s.source_type||'Fonte')+' · SHA '+s.source_sha+(s.source_page?' · página '+s.source_page:'')));
        if(data.specifications.length){
         const table=el('table'),thead=el('thead'),tr=el('tr');

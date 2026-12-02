@@ -76,7 +76,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    const query=typeof data.query==='string'?data.query.trim():'';
    if(query.length>80)throw new HttpError(400,'Pesquisa muito extensa.');
    if(query&&query.length<2)throw new HttpError(400,'Informe ao menos dois caracteres.');
-   let rows,total;
+   let rows,total,coverage;
    try{
     const stmt=query
      ?env.TECHNICAL_DB.prepare("SELECT id,manufacturer,model,status FROM wwkb_equipment WHERE manufacturer LIKE ? ESCAPE '\\' OR model LIKE ? ESCAPE '\\' ORDER BY manufacturer,model LIMIT 40")
@@ -84,8 +84,10 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     const pattern='%'+query.replace(/[\\%_]/g,c=>'\\'+c)+'%';
     const list=query?await stmt.bind(pattern,pattern).all():await stmt.all();rows=list.results;
     const c=await env.TECHNICAL_DB.prepare("SELECT COUNT(*) AS n FROM wwkb_equipment").first();total=Number(c?.n)||0;
+    const s=await env.TECHNICAL_DB.prepare("SELECT (SELECT COUNT(*) FROM wwkb_sources) AS sources,(SELECT COUNT(*) FROM wwkb_specifications) AS specifications,(SELECT status FROM wwkb_batches ORDER BY imported_at DESC LIMIT 1) AS import_status").first();
+    coverage={sources:Number(s?.sources)||0,specifications:Number(s?.specifications)||0,complete:s?.import_status==='indexed'};
    }catch{throw new HttpError(503,'Índice técnico DEV ainda não sincronizado.');}
-   return response(200,{total,shown:rows.length,candidates:rows.map(x=>({id:x.id,manufacturer:x.manufacturer,model:x.model,status:'candidato_nao_validado',approvedForCalculation:false})),note:'Dados candidatos extraídos. Não utilizar em dimensionamento sem revisão técnica.'});
+   return response(200,{total,shown:rows.length,coverage,candidates:rows.map(x=>({id:x.id,manufacturer:x.manufacturer,model:x.model,status:'candidato_nao_validado',approvedForCalculation:false})),note:'Dados candidatos extraídos. Não utilizar em dimensionamento sem revisão técnica.'});
   }
   if(data.action==='knowledge_detail'){
    if(!Number.isSafeInteger(data.id)||data.id<1)throw new HttpError(400,'Equipamento inválido.');
