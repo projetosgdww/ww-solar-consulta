@@ -79,11 +79,11 @@ test('a temporary report freezes the server-calculated string diagram of the sel
   source:'Sintético',monthlyHsp:Array(12).fill(5),structureCount:0,structureManufacturer:'Fabricante não identificado',
   structureModel:'Modelo de fixação não identificado',technical:{layout:{strings:99}}};
  const uid='12345678-1234-1234-1234-123456789abc';
- let frozen;
+ const reports=new Map();
  const db={
   prepare:sql=>({bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')
-   ?{user_id:uid}:{snapshot_json:frozen,expires_ms:now+DAY_MS}})}),
-  batch:async statements=>{frozen=statements[0].args[2];}
+   ?{user_id:uid}:reports.get(args[0])})}),
+  batch:async ([report,link])=>{reports.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS});}
  };
  const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')
   ?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
@@ -100,4 +100,27 @@ test('a temporary report freezes the server-calculated string diagram of the sel
  assert.equal(snapshot.technical.inverter.model,'SUN-3K-G05P1-EU-CM1');
  const inconsistent=await handleShare(req({action:'create',draft:{...draft,inverterKw:5}},{Authorization:'Bearer '+token}),env,options);
  assert.equal(inconsistent.status,400);
+
+ const createProposal=patch=>handleShare(req({action:'create',draft:{...draft,presentation:'proposal',...patch}},{Authorization:'Bearer '+token}),env,options);
+ const badName=await createProposal({customerName:'   '});
+ assert.equal(badName.status,400);
+ const realCustomerGuard=await createProposal({customerName:'Cliente Exemplo',demoConfirmed:false});
+ assert.equal(realCustomerGuard.status,400);
+ const names=['  Érica   Exemplo  ','Empresa de Teste'];
+ for(const customerName of names){
+  const response=await createProposal({customerName,catalogPriceCents:1,
+   email:'private@example.com',costCents:99,internalNotes:'PRIVATE'});
+  assert.equal(response.status,201);
+  const link=await response.json();
+  const read=await handleShare(req({action:'read',token:link.token}),env,options);
+  const {snapshot}=await read.json();
+  assert.equal(snapshot.project.customerName,customerName.trim().replace(/\s+/g,' '));
+  assert.equal(snapshot.schemaVersion,3);
+  assert.equal(snapshot.quote.salePriceCents,100000);
+  assert.equal(snapshot.quote.equipment[0].quantity,6);
+  assert.deepEqual(Object.keys(snapshot.generation),['averageMonthlyKwh']);
+  assert.equal(snapshot.technical,undefined);
+  assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|costCents/);
+ }
+ assert.equal(reports.size,3);
 });
