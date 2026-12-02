@@ -49,3 +49,32 @@ test('other hardware variants do not inherit an inverter profile from the same p
  assert.equal(autoEngineeringForKit(kit3600('Auxsol 3 kW (ASN-3SL-G2)')),null);
  assert.equal(autoEngineeringForKit(kit3600('Solis 3 kW (S6-GR1P3K-M 16 A)')),null);
 });
+
+test('microinverter diagrams allocate physical ports per unit, including free and unconfirmed inputs',()=>{
+ const deye=kit3600('2 × Deye 2,25 kW (SUN-M225G4-EU-Q0-I)');
+ deye.payload.quantidadeInversores=2;
+ const study=autoEngineeringForKit(deye);
+ assert.equal(study.layout,undefined);
+ assert.deepEqual(study.microLayout.units,[{unit:1,modules:3},{unit:2,modules:3}]);
+ assert.equal(study.microLayout.freeInputs,2);
+ assert.equal(study.status,'micro_constraint_exceeded');
+ const rockcore=autoEngineeringForKit(kit3600('Rockcore 2,5 kW (MI2S-2500Q)'));
+ assert.equal(rockcore.micro.maxIsc,null);
+ assert.equal(rockcore.microLayout.unassignedModules,2);
+ assert.ok(rockcore.microLayout.pending.some(note=>note.includes('curto-circuito')));
+ const tsun=kit3600('TSUNESS 3 kW (TSOL-MX3000D)');
+ tsun.payload.placas=4;
+ const tsunStudy=autoEngineeringForKit(tsun);
+ assert.equal(tsunStudy.micro.mppts,3);
+ assert.equal(tsunStudy.microLayout.inputsPerUnit,6);
+ assert.equal(tsunStudy.microLayout.freeInputs,2);
+});
+
+test('generic Deye 7.3 kW uses only the documented SKU candidate',()=>{
+ const kit=kit3600('Deye 7,3 kW, on-grid monofásico 220 V, 2 MPPT');
+ assert.equal(autoEngineeringForKit(kit),null);
+ kit.payload.componentesIncluidos[1]='1 inversor Deye 7,3 kW [SOO-665373]';
+ const study=autoEngineeringForKit(kit);
+ assert.equal(study.inverter.model,'SUN-7.3K-G05P1-EU-CM2');
+ assert.equal(study.layout.mppts.length,2);
+});
