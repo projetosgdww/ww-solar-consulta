@@ -6,3 +6,14 @@ test('CCM solo dimensão nominal é preliminar',()=>{const a=analyzeKitStructure
 test('CCM telhado 4 por kit não herda manual do monoposte',()=>{const a=analyzeKitStructure({payload:{placas:26,fixacao:'Telhado cerâmico CCM',componentesIncluidos:['7 × kit telhado cerâmico CCM para 4 módulos']}});assert.equal(a.totalCapacity,28);assert.equal(a.remainingPositions,2);assert.equal(a.manual,null);});
 test('insuficiência nominal e ausência documental',()=>{assert.equal(analyzeKitStructure(kit(127,15)).remainingPositions,-7);const a=analyzeKitStructure({payload:{placas:127,fixacao:'PRATYC',componentesIncluidos:['16 × estrutura PRATYC']}});assert.equal(a.totalCapacity,null);});
 test('não soma kits de diferentes modelos indiscriminadamente',()=>{const r=kit(127,16);r.payload.componentesIncluidos.push('2 × kit telhado cerâmico CCM para 4 módulos');const a=analyzeKitStructure(r);assert.equal(a.totalCapacity,null);assert.ok(a.warnings.some(x=>/diferentes itens/.test(x)));});
+
+test('FOTUS microinverter roof kit identifies only its 4-module roof assembly',()=>{
+ const p={placas:4,moduloWp:600,moduloFabricante:'PULLING ENERGY',fixacao:'Telhado cerâmico, fixação lateral; adequação à cobertura a confirmar',componentesIncluidos:[
+ '4 módulos PULLING ENERGY 600 W N-Type bifacial (72 células, frame de fibra de vidro)',
+ '1 microinversor Deye 2,25 kW (SUN-M225G4-EU-Q0-I), monofásico 220 V (4 MLPE)',
+ '1 kit de telhado cerâmico, fixação lateral, 4 módulos (4,8 m)',
+ '4 trilhos de alumínio 2,40 m, telhado cerâmico/fibrocimento, fixação lateral',
+ '1 kit de fixação para microinversor RSD CCM/Sunfix']};
+ const a=analyzeKitStructure({payload:p});
+ assert.equal(a.suppliedSets,1);assert.equal(a.capacityPerSet,4);assert.equal(a.totalCapacity,4);assert.equal(a.remainingPositions,0);assert.equal(a.brand,null);
+});

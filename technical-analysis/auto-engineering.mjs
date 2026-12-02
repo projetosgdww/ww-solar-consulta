@@ -21,7 +21,7 @@ export function inferCommercialFields(row){
  const p=row?.payload||{},lines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(x=>typeof x==='string');
  const listed=lines.map(line=>{const m=line.trim().match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),text:m[2].trim()}:null;}).filter(Boolean);
  const get=re=>listed.find(x=>re.test(x.text));
- const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=get(/^(?:kit\s+(?:estrutura|solo|telhado|fixa[cç][aã]o)|estrutura)\b/i),protection=get(/^string\s*box\b/i);
+ const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=listed.find(x=>/^(?:kit\s+(?:de\s+)?(?:estrutura|solo|telhado|fixa[cç][aã]o)|estrutura)\b/i.test(x.text)&&!/\b(?:microinversor|RSD)\b/i.test(x.text)),protection=get(/^string\s*box\b/i);
  const inverter=clean(p.inversor),fixation=clean(p.fixacao);
  const make=first(inverter,/\b(?:Solplanet|Auxsol|Deye|Solis|SAJ|Leapton|Growatt|Goodwe|Rockcore|Sungrow|Huawei|Fronius)\b/i);
  const rate=inverter.match(/\b(\d+(?:[,.]\d+)?)\s*k\s*w\b/i);
