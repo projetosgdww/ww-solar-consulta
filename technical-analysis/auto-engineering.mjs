@@ -1,3 +1,4 @@
+import {resolveModuleModel} from './module-identification.mjs';
 // Only exact document-backed electrical records. These are PRELIMINARY associations,
 // not manufacturer attestations of each supplier kit or an executive design.
 const MODULE_620=Object.freeze({
@@ -20,7 +21,7 @@ export function inferCommercialFields(row){
  const p=row?.payload||{},lines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(x=>typeof x==='string');
  const listed=lines.map(line=>{const m=line.trim().match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),text:m[2].trim()}:null;}).filter(Boolean);
  const get=re=>listed.find(x=>re.test(x.text));
- const module=get(/^(?:m[oó]dulo|painel)\b/i),structure=get(/^(?:kit\s+(?:estrutura|solo|telhado|fixa[cç][aã]o)|estrutura)\b/i),protection=get(/^string\s*box\b/i);
+ const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=get(/^(?:kit\s+(?:estrutura|solo|telhado|fixa[cç][aã]o)|estrutura)\b/i),protection=get(/^string\s*box\b/i);
  const inverter=clean(p.inversor),fixation=clean(p.fixacao);
  const make=first(inverter,/\b(?:Solplanet|Auxsol|Deye|Solis|SAJ|Leapton|Growatt|Goodwe|Rockcore|Sungrow|Huawei|Fronius)\b/i);
  const rate=inverter.match(/\b(\d+(?:[,.]\d+)?)\s*k\s*w\b/i);
@@ -29,7 +30,7 @@ export function inferCommercialFields(row){
    && Number(p.moduloWp)===620 && /\b(?:fibra\s*de\s*vidro|frame\s*comp[oó]sito)\b/i.test(moduleDesc);
  const knownInverter=/\bSolplanet\b/i.test(inverter)&&/\bASW\s*60\s*k\s*w\b/i.test(inverter)
    && /\bLT\s*[- ]?G3\b|\bLTG3\b/i.test(inverter);
- const moduleModel=knownModule?MODULE_620.model:moduleDesc.replace(/^(?:m[oó]dulo|painel)\s*/i,'').slice(0,180);
+ const identity=resolveModuleModel(p),moduleModel=identity.model;
  const inverterModel=knownInverter?INVERTER_60.model:inverter.replace(new RegExp('^'+make+'\\s*','i'),'').slice(0,180);
  const maker=first(fixation+' '+(structure?.text||''),/\b(?:CCM|PRATYC)\b/i);
  const boxMaker=first(protection?.text||'',/\b(?:Clamper|Embrastec|Proauto)\b/i);

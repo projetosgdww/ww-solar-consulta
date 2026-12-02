@@ -87,7 +87,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     if(chunk.length<200){complete=true;break;}
    }
    if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
-   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    return response(200,{kits:rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>({id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))}))});
   }
   if(data.action==='revoke'){
