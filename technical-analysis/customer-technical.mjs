@@ -1,6 +1,6 @@
 import {evaluateElectrical} from './core.mjs';
 import {findInverterProfile} from './electrical-profiles.mjs';
-import {renderWiringSvg, renderUnassignedWiringSvg} from './wiring-visual.mjs';
+import {renderWiringSvg, renderUnassignedWiringSvg, renderMicroWiringSvg} from './wiring-visual.mjs';
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function demoSpec(snapshot,synthetic){
@@ -47,6 +47,44 @@ function buildSchematic(s, layout, inverter, title) {
 
 const interval=(bounds,fallback,digits)=>bounds&&Math.abs(bounds[1]-bounds[0])>10**-digits/2
  ?fmt(bounds[0],digits)+' a '+fmt(bounds[1],digits):fmt(fallback,digits);
+
+function documentedMicroPanel(s, engineering) {
+ const {micro,microLayout:layout}=engineering;
+ const section=el('section',undefined,'ta-card ta-technical-full');section.id='ta-electrical';
+ section.append(el('h3','Dimensionamento elétrico'),el('p',micro.manufacturer+' '+micro.model+' · ocupação preliminar das entradas CC.'));
+ const schematic=el('div',undefined,'ta-schematic');
+ const viewport=el('div',undefined,'ta-schematic-viewport');
+ viewport.tabIndex=0;
+ viewport.setAttribute('aria-label','Diagrama de microinversores com rolagem horizontal');
+ viewport.append(renderMicroWiringSvg(layout,micro,s.project.acKw));
+ schematic.append(el('h4','Diagrama elétrico — entradas individuais'),viewport,
+  el('p','As portas numeradas representam posições do estudo. Conferir a disposição física, o agrupamento e o ramal CA na instalação.','ta-schematic-caption'));
+ section.append(schematic,facts([
+  ['Módulos do kit',String(layout.totalModules)],['Entradas por microinversor',String(micro.inputs)],
+  ['MPPTs por microinversor',micro.mppts?String(micro.mppts):'A confirmar'],
+  ['Entradas livres',String(layout.freeInputs)],['Tensão CC máxima por entrada',fmt(micro.maxDcV,0)+' V'],
+  [micro.mppts===null?'Faixa MPPT de pico':'Faixa MPPT',fmt(micro.mpptMinV,0)+' a '+fmt(micro.mpptMaxV,0)+' V'],
+  ['Corrente de operação máxima por entrada',fmt(micro.maxImp,1)+' A'],
+  ['Corrente máxima de curto por entrada',micro.maxIsc===null?'A confirmar':fmt(micro.maxIsc,1)+' A']
+ ]));
+ if(layout.ranges){
+  const r=layout.ranges;
+  section.append(facts([
+   ['Voc no cenário frio',interval(r.vocCold,r.vocCold[1],1)+' V'],
+   ['Vmp por entrada em STC',interval(r.vmpStc,r.vmpStc[1],1)+' V'],
+   ['Corrente de operação de estudo por entrada',interval(r.imp,r.imp[1],2)+' A'],
+   ['Corrente de curto de estudo por entrada',interval(r.isc,r.isc[1],2)+' A']
+  ]));
+ }
+ for(const message of [...layout.alerts,...layout.pending])section.append(el('p',message,'ta-tech-note'));
+ const sources=el('details',undefined,'ta-customer-details'),list=el('ul');
+ for(const source of engineering.documentSources)list.append(el('li',source));
+ list.append(el('li','Cenário de temperatura mínima da célula de '+layout.minCellC+' °C e fator de curto-circuito de '+fmt(layout.designShortFactor,2)+'. Conferir fichas, revisão e condições do local.'));
+ if(layout.bifacialScenario)list.append(el('li',layout.bifacialScenario));
+ sources.append(el('summary','Fontes e premissas do estudo'),list);
+ section.append(sources);
+ return section;
+}
 
 function documentedMpptPanel(s,engineering) {
  const panel=el('section',undefined,'ta-card ta-technical-full');panel.id='ta-electrical';
@@ -130,6 +168,7 @@ export function structurePanel(s,a=null){
 }
 
 export function technicalPanel(s,synthetic,engineering=null){
+ if(engineering?.microLayout)return documentedMicroPanel(s,engineering);
  if(engineering?.layout)return documentedMpptPanel(s,engineering);
  const root=el('section',undefined,'ta-card ta-technical-full');root.id='ta-electrical';
  root.append(el('h3','Dimensionamento elétrico'),el('p','Arranjo dos módulos, tensões, correntes e limites do inversor. Pré-cálculo, não projeto executivo.'));

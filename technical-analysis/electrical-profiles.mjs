@@ -18,13 +18,36 @@ const solarNPlus = {
  vmpTempCoefficient:null,maxSystemV:1500,seriesFuseA:30,
  document:'Solar N Plus SP-N16B/132HG (compósito), V4.1 de 16/06/2025, tabela 620 W'
 };
+const ronma620 = {
+ model:'RM-620W-182R/132TB',manufacturer:'RONMA SOLAR',wp:620,frame:'compósito',bifacial:true,
+ voc:49.60,vmp:41.40,imp:14.99,isc:15.91,vocTempCoefficient:-0.0025,vmpTempCoefficient:null,
+ maxSystemV:1500,seriesFuseA:30,document:'Ronma SKYMAX · ficha SOO-860006121, moldura compósita · tabela STC 620 W'
+};
+const dmegc625 = {
+ model:'DM625G12RT-B66HBW-P',manufacturer:'DMEGC',wp:625,bifacial:true,
+ voc:49.29,vmp:41.05,imp:15.25,isc:16.17,vocTempCoefficient:-0.0025,vmpTempCoefficient:null,
+ bifacial10:{voc:49.30,imp:16.83,isc:17.79},maxSystemV:1500,seriesFuseA:30,
+ document:'DMEGC DM625G12RT-B66HBW-P · ficha SOO-665572 · tabelas STC e ganho bifacial de 10%'
+};
+const znshine600 = {
+ model:'ZXNR-MD120 (600 W)',manufacturer:'ZNSHINE',wp:600,bifacial:false,
+ voc:45.80,vmp:38.60,imp:15.55,isc:16.43,vocTempCoefficient:-0.0023,vmpTempCoefficient:null,
+ maxSystemV:1500,seriesFuseA:25,
+ document:'ZNSHINE ZXNR-MD120 · ficha SOO-545852 · tabela 600 W. Monofacial conforme composição comercial, confirmar tecnologia na etiqueta.'
+};
 
 export function findModuleCandidates(payload, identity, description) {
  const make = String(payload.moduloFabricante || '').trim();
  const code = identity.code?.toUpperCase();
- if (/^SOLAR\s+N\s+PLUS$/i.test(make) && payload.moduloWp === 620 && code === solarNPlus.model) return [solarNPlus];
- if (!/^PULLING(?:\s+ENERGY)?$/i.test(make)) return [];
  const text = (payload.tipoModulo || '') + ' ' + description;
+ if (/^SOLAR\s+N\s+PLUS$/i.test(make) && payload.moduloWp === 620 && code === solarNPlus.model) return [solarNPlus];
+ if (/^RONMA(?:\s+SOLAR)?$/i.test(make) && payload.moduloWp === 620 && (!code || code === ronma620.model)
+  && /\bbifacial\b/i.test(text) && /comp[oó]sito/i.test(text) && !/alum[ií]nio/i.test(text)) return [ronma620];
+ if (/^DMEGC$/i.test(make) && payload.moduloWp === 625 && (code === dmegc625.model
+  || (!code && /\bSOO-665572\b/i.test(text)))) return [dmegc625];
+ if (/^ZNSHINE$/i.test(make) && payload.moduloWp === 600 && /\bmonofacial\b/i.test(text)
+  && (!code || code === 'ZXNR-MD120' || code === znshine600.model) && /\bSOO-545852\b/i.test(text)) return [znshine600];
+ if (!/^PULLING(?:\s+ENERGY)?$/i.test(make)) return [];
  const facial = text.match(/\b(mono|bi)facial\b/i)?.[1].toLowerCase();
  const frame = /fibra\s+de\s+vidro|fiberglass/i.test(description) ? 'fibra de vidro'
   : /alum[ií]nio|aluminum/i.test(description) ? 'alumínio' : null;
@@ -34,6 +57,48 @@ export function findModuleCandidates(payload, identity, description) {
 }
 
 const inverters = [
+ {
+  model:'ASN-15TL-G2',manufacturer:'Auxsol',acW:15000,maxDcW:22500,maxDcV:1100,
+  mpptMinV:140,mpptMaxV:1000,startupV:140,stringsByMppt:[2,1],mpptMaxImp:[26,20],mpptMaxIsc:[32,25],maxStringImp:20,
+  alias:/^Auxsol\s+15\s*kW\s*\(TL-G2\)/i,
+  document:'Auxsol ASN-15TL-G2 · ficha EN 2025_05, 220/380 V, revisão 26/20 A. Conferir a revisão na etiqueta.'
+ },
+ {
+  model:'ASN-20TL',manufacturer:'Auxsol',acW:20000,maxDcW:26000,maxDcV:1100,
+  mpptMinV:200,mpptMaxV:1000,startupV:200,maxStringsPerMppt:2,mpptMaxImp:[32,32],mpptMaxIsc:[40,40],maxStringImp:16,
+  alias:/^Auxsol\s+20\s*kW\s*\(TL\)/i,
+  document:'Auxsol ASN-20TL 220/380 V · ficha BR rev. 25/11/2024 e manual PT V3, coluna ASN-20TL'
+ },
+ {
+  model:'ASW17K-LT-G2 PRO',manufacturer:'Solplanet',acW:17000,maxDcW:25500,maxDcV:1100,
+  mpptMinV:180,mpptMaxV:1000,startupV:125,maxStringsPerMppt:2,mpptMaxImp:[32,32],mpptMaxIsc:[48,48],maxStringImp:20,
+  alias:/^Solplanet\s+(?:ASW\s*)?17\s*kW\s*\(LT(?:-?G2)\s+PRO\)/i,
+  document:'Solplanet ASW17K-LT-G2 Pro AFCI · ficha BR da Sou Energy, p. 2. Mínimo de operação de 180 V usado no estudo.'
+ },
+ {
+  model:'ASW7300-S',manufacturer:'Solplanet',acW:7300,maxDcW:12000,maxDcV:600,
+  mpptMinV:80,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16,16],mpptMaxIsc:[22.5,22.5,22.5],maxStringImp:16,
+  alias:/^Solplanet\s+ASW\s*7[,.]3\s*kW\s*\(S\)/i,
+  document:'Solplanet ASW7300-S · ficha BR do fabricante, p. 2, revisão 12.000 Wp'
+ },
+ {
+  model:'R5-6K-S2-15',manufacturer:'SAJ',acW:6000,maxDcW:9000,maxDcV:600,
+  mpptMinV:90,mpptMaxV:550,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[15,15],mpptMaxIsc:[18,18],maxStringImp:15,
+  catalogSku:'SOO-665286',alias:/^SAJ\s+6\s*kW\s*\(6K-R5\)/i,
+  document:'SAJ R5-6K-S2-15 · manual PT-BR V1.0, p. 19, revisão 15 A candidata ao SKU SOO-665286. Conferir a etiqueta.'
+ },
+ {
+  model:'R5-7.3K-S2-15',manufacturer:'SAJ',acW:7300,maxDcW:10950,maxDcV:600,
+  mpptMinV:90,mpptMaxV:550,startupV:100,stringsByMppt:[2,1],mpptMaxImp:[30,15],mpptMaxIsc:[36,18],maxStringImp:15,
+  catalogSku:'SOO-657996',alias:/^SAJ\s+AFCI\s+7[,.]3\s*kW\s*\(7\.3KW-R5\)/i,
+  document:'SAJ R5-7.3K-S2-15 · manual PT-BR V1.0, p. 19, revisão 15 A candidata ao SKU SOO-657996. Conferir a etiqueta.'
+ },
+ {
+  model:'SUN-7.3K-G05P1-EU-CM2',manufacturer:'Deye',acW:7300,maxDcW:11300,maxDcV:550,
+  mpptMinV:70,mpptMaxV:500,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
+  ratedMpptMinV:270,catalogSku:'SOO-665373',alias:/^Deye\s+7[,.]3\s*kW,\s*on-grid\s+monof[aá]sico\s+220\s*V,\s*2\s*MPPT/i,
+  document:'Deye SUN-7.3K-G05P1-EU-CM2 · manual PT de 27/04/2026, coluna 7,3 kW, cenário candidato para SOO-665373. Conferir a etiqueta.'
+ },
  {
   model:'ASW60K-LT-G3',manufacturer:'Solplanet',acW:60000,maxDcW:90000,maxDcV:1100,
   mpptMinV:200,mpptMaxV:1000,startupV:250,maxStringsPerMppt:2,
@@ -131,13 +196,48 @@ const inverters = [
  }
 ];
 
-export function findInverterProfile(description, manufacturer, powerKw) {
+export function findInverterProfile(description, manufacturer, powerKw, component = '') {
  const text = description.trim().toUpperCase();
  const make = manufacturer.toUpperCase();
  // A model followed by another suffix represents a different hardware variant.
  const tokens = text.match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)+/g) || [];
  if (make === 'SOLIS' && (/\b21\s*A\b/.test(text) || (powerKw===3 && /\b16\s*A\b/.test(text)))) return null;
- return inverters.find(({model, manufacturer: name, alias, acW}) =>
+ return inverters.find(({model, manufacturer: name, alias, acW, catalogSku}) =>
   name.toUpperCase() === make && (!powerKw || Math.abs(powerKw * 1000 - acW) < 0.01)
-  && (tokens.includes(model) || alias?.test(description))) || null;
+  && (tokens.includes(model) || (model.includes(' ') && text.endsWith(' '+model))
+   || (alias?.test(description) && (!catalogSku || component.toUpperCase().includes('['+catalogSku+']'))))) || null;
+}
+
+const microinverters = [
+ {
+  manufacturer:'Deye', model:'SUN-M225G4-EU-Q0-I', acW:2250, inputs:4, mppts:4,
+  maxDcV:60, mpptMinV:25, mpptMaxV:55, startupV:20, maxImp:18, maxIsc:20, minWp:210, maxWp:790,
+  document:'Deye · Manual BR SUN-M225G4-EU-Q0-I V3.0.0 · tabela CC'
+ },
+ {
+  manufacturer:'Rockcore', model:'MI2S-2500Q', acW:2500, inputs:4, mppts:null,
+  maxDcV:60, mpptMinV:30, mpptMaxV:48, startupV:null, maxImp:20, maxIsc:null, minWp:500, maxWp:750,
+  document:'Rockcore · MI2S-2500Q · ficha PT, p. 2. A faixa de 30 a 48 V é a faixa MPPT de potência de pico.'
+ },
+ {
+  manufacturer:'TSUNESS', model:'TSOL-MX2250', acW:2250, inputs:4, mppts:4,
+  maxDcV:60, mpptMinV:16, mpptMaxV:60, startupV:22, maxImp:18, maxIsc:20, minWp:400, maxWp:650,
+  document:'TSUNESS · GEN3 TSOL-MX2250, cabo tronco Wi-Fi, ficha BR de 06/2026, p. 2'
+ },
+ {
+  manufacturer:'TSUNESS', model:'TSOL-MX3000D', acW:3000, inputs:6, mppts:3,
+  maxDcV:60, mpptMinV:16, mpptMaxV:60, startupV:22, maxImp:18, maxIsc:20, minWp:300, maxWp:650,
+  document:'TSUNESS · GEN3 TSOL-MX3000D, cabo tronco Wi-Fi, ficha BR de 06/2026, p. 2. Conferir a revisão: a página ENCE também indica 25 A.'
+ },
+ {
+  manufacturer:'Hoymiles', model:'HMS-2000-4T', acW:2000, inputs:4, mppts:4,
+  maxDcV:65, mpptMinV:16, mpptMaxV:60, startupV:22, maxImp:16, maxIsc:25, minWp:400, maxWp:670,
+  document:'Hoymiles · ficha BR HMS-1600/1800/2000-4T · coluna HMS-2000-4T'
+ }
+];
+
+export function findMicroinverterProfile(description, manufacturer, powerKw) {
+ const tokens = description.toUpperCase().match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)+/g) || [];
+ return microinverters.find(profile => profile.manufacturer.toUpperCase() === manufacturer.toUpperCase()
+  && (!powerKw || Math.abs(powerKw * 1000 - profile.acW) < 0.01) && tokens.includes(profile.model)) || null;
 }

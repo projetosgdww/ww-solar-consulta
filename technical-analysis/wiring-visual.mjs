@@ -27,7 +27,8 @@ export function renderWiringSvg(layout,inverterKw){
   row.strings.forEach((string,i)=>{
    const cy=y+(h-qty*40)/2+20+i*40;
    box(18,cy-16,282,32,'#f8faf7','#c4dcca',6);
-   for(let k=0;k<4;k++)box(28+k*13,cy-10,9,20,'#243c37','#243c37',1);
+   for(let k=0;k<Math.min(string.modules,6);k++)box(28+k*12,cy-10,8,20,'#243c37','#243c37',1);
+   if(string.modules>6)text(106,cy+5,'…','#536962',12);
    text(185,cy+5,'String '+(i+1)+' · '+string.modules+' módulos','#172123',13);
    line(300,cy,326,cy,undefined,restricted);line(326,cy,356,middle+(i-(qty-1)/2)*12,undefined,restricted);
   });
@@ -74,5 +75,50 @@ export function renderUnassignedWiringSvg({modules,inverters,acKw,micro,mppts}) 
  box(946,mid-37,169,74,'#f0f9df','#cee7b2',9);
  text(1031,mid-7,'SAÍDA CA','#172123',15);
  text(1031,mid+18,'A confirmar','#536962',11);
+ return svg;
+}
+
+export function renderMicroWiringSvg(layout, micro, acKw) {
+ const {units, inputsPerUnit, totalModules, freeInputs, unassignedModules}=layout;
+ const restricted=layout.status==='micro_constraint_exceeded';
+ const rowHeight=124, top=76, first=top+rowHeight/2, last=first+rowHeight*(units.length-1);
+ const label='Entradas individuais · '+totalModules+' módulos · '+units.length+
+  (units.length===1?' microinversor':' microinversores')+' · '+freeInputs+' entradas livres'+
+  (restricted?' · limite excedido':'');
+ const {svg,box,line,text}=wiringCanvas(top+rowHeight*units.length+30,label);
+ text(162,36,'MÓDULOS DO KIT','#536962',14);
+ text(461,36,'ENTRADAS CC','#536962',14);
+ text(819,36,'MICROINVERSORES','#536962',14);
+ text(1031,36,'SAÍDA CA','#536962',14);
+ for(const {unit,modules} of units){
+  const y=first+(unit-1)*rowHeight;
+  box(18,y-32,282,64,'#f8faf7','#c4dcca');
+  text(158,y-5,modules+(modules===1?' módulo':' módulos'),'#172123',16);
+  text(158,y+16,'Distribuição preliminar','#536962',11);
+  line(300,y,356,y,undefined,restricted);
+
+  box(356,y-42,210,84,'#fff8f4','#d7ad95');
+  text(461,y-16,modules+' de '+inputsPerUnit+' entradas ocupadas','#172123',14);
+  const cellWidth=22, gridStart=461-(inputsPerUnit*cellWidth-4)/2;
+  for(let port=0;port<inputsPerUnit;port++){
+   const assigned=port<modules;
+   box(gridStart+port*cellWidth,y-3,18,23,assigned?'#355b4e':'#fbfdfb','#81998d',3);
+   text(gridStart+port*cellWidth+9,y+13,port+1,assigned?'#fff':'#536962',10);
+  }
+  text(461,y+34,micro.mppts?micro.mppts+(micro.mppts===1?' MPPT':' MPPTs'):'Agrupamento MPPT pendente','#536962',10);
+  line(566,y,737,y,'#355b4e',restricted);
+
+  box(737,y-41,165,82,'#172123','#172123',12);
+  text(819,y-10,'UNIDADE '+unit,'#81F002',14);
+  text(819,y+14,(micro.acW/1000).toLocaleString('pt-BR')+' kW CA','#fff',15);
+  line(902,y,920,y,'#355b4e');
+ }
+ const middle=(first+last)/2;
+ line(920,first,920,last,'#355b4e');
+ line(920,middle,946,middle);
+ box(946,middle-34,169,68,'#f0f9df','#cee7b2');
+ text(1031,middle-6,acKw.toLocaleString('pt-BR',{maximumFractionDigits:2})+' kW CA','#172123',15);
+ text(1031,middle+16,'Potência nominal total','#536962',10);
+ if(unassignedModules)text(160,last+64,unassignedModules+' módulo(s) sem entrada disponível','#a13213',12);
  return svg;
 }

@@ -2,7 +2,16 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rev
 test('import keeps composition and does not guess model or cost',()=>{const q=reviewImportedKit({...syntheticKits[0],price:20000});assert.equal(q.suggestions.moduleCount,20);assert.equal(q.suggestions.structureCount,3);assert.equal(q.suggestions.protectionCount,1);assert.equal(q.suggestions.inverterKw,8);assert.equal(q.suggestions.costReais,'');assert.equal(q.lines.length,5);assert.equal(q.moduleReference,null);});
 test('references are SKU-specific and never automatically approved',()=>{assert.equal(technicalInventory().length,9);assert.equal(lookupTechnicalSku('PAV-037').specs.maxDcW,null);assert.equal(lookupTechnicalSku('PAV-044').verified,false);assert.equal(lookupTechnicalSku('PAV-999'),null);const r=structuredClone(syntheticKits[0]);r.payload.moduleSku='PAV-044';assert.equal(reviewImportedKit(r).moduleReference.sku,'PAV-044');assert.equal(reviewImportedKit(r).suggestions.moduleModel,'500 W (referência comercial — código pendente)');assert.equal(reviewImportedKit(r).moduleIdentity.confidence,'commercial');});
 test('client cannot query administrative catalog adapter',async()=>{let queried=false;const db={auth:{getUser:async()=>({data:{user:{app_metadata:{wwsolar_role:'client'}}}})},from:()=>{queried=true;throw Error('unexpected')}};await assert.rejects(()=>readApprovedKits(db),/não autorizada/);assert.equal(queried,false);});
-test('authorized adapter reads only approved kit rows',async()=>{const calls=[];const chain={select:v=>{calls.push(['select',v]);return chain},eq:(k,v)=>{calls.push(['eq',k,v]);return chain},order:()=>chain,limit:async()=>({data:[syntheticKits[0],{...syntheticKits[0],active:false}]})};const db={auth:{getUser:async()=>({data:{user:{app_metadata:{wwsolar_role:'admin'}}}})},from:n=>{calls.push(['from',n]);return chain}};assert.equal((await readApprovedKits(db)).length,1);assert.ok(calls.some(x=>x[0]==='eq'&&x[1]==='approved'&&x[2]===true));});
+test('authorized adapter pages through all approved kit rows',async()=>{
+ const calls=[];
+ const kits=Array.from({length:201},(_,i)=>({...syntheticKits[0],id:'KIT-'+i}));
+ const chain={select:()=>chain,eq:(k,v)=>{calls.push(['eq',k,v]);return chain;},order:()=>chain,
+  range:async(start,end)=>{calls.push(['range',start,end]);return {data:[...kits,{...kits[0],active:false}].slice(start,end+1)};}};
+ const db={auth:{getUser:async()=>({data:{user:{app_metadata:{wwsolar_role:'admin'}}}})},from:()=>chain};
+ assert.deepEqual(await readApprovedKits(db),kits);
+ assert.deepEqual(calls.filter(x=>x[0]==='range'),[['range',0,199],['range',200,399]]);
+ assert.ok(calls.some(x=>x[0]==='eq'&&x[1]==='approved'&&x[2]===true));
+});
 
 import {inferCommercialFields,autoEngineeringForKit} from '../technical-analysis/auto-engineering.mjs';
 test('Fotus Solplanet 60kW 127 x 620W is autofilled with documented partial MPPT proposal',()=>{
@@ -13,9 +22,16 @@ test('Fotus Solplanet 60kW 127 x 620W is autofilled with documented partial MPPT
  assert.equal(e.module.vmpTempCoefficient,null);assert.ok(e.layout.mppts.every(m=>m.vocCold<=1000&&m.impTotal<=m.maxImp&&m.iscDesignTotal<=m.maxIsc));
  assert.equal(r.priceCents,15976625);
 });
-test('other Fotus kits get commercial fields without invented electrical specifications',()=>{
+test('Auxsol 15 kW and composite Ronma combine the documented candidates',()=>{
  const row={id:'AUXSOL-15KW-16120',kind:'kit',title:'Kit 16,12 kWp',price:50000,active:true,approved:true,payload:{placas:26,moduloWp:620,potenciaKwp:16.12,moduloFabricante:'RONMA SOLAR',inversor:'Auxsol 15 kW (TL-G2), trifásico 380 V, 2 MPPT',quantidadeInversores:1,fixacao:'Telhado cerâmico CCM, fixação lateral',componentesIncluidos:['26 × módulo RONMA SOLAR 620W N-TYPE BIFACIAL FRAME COMPÓSITO V2','1 × inversor Auxsol 15 kW (TL-G2)','1 string box Embrastec 3E/3S','7 × kit telhado cerâmico CCM, fixação lateral para 4 módulos']}};
- const r=reviewImportedKit(row);assert.equal(r.suggestions.inverterKw,15);assert.equal(r.suggestions.inverterManufacturer,'Auxsol');assert.equal(r.suggestions.structureCount,7);assert.equal(r.suggestions.protectionCount,1);assert.equal(r.suggestions.protectionManufacturer,'Embrastec');assert.equal(r.engineering,null);
+ const r=reviewImportedKit(row);
+ assert.equal(r.suggestions.inverterKw,15);assert.equal(r.suggestions.inverterManufacturer,'Auxsol');assert.equal(r.suggestions.structureCount,7);assert.equal(r.suggestions.protectionCount,1);assert.equal(r.suggestions.protectionManufacturer,'Embrastec');
+ assert.equal(r.engineering.status,'preliminary_unvalidated');
+ assert.deepEqual(r.engineering.inverter.stringsByMppt,[2,1]);
+ assert.deepEqual(r.engineering.layout.mppts.map(x=>x.modules),[13,13]);
+ assert.equal(r.engineering.module.voc,49.60);
+ row.payload.componentesIncluidos[0]=row.payload.componentesIncluidos[0].replace('COMPÓSITO','ALUMÍNIO');
+ assert.equal(reviewImportedKit(row).engineering,null);
 });
 test('no guessed model from loose wattage without matching supplier family',()=>{
  const row=structuredClone(syntheticKits[0]);row.payload.inversor='Inversor 8 kW sem modelo';row.payload.moduloFabricante='OUTRA MARCA';const a=inferCommercialFields(row);assert.equal(a.inverterKw,8);assert.equal(autoEngineeringForKit(row),null);assert.equal(a.moduleModel.includes('SP-N16B'),false);

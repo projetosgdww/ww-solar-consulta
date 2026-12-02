@@ -19,13 +19,19 @@ export function reviewImportedKit(row){
  const modules=find(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structures=find(/^(?:kit\s+(?:telhado|fixa[cç][aã]o|solo|estrutura)|estrutura)\b/i),protections=find(/^string\s*box\b/i);
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
  const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row),structureAnalysis=analyzeKitStructure(row);
- return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+ return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 export async function readApprovedKits(db){
  const {data,error}=await db.auth.getUser(),user=data?.user;
  if(error||user?.app_metadata?.wwsolar_role!=='admin'||String(user.app_metadata.wwsolar_password_change_required)==='true')throw Error('Sessão administrativa não autorizada.');
- const r=await db.from('wwsolar_catalog').select('id,kind,title,price,payload,active,approved').eq('kind','kit').eq('active',true).eq('approved',true).order('title').limit(200);
- if(r.error)throw Error('Não foi possível consultar kits cadastrados.');
- return (r.data||[]).filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true);
+ const pageSize=200,rows=[];
+ for(let offset=0;;offset+=pageSize){
+  const r=await db.from('wwsolar_catalog').select('id,kind,title,price,payload,active,approved')
+   .eq('kind','kit').eq('active',true).eq('approved',true).order('title').order('id').range(offset,offset+pageSize-1);
+  if(r.error)throw Error('Não foi possível consultar kits cadastrados.');
+  const page=r.data||[];
+  rows.push(...page.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true));
+  if(page.length<pageSize)return rows;
+ }
 }
 export const syntheticKits=[{id:'DEMO-10',kind:'kit',title:'Kit demonstrativo 10 kWp',price:13333.33,active:true,approved:true,payload:{placas:20,moduloWp:500,potenciaKwp:10,moduloFabricante:'Fabricante exemplo',inversor:'Inversor demonstrativo 8 kW',quantidadeInversores:1,fixacao:'Solo',componentesIncluidos:['20 × módulo fictício 500 W','1 × inversor fictício 8 kW','3 × kit solo fictício','1 × string box fictícia','2 × cabo solar rolo 50 m']}}];
