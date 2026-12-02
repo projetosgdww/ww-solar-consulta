@@ -334,6 +334,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  function renderKit(){try{const row=kitRows.find(r=>r.id===kitSelect.value);if(!row){selectedReview=null;applyMode(quoteMode);return;}const review=reviewImportedKit(row);selectedReview=review;compositionInput.value=review.lines.join('\n');
  modelInfo.replaceChildren(el('span',review.moduleIdentity.source));
  if(review.moduleIdentity.url){const link=el('a','Consultar registro Inmetro');link.href=review.moduleIdentity.url;link.target='_blank';link.rel='noopener noreferrer';modelInfo.append(link);}for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+review.sourceKitId),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));
+ if(review.compositionSource)kitInfo.append(el('p',review.compositionSource));
  const readiness=review.readiness;
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));
  const checklist=el('details'),ul=el('ul');for(const req of readiness.requirements)ul.append(el('li',req));
@@ -354,6 +355,14 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   const list=el('ul');
   for(const item of pending)list.append(el('li',item.id+' · '+item.inverterFamily+'. '+item.requirements[0]));
   priorityList.append(el('strong','Kits com distribuição a definir'),list);
+ }
+ const pendingStructures=report.items.filter(item=>item.structure==='unknown');
+ if(pendingStructures.length){
+  const section=el('details'),list=el('ul');
+  for(const item of pendingStructures)list.append(el('li',item.id));
+  section.append(el('summary','Capacidade estrutural a confirmar ('+pendingStructures.length+')'),
+   el('p','Conferir a quantidade de conjuntos e quantos módulos cabem em cada conjunto na composição do fornecedor.'),list);
+  priorityList.append(section);
  }
  priorityList.append(el('strong','Famílias de módulos'));
  const mList=el('ol');for(const item of report.moduleFamilies)mList.append(el('li',item.name+' — '+item.quantity+' '+(item.quantity===1?'kit':'kits')));priorityList.append(mList,el('strong','Inversores mais frequentes'));

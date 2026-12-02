@@ -36,3 +36,27 @@ test('Auxsol 15 kW and composite Ronma combine the documented candidates',()=>{
 test('no guessed model from loose wattage without matching supplier family',()=>{
  const row=structuredClone(syntheticKits[0]);row.payload.inversor='Inversor 8 kW sem modelo';row.payload.moduloFabricante='OUTRA MARCA';const a=inferCommercialFields(row);assert.equal(a.inverterKw,8);assert.equal(autoEngineeringForKit(row),null);assert.equal(a.moduleModel.includes('SP-N16B'),false);
 });
+test('Fotus compositions restore documented quantities for the matching kit only',()=>{
+ const row={...structuredClone(syntheticKits[0]),id:'FOTUS-3600-DEYE-3',payload:{
+  placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',inversor:'Deye 3 kW',quantidadeInversores:1,
+  fixacao:'telhado cerâmico',componentesIncluidos:['6 módulos PULLING ENERGY 600 W','Fixação para telhado cerâmico','Perfis de alumínio']
+ }};
+ const reviewed=reviewImportedKit(row);
+ assert.match(reviewed.compositionSource,/15\/11\/2026.*140437/);
+ assert.equal(reviewed.suggestions.structureCount,2);
+ assert.equal(reviewed.structureAnalysis.capacityPerSet,4);
+ assert.equal(reviewed.structureAnalysis.totalCapacity,8);
+ assert.equal(reviewed.readiness.structure,'sufficient');
+ assert.equal(reviewed.suggestions.protectionCount,1);
+ assert.equal(reviewed.suggestions.protectionModel,'string box Embrastec 1E/1S');
+ assert.ok(reviewed.lines.some(line=>line.startsWith('6 × trilho')));
+ assert.equal(row.payload.componentesIncluidos.length,3);
+ const other=reviewImportedKit({...row,id:'FOTUS-4200-DEYE-3',payload:{...row.payload,placas:7,potenciaKwp:4.2}});
+ assert.equal(other.structureAnalysis.totalCapacity,null);
+ assert.equal(other.suggestions.protectionCount,0);
+ row.payload.componentesIncluidos.push('3 × kit telhado cerâmico CCM para 2 módulos');
+ const updated=reviewImportedKit(row);
+ assert.equal(updated.compositionSource,undefined);
+ assert.equal(updated.suggestions.structureCount,3);
+ assert.equal(updated.structureAnalysis.totalCapacity,6);
+});

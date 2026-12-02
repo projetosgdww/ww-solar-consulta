@@ -4,11 +4,13 @@ import {analyzeKitStructure} from './structure-engineering.mjs';
 import {assessCatalogKit} from './kit-readiness.mjs';
 import {resolveModuleModel} from './module-identification.mjs';
 import {inferCommercialFields,autoEngineeringForKit} from './auto-engineering.mjs';
+import {restoreFotusComposition} from './fotus-composition-evidence.mjs';
 const text=v=>typeof v==='string'?v.trim():'';
 export const CATALOG_FIXED_FIELDS=['moduleCount','moduleWp','moduleManufacturer','moduleModel',
  'inverterCount','inverterKw','inverterManufacturer','inverterModel','structureCount','protectionCount'];
 
-export function reviewImportedKit(row){
+export function reviewImportedKit(catalogRow){
+ const {row,source:compositionSource}=restoreFotusComposition(catalogRow);
  const k=importCatalogKit(row),p=row.payload;
  const rawPrice=typeof row.price==='number'||typeof row.price==='string'&&row.price.trim()?Number(row.price):NaN;
  const quoteOnly=p.somenteCotacao===true;
@@ -18,7 +20,7 @@ export function reviewImportedKit(row){
  const modules=lines.map(parse).filter(x=>x&&/^(?:m[oó]dulos?|pain[eé]is?)\b/i.test(x.description));
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
  const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row),structureAnalysis=analyzeKitStructure(row);
- return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+ return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,compositionSource,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 export async function readApprovedKits(db){
  const {data,error}=await db.auth.getUser(),user=data?.user;

@@ -1,9 +1,11 @@
 import {autoEngineeringForKit} from './auto-engineering.mjs';
 import {analyzeKitStructure} from './structure-engineering.mjs';
+import {restoreFotusComposition} from './fotus-composition-evidence.mjs';
 const clean=x=>typeof x==='string'?x.trim():'';
 const friendly=x=>clean(x).replace(/\s+/g,' ').slice(0,160);
 const isMlpe=s=>/\bMLPE\b|\bmicroinversor\b|\bHoymiles\b|\bTSUNESS\b|\bRockcore\b|\bSUN-M\d|\bSUN-S\d{3}/i.test(s);
-export function assessCatalogKit(row,engineering){
+export function assessCatalogKit(catalogRow,engineering){
+ const {row}=restoreFotusComposition(catalogRow);
  const p=row?.payload||{},count=p.placas,wp=p.moduloWp,kwp=p.potenciaKwp,
   moduleName=friendly(p.moduloFabricante),inverterName=friendly(p.inversor);
  const hardwareValid=Number.isSafeInteger(count)&&count>0&&Number.isFinite(wp)&&wp>0&&Number.isFinite(kwp)&&Math.abs(count*wp/1000-kwp)<=.02;
