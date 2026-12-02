@@ -64,8 +64,8 @@ export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s
   rows.push(['Ficha de referência','P36 · cód. 023446'],['Corrente da referência','32 A a 1.000 Vcc']);
  }else{
   if(/^embrastec$/i.test(e.manufacturer)&&ports?.[1]===ports?.[2]){
-   const reference={1:'S1.10.4.01.01-01.01',3:'S1.10.4.03.03-02.03'}[ports?.[1]];
-   if(reference)rows.push(['Ficha de referência',reference]);
+   const reference={1:{code:'S1.10.4.01.01-01.01',amps:40},3:{code:'S1.10.4.03.03-02.03',amps:32}}[ports?.[1]];
+   if(reference)rows.push(['Ficha de referência',reference.code],['Limites da referência','1.040 Vcc · '+reference.amps+' A por entrada']);
   }
   rows.push(['Limites da caixa do kit','Confirmar código na etiqueta']);
  }
@@ -149,13 +149,18 @@ function documentedMpptPanel(s,engineering) {
  const moduleValue=(key)=>interval([Math.min(...modules.map(m=>m[key])),Math.max(...modules.map(m=>m[key]))],modules[0][key],2);
  panel.append(el('h3','Dimensionamento elétrico'),el('p',restricted
   ?'A distribuição desenhada para o kit completo excedeu pelo menos um limite no cenário avaliado.'
-  :'Distribuição preliminar calculada para a composição deste kit.'));
+  :v.currentScopeNote?'Arranjo preliminar, com limites de corrente por MPPT a confirmar.'
+   :'Distribuição preliminar calculada para a composição deste kit.'));
+ if(v.currentScopeNote)panel.append(el('p',v.currentScopeNote,'ta-tech-note'));
+ const inputVoltage=v.startupV
+  ?[['Tensão de partida',fmt(v.startupV,0)+' V']]
+  :v.minInputV?[['Tensão CC mínima informada',fmt(v.minInputV,0)+' V']]:[];
  panel.append(facts([['Potência instalada',fmt(s.project.dcKwp,2)+' kWp'],['Potência nominal CA',fmt(s.project.acKw,2)+' kW'],
   ['Relação CC/CA',fmt(s.project.dcKwp/s.project.acKw*100,1)+'%'],['Total de strings',String(layout.strings)],
   ['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(modules[0].wp,0)+' W'],
   [modules.length>1?'Fichas candidatas':'Módulo associado',modules.map(m=>m.model+(m.frame?' · '+m.frame:'')).join(' | ')],
   ['Inversor associado',v.model],['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
-  ['Tensão de partida',fmt(v.startupV,0)+' V'],['Tensão CC máxima',fmt(v.maxDcV,0)+' V'],['Voc / Vmp do módulo (STC)',moduleValue('voc')+' / '+moduleValue('vmp')+' V'],
+  ...inputVoltage,['Tensão CC máxima',fmt(v.maxDcV,0)+' V'],['Voc / Vmp do módulo (STC)',moduleValue('voc')+' / '+moduleValue('vmp')+' V'],
   ['Imp / Isc do módulo (STC)',moduleValue('imp')+' / '+moduleValue('isc')+' A']]));
  const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
  panel.append(buildSchematic(s,layout,v,title));
@@ -165,11 +170,12 @@ function documentedMpptPanel(s,engineering) {
   card.append(el('small',restricted?'Cenário avaliado':'Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),
    el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Disponível, sem string atribuída'));
   if(x.strings){
+   const comparison=v.currentScopeNote?' · hipótese ':' · limite ';
    card.append(facts([
     ['Voc corrigida (cenário frio)',interval(x.ranges?.vocCold,x.vocCold,1)+' V'],
     ['Vmp por string (STC)',interval(x.ranges?.vmpStc,x.vmpStc,1)+' V'],
-    ['Corrente de operação',interval(x.ranges?.impTotal,x.impTotal,2)+' A · limite '+fmt(x.maxImp,1)+' A'],
-    ['Corrente de curto-circuito de estudo',interval(x.ranges?.iscDesignTotal,x.iscDesignTotal,2)+' A · limite '+fmt(x.maxIsc,1)+' A']
+    ['Corrente de operação',interval(x.ranges?.impTotal,x.impTotal,2)+' A'+comparison+fmt(x.maxImp,1)+' A'],
+    ['Corrente de curto-circuito de estudo',interval(x.ranges?.iscDesignTotal,x.iscDesignTotal,2)+' A'+comparison+fmt(x.maxIsc,1)+' A']
    ]));
    for(const [name,percent] of [['Utilização máxima da corrente de operação',x.utilizationImpPercent],['Utilização máxima da corrente de curto-circuito',x.utilizationIscPercent]]){
     const row=el('div',undefined,'ta-limit'+(percent>100?' ta-over':'')),bar=el('progress');

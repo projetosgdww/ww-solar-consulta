@@ -98,7 +98,8 @@ function buildStudy(total, modules, inverter, protectionV) {
  const highImp = Math.max(...conditions.map(m => m.imp));
  const highIsc = Math.max(...conditions.map(m => m.isc));
  const limitVoc = Math.min(inverter.maxDcV, ...modules.map(m => m.maxSystemV), protectionV ?? Infinity);
- const minLength = Math.max(...conditions.map(m => Math.ceil(Math.max(inverter.startupV, inverter.mpptMinV) / m.vmp)));
+ const minOperatingV = Math.max(inverter.mpptMinV, inverter.startupV ?? inverter.minInputV ?? 0);
+ const minLength = Math.max(...conditions.map(m => Math.ceil(minOperatingV / m.vmp)));
  const maxLength = Math.min(...conditions.map(m => Math.floor(Math.min(limitVoc / m.voc, inverter.mpptMaxV / m.vmp))));
  const inputs = inverter.stringsByMppt ?? inverter.mpptMaxImp.map(() => inverter.maxStringsPerMppt);
  const capacities = inverter.mpptMaxImp.map((max, i) => highImp > inverter.maxStringImp ? 0
@@ -129,8 +130,8 @@ function buildStudy(total, modules, inverter, protectionV) {
   const maxImp = inverter.mpptMaxImp[i], maxIsc = inverter.mpptMaxIsc[i];
   if (strings) {
    if (vocCold > limitVoc) alerts.push('MPPT '+(i+1)+': Voc no cenário frio acima do limite CC usado no estudo.');
-   if (vmpStc < Math.max(inverter.mpptMinV, inverter.startupV) || values.vmpStc[1] > inverter.mpptMaxV)
-    alerts.push('MPPT '+(i+1)+': faixa MPPT ou partida fora dos limites usados no estudo.');
+   if (vmpStc < minOperatingV || values.vmpStc[1] > inverter.mpptMaxV)
+    alerts.push('MPPT '+(i+1)+': Vmp em STC fora da faixa de tensão usada no estudo.');
    if (impTotal > maxImp || highImp > inverter.maxStringImp) alerts.push('MPPT '+(i+1)+': corrente de operação acima do limite usado no estudo.');
    if (iscDesignTotal > maxIsc) alerts.push('MPPT '+(i+1)+': corrente de curto-circuito de estudo acima do limite usado na comparação.');
    if (inverter.ratedMpptMinV && vmpStc < inverter.ratedMpptMinV)
@@ -194,9 +195,6 @@ export function autoEngineeringForKit(row) {
   const microLayout = buildMicroStudy(p.placas,c.inverterCount,modules,micro);
   return {...model,status:microLayout.status,micro,microLayout,
    documentSources:[...new Set([...modules.map(m=>m.document),micro.document])]};
- }
- if (!inverter && /^Leapton\s+7[,.]3\s*kW\s*\(S1X-K1P-Y\)/i.test(clean(p.inversor))) {
-  return {...model,status:'needs_configuration',reason:'Confirmar os limites CC e as entradas por MPPT na ficha Fotus S1X-7.3K-1P-Y antes de distribuir as strings.'};
  }
  if (!inverter || !modules.length || c.inverterCount !== 1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
  const protectionV = /clamper/i.test(c._protectionDescription) ? 1000 : null;

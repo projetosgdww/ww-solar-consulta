@@ -58,6 +58,14 @@ export function findModuleCandidates(payload, identity, description) {
 
 const inverters = [
  {
+  model:'S1X-7.3K1P-Y',manufacturer:'Leapton',acW:7300,maxDcW:14600,maxDcV:600,
+  mpptMinV:40,mpptMaxV:560,minInputV:50,stringsByMppt:[1,1],
+  mpptMaxImp:[20,20],mpptMaxIsc:[30,30],maxStringImp:20,
+  alias:/^Leapton\s+7[,.]3\s*kW\s*\(S1X-K1P-Y\)/i,
+  currentScopeNote:'A ficha informa 20 A de operação e 30 A de curto-circuito sem indicar se os valores são por MPPT ou totais. O estudo usa a hipótese por MPPT. Confirme com a Leapton antes de aprovar o arranjo.',
+  document:'Leapton S1X-7.3K1P-Y · ficha da biblioteca Fotus, p. 2, coluna 7,3 kW · registro Inmetro 006343/2026'
+ },
+ {
   model:'ASN-15TL-G2',manufacturer:'Auxsol',acW:15000,maxDcW:22500,maxDcV:1100,
   mpptMinV:140,mpptMaxV:1000,startupV:140,stringsByMppt:[2,1],mpptMaxImp:[26,20],mpptMaxIsc:[32,25],maxStringImp:20,
   alias:/^Auxsol\s+15\s*kW\s*\(TL-G2\)/i,

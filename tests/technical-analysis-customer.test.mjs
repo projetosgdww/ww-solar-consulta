@@ -25,6 +25,10 @@ test('equipment cards use the same known data as structural and electrical sizin
  const facts=Object.fromEntries(equipmentFacts(generic,snapshot,false));
  assert.equal(facts['Ficha de referência'],'S1.10.4.03.03-02.03');
  assert.equal(facts['Corrente da referência'],undefined);
+ assert.equal(facts['Limites da referência'],'1.040 Vcc · 32 A por entrada');
+ assert.equal(facts['Limites da caixa do kit'],'Confirmar código na etiqueta');
+ const single=Object.fromEntries(equipmentFacts({...generic,model:'string box Embrastec 1E/1S'},snapshot,false));
+ assert.equal(single['Limites da referência'],'1.040 Vcc · 40 A por entrada');
 });
 
 import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
