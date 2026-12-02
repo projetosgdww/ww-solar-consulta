@@ -8,11 +8,9 @@ async function refresh(){if(busy)return;busy=true;try{
  if(!r.ok){unavailable();return;}
  const {snapshot,expiresAt}=await r.json();expires=Date.parse(expiresAt);if(!Number.isFinite(expires)||expires<=Date.now()){unavailable();return;}
  if(!shown){
-  if(snapshot.schemaVersion===3)renderProposal(root,snapshot);
-  else{
-   renderCustomer(root,snapshot,false);
-   root.querySelectorAll('a[href^="#ta-"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const id=a.getAttribute('href').slice(1);document.getElementById(id)?.scrollIntoView({block:'start',behavior:'smooth'});}));
-  }
+  if(snapshot.schemaVersion===3||snapshot.schemaVersion===4)renderProposal(root,snapshot);
+  else renderCustomer(root,snapshot,false);
+  root.querySelectorAll('a[href^="#ta-"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const id=a.getAttribute('href').slice(1);document.getElementById(id)?.scrollIntoView({block:'start',behavior:'smooth'});}));
   shown=true;
  }
  status.textContent='Link válido até '+new Date(expires).toLocaleString('pt-BR')+'.';

@@ -38,15 +38,11 @@ export function prepareQuote(d){
  return {schemaVersion:2,project:raw.project,generation:raw.generation,quote:{...raw.alternatives[0],composition},disclaimer:raw.disclaimer};
 }
 
-export function prepareProposal(draft, snapshot = prepareQuote(draft)) {
+export function prepareProposal(draft, snapshot = prepareQuote(draft), technical = null, structureAnalysis = null) {
  const customerName=text(draft.customerName).replace(/\s+/g,' ').normalize('NFC');
  if(!customerName||customerName.length>120||/\p{Cc}|\p{Cf}/u.test(customerName))throw Error('Informe um nome de cliente válido, com até 120 caracteres.');
- const {project,generation,quote}=snapshot;
+ const {project,generation,quote,disclaimer}=snapshot;
  return {
-  schemaVersion:3,
-  project:{customerName,title:project.title,municipality:project.municipality,state:project.state,dcKwp:project.dcKwp},
-  generation:{averageMonthlyKwh:generation.averageMonthlyKwh},
-  quote:{salePriceCents:quote.salePriceCents,priceStatus:quote.priceStatus,
-   equipment:quote.equipment.map(({kind,quantity,manufacturer})=>({kind,quantity,manufacturer}))}
+  schemaVersion:4,project:{...project,customerName},generation,quote,disclaimer,technical,structureAnalysis
  };
 }

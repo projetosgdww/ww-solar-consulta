@@ -68,16 +68,16 @@ test('candidate detail cannot claim technical approval or disclose internal raw 
 import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
 import {findCearaMunicipality} from '../technical-analysis/ceara-municipios.mjs';
 
-test('a temporary report freezes the server-calculated string diagram of the selected kit',async()=>{
+test('temporary proposals freeze the selected kit, charts, strings and structural checks',async()=>{
  const kit={id:'FOTUS-3600-DEYE-3',title:'Kit solar de teste',kind:'kit',price:1000,active:true,approved:true,payload:{
   placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
-  inversor:'Deye 3 kW (G05P1-EU-CM1)',quantidadeInversores:1,componentesIncluidos:['6 módulos PULLING ENERGY 600 W']
+  inversor:'Deye 3 kW (G05P1-EU-CM1)',quantidadeInversores:1,fixacao:'CCM Telhado cerâmico',
+  componentesIncluidos:['6 módulos PULLING ENERGY 600 W','2 × kit estrutura telhado CCM para 4 módulos']
  }};
  const {suggestions}=reviewImportedKit(kit);
  const draft={...suggestions,demoConfirmed:true,quoteMode:'catalog',sourceKitId:kit.id,
   municipality:'Canindé',municipalityIbgeId:findCearaMunicipality('Canindé').id,state:'CE',year:2027,pr:.77,
-  source:'Sintético',monthlyHsp:Array(12).fill(5),structureCount:0,structureManufacturer:'Fabricante não identificado',
-  structureModel:'Modelo de fixação não identificado',technical:{layout:{strings:99}}};
+  source:'Sintético',monthlyHsp:Array(12).fill(5),technical:{layout:{strings:99}},structureAnalysis:{totalCapacity:99}};
  const uid='12345678-1234-1234-1234-123456789abc';
  const reports=new Map();
  const db={
@@ -115,11 +115,16 @@ test('a temporary report freezes the server-calculated string diagram of the sel
   const read=await handleShare(req({action:'read',token:link.token}),env,options);
   const {snapshot}=await read.json();
   assert.equal(snapshot.project.customerName,customerName.trim().replace(/\s+/g,' '));
-  assert.equal(snapshot.schemaVersion,3);
+  assert.equal(snapshot.schemaVersion,4);
   assert.equal(snapshot.quote.salePriceCents,100000);
   assert.equal(snapshot.quote.equipment[0].quantity,6);
-  assert.deepEqual(Object.keys(snapshot.generation),['averageMonthlyKwh']);
-  assert.equal(snapshot.technical,undefined);
+  assert.equal(snapshot.generation.months.length,12);
+  assert.equal(snapshot.generation.months[0].hsp,5);
+  assert.equal(snapshot.technical.layout.strings,1);
+  assert.equal(snapshot.technical.layout.mppts[0].modulesPerString,6);
+  assert.equal(snapshot.structureAnalysis.totalCapacity,8);
+  assert.equal(snapshot.structureAnalysis.remainingPositions,2);
+  assert.deepEqual(snapshot.quote.composition,kit.payload.componentesIncluidos);
   assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|costCents/);
  }
  assert.equal(reports.size,3);

@@ -34,7 +34,7 @@ async function admin(req,env,fetcher){
  return {id:u.id,headers:h};
 }
 async function validatedDraft(d,actor,fetcher){
- let engineering=null;
+ let engineering=null,structureAnalysis=null;
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
  if(d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
@@ -49,15 +49,16 @@ async function validatedDraft(d,actor,fetcher){
   const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
   const k=reviewImportedKit(rows[0]);if(!k.priceCents&&!k.quoteOnly)throw new HttpError(400,'Kit sem preço de venda.');
   for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
-  if(!proposal)engineering=k.engineering;
+  engineering=k.engineering;
+  structureAnalysis=k.structureAnalysis;
   d={...d,catalogPriceCents:k.priceCents,catalogQuoteOnly:k.quoteOnly,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
  let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
- if(proposal){
-  try{return prepareProposal(d,snapshot);}catch(e){throw new HttpError(400,e.message);}
- }
  if(d.quoteMode!=='catalog')engineering=autoEngineeringForDraft(d);
+ if(proposal){
+  try{return prepareProposal(d,snapshot,engineering,structureAnalysis);}catch(e){throw new HttpError(400,e.message);}
+ }
  return engineering?{...snapshot,technical:engineering}:snapshot;
 }
 export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto}={}){
