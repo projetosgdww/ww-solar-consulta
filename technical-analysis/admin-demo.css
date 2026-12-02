@@ -29,3 +29,9 @@
 @media(max-width:520px){.ta-demo .ta-form .ta-municipality-field{grid-column:1/-1}}
 
 .ta-schematic{min-width:0;overflow:hidden;border:1px solid #dbe6da;background:#fff;border-radius:12px;padding:14px;margin-top:18px}.ta-schematic h4{margin:0 0 10px;color:#172123;font-size:1.05rem}.ta-schematic svg{display:block;width:100%;height:auto;max-height:none}.ta-schematic .ta-tech-note{font-size:.83rem;margin:12px 0}.ta-schematic-caption{font-size:.78rem!important;color:#536962}
+
+/* String/MPPT schematic: scroll horizontally instead of clipping or compressing labels. */
+.ta-schematic{overflow:visible!important}
+.ta-schematic-viewport{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;background:#fbfdfb;border:1px solid #e3e9e3;border-radius:10px}
+.ta-schematic-viewport svg{display:block;width:100%;min-width:965px;max-height:none!important;height:auto;overflow:visible}
+@media(max-width:980px){.ta-schematic{overflow:hidden!important}.ta-schematic-viewport svg{width:965px}}
