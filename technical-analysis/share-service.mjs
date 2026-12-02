@@ -1,8 +1,8 @@
 import {prepareQuote} from './quote-core.mjs';
 import {hashShareToken,generateShareToken} from './share-core.mjs';
-import {reviewImportedKit} from './catalog-import.mjs';
+import {reviewImportedKit,CATALOG_FIXED_FIELDS} from './catalog-import.mjs';
 import {findCearaMunicipality} from './ceara-municipios.mjs';
-import {autoEngineeringForKit} from './auto-engineering.mjs';
+import {autoEngineeringForDraft} from './auto-engineering.mjs';
 export const DAY_MS=86400000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN=/^[0-9a-f]{64}$/;
@@ -47,12 +47,13 @@ async function validatedDraft(d,actor,fetcher){
   if(!r.ok)throw new HttpError(400,'Consulta do kit indisponível.');
   const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
   const k=reviewImportedKit(rows[0]);if(!k.priceCents&&!k.quoteOnly)throw new HttpError(400,'Kit sem preço de venda.');
-  for(const key of ['moduleCount','moduleWp','moduleManufacturer','inverterCount','structureCount','protectionCount']){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
-  engineering=autoEngineeringForKit(rows[0]);
+  for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
+  engineering=k.engineering;
   d={...d,catalogPriceCents:k.priceCents,catalogQuoteOnly:k.quoteOnly,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
  let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
+ if(d.quoteMode!=='catalog')engineering=autoEngineeringForDraft(d);
  return engineering?{...snapshot,technical:engineering}:snapshot;
 }
 export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto}={}){

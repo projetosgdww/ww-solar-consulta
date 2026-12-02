@@ -5,6 +5,9 @@ import {assessCatalogKit} from './kit-readiness.mjs';
 import {resolveModuleModel} from './module-identification.mjs';
 import {inferCommercialFields,autoEngineeringForKit} from './auto-engineering.mjs';
 const text=v=>typeof v==='string'?v.trim():'';
+export const CATALOG_FIXED_FIELDS=['moduleCount','moduleWp','moduleManufacturer','moduleModel',
+ 'inverterCount','inverterKw','inverterManufacturer','inverterModel','structureCount','protectionCount'];
+
 export function reviewImportedKit(row){
  const k=importCatalogKit(row),p=row.payload;
  const rawPrice=typeof row.price==='number'||typeof row.price==='string'&&row.price.trim()?Number(row.price):NaN;

@@ -1,10 +1,8 @@
 import {evaluateElectrical} from './core.mjs';
-import {buildWiringDiagramModel} from './wiring-diagram-model.mjs';
-import {renderWiringSvg} from './wiring-visual.mjs';
+import {findInverterProfile} from './electrical-profiles.mjs';
+import {renderWiringSvg, renderUnassignedWiringSvg} from './wiring-visual.mjs';
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
-function txt(s,x,y,t,fill='#172123',size=12){const n=svg('text',{x,y,fill,'font-size':size,'text-anchor':'middle','font-weight':650});n.textContent=t;s.append(n);}
 export function demoSpec(snapshot,synthetic){
  const p=snapshot.project,eq=snapshot.quote.equipment,m=eq.find(x=>x.kind==='Módulo'),i=eq.find(x=>x.kind==='Inversor');
  if(!synthetic||p.dcKwp!==10||p.acKw!==8||m?.quantity!==20||i?.quantity!==1||m.manufacturer!=='Fabricante exemplo'||m.model!=='M500'||i.manufacturer!=='Fabricante exemplo'||i.model!=='I8')return null;
@@ -20,38 +18,84 @@ export function equipmentFacts(e,s,synthetic){
  return [['Modelo',e.model],['Tensão e corrente','Ficha técnica pendente'],['DPS / seccionamento','Confirmar composição e topologia']];
 }
 export function renderEquipmentFacts(e,s,synthetic){return facts(equipmentFacts(e,s,synthetic));}
-function diagram(spec){const s=svg('svg',{viewBox:'0 0 620 235',role:'img','aria-label':'Esquema conceitual de duas strings e dois MPPTs'});const box=(x,y,w,h,t,dark=false)=>{s.append(svg('rect',{x,y,width:w,height:h,rx:10,fill:dark?'#172123':'#f8faf7',stroke:dark?'#172123':'#c7d7ca'}));txt(s,x+w/2,y+h/2+4,t,dark?'#fff':'#172123');};const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#FA4100','stroke-width':2.5}));txt(s,310,20,'TOPOLOGIA CONCEITUAL · EXEMPLO', '#536962',11);for(let i=0;i<2;i++){const y=55+100*i;box(12,y,175,52,'String '+(i+1)+' · '+spec.mppts[i][0]+' módulos');line(187,y+26,235,y+26);box(235,y,140,52,'MPPT '+(i+1),true);line(375,y+26,450,130);}box(450,104,155,52,'Saída CA · 8 kW',true);return s;}
-function documentedWiringDiagram(layout,inverterKw){return renderWiringSvg(layout,inverterKw);}
-function documentedMpptPanel(s,engineering){
- const panel=el('section',undefined,'ta-card ta-technical-full');panel.id='ta-electrical';
- panel.append(el('h3','Dimensionamento automático — estudo preliminar'),el('p','Arranjo sugerido automaticamente com base na composição cadastral e em documentos técnicos associados por descrição. Não é projeto executivo nem aprovação para instalação.'));
- const layout=engineering.layout;
- if(!layout){panel.append(el('p',engineering.reason||'A distribuição não pôde ser calculada com os limites disponíveis.','ta-tech-note'));return panel;}
- const m=engineering.module,v=engineering.inverter,active=layout.mppts.filter(x=>x.strings>0);
- panel.append(facts([['Potência instalada',fmt(s.project.dcKwp,2)+' kWp'],['Potência nominal CA',fmt(s.project.acKw,2)+' kW'],['Relação CC/CA',fmt(s.project.dcKwp/s.project.acKw*100,1)+'%'],['Total de strings',String(layout.strings)],['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(m.wp,0)+' W'],['Módulo associado',m.model],['Inversor associado',v.model],['Voc / Vmp do módulo (STC)',fmt(m.voc,2)+' / '+fmt(m.vmp,2)+' V'],['Imp / Isc do módulo (STC)',fmt(m.imp,2)+' / '+fmt(m.isc,2)+' A']]));
+function buildSchematic(s, layout, inverter, title) {
  const schematic=el('div',undefined,'ta-schematic');
- schematic.append(el('h4','Diagrama elétrico simplificado — arranjo preliminar'));
- const viewport=el('div',undefined,'ta-schematic-viewport');viewport.append(documentedWiringDiagram(layout,s.project.acKw));schematic.append(viewport);
- const protection=s.quote.equipment.find(x=>x.kind==='Proteção CC');
- const protectionLabel=protection?protection.quantity+' × '+protection.manufacturer+' — '+protection.model:'Nenhuma proteção externa identificada no cadastro';
- schematic.append(el('p','Proteção CC cadastrada: '+protectionLabel+'. Distribuição física das strings, circuitos, dispositivos e cabos pendente de projeto executivo.','ta-tech-note'));
- schematic.append(el('p','Ligações conceituais, sem escala e sem representar um diagrama unifilar para instalação.','ta-schematic-caption'));
- panel.append(schematic);
+ schematic.append(el('h4',title));
+ const viewport=el('div',undefined,'ta-schematic-viewport');
+ const equipment=s.quote.equipment;
+ const module=equipment.find(x=>x.kind==='Módulo');
+ const device=equipment.find(x=>x.kind==='Inversor');
+ const description=device.manufacturer+' '+device.model;
+ const micro=/\b(?:micro[- ]?inversor|MLPE|TSUN(?:ESS)?|Rockcore|Hoymiles|SUN-M\d|SUN-S\d{3}|TSOL-MX\d|HMS-\d|HMT-\d)/i.test(
+  [description,...(s.quote.composition||[])].join(' ')
+ );
+ const profile=inverter||findInverterProfile(description,device.manufacturer,s.project.acKw/device.quantity);
+ viewport.tabIndex=0;
+ viewport.setAttribute('aria-label','Diagrama elétrico com rolagem horizontal');
+ viewport.append(layout?renderWiringSvg(layout,s.project.acKw):renderUnassignedWiringSvg({
+  modules:module.quantity,inverters:device.quantity,acKw:s.project.acKw,micro,
+  mppts:device.quantity===1?profile?.mpptMaxImp?.length:null
+ }));
+ schematic.append(viewport);
+ const protection=equipment.find(x=>x.kind==='Proteção CC');
+ if(protection)schematic.append(el('p','Proteção CC cadastrada · '+protection.quantity+' × '+protection.manufacturer+' — '+protection.model,'ta-tech-note'));
+ schematic.append(el('p',layout?'Esquema lógico, sem escala. Proteções por circuito, cabos e ligações físicas dependem de projeto executivo.'
+  :'As linhas tracejadas mostram o fluxo do sistema. A distribuição das ligações está pendente.','ta-schematic-caption'));
+ return schematic;
+}
+
+const interval=(bounds,fallback,digits)=>bounds&&Math.abs(bounds[1]-bounds[0])>10**-digits/2
+ ?fmt(bounds[0],digits)+' a '+fmt(bounds[1],digits):fmt(fallback,digits);
+
+function documentedMpptPanel(s,engineering) {
+ const panel=el('section',undefined,'ta-card ta-technical-full');panel.id='ta-electrical';
+ const layout=engineering.layout;
+ const restricted=layout.status==='constraint_exceeded';
+ const modules=engineering.moduleCandidates||[engineering.module];
+ const v=engineering.inverter,active=layout.mppts.filter(x=>x.strings>0);
+ const moduleValue=(key)=>interval([Math.min(...modules.map(m=>m[key])),Math.max(...modules.map(m=>m[key]))],modules[0][key],2);
+ panel.append(el('h3','Dimensionamento elétrico'),el('p',restricted
+  ?'A distribuição desenhada para o kit completo excedeu pelo menos um limite no cenário avaliado.'
+  :'Distribuição preliminar calculada para a composição deste kit.'));
+ panel.append(facts([['Potência instalada',fmt(s.project.dcKwp,2)+' kWp'],['Potência nominal CA',fmt(s.project.acKw,2)+' kW'],
+  ['Relação CC/CA',fmt(s.project.dcKwp/s.project.acKw*100,1)+'%'],['Total de strings',String(layout.strings)],
+  ['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(modules[0].wp,0)+' W'],
+  [modules.length>1?'Fichas candidatas':'Módulo associado',modules.map(m=>m.model+(m.frame?' · '+m.frame:'')).join(' | ')],
+  ['Inversor associado',v.model],['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
+  ['Tensão de partida',fmt(v.startupV,0)+' V'],['Tensão CC máxima',fmt(v.maxDcV,0)+' V'],['Voc / Vmp do módulo (STC)',moduleValue('voc')+' / '+moduleValue('vmp')+' V'],
+  ['Imp / Isc do módulo (STC)',moduleValue('imp')+' / '+moduleValue('isc')+' A']]));
+ const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
+ panel.append(buildSchematic(s,layout,v,title));
  const grid=el('div',undefined,'ta-mppt-grid');
  for(const x of layout.mppts){
-  const card=el('div',undefined,'ta-option');card.append(el('small','Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Não utilizado nesta proposta'));
+  const card=el('div',undefined,'ta-option');
+  card.append(el('small',restricted?'Cenário avaliado':'Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),
+   el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Disponível, sem string atribuída'));
   if(x.strings){
-   card.append(facts([['Voc corrigida (cenário frio)',fmt(x.vocCold,1)+' V'],['Vmp por string (STC)',fmt(x.vmpStc,1)+' V'],['Corrente Imp total',fmt(x.impTotal,2)+' / '+fmt(x.maxImp,1)+' A'],['Corrente Isc de estudo',fmt(x.iscDesignTotal,2)+' / '+fmt(x.maxIsc,1)+' A']]));
-   for(const [name,percent] of [['Utilização da corrente de operação',x.utilizationImpPercent],['Utilização da corrente de curto-circuito',x.utilizationIscPercent]]){
-    const row=el('div',undefined,'ta-limit'+(percent>100?' ta-over':'')),bar=el('progress');bar.max=100;bar.value=Math.max(0,Math.min(percent,100));bar.setAttribute('aria-label',name);row.append(el('span',name),el('strong',fmt(percent,1)+'%'),bar);card.append(row);
+   card.append(facts([
+    ['Voc corrigida (cenário frio)',interval(x.ranges?.vocCold,x.vocCold,1)+' V'],
+    ['Vmp por string (STC)',interval(x.ranges?.vmpStc,x.vmpStc,1)+' V'],
+    ['Corrente de operação',interval(x.ranges?.impTotal,x.impTotal,2)+' A · limite '+fmt(x.maxImp,1)+' A'],
+    ['Corrente de curto-circuito de estudo',interval(x.ranges?.iscDesignTotal,x.iscDesignTotal,2)+' A · limite '+fmt(x.maxIsc,1)+' A']
+   ]));
+   for(const [name,percent] of [['Utilização máxima da corrente de operação',x.utilizationImpPercent],['Utilização máxima da corrente de curto-circuito',x.utilizationIscPercent]]){
+    const row=el('div',undefined,'ta-limit'+(percent>100?' ta-over':'')),bar=el('progress');
+    bar.max=Math.max(100,percent);bar.value=percent;bar.setAttribute('aria-label',name);
+    row.append(el('span',name),el('strong',fmt(percent,1)+'%'),bar);card.append(row);
    }
-  }grid.append(card);
+  }
+  grid.append(card);
  }
  panel.append(grid);
- const caveat=el('p','Cenário adotado para conferência preliminar: temperatura mínima da célula '+layout.minCellC+' °C, ganho hipotético de corrente '+fmt(layout.rearCurrentGainPercent,0)+'% e fator de curto-circuito '+fmt(layout.designShortFactor,2)+'. Não são dados meteorológicos validados para o local.','ta-tech-note');panel.append(caveat);
+ const alerts=el('ul',undefined,'ta-tech-note');
+ for(const alert of layout.alerts||[])alerts.append(el('li',alert));
+ if(alerts.childElementCount)panel.append(alerts);
+ if(modules.length>1)panel.append(el('p',engineering.association,'ta-tech-note'));
  const more=el('details',undefined,'ta-customer-details'),list=el('ul');
- for(const item of [...(engineering.documentSources||[]),engineering.association,engineering.structureReview,...(layout.alerts||[])].filter(Boolean))list.append(el('li',item));
- more.append(el('summary','Fontes documentais e verificações ainda pendentes'),list);panel.append(more);
+ const rear=layout.bifacialScenario||(Number.isFinite(layout.rearCurrentGainPercent)?'Ganho hipotético de corrente de '+fmt(layout.rearCurrentGainPercent,0)+'%.':'');
+ const assumptions='Temperatura mínima da célula no cenário: '+layout.minCellC+' °C. Fator de curto-circuito: '+fmt(layout.designShortFactor,2)+'. '+rear;
+ for(const item of [assumptions,...(engineering.documentSources||[]),engineering.structureReview].filter(Boolean))list.append(el('li',item));
+ more.append(el('summary','Fontes e premissas do estudo'),list);panel.append(more);
  return panel;
 }
 export function structurePanel(s,a=null){
@@ -85,12 +129,21 @@ export function structurePanel(s,a=null){
 }
 
 export function technicalPanel(s,synthetic,engineering=null){
- if(engineering?.status==='preliminary_unvalidated'||engineering?.status==='needs_configuration')return documentedMpptPanel(s,engineering);
+ if(engineering?.layout)return documentedMpptPanel(s,engineering);
  const root=el('section',undefined,'ta-card ta-technical-full');root.id='ta-electrical';
  root.append(el('h3','Dimensionamento elétrico'),el('p','Arranjo dos módulos, tensões, correntes e limites do inversor. Pré-cálculo, não projeto executivo.'));
  const spec=demoSpec(s,synthetic);
- if(!spec){root.append(facts([['Potência CC',fmt(s.project.dcKwp,2)+' kWp'],['Potência CA',fmt(s.project.acKw,2)+' kW'],['CC/CA',fmt(s.project.dcKwp/s.project.acKw*100)+'%'],['Strings e MPPTs','Pendente de ficha e arranjo confirmado']]),el('p','Os limites elétricos serão exibidos quando a ficha exata e a distribuição de strings estiverem disponíveis. Não utilizamos valores de outro equipamento.','ta-tech-note'));return root;}
- const grid=el('div',undefined,'ta-two'),draw=el('div',undefined,'ta-diagram'),side=el('div',undefined,'ta-tech-side');draw.append(diagram(spec),el('p','2 strings de 10 módulos · 20 módulos no total. Proteção externa não representada; sua topologia exige validação.'));grid.append(draw,side);root.append(grid);
+ if(!spec){
+  root.append(facts([['Potência CC',fmt(s.project.dcKwp,2)+' kWp'],['Potência CA',fmt(s.project.acKw,2)+' kW'],
+   ['CC/CA',fmt(s.project.dcKwp/s.project.acKw*100)+'%'],['Distribuição elétrica','A confirmar']]));
+  root.append(buildSchematic(s,null,engineering?.inverter,'Diagrama elétrico — configuração a definir'));
+  if(engineering?.reason)root.append(el('p',engineering.reason,'ta-tech-note'));
+  return root;
+ }
+ const layout={totalModules:spec.expectedModules,strings:spec.mppts.length,
+  mppts:spec.mppts.map((strings,i)=>({mppt:i+1,strings:strings.length,modulesPerString:strings[0],modules:strings[0]*strings.length}))};
+ root.append(buildSchematic(s,layout,null,'Diagrama elétrico — exemplo de homologação'));
+ const side=el('div',undefined,'ta-tech-side');root.append(side);
  const controls=el('div',undefined,'ta-electrical-controls');
  function slider(t,min,max,value){const l=el('label',t),v=el('strong'),a=el('input');a.type='range';a.min=String(min);a.max=String(max);a.value=String(value);l.append(v,a);controls.append(l);return {a,v};}
  const temp=slider('Temperatura mínima da célula',-10,25,10),gain=slider('Acréscimo hipotético de corrente',0,40,8),out=el('div'),limits=el('div',undefined,'ta-limits');side.append(controls,out,limits);

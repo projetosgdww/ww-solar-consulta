@@ -2,7 +2,7 @@ import {autoEngineeringForKit} from './auto-engineering.mjs';
 import {analyzeKitStructure} from './structure-engineering.mjs';
 const clean=x=>typeof x==='string'?x.trim():'';
 const friendly=x=>clean(x).replace(/\s+/g,' ').slice(0,160);
-const isMlpe=s=>/\bMLPE\b|\bmicroinversor\b|\bTSUNESS\b|\bRockcore\b|\bSUN-M\d|\bSUN-S\d{3}/i.test(s);
+const isMlpe=s=>/\bMLPE\b|\bmicroinversor\b|\bHoymiles\b|\bTSUNESS\b|\bRockcore\b|\bSUN-M\d|\bSUN-S\d{3}/i.test(s);
 export function assessCatalogKit(row){
  const p=row?.payload||{},count=p.placas,wp=p.moduloWp,kwp=p.potenciaKwp,
   moduleName=friendly(p.moduloFabricante),inverterName=friendly(p.inversor);
@@ -22,13 +22,14 @@ export function assessCatalogKit(row){
   requirements.push('Vincular e validar a ficha exata do '+(mlpe?'microinversor/MLPE ':'inversor ')+(inverterName||'não identificado')+': entradas, limites CC, MPPT e variante; pesquisar candidatos na Base Técnica WW.');
  }
  if(technical==='preliminary')requirements.push('Validar modelo, temperatura de projeto, tensão Vmp a quente, ganho bifacial e proteções com documentos e local.');
+ if(engineering?.status==='constraint_exceeded')requirements.push(...engineering.layout.alerts);
  if(technical==='mlpe')requirements.push('Dimensionamento específico de MLPE/microinversores; não utilizar a distribuição de strings de inversor convencional.');
  if(!structure?.totalCapacity)requirements.push('Informar quantidade e capacidade de cada conjunto estrutural; localizar manual da variante.');
  else if(structure.remainingPositions<0)requirements.push('Estruturas insuficientes: revisar '+(-structure.remainingPositions)+' posições faltantes.');
  else if(structure.remainingPositions>0)requirements.push('Confirmar montagem parcial e disposição das '+structure.remainingPositions+' posições nominais não utilizadas.');
  if(!structure?.manual)requirements.push('Manual da estrutura '+(friendly(p.fixacao)||'não identificada')+', grampos, vento, corrosão e fundação.');
  if(basic.quoteOnly)requirements.push('Valor comercial sob consulta: não transformar preço referencial em proposta fechada.');
- return {...basic,status:technical,label:technical==='preliminary'?'Pré-dimensionamento disponível':technical==='mlpe'?'MLPE: validação técnica pendente':'Dados técnicos a validar',
+ return {...basic,status:technical,label:technical==='preliminary'?'Pré-dimensionamento disponível':technical==='mlpe'?'MLPE: validação técnica pendente':engineering?.status==='constraint_exceeded'?'Limite excedido no cenário':'Dados técnicos a validar',
   structure:structure?.nominalStatus||'unknown',requirements,technical:engineering?.status||null};
 }
 export function auditCatalogKits(rows){

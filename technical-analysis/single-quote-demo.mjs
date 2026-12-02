@@ -2,7 +2,8 @@ import {prepareQuote} from './quote-core.mjs';
 import {CEARA_MUNICIPALITIES,findCearaMunicipality} from './ceara-municipios.mjs';
 import {shareRequest,reportUrl} from './share-client.mjs';
 import {renderEquipmentFacts,technicalPanel,securityPanel,structurePanel} from './customer-technical.mjs';
-import {reviewImportedKit,syntheticKits} from './catalog-import.mjs';
+import {reviewImportedKit,syntheticKits,CATALOG_FIXED_FIELDS} from './catalog-import.mjs';
+import {autoEngineeringForDraft} from './auto-engineering.mjs';
 import {auditCatalogKits} from './kit-readiness.mjs';
 import {buildGenerationInsights} from './generation-insights.mjs';
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -160,11 +161,10 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const status=el('p',undefined,'ta-status');status.setAttribute('role','status');const action=el('button','Visualizar orçamento', 'button');action.type='button';panel.append(status,action);
  function show(which){panel.hidden=which==='view';customer.hidden=which!=='view';sharePanel.hidden=which!=='view'||!getAccessToken;edit.setAttribute('aria-pressed',String(which==='edit'));view.setAttribute('aria-pressed',String(which==='view'));}
  const sharePanel=el('section',undefined,'ta-card ta-share-panel');sharePanel.hidden=true;outer.append(sharePanel);
- const protectedKeys=['moduleCount','moduleWp','moduleManufacturer','inverterCount','structureCount','protectionCount'];
  function applyMode(mode){
   quoteMode=mode;catalogMode.setAttribute('aria-pressed',String(mode==='catalog'));customMode.setAttribute('aria-pressed',String(mode==='custom'));
   cost.disabled=mode==='catalog';cost.parentElement.hidden=mode==='catalog';
-  for(const k of protectedKeys)fields[k].readOnly=mode==='catalog'&&!!selectedReview&&String(selectedReview.suggestions[k]??'')!=='';
+  for(const k of CATALOG_FIXED_FIELDS)fields[k].readOnly=mode==='catalog'&&!!selectedReview&&String(selectedReview.suggestions[k]??'')!=='';
   compositionInput.readOnly=mode==='catalog';
   priceInfo.textContent=mode==='catalog'?(selectedReview?.quoteOnly?'Kit marcado como somente cotação · prévia técnica disponível com valor sob consulta.':selectedReview?.priceCents?'Preço cadastrado: '+money(selectedReview.priceCents)+' · sem reaplicar margem.':'Escolha um kit com preço de venda disponível, ou use o modo personalizado.'):'Kit personalizado · custo informado + cálculo da margem de 25%.';
   customer.replaceChildren();show('edit');
@@ -179,8 +179,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  d.structureCount=fields.structureCount.value.trim()?Number(fields.structureCount.value):0;
  d.structureManufacturer=d.structureManufacturer.trim()||'Fabricante não identificado';
  d.structureModel=d.structureModel.trim()||'Modelo de fixação não identificado';
- if(hasProtection){d.protectionManufacturer=d.protectionManufacturer.trim()||'Fabricante a confirmar';d.protectionModel=d.protectionModel.trim()||'Modelo a confirmar';}d.municipalityIbgeId=findCearaMunicipality(d.municipality).id;if(quoteMode==='catalog'){d.catalogPriceCents=selectedReview.priceCents;d.catalogQuoteOnly=selectedReview.quoteOnly;d.sourceKitId=selectedReview.sourceKitId;for(const k of protectedKeys){const v=selectedReview.suggestions[k];if(v!==''&&v!==null&&v!==undefined&&String(d[k])!==String(v))throw Error('Composição alterada: use kit personalizado.');}}d.pr/=100;d.monthlyHsp=inputs.map(i=>Number(i.value));d.reviewedComposition=compositionInput.value.split('\n').map(x=>x.trim()).filter(Boolean);return d;}
- function preview(){try{renderCustomer(customer,prepareQuote(readDraft()),!authenticatedCatalog,quoteMode==='catalog'?selectedReview?.engineering:null,quoteMode==='catalog'?selectedReview?.structureAnalysis:null);status.textContent='Prévia atualizada.';show('view');}catch(e){customer.replaceChildren();status.textContent=e.message;show('edit');}}
+ if(hasProtection){d.protectionManufacturer=d.protectionManufacturer.trim()||'Fabricante a confirmar';d.protectionModel=d.protectionModel.trim()||'Modelo a confirmar';}d.municipalityIbgeId=findCearaMunicipality(d.municipality).id;if(quoteMode==='catalog'){d.catalogPriceCents=selectedReview.priceCents;d.catalogQuoteOnly=selectedReview.quoteOnly;d.sourceKitId=selectedReview.sourceKitId;for(const k of CATALOG_FIXED_FIELDS){const v=selectedReview.suggestions[k];if(v!==''&&v!==null&&v!==undefined&&String(d[k])!==String(v))throw Error('Composição alterada: use kit personalizado.');}}d.pr/=100;d.monthlyHsp=inputs.map(i=>Number(i.value));d.reviewedComposition=compositionInput.value.split('\n').map(x=>x.trim()).filter(Boolean);return d;}
+ function preview(){try{const draft=readDraft(),snapshot=prepareQuote(draft);renderCustomer(customer,snapshot,!authenticatedCatalog,quoteMode==='catalog'?selectedReview?.engineering:autoEngineeringForDraft(draft),quoteMode==='catalog'?selectedReview?.structureAnalysis:null);status.textContent='Prévia atualizada.';show('view');}catch(e){customer.replaceChildren();status.textContent=e.message;show('edit');}}
  let issued=null;
  if(typeof getAccessToken==='function'){
   const heading=el('h3','Compartilhamento temporário'),note=el('p','Homologação: não utilize dados pessoais, custos reais ou orçamentos de clientes. Link disponível por 24 horas, com revogação antecipada.');
@@ -196,7 +196,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  }
  let kitRows=[];
  function renderKit(){try{const row=kitRows.find(r=>r.id===kitSelect.value);if(!row){selectedReview=null;applyMode(quoteMode);return;}const review=reviewImportedKit(row);selectedReview=review;compositionInput.value=review.lines.join('\n');
- modelInfo.replaceChildren(el('span',review.moduleIdentity.confidence==='candidate'?'Modelo candidato — confirmar etiqueta/SKU. ':review.moduleIdentity.confidence==='commercial'?'Referência comercial; código técnico pendente. ':'Identificação importada; validar ficha técnica. '));
+ modelInfo.replaceChildren(el('span',review.moduleIdentity.source));
  if(review.moduleIdentity.url){const link=el('a','Consultar registro Inmetro');link.href=review.moduleIdentity.url;link.target='_blank';link.rel='noopener noreferrer';modelInfo.append(link);}compositionBox.open=true;for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+review.sourceKitId),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));kitDetail.open=true;
  const readiness=review.readiness;
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));

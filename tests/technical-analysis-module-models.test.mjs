@@ -10,7 +10,9 @@ test('Pulling Energy 600 W bifacial with a fiberglass frame still requires the e
  assert.equal(r.moduleIdentity.code,null);
  assert.equal(r.moduleIdentity.confidence,'commercial');
  assert.match(r.moduleIdentity.source,/PU600DNM101.*PU600DNM102/);
- assert.equal(r.engineering,null);assert.equal(r.readiness.status,'missing_documents');
+ assert.equal(r.engineering.module,undefined);
+ assert.deepEqual(r.engineering.moduleCandidates.map(x=>x.model),['PU600DNM101','PU600DNM102']);
+ assert.equal(r.engineering.layout.strings,1);assert.equal(r.engineering.layout.totalModules,4);
 });
 test('a declared supplier part number always overrides any inferred candidate',()=>{
  const r=reviewImportedKit(row('PULLING ENERGY',600,'600 W N-Type bifacial',{modeloModulo:'PU600DNM101-V2'}));
