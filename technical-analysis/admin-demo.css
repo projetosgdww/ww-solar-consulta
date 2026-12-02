@@ -58,3 +58,21 @@
 .ta-model-provenance{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:1050px){.ta-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ta-field-grid .ta-field-wide{grid-column:span 2}}
 @media(max-width:620px){.ta-form-group{padding:12px}.ta-field-grid{grid-template-columns:minmax(0,1fr)}.ta-field-grid .ta-field-wide{grid-column:auto}}
+
+/* Explicit distinction between cumulative monthly production and annual year-by-year projection. */
+.ta-generation-explained{align-items:start}
+.ta-generation-explained>.ta-card{min-width:0}
+.ta-generation-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 6px}
+.ta-generation-highlights>div{display:grid;gap:4px;padding:12px;border:1px solid #e2ece2;border-radius:10px;background:#f8faf7}
+.ta-generation-highlights small{font-size:.72rem;color:#536962}
+.ta-generation-highlights strong{font-size:1.08rem;color:#172123;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ta-generation-selection{margin:10px 0!important;padding:10px 12px;background:#f0f9e7;border-left:3px solid #81F002;border-radius:7px;font-size:.82rem!important;color:#172123!important;min-height:36px}
+.ta-generation-table{margin:14px 0;border:1px solid #dbe6da;border-radius:9px;padding:10px;overflow:hidden}
+.ta-generation-table summary{cursor:pointer;font-size:.82rem;font-weight:650}
+.ta-generation-table .ta-scroll{max-height:350px;margin-top:10px}
+.ta-generation-table table{min-width:430px;font-size:.78rem}
+.ta-generation-table th,.ta-generation-table td{text-align:right;padding:8px;white-space:nowrap}
+.ta-generation-table th:first-child,.ta-generation-table td:first-child{text-align:left}
+.ta-generation-method{color:#536962!important;font-size:.79rem!important;line-height:1.5}
+.ta-generation-alert{margin:10px 0 16px;padding:13px 15px;border-left:4px solid #FA4100;background:#fff8f4;border-radius:8px;font-size:.83rem;color:#713400}
+@media(max-width:650px){.ta-generation-highlights{grid-template-columns:1fr}}

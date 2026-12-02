@@ -4,7 +4,7 @@ import {shareRequest,reportUrl} from './share-client.mjs';
 import {renderEquipmentFacts,technicalPanel,securityPanel,structurePanel} from './customer-technical.mjs';
 import {reviewImportedKit,syntheticKits} from './catalog-import.mjs';
 import {auditCatalogKits} from './kit-readiness.mjs';
-import {performanceProjection} from './core.mjs';
+import {buildGenerationInsights} from './generation-insights.mjs';
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
 const fmt=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -34,10 +34,43 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
  const equipments=section('O que está incluído','Equipamentos e quantidades deste orçamento.');const grid=el('div',undefined,'ta-equipment-grid');q.equipment.forEach(e=>{const c=el('div',undefined,'ta-option');const pic=el('div',undefined,'ta-illustration');pic.append(equipmentIcon(e.kind));c.append(el('small',e.kind),pic,el('strong',e.manufacturer+' · '+e.model),el('span',e.quantity+' un.'),renderEquipmentFacts(e,s,synthetic));grid.append(c);});equipments.id='ta-equipment';equipments.append(grid);if(q.composition?.length){const list=el('ul',undefined,'ta-composition-list');q.composition.forEach(x=>list.append(el('li',x)));equipments.append(detail('Ver composição completa do kit',list));}wrap.append(equipments);
  const technical=section('Detalhes da análise','Abra apenas as informações que desejar consultar.');
- const acc=chart(g.months.map((m,i)=>({label:months[i],value:m.cumulativeKwh/1000})),{line:true,unit:'MWh',name:'Geração acumulada'});
- const proj=performanceProjection(g.annualKwh,Array.from({length:30},(_,i)=>.99-.004*i));
- const long=chart(proj.years.map(y=>({label:String(y.year),value:y.kwh/1000})),{line:true,unit:'MWh',name:'Projeção ilustrativa de 30 anos'});
- const chartGrid=el('div',undefined,'ta-two');const accCard=section('Geração acumulada no ano','Evolução de janeiro a dezembro (MWh).'),longCard=section('Projeção de 30 anos','Cenário ilustrativo; não constitui garantia do fabricante.');accCard.append(acc);longCard.append(long);chartGrid.append(accCard,longCard);wrap.append(chartGrid);technical.id='ta-technical';technical.append(detail('Irradiação e perdas',el('p','Fonte: '+g.source),el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),detail('Premissas de cálculo',el('p','Estimativa baseada em potência CC, irradiação diária, dias do mês e PR. Não representa garantia de geração.')));wrap.append(technicalPanel(s,synthetic,engineering||s.technical||null),structurePanel(s,structureAnalysis),securityPanel(),technical);
+ const insights=buildGenerationInsights(g),chartGrid=el('div',undefined,'ta-two ta-generation-explained');
+ const addHighlights=(target,items)=>{
+  const n=el('div',undefined,'ta-generation-highlights');
+  for(const [title,value] of items){const item=el('div');item.append(el('small',title),el('strong',value));n.append(item);}
+  target.append(n);
+ };
+ const makeTable=(summary,headers,lines)=>{
+  const container=el('details',undefined,'ta-generation-table');
+  const caption=el('summary',summary),scroll=el('div',undefined,'ta-scroll'),table=el('table');
+  const hrow=el('tr');for(const h of headers){const th=el('th',h);th.scope='col';hrow.append(th);}
+  const thead=el('thead');thead.append(hrow);table.append(thead);
+  const tbody=el('tbody');for(const cells of lines){const tr=el('tr');for(const v of cells)tr.append(el('td',String(v)));tbody.append(tr);}table.append(tbody);
+  scroll.append(table);container.append(caption,scroll);return container;
+ };
+ const accCard=section('Geração acumulada no ano','Cada ponto soma a produção desde janeiro até aquele mês. A curva não indica a geração individual de cada mês.');
+ addHighlights(accCard,[['Total de janeiro a dezembro',fmt(insights.annualKwh,0)+' kWh'],['Maior geração mensal',months[insights.peakMonth.month-1]+' · '+fmt(insights.peakMonth.kwh,1)+' kWh']]);
+ const accSelection=el('p',undefined,'ta-generation-selection');accSelection.setAttribute('role','status');accSelection.setAttribute('aria-live','polite');
+ const accSelect=i=>{const m=insights.months[i];accSelection.textContent=months[i]+': '+fmt(m.kwh,1)+' kWh produzidos no mês; '+fmt(m.cumulativeKwh,1)+' kWh acumulados desde janeiro ('+fmt(m.cumulativeKwh/1000,3)+' MWh).';};
+ const acc=chart(insights.months.map((m,i)=>({label:months[i],value:m.cumulativeKwh/1000})),{line:true,unit:'MWh',name:'Energia acumulada de janeiro a cada mês, em MWh',onSelect:accSelect});
+ accCard.append(acc,accSelection,makeTable('Ver tabela mês a mês: geração individual e acumulada',
+  ['Mês','Geração do mês (kWh)','Acumulado desde janeiro (kWh)','Participação no ano'],
+  insights.months.map((m,i)=>[months[i],fmt(m.kwh,1),fmt(m.cumulativeKwh,1),fmt(m.percentageOfYear,1)+'%'])));
+ accCard.append(el('p','Cálculo mensal: potência CC × HSP diária × dias reais do mês × PR. Fonte da irradiação: '+g.source,'ta-generation-method'));
+ accSelect(11);
+ const longCard=section('Geração anual projetada por 30 anos','Cada ponto representa somente a geração daquele ano; não é a soma dos anos anteriores.');
+ addHighlights(longCard,[['Geração ilustrativa — ano 1',fmt(insights.firstYear.kwh/1000,2)+' MWh'],['Total estimado nos 30 anos',fmt(insights.total30Kwh/1000,1)+' MWh']]);
+ const yearSelection=el('p',undefined,'ta-generation-selection');yearSelection.setAttribute('role','status');yearSelection.setAttribute('aria-live','polite');
+ const yearSelect=i=>{const y=insights.projection[i];yearSelection.textContent='Ano '+y.year+': '+fmt(y.kwh,1)+' kWh naquele ano · retenção de '+fmt(y.fraction*100,1)+'% · acumulado em '+y.year+' anos: '+fmt(y.cumulativeKwh/1000,2)+' MWh.';};
+ const long=chart(insights.projection.map(y=>({label:String(y.year),value:y.kwh/1000})),{line:true,unit:'MWh',name:'Geração anual individual ao longo de 30 anos, cenário hipotético',onSelect:yearSelect});
+ longCard.append(long,yearSelection,makeTable('Ver tabela dos 30 anos: geração anual, retenção e total acumulado',
+  ['Ano','Retenção ilustrativa','Geração no ano (kWh)','Acumulado até o ano (MWh)'],
+  insights.projection.map(y=>[String(y.year),fmt(y.fraction*100,1)+'%',fmt(y.kwh,1),fmt(y.cumulativeKwh/1000,2)])));
+ longCard.append(el('p','Hipótese aplicada: 99% de retenção no primeiro ano, reduzindo 0,4 ponto percentual por ano após isso. Ano 30: '+fmt(insights.lastYear.fraction*100,1)+'% de retenção. Não é garantia do fabricante nem previsão validada de degradação.','ta-generation-method'));
+ yearSelect(0);
+ chartGrid.append(accCard,longCard);wrap.append(chartGrid);
+ if(/sint[eé]tic|exemplo|demonstra/i.test(g.source))chartGrid.after(el('p','Atenção: os dois gráficos usam irradiação sintética de homologação. Os valores apresentados são demonstrativos e não devem ser divulgados como previsão de geração validada para '+p.municipality+'.','ta-generation-alert'));
+ technical.id='ta-technical';technical.append(detail('Irradiação e perdas',el('p','Fonte: '+g.source),el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),detail('Premissas de cálculo',el('p','Estimativa baseada em potência CC, irradiação diária, dias do mês e PR. Não representa garantia de geração.')));wrap.append(technicalPanel(s,synthetic,engineering||s.technical||null),structurePanel(s,structureAnalysis),securityPanel(),technical);
  const conclusion=section('Conclusão e condições da proposta',s.disclaimer);conclusion.id='ta-conclusion';conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));wrap.append(conclusion);root.replaceChildren(wrap);
 }
 export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null}={}){
