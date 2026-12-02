@@ -59,7 +59,7 @@ test('candidate detail cannot claim technical approval or disclose internal raw 
  const uid='12345678-1234-1234-1234-123456789abc';
  const db={prepare(sql){
   return {bind(){return this},first:async()=>sql.includes('wwkb_equipment')?{id:123,manufacturer:'PULLING ENERGY',model:'PU600DNM101',status:'candidato_nao_validado'}:{user_id:uid},
-  all:async()=>({results:sql.includes('wwkb_sources')?[{id:8,source_type:'pvsyst',source_sha:'a'.repeat(64),source_page:null,status:'candidato_nao_validado'}]:[{parameter:'voc_v',value_raw:'52.16',normalization_method:'normalizado_pvsyst',source_sha:'a'.repeat(64),source_page:1,status:'candidato_nao_validado'}]})};}};
+  all:async()=>({results:sql.includes('FROM wwkb_sources')?[{id:8,source_type:'pvsyst',source_sha:'a'.repeat(64),source_page:null,status:'candidato_nao_validado'}]:[{parameter:'voc_v',value_raw:'52.16',normalization_method:'normalizado_pvsyst',source_sha:'a'.repeat(64),source_page:1,status:'candidato_nao_validado'}]})};}};
  const fetcher=async()=>new Response(JSON.stringify({id:uid,app_metadata:{wwsolar_role:'admin'}}),{status:200});
  const r=await handleShare(req({action:'knowledge_detail',id:123},{Authorization:'Bearer '+token}),{TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'},{fetcher});
  assert.equal(r.status,200);const j=await r.json();assert.equal(j.approvedForCalculation,false);assert.equal(j.specifications[0].value_raw,'52.16');assert.equal(JSON.stringify(j).includes('dados_originais'),false);
