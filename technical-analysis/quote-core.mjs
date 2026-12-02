@@ -28,7 +28,8 @@ export function prepareQuote(d){
    salePriceCents=d.catalogPriceCents;
   }
  }else salePriceCents=sellingPriceCents(d.costCents,2500);
- const equipment=[{kind:'Módulo',manufacturer:d.moduleManufacturer,model:d.moduleModel,quantity:d.moduleCount},{kind:'Inversor',manufacturer:d.inverterManufacturer,model:d.inverterModel,quantity:d.inverterCount},{kind:'Estrutura',manufacturer:d.structureManufacturer,model:d.structureModel,quantity:d.structureCount}];
+ const equipment=[{kind:'Módulo',manufacturer:d.moduleManufacturer,model:d.moduleModel,quantity:d.moduleCount},{kind:'Inversor',manufacturer:d.inverterManufacturer,model:d.inverterModel,quantity:d.inverterCount}];
+ if(d.structureCount>0)equipment.push({kind:'Estrutura',manufacturer:d.structureManufacturer,model:d.structureModel,quantity:d.structureCount});
  if(d.protectionCount>0)equipment.push({kind:'Proteção CC',manufacturer:d.protectionManufacturer,model:d.protectionModel,quantity:d.protectionCount});
  const raw=buildPublicSnapshot({project:{title:d.title,municipality:d.municipality,state:d.state,dcKwp,acKw},generation,alternatives:[{label:'Kit fotovoltaico',salePriceCents,priceStatus,structure:{manufacturer:d.structureManufacturer,model:d.structureModel},equipment,technicalStatus:'pending'}]});
  // Public fields are reconstructed, never spread the draft or internal data.

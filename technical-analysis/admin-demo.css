@@ -41,3 +41,20 @@
 .ta-audit-box{margin:16px 0 4px;border-top:1px solid #dbe6da;padding:12px 0}.ta-audit-box summary{cursor:pointer;font-weight:700}.ta-audit-box .ta-scroll{max-height:510px;overflow:auto;border:1px solid #e2eae3;border-radius:8px}.ta-audit-box .ta-scroll th,.ta-audit-box .ta-scroll td{white-space:normal;min-width:105px;vertical-align:top;text-align:left;font-size:.76rem}.ta-audit-box .ta-scroll th:first-child{min-width:220px}.ta-audit-box p{font-size:.84rem}
 
 .ta-model-provenance{display:block;margin:5px 0 0;font-size:.74rem;color:#8b4b16;line-height:1.4}.ta-model-provenance a{color:#a73b09;text-decoration:underline;font-weight:650}
+
+/* Organize the technical-input form as full-width, labeled stages rather than a 7-column spreadsheet. */
+.ta-demo .ta-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;border:0;background:transparent}
+.ta-form-group{display:block;min-width:0;margin:0;padding:18px;border:1px solid #dbe6da;border-radius:12px;background:#fff}
+.ta-form-group legend{padding:0 8px;font-size:1rem;font-weight:750;color:#172123}
+.ta-form-hint{margin:2px 0 14px!important;font-size:.82rem!important;color:#536962}
+.ta-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.ta-field-grid label{min-width:0;align-self:start;overflow-wrap:break-word}
+.ta-field-grid .ta-field-wide{grid-column:span 2}
+.ta-field-grid input,.ta-field-grid select{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #b8c9bd;border-radius:8px;background:#fff;color:#172123;font-size:.9rem}
+.ta-field-grid input[readonly]{background:#f6faf7;border-color:#d7e4da}
+.ta-field-grid input:focus-visible,.ta-field-grid select:focus-visible{outline:2px solid #FA4100;outline-offset:1px}
+.ta-field-grid .ta-monthly{grid-column:1/-1}
+.ta-form-group:has([data-field="municipality"]) {border-left:4px solid #FA4100}
+.ta-model-provenance{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:1050px){.ta-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ta-field-grid .ta-field-wide{grid-column:span 2}}
+@media(max-width:620px){.ta-form-group{padding:12px}.ta-field-grid{grid-template-columns:minmax(0,1fr)}.ta-field-grid .ta-field-wide{grid-column:auto}}
