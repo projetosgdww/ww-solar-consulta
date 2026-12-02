@@ -1,6 +1,7 @@
 import {importCatalogKit} from './quote-core.mjs';
 import {lookupTechnicalSku} from './technical-inventory.mjs';
 import {analyzeKitStructure} from './structure-engineering.mjs';
+import {assessCatalogKit} from './kit-readiness.mjs';
 import {inferCommercialFields,autoEngineeringForKit} from './auto-engineering.mjs';
 const text=v=>typeof v==='string'?v.trim():'';
 export function reviewImportedKit(row){
@@ -14,7 +15,7 @@ export function reviewImportedKit(row){
  const modules=find(/^(?:m[oó]dulo|painel)\b/i),structures=find(/^(?:kit\s+(?:telhado|fixa[cç][aã]o|solo|estrutura)|estrutura)\b/i),protections=find(/^string\s*box\b/i);
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
  const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row),structureAnalysis=analyzeKitStructure(row);
- return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+ return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,readiness:assessCatalogKit(row),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 export async function readApprovedKits(db){
  const {data,error}=await db.auth.getUser(),user=data?.user;
