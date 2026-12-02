@@ -30,11 +30,12 @@ function buildSchematic(s, layout, inverter, title) {
   [description,...(s.quote.composition||[])].join(' ')
  );
  const profile=inverter||findInverterProfile(description,device.manufacturer,s.project.acKw/device.quantity);
+ const declaredMPPTs=Number(description.match(/\b([1-9]\d?)\s*MPPTs?\b/i)?.[1])||null;
  viewport.tabIndex=0;
  viewport.setAttribute('aria-label','Diagrama elétrico com rolagem horizontal');
  viewport.append(layout?renderWiringSvg(layout,s.project.acKw):renderUnassignedWiringSvg({
   modules:module.quantity,inverters:device.quantity,acKw:s.project.acKw,micro,
-  mppts:device.quantity===1?profile?.mpptMaxImp?.length:null
+  mppts:profile?.mpptMaxImp?.length??declaredMPPTs
  }));
  schematic.append(viewport);
  const protection=equipment.find(x=>x.kind==='Proteção CC');

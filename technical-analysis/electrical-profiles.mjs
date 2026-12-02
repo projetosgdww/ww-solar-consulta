@@ -68,12 +68,12 @@ const inverters = [
  {
   model:'GW3300-XS-30',manufacturer:'GoodWe',acW:3300,maxDcW:6600,maxDcV:600,
   mpptMinV:40,mpptMaxV:550,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[16],mpptMaxIsc:[25],maxStringImp:16,
-  ratedMpptMinV:280,document:'GoodWe XS G3 · manual PT V1.8, coluna GW3300-XS-30'
+  ratedMpptMinV:280,alias:/^GoodWe\s+3[,.]3\s*kW\s*\(XS-30\)/i,document:'GoodWe XS G3 · manual PT V1.8, coluna GW3300-XS-30'
  },
  {
   model:'GW5K-DNS-G40',manufacturer:'GoodWe',acW:5000,maxDcW:10000,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20,20],mpptMaxIsc:[26,26],maxStringImp:20,
-  ratedMpptMinV:165,document:'GoodWe DNS G4 · ficha e manual PT, coluna GW5K-DNS-G40'
+  ratedMpptMinV:165,alias:/^GoodWe\s+5\s*kW\s*\(DNS-G40\)/i,document:'GoodWe DNS G4 · ficha e manual PT, coluna GW5K-DNS-G40'
  },
  {
   model:'SUN-5K-G05P1-EU-CM2',manufacturer:'Deye',acW:5000,maxDcW:7500,maxDcV:500,
@@ -84,8 +84,50 @@ const inverters = [
  {
   model:'ASW5000-S-G2',manufacturer:'Solplanet',acW:5000,maxDcW:7500,maxDcV:600,
   mpptMinV:60,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[24,24],maxStringImp:16,
-  alias:/^Solplanet\s+ASW\s*5\s*kW\s*\(S-G2\)/i,
+  alias:/^Solplanet\s+(?:ASW\s*5\s*kW\s*\(S-G2\)|5\s*kW\s*\(ASW\s*5K\s+S-G2\))/i,
   document:'Solplanet ASW 3–6K-S-G2 · ficha EN Out/2023, coluna ASW5000-S-G2'
+ },
+ {
+  model:'ASN-6SL-G2',manufacturer:'Auxsol',acW:6000,maxDcW:9000,maxDcV:550,
+  mpptMinV:40,mpptMaxV:520,startupV:40,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[22,22],maxStringImp:18,
+  alias:/^Auxsol\s+6\s*kW\s*\(SL-G2\)/i,
+  document:'Auxsol ASN-(3–3.3)SL e ASN-(3.6–6)SL-G2 · ficha 2025_05, coluna ASN-6SL-G2'
+ },
+ {
+  model:'SUN-6K-G05P1-EU-CM2',manufacturer:'Deye',acW:6000,maxDcW:9000,maxDcV:500,
+  mpptMinV:70,mpptMaxV:450,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
+  ratedMpptMinV:215,alias:/^Deye\s+6\s*kW\s*\(G05P1-EU-CM2\)/i,
+  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · manual PT de 04/01/2026, coluna SUN-6K'
+ },
+ {
+  model:'SUN-7.5K-G05P1-EU-CM2',manufacturer:'Deye',acW:7500,maxDcW:11300,maxDcV:550,
+  mpptMinV:70,mpptMaxV:500,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
+  ratedMpptMinV:270,alias:/^Deye\s+7[,.]5\s*kW\s*\(G05P1-EU-CM2\)/i,
+  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · manual PT de 04/01/2026, coluna SUN-7.5K'
+ },
+ {
+  model:'GW6K-DNS-G40',manufacturer:'GoodWe',acW:6000,maxDcW:12000,maxDcV:600,
+  mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20,20],mpptMaxIsc:[26,26],maxStringImp:20,
+  ratedMpptMinV:195,alias:/^GoodWe\s+6\s*kW\s*\(DNS-G40\)/i,
+  document:'GoodWe DNS G4 · ficha e manual PT, coluna GW6K-DNS-G40'
+ },
+ {
+  model:'ASW6000-S-G2',manufacturer:'Solplanet',acW:6000,maxDcW:9000,maxDcV:600,
+  mpptMinV:60,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[24,24],maxStringImp:16,
+  alias:/^Solplanet\s+(?:ASW\s*6\s*kW\s*\(S-G2\)|6\s*kW\s*\(ASW\s*6K\s+S-G2\))/i,
+  document:'Solplanet ASW 3–6K-S-G2 · ficha EN Out/2023, coluna ASW6000-S-G2'
+ },
+ {
+  model:'S6-GR1P5K-S',manufacturer:'Solis',acW:5000,maxDcW:8500,maxDcV:550,
+  mpptMinV:90,mpptMaxV:550,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[22,22],maxStringImp:16,
+  alias:/^Solis\s+5\s*kW\s*\(S6-GR1P-S\)/i,
+  document:'Solis S6-GR1P(2.5–6)K-S · ficha BR, coluna 5 kW (16 A). Confirmar se o código da etiqueta é a revisão de 16 A ou de 21 A.'
+ },
+ {
+  model:'S6-GR1P6K-S',manufacturer:'Solis',acW:6000,maxDcW:10200,maxDcV:550,
+  mpptMinV:90,mpptMaxV:550,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[22,22],maxStringImp:16,
+  alias:/^Solis\s+6\s*kW\s*\(S6-GR1P-S\)/i,
+  document:'Solis S6-GR1P(2.5–6)K-S · ficha BR, coluna 6 kW (16 A). Confirmar se o código da etiqueta é a revisão de 16 A ou de 21 A.'
  }
 ];
 
@@ -94,7 +136,7 @@ export function findInverterProfile(description, manufacturer, powerKw) {
  const make = manufacturer.toUpperCase();
  // A model followed by another suffix represents a different hardware variant.
  const tokens = text.match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)+/g) || [];
- if (make === 'SOLIS' && /\b16\s*A\b/.test(text)) return null;
+ if (make === 'SOLIS' && (/\b21\s*A\b/.test(text) || (powerKw===3 && /\b16\s*A\b/.test(text)))) return null;
  return inverters.find(({model, manufacturer: name, alias, acW}) =>
   name.toUpperCase() === make && (!powerKw || Math.abs(powerKw * 1000 - acW) < 0.01)
   && (tokens.includes(model) || alias?.test(description))) || null;

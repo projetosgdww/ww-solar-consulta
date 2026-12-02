@@ -50,7 +50,7 @@ export function renderWiringSvg(layout,inverterKw){
 export function renderUnassignedWiringSvg({modules,inverters,acKw,micro,mppts}) {
  const quantity=Number(modules).toLocaleString('pt-BR')+' módulos';
  const inverterLabel=micro?'MICROINVERSORES':'INVERSOR'+(inverters===1?'':'ES');
- const allocation=micro?'Entradas individuais':mppts?mppts+(mppts===1?' MPPT disponível':' MPPTs disponíveis'):'Strings e MPPTs';
+ const allocation=micro?'Entradas individuais':mppts?mppts+(mppts===1?' MPPT por inversor':' MPPTs por inversor'):'Strings e MPPTs';
  const {svg,box,line,text}=wiringCanvas(237,'Esquema do kit · '+quantity+' · '+inverters+' '+inverterLabel.toLowerCase()+' · distribuição pendente');
  text(162,36,'MÓDULOS DO KIT','#536962',14);
  text(461,36,micro?'ENTRADAS CC':'ATRIBUIÇÃO DE ENTRADAS','#536962',14);
