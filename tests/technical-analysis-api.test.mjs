@@ -47,12 +47,12 @@ test('kit pagination reads all pages and strips private fields on each page',asy
 
 test('technical-knowledge search is Super Admin-only and always marked unvalidated',async()=>{
  const uid='12345678-1234-1234-1234-123456789abc';
- const db={prepare(sql){return {bind(){return this},first:async()=>({user_id:uid,n:345}),all:async()=>({results:[{id:123,manufacturer:'PULLING ENERGY',model:'PU600DNM101',status:'candidato_nao_validado'}]})};}};
+ const db={prepare(sql){return {bind(){return this},first:async()=>({user_id:uid,n:345,sources:7,specifications:42,import_status:'partial'}),all:async()=>({results:[{id:123,manufacturer:'PULLING ENERGY',model:'PU600DNM101',status:'candidato_nao_validado'}]})};}};
  const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};
  const fetcher=async()=>new Response(JSON.stringify({id:uid,app_metadata:{wwsolar_role:'admin'}}),{status:200});
  const unauth=await handleShare(req({action:'knowledge',query:'Pulling'}),env,{fetcher});assert.equal(unauth.status,401);
  const ok=await handleShare(req({action:'knowledge',query:'Pulling'},{Authorization:'Bearer '+token}),env,{fetcher});
- assert.equal(ok.status,200);const body=await ok.json();assert.equal(body.total,345);assert.equal(body.candidates[0].approvedForCalculation,false);assert.equal(body.candidates[0].status,'candidato_nao_validado');
+ assert.equal(ok.status,200);const body=await ok.json();assert.equal(body.total,345);assert.equal(body.coverage.complete,false);assert.equal(body.coverage.sources,7);assert.equal(body.candidates[0].approvedForCalculation,false);assert.equal(body.candidates[0].status,'candidato_nao_validado');
  const bad=await handleShare(req({action:'knowledge',query:'%'.repeat(81)},{Authorization:'Bearer '+token}),env,{fetcher});assert.equal(bad.status,400);
 });
 test('candidate detail cannot claim technical approval or disclose internal raw source JSON',async()=>{
