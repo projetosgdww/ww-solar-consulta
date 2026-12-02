@@ -44,3 +44,23 @@ test('kit pagination reads all pages and strips private fields on each page',asy
  const r=await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,{fetcher});
  assert.equal(r.status,200);const data=await r.json();assert.equal(data.kits.length,203);assert.deepEqual(pages,[0,200]);assert.equal(data.kits[201].payload.secret_cost,undefined);
 });
+
+test('technical-knowledge search is Super Admin-only and always marked unvalidated',async()=>{
+ const uid='12345678-1234-1234-1234-123456789abc';
+ const db={prepare(sql){return {bind(){return this},first:async()=>({user_id:uid,n:345}),all:async()=>({results:[{id:123,manufacturer:'PULLING ENERGY',model:'PU600DNM101',status:'candidato_nao_validado'}]})};}};
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};
+ const fetcher=async()=>new Response(JSON.stringify({id:uid,app_metadata:{wwsolar_role:'admin'}}),{status:200});
+ const unauth=await handleShare(req({action:'knowledge',query:'Pulling'}),env,{fetcher});assert.equal(unauth.status,401);
+ const ok=await handleShare(req({action:'knowledge',query:'Pulling'},{Authorization:'Bearer '+token}),env,{fetcher});
+ assert.equal(ok.status,200);const body=await ok.json();assert.equal(body.total,345);assert.equal(body.candidates[0].approvedForCalculation,false);assert.equal(body.candidates[0].status,'candidato_nao_validado');
+ const bad=await handleShare(req({action:'knowledge',query:'%'.repeat(81)},{Authorization:'Bearer '+token}),env,{fetcher});assert.equal(bad.status,400);
+});
+test('candidate detail cannot claim technical approval or disclose internal raw source JSON',async()=>{
+ const uid='12345678-1234-1234-1234-123456789abc';
+ const db={prepare(sql){
+  return {bind(){return this},first:async()=>sql.includes('wwkb_equipment')?{id:123,manufacturer:'PULLING ENERGY',model:'PU600DNM101',status:'candidato_nao_validado'}:{user_id:uid},
+  all:async()=>({results:sql.includes('wwkb_sources')?[{id:8,source_type:'pvsyst',source_sha:'a'.repeat(64),source_page:null,status:'candidato_nao_validado'}]:[{parameter:'voc_v',value_raw:'52.16',normalization_method:'normalizado_pvsyst',source_sha:'a'.repeat(64),source_page:1,status:'candidato_nao_validado'}]})};}};
+ const fetcher=async()=>new Response(JSON.stringify({id:uid,app_metadata:{wwsolar_role:'admin'}}),{status:200});
+ const r=await handleShare(req({action:'knowledge_detail',id:123},{Authorization:'Bearer '+token}),{TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'},{fetcher});
+ assert.equal(r.status,200);const j=await r.json();assert.equal(j.approvedForCalculation,false);assert.equal(j.specifications[0].value_raw,'52.16');assert.equal(JSON.stringify(j).includes('dados_originais'),false);
+});
