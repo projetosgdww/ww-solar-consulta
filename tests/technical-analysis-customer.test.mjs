@@ -46,7 +46,16 @@ test('simple proposal shows the customer, price and equipment in one view',t=>{
  renderProposal(root,proposal);
  assert.match(visibleText(root),/Érica Exemplo.*Canindé.*R\$\s*4\.000,00.*3,60 kWp.*420 kWh\/mês.*Equipamentos incluídos/);
  assert.doesNotMatch(visibleText(root),/HSP|Voc|Isc|MPPT|Relação CC\/CA/);
- renderProposal(root,{...proposal,quote:{...proposal.quote,priceStatus:'on_request',salePriceCents:null}});
- assert.match(visibleText(root),/Sob consulta/);
- assert.doesNotMatch(visibleText(root),/R\$/);
+ renderProposal(root,{
+  project:{...proposal.project,title:'Kit solar 700 kWh/mês · 5,625 kWp',dcKwp:5.625},
+  generation:{averageMonthlyKwh:706},
+  quote:{priceStatus:'on_request',salePriceCents:null,equipment:[
+   {...m,manufacturer:'DMEGC',quantity:9},{...i,manufacturer:'SAJ'},
+   {kind:'Estrutura',manufacturer:'Fabricante não identificado',quantity:3}
+  ]}
+ });
+ const text=visibleText(root);
+ assert.match(text,/Sob consulta.*5,63 kWp.*706 kWh\/mês.*DMEGC 9 un\..*SAJ 1 un\..*Conjuntos de fixação 3 un\./);
+ assert.doesNotMatch(text,/R\$|700 kWh\/mês|5,625 kWp/);
+ assert.equal(text.match(/kWh\/mês/g).length,1);
 });
