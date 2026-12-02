@@ -76,3 +76,12 @@
 .ta-generation-method{color:#536962!important;font-size:.79rem!important;line-height:1.5}
 .ta-generation-alert{margin:10px 0 16px;padding:13px 15px;border-left:4px solid #FA4100;background:#fff8f4;border-radius:8px;font-size:.83rem;color:#713400}
 @media(max-width:650px){.ta-generation-highlights{grid-template-columns:1fr}}
+
+/* Restricted candidate evidence lookup, isolated from quotation and public report. */
+.ta-kb-panel{border-top:1px solid #dbe6da;margin:14px 0 0;padding:14px 0}
+.ta-kb-panel summary{font-weight:750;cursor:pointer}.ta-kb-panel p{font-size:.82rem}
+.ta-kb-search{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.ta-kb-search input{flex:1;min-width:min(100%,240px);padding:10px 12px;border:1px solid #c8d9cb;border-radius:8px}
+.ta-kb-search button,.ta-kb-result button{border:1px solid #FA4100;background:#fff7f2;color:#943500;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+.ta-kb-status{color:#536962}.ta-kb-results{display:grid;gap:8px;max-height:550px;overflow:auto}
+.ta-kb-result{display:grid;gap:6px;padding:12px;border:1px solid #dbe6da;border-radius:9px;background:#fafcf9;overflow-wrap:anywhere}.ta-kb-result>small{color:#9b5100}
+.ta-kb-detail{margin-top:8px;border-top:1px solid #dbe6da;padding:9px 0}.ta-kb-detail .ta-scroll{max-height:320px;overflow:auto}.ta-kb-detail table{font-size:.78rem;width:100%}

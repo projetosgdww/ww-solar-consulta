@@ -68,9 +68,36 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    if(!row||!Number.isSafeInteger(row.expires_ms)||row.expires_ms<=clock())throw new HttpError(404,'Relatório indisponível ou expirado.');
    return response(200,{snapshot:JSON.parse(row.snapshot_json),expiresAt:new Date(row.expires_ms).toISOString()});
   }
-  if(!['create','revoke','session','kits'].includes(data.action))throw new HttpError(400,'Ação inválida.');
+  if(!['create','revoke','session','kits','knowledge','knowledge_detail'].includes(data.action))throw new HttpError(400,'Ação inválida.');
   const actor=await admin(request,env,fetcher);
   if(data.action==='session')return response(200,{authorized:true});
+  if(data.action==='knowledge'){
+   // Authenticated, read-only query of the independent DEV technical index.
+   const query=typeof data.query==='string'?data.query.trim():'';
+   if(query.length>80)throw new HttpError(400,'Pesquisa muito extensa.');
+   if(query&&query.length<2)throw new HttpError(400,'Informe ao menos dois caracteres.');
+   let rows,total;
+   try{
+    const stmt=query
+     ?env.TECHNICAL_DB.prepare("SELECT id,manufacturer,model,status FROM wwkb_equipment WHERE manufacturer LIKE ? ESCAPE '\\' OR model LIKE ? ESCAPE '\\' ORDER BY manufacturer,model LIMIT 40")
+     :env.TECHNICAL_DB.prepare("SELECT id,manufacturer,model,status FROM wwkb_equipment ORDER BY manufacturer,model LIMIT 40");
+    const pattern='%'+query.replace(/[\\%_]/g,c=>'\\'+c)+'%';
+    const list=query?await stmt.bind(pattern,pattern).all():await stmt.all();rows=list.results;
+    const c=await env.TECHNICAL_DB.prepare("SELECT COUNT(*) AS n FROM wwkb_equipment").first();total=Number(c?.n)||0;
+   }catch{throw new HttpError(503,'Índice técnico DEV ainda não sincronizado.');}
+   return response(200,{total,shown:rows.length,candidates:rows.map(x=>({id:x.id,manufacturer:x.manufacturer,model:x.model,status:'candidato_nao_validado',approvedForCalculation:false})),note:'Dados candidatos extraídos. Não utilizar em dimensionamento sem revisão técnica.'});
+  }
+  if(data.action==='knowledge_detail'){
+   if(!Number.isSafeInteger(data.id)||data.id<1)throw new HttpError(400,'Equipamento inválido.');
+   let equipment,origins,observations;
+   try{
+    equipment=await env.TECHNICAL_DB.prepare('SELECT id,manufacturer,model,status FROM wwkb_equipment WHERE id=?').bind(data.id).first();
+    if(!equipment)throw new HttpError(404,'Equipamento não encontrado.');
+    origins=(await env.TECHNICAL_DB.prepare('SELECT id,source_type,source_sha,source_page,status FROM wwkb_sources WHERE equipment_id=? ORDER BY id LIMIT 30').bind(data.id).all()).results;
+    observations=(await env.TECHNICAL_DB.prepare('SELECT s.parameter,s.value_raw,s.normalization_method,s.status,f.source_sha,f.source_page FROM wwkb_specifications s JOIN wwkb_sources f ON f.id=s.source_id WHERE f.equipment_id=? ORDER BY s.parameter,s.id LIMIT 120').bind(data.id).all()).results;
+   }catch(e){if(e instanceof HttpError)throw e;throw new HttpError(503,'Fontes técnicas indisponíveis.');}
+   return response(200,{equipment:{id:equipment.id,manufacturer:equipment.manufacturer,model:equipment.model,status:'candidato_nao_validado'},sources:origins,specifications:observations,approvedForCalculation:false});
+  }
   if(data.action==='kits'){
    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
    url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','id.asc');url.searchParams.set('limit','200');

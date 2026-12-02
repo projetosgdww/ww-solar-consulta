@@ -82,7 +82,47 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  let quoteMode='custom',selectedReview=null;
  const kitPanel=el('div',undefined,'ta-card ta-kit-import'),kitLabel=el('label','Selecionar kit cadastrado'),kitSelect=el('select'),kitStatus=el('p','Carregando kits…','ta-status'),kitDetail=el('details');kitDetail.append(el('summary','Composição original e referências técnicas'));const kitInfo=el('div');kitDetail.append(kitInfo);kitSelect.setAttribute('aria-label','Kit cadastrado');kitSelect.disabled=true;kitLabel.append(kitSelect);kitPanel.append(kitLabel,kitStatus,kitDetail);
  const auditBox=el('details',undefined,'ta-audit-box'),auditSummary=el('summary','Auditoria técnica de todos os kits — carregando…'),auditInfo=el('p'),auditList=el('div',undefined,'ta-scroll');
- auditBox.append(auditSummary,auditInfo,auditList);kitPanel.append(auditBox);panel.append(kitPanel);
+ auditBox.append(auditSummary,auditInfo,auditList);kitPanel.append(auditBox);
+ if(authenticatedCatalog&&getAccessToken){
+  const knowledge=el('details',undefined,'ta-kb-panel'),summary=el('summary','Base Técnica WW — pesquisar equipamentos e fontes candidatas');
+  const note=el('p','Pesquisa exclusiva do Super Admin. Os registros da biblioteca ainda não estão aprovados para cálculos elétricos.');
+  const searchForm=el('form',undefined,'ta-kb-search'),input=el('input'),go=el('button','Pesquisar'),status=el('p','Digite fabricante ou modelo (mínimo 2 caracteres).','ta-kb-status'),results=el('div',undefined,'ta-kb-results');
+  input.type='search';input.maxLength=80;input.required=true;input.minLength=2;input.placeholder='Ex.: PU600DNM101, Deye, Solplanet';input.setAttribute('aria-label','Pesquisar base técnica');go.type='submit';searchForm.append(input,go);
+  searchForm.addEventListener('submit',async event=>{
+   event.preventDefault();const query=input.value.trim();if(query.length<2)return;
+   go.disabled=true;status.textContent='Consultando o índice privado…';results.replaceChildren();
+   try{
+    const data=await shareRequest(getAccessToken,{action:'knowledge',query});
+    status.textContent=data.candidates.length+' candidato(s) exibidos; '+data.total+' no índice DEV. Nenhuma ficha está aprovada para dimensionamento.';
+    for(const item of data.candidates){
+     const card=el('div',undefined,'ta-kb-result'),head=el('strong',item.manufacturer+' · '+item.model),info=el('small','Candidato não validado'),details=el('button','Consultar fontes');
+     details.type='button';
+     details.addEventListener('click',async()=>{
+      details.disabled=true;
+      try{
+       const data=await shareRequest(getAccessToken,{action:'knowledge_detail',id:item.id});
+       const panel=el('div',undefined,'ta-kb-detail');
+       panel.append(el('p',data.sources.length+' fonte(s); '+data.specifications.length+' parâmetro(s) extraídos. Candidatos, não aprovados.'));
+       for(const s of data.sources)panel.append(el('p',(s.source_type||'Fonte')+' · SHA '+s.source_sha+(s.source_page?' · página '+s.source_page:'')));
+       if(data.specifications.length){
+        const table=el('table'),thead=el('thead'),tr=el('tr');
+        for(const h of ['Parâmetro','Valor original','Fonte'])tr.append(el('th',h));thead.append(tr);table.append(thead);
+        const tbody=el('tbody');for(const val of data.specifications){
+         const tr=el('tr');for(const value of [val.parameter,val.value_raw,(val.source_sha||'')+(val.source_page?' · p. '+val.source_page:'')])tr.append(el('td',String(value??'')));tbody.append(tr);
+        }table.append(tbody);const scroll=el('div',undefined,'ta-scroll');scroll.append(table);panel.append(scroll);
+       }
+       card.append(panel);
+      }catch(e){card.append(el('p',e.message||'Consulta indisponível.'));}
+      finally{details.disabled=false;details.hidden=true;}
+     });
+     card.append(head,info,details);results.append(card);
+    }
+   }catch(e){status.textContent=e.message||'Consulta indisponível.';}
+   finally{go.disabled=false;}
+  });
+  knowledge.append(summary,note,searchForm,status,results);kitPanel.append(knowledge);
+ }
+ panel.append(kitPanel);
  const form=el('form',undefined,'ta-form'),fields={};form.addEventListener('submit',e=>e.preventDefault());panel.append(form);const compositionLabel=el('label','Composição pública do kit (uma descrição por linha, revise antes da prévia)');const compositionInput=el('textarea');compositionInput.rows=6;compositionInput.maxLength=12000;compositionLabel.append(compositionInput);const compositionBox=el('details',undefined,'ta-customer-details');compositionBox.append(el('summary','Revisar lista completa de componentes'),compositionLabel);panel.append(compositionBox);
  function field(key,title,value,type='text',min,max,step){const l=el('label',title),i=el('input');i.type=type;i.value=String(value);i.required=true;if(min!==undefined)i.min=String(min);if(max!==undefined)i.max=String(max);if(step!==undefined)i.step=String(step);l.append(i);form.append(l);fields[key]=i;return i;}
  const n=(k,t,v,min,max,step)=>field(k,t,v,'number',min,max,step);
