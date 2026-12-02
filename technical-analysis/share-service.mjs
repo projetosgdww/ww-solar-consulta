@@ -73,11 +73,20 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   if(data.action==='session')return response(200,{authorized:true});
   if(data.action==='kits'){
    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
-   url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','title.asc');url.searchParams.set('limit','200');
-   let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
-   if(r.status>=300&&r.status<400)throw new HttpError(503,'Catálogo redirecionado [KITS_REDIRECT].');
-   if(!r.ok)throw new HttpError(503,'Catálogo indisponível [KITS_UPSTREAM].');
-   let rows;try{rows=await r.json();}catch{throw new HttpError(503,'Catálogo indisponível [KITS_JSON].');}if(!Array.isArray(rows))throw new HttpError(503,'Catálogo indisponível.');
+   url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','id.asc');url.searchParams.set('limit','200');
+   // Read-only pagination with a hard bound: never silently omit newer registered kits.
+   const rows=[];let complete=false;
+   for(let page=0;page<20;page++){
+    url.searchParams.set('offset',String(page*200));
+    let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
+    if(r.status>=300&&r.status<400)throw new HttpError(503,'Catálogo redirecionado [KITS_REDIRECT].');
+    if(!r.ok)throw new HttpError(503,'Catálogo indisponível [KITS_UPSTREAM].');
+    let chunk;try{chunk=await r.json();}catch{throw new HttpError(503,'Catálogo indisponível [KITS_JSON].');}
+    if(!Array.isArray(chunk))throw new HttpError(503,'Catálogo indisponível.');
+    rows.push(...chunk);
+    if(chunk.length<200){complete=true;break;}
+   }
+   if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    return response(200,{kits:rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>({id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))}))});
   }

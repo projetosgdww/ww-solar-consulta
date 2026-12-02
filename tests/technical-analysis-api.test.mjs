@@ -30,3 +30,17 @@ test('catalog query redirect blocked even if admin authenticated',async()=>{
  const r=await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),{TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'},{fetcher});
  assert.equal(r.status,503);assert.match((await r.json()).error,/KITS_REDIRECT/);
 });
+
+test('kit pagination reads all pages and strips private fields on each page',async()=>{
+ const db={prepare:()=>({bind:()=>({first:async()=>({user_id:'12345678-1234-1234-1234-123456789abc'})})})};
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};
+ const row=i=>({id:'K'+i,kind:'kit',title:'Kit '+i,price:100,active:true,approved:true,payload:{placas:20,moduloWp:500,secret_cost:999}});
+ const pages=[];
+ const fetcher=async url=>{
+  if(url.includes('/auth/'))return new Response(JSON.stringify({id:'12345678-1234-1234-1234-123456789abc',app_metadata:{wwsolar_role:'admin'}}),{status:200});
+  const offset=Number(new URL(url).searchParams.get('offset'));pages.push(offset);
+  return new Response(JSON.stringify(offset===0?Array.from({length:200},(_,i)=>row(i)):Array.from({length:3},(_,i)=>row(i+200))),{status:200});
+ };
+ const r=await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,{fetcher});
+ assert.equal(r.status,200);const data=await r.json();assert.equal(data.kits.length,203);assert.deepEqual(pages,[0,200]);assert.equal(data.kits[201].payload.secret_cost,undefined);
+});

@@ -113,9 +113,15 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits disponíveis · '+summary.preliminary+' com pré-dimensionamento documental · '+(summary.missing_documents+summary.mlpe)+' aguardando fichas técnicas.';
  auditSummary.textContent='Auditoria técnica dos '+summary.total+' kits cadastrados';
  auditInfo.textContent=summary.preliminary+' pré-dimensionamentos preliminares · '+summary.missing_documents+' pendentes de datasheets convencionais · '+summary.mlpe+' MLPE · '+summary.invalid+' cadastros inconsistentes · '+summary.structureKnown+' com capacidade estrutural identificada · '+summary.quoteOnly+' com valor sob consulta. Atualizado a cada login.';
+ const priority=el('details'),prioritySummary=el('summary','Quais datasheets solicitar primeiro?'),priorityList=el('div',undefined,'ta-audit-priority');
+ const intro=el('p','Priorize as famílias com mais kits. Para cada módulo, confirmar o código completo e dados STC/térmicos; para cada inversor, confirmar a variante e limites individuais de entradas/MPPT.');
+ priorityList.append(intro,el('strong','Famílias de módulos'));
+ const mList=el('ol');for(const item of report.moduleFamilies)mList.append(el('li',item.name+' — '+item.quantity+' '+(item.quantity===1?'kit':'kits')));priorityList.append(mList,el('strong','Inversores mais frequentes'));
+ const iList=el('ol');for(const item of report.inverterFamilies.slice(0,12))iList.append(el('li',item.name+' — '+item.quantity+' '+(item.quantity===1?'kit':'kits')));priorityList.append(iList);
+ priority.append(prioritySummary,priorityList);auditList.replaceChildren(priority);
  const table=el('table'),head=el('tr');for(const txt of ['Kit','Família de módulo','Inversor','Situação','Estruturas'])head.append(el('th',txt));const thead=el('thead');thead.append(head);table.append(thead);
  const tbody=el('tbody');for(const item of report.items){const tr=el('tr');for(const txt of [item.id,item.moduleFamily,item.inverterFamily,item.label,item.structure==='sufficient'?'Capacidade identificada':item.structure==='deficit'?'Insuficiente':'Pendente'])tr.append(el('td',txt));tbody.append(tr);}
- table.append(tbody);auditList.replaceChildren(table);
+ table.append(tbody);auditList.append(table);
  }).catch(()=>{kitStatus.textContent='Consulta indisponível. Nenhum dado importado.';});
  compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='Composição alterada. Gere uma nova prévia.';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',preview);action.addEventListener('click',preview);form.addEventListener('input',()=>{status.textContent='Dados alterados. Gere uma nova prévia.';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key))input.value='';fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});applyMode('catalog');}else{applyMode('custom');preview();}
 }
