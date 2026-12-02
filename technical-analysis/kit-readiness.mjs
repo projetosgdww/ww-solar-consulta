@@ -18,8 +18,8 @@ export function assessCatalogKit(row){
  const requirements=[];
  if(!moduleName)requirements.push('Identificar fabricante do módulo e variante.');
  if(technical!=='preliminary'){
-  requirements.push('Datasheet exato do módulo '+(moduleName||'sem fabricante')+' '+wp+' W: Voc, Vmp, Imp, Isc, coeficientes térmicos e dimensões.');
-  requirements.push('Datasheet exato do '+(mlpe?'microinversor/MLPE ':'inversor ')+(inverterName||'não identificado')+': entradas, limites CC, MPPT e variante.');
+  requirements.push('Vincular e validar a ficha exata do módulo '+(moduleName||'sem fabricante')+' '+wp+' W: Voc, Vmp, Imp, Isc, coeficientes térmicos e dimensões; pesquisar candidatos na Base Técnica WW.');
+  requirements.push('Vincular e validar a ficha exata do '+(mlpe?'microinversor/MLPE ':'inversor ')+(inverterName||'não identificado')+': entradas, limites CC, MPPT e variante; pesquisar candidatos na Base Técnica WW.');
  }
  if(technical==='preliminary')requirements.push('Validar modelo, temperatura de projeto, tensão Vmp a quente, ganho bifacial e proteções com documentos e local.');
  if(technical==='mlpe')requirements.push('Dimensionamento específico de MLPE/microinversores; não utilizar a distribuição de strings de inversor convencional.');
@@ -28,7 +28,7 @@ export function assessCatalogKit(row){
  else if(structure.remainingPositions>0)requirements.push('Confirmar montagem parcial e disposição das '+structure.remainingPositions+' posições nominais não utilizadas.');
  if(!structure?.manual)requirements.push('Manual da estrutura '+(friendly(p.fixacao)||'não identificada')+', grampos, vento, corrosão e fundação.');
  if(basic.quoteOnly)requirements.push('Valor comercial sob consulta: não transformar preço referencial em proposta fechada.');
- return {...basic,status:technical,label:technical==='preliminary'?'Pré-dimensionamento disponível':technical==='mlpe'?'Aguardando dados de MLPE':'Datasheets pendentes',
+ return {...basic,status:technical,label:technical==='preliminary'?'Pré-dimensionamento disponível':technical==='mlpe'?'MLPE: validação técnica pendente':'Dados técnicos a validar',
   structure:structure?.nominalStatus||'unknown',requirements,technical:engineering?.status||null};
 }
 export function auditCatalogKits(rows){

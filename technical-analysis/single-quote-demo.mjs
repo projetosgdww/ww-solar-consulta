@@ -202,17 +202,17 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));
  const checklist=el('details'),ul=el('ul');for(const req of readiness.requirements)ul.append(el('li',req));
  checklist.append(el('summary','Documentos e verificações pendentes ('+readiness.requirements.length+')'),ul);kitInfo.append(checklist);
- kitStatus.textContent=readiness.label+' · '+(readiness.quoteOnly?'valor sob consulta':'verificar preço comercial')+'. Revise os documentos pendentes.';
+ kitStatus.textContent=readiness.label+' · '+(readiness.quoteOnly?'valor sob consulta':'verificar preço comercial')+'. Consulte a Base Técnica WW e valide modelos e documentos antes dos cálculos.';
  applyMode(quoteMode);}catch(e){kitStatus.textContent=e.message;customer.replaceChildren();}}
  kitSelect.addEventListener('change',renderKit);const blank=el('button','Novo kit em branco','button');blank.type='button';kitPanel.append(blank);blank.addEventListener('click',()=>{selectedReview=null;kitSelect.value='';modelInfo.replaceChildren();for(const [k,input] of Object.entries(fields))if(!['municipality','state','year','pr','source'].includes(k))input.value='';compositionInput.value='';kitInfo.replaceChildren();kitDetail.open=false;applyMode('custom');});
  void loadKits().then(rows=>{if(!root.contains(outer))return;kitRows=rows;
  const report=auditCatalogKits(rows),summary=report.counts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<rows.length;i++){const row=rows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
  const opt=el('option',row.title+' · '+inv+' · '+audit.label+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;kitSelect.append(opt);}
- kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits disponíveis · '+summary.preliminary+' com pré-dimensionamento documental · '+(summary.missing_documents+summary.mlpe)+' aguardando fichas técnicas.';
+ kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits disponíveis · '+summary.preliminary+' com pré-dimensionamento documental · '+(summary.missing_documents+summary.mlpe)+' aguardando vínculo e validação técnica.';
  auditSummary.textContent='Auditoria técnica dos '+summary.total+' kits cadastrados';
- auditInfo.textContent=summary.preliminary+' pré-dimensionamentos preliminares · '+summary.missing_documents+' pendentes de datasheets convencionais · '+summary.mlpe+' MLPE · '+summary.invalid+' cadastros inconsistentes · '+summary.structureKnown+' com capacidade estrutural identificada · '+summary.quoteOnly+' com valor sob consulta. Atualizado a cada login.';
- const priority=el('details'),prioritySummary=el('summary','Quais datasheets solicitar primeiro?'),priorityList=el('div',undefined,'ta-audit-priority');
+ auditInfo.textContent=summary.preliminary+' pré-dimensionamentos preliminares · '+summary.missing_documents+' sem associação técnica aprovada para inversores convencionais · '+summary.mlpe+' MLPE · '+summary.invalid+' cadastros inconsistentes · '+summary.structureKnown+' com capacidade estrutural identificada · '+summary.quoteOnly+' com valor sob consulta. Atualizado a cada login.';
+ const priority=el('details'),prioritySummary=el('summary','Quais equipamentos e documentos validar primeiro?'),priorityList=el('div',undefined,'ta-audit-priority');
  const intro=el('p','Priorize as famílias com mais kits. Para cada módulo, confirmar o código completo e dados STC/térmicos; para cada inversor, confirmar a variante e limites individuais de entradas/MPPT.');
  priorityList.append(intro,el('strong','Famílias de módulos'));
  const mList=el('ol');for(const item of report.moduleFamilies)mList.append(el('li',item.name+' — '+item.quantity+' '+(item.quantity===1?'kit':'kits')));priorityList.append(mList,el('strong','Inversores mais frequentes'));
