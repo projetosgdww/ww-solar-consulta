@@ -10,14 +10,68 @@ export function demoSpec(snapshot,synthetic){
 }
 export function evaluateDemo(spec,minCellC=10,gain=8){return evaluateElectrical({...spec,conditions:{minCellC,maxCellC:65,operatingCurrentFactor:1+gain/100,shortCircuitFactor:1.25*(1+gain/100),voltageFactor:1.01}});}
 function facts(rows){const n=el('dl',undefined,'ta-tech-facts');for(const [k,v] of rows){const x=el('div');x.append(el('dt',k),el('dd',v));n.append(x);}return n;}
-export function equipmentFacts(e,s,synthetic){
- const f=demoSpec(s,synthetic),p=s.project;
- if(e.kind==='Módulo')return [['Potência unitária',fmt(p.dcKwp*1000/e.quantity,0)+' W'],['Potência total',fmt(p.dcKwp,2)+' kWp'],['Voc / Vmp (STC)',f?fmt(f.module.voc)+' / '+fmt(f.module.vmp)+' V · exemplo':'Ficha exata pendente'],['Imp / Isc (STC)',f?fmt(f.module.imp)+' / '+fmt(f.module.isc)+' A · exemplo':'Ficha exata pendente'],['Garantia e tecnologia','Consultar documentação do modelo']];
- if(e.kind==='Inversor')return [['Potência CA unitária',fmt(p.acKw/e.quantity,2)+' kW'],['Potência CA total',fmt(p.acKw,2)+' kW'],['MPPTs',f?'2 · exemplo':'Ficha exata pendente'],['Tensão CC máxima',f?'1.000 V · exemplo':'Ficha exata pendente'],['Proteções e garantia','Consultar documentação do modelo']];
- if(e.kind==='Estrutura')return [['Fixação',e.model],['Capacidade por conjunto','Confirmar configuração'],['Material e corrosão','Ficha técnica pendente'],['Vento e fundação','Validação do local necessária']];
- return [['Modelo',e.model],['Tensão e corrente','Ficha técnica pendente'],['DPS / seccionamento','Confirmar composição e topologia']];
+const portsOf=e=>e.model.match(/\b(\d+)\s*E\s*[/–-]\s*(\d+)\s*S\b/i);
+export function equipmentTitle(e,structure){
+ const make=/^fabricante (?:não identificado|a confirmar)$/i.test(e.manufacturer)?'':e.manufacturer;
+ const model=e.model.replace(/\s*\(referência comercial[^)]*\)\s*$/i,'').split(';')[0];
+ if(e.kind==='Estrutura')return [make,structure?.installation==='Solo'||/\bsolo\b/i.test(model)?'Estrutura de solo':'Fixação para cobertura'].filter(Boolean).join(' · ');
+ if(e.kind==='Proteção CC'){
+  const ports=portsOf(e);
+  return [make||'String box',ports?ports[1]+'E/'+ports[2]+'S':''].filter(Boolean).join(' · ');
+ }
+ return /^pulling energy\b/i.test(model)&&/^pulling energy$/i.test(make)?model:[make,model].filter(Boolean).join(' · ');
 }
-export function renderEquipmentFacts(e,s,synthetic){return facts(equipmentFacts(e,s,synthetic));}
+
+export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s.structureAnalysis){
+ const f=demoSpec(s,synthetic),p=s.project;
+ if(e.kind==='Módulo'){
+  const rows=[['Potência unitária',fmt(p.dcKwp*1000/e.quantity,0)+' W']];
+  const modules=engineering?.moduleCandidates||(engineering?.module?[engineering.module]:f?[f.module]:[]);
+  if(!modules.length){
+   const vmp=engineering?.microLayout?.ranges?.vmpStc;
+   if(vmp)rows.push(['Vmp (STC)',interval(vmp,vmp[0],2)+' V']);
+   rows.push(['Dados elétricos','Confirmar ficha da variante']);
+   return rows;
+  }
+  const bounds=key=>{const values=modules.map(m=>m[key]);return interval([Math.min(...values),Math.max(...values)],values[0],2);};
+  rows.push(['Voc / Vmp (STC)',bounds('voc')+' / '+bounds('vmp')+' V'],['Imp / Isc (STC)',bounds('imp')+' / '+bounds('isc')+' A']);
+  if(modules.length>1)rows.push(['Referência','Faixa das fichas avaliadas']);
+  return rows;
+ }
+ if(e.kind==='Inversor'){
+  const rows=[['Potência CA unitária',fmt(p.acKw/e.quantity,2)+' kW']];
+  const spec=engineering?.inverter||engineering?.micro||f?.inverter;
+  const mppts=spec?.mpptMaxImp?.length??spec?.mppts??(f?f.mppts.length:null);
+  const declaredMppts=e.model.match(/\b(\d+)\s*MPPT\b/i)?.[1];
+  if(mppts)rows.push(['MPPTs',String(mppts)]);
+  else if(declaredMppts)rows.push(['MPPTs',declaredMppts+' · catálogo']);
+  if(engineering?.micro)rows.push(['Entradas por unidade',String(engineering.micro.inputs)]);
+  if(spec?.maxDcV)rows.push(['Tensão CC máxima',fmt(spec.maxDcV,0)+' V']);
+  else rows.push(['Limites CC','Confirmar ficha da variante']);
+  return rows;
+ }
+ if(e.kind==='Estrutura'){
+  const rows=[];
+  if(structure?.capacityPerSet)rows.push(['Capacidade por conjunto',structure.capacityPerSet+' módulos']);
+  if(structure?.totalCapacity)rows.push(['Capacidade nominal total',structure.totalCapacity+' módulos']);
+  rows.push(['Montagem',structure?.manual?'Manual de referência localizado':'Confirmar modelo e montagem']);
+  return rows;
+ }
+ const rows=[],ports=portsOf(e),volts=e.model.match(/\b(\d{3,4})\s*V(?:CC|DC)?\b/i)?.[1];
+ if(ports)rows.push(['Entradas / saídas',ports[1]+' / '+ports[2]]);
+ if(volts)rows.push(['Tensão indicada no kit',fmt(Number(volts),0)+' Vcc']);
+ if(/^clamper$/i.test(e.manufacturer)&&ports?.[1]==='6'&&ports?.[2]==='6'&&volts==='1040'){
+  rows.push(['Ficha de referência','P36 · cód. 023446'],['Corrente da referência','32 A a 1.000 Vcc']);
+ }else{
+  if(/^embrastec$/i.test(e.manufacturer)&&ports?.[1]===ports?.[2]){
+   const reference={1:'S1.10.4.01.01-01.01',3:'S1.10.4.03.03-02.03'}[ports?.[1]];
+   if(reference)rows.push(['Ficha de referência',reference]);
+  }
+  rows.push(['Limites da caixa do kit','Confirmar código na etiqueta']);
+ }
+ return rows;
+}
+export function renderEquipmentFacts(e,s,synthetic,engineering,structure){return facts(equipmentFacts(e,s,synthetic,engineering,structure));}
 function buildSchematic(s, layout, inverter, title) {
  const schematic=el('div',undefined,'ta-schematic');
  schematic.append(el('h4',title));

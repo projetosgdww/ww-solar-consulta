@@ -1,5 +1,6 @@
 import {resolveModuleModel} from './module-identification.mjs';
 import {findInverterProfile, findMicroinverterProfile, findModuleCandidates} from './electrical-profiles.mjs';
+import {isStructureKitDescription} from './structure-engineering.mjs';
 const clean=s=>typeof s==='string'?s.trim():'';
 const decimal=s=>Number(String(s).replace(',','.'));
 const first=(str,rx)=>{const m=clean(str).match(rx);return m?m[0]:'';};
@@ -7,7 +8,7 @@ export function inferCommercialFields(row){
  const p=row?.payload||{},lines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(x=>typeof x==='string');
  const listed=lines.map(line=>{const m=line.trim().match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),text:m[2].trim()}:null;}).filter(Boolean);
  const get=re=>listed.find(x=>re.test(x.text));
- const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=listed.find(x=>/^(?:kit\s+(?:de\s+)?(?:estrutura|solo|telhado|fixa[cç][aã]o)|estrutura)\b/i.test(x.text)&&!/\b(?:microinversor|RSD)\b/i.test(x.text)),protection=get(/^string\s*box\b/i);
+ const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=listed.find(x=>isStructureKitDescription(x.text)),protection=get(/^string\s*box\b/i);
  const inverter=clean(p.inversor),fixation=clean(p.fixacao);
  const inverterComponent=get(/^(?:inversor|microinversor)\b/i);
  const make=first(inverter,/\b(?:Solplanet|Auxsol|Deye|Solis|SAJ|Leapton|Growatt|Goodwe|Rockcore|Sungrow|Huawei|Fronius|Hoymiles|Tsuness)\b/i);
@@ -188,19 +189,19 @@ export function autoEngineeringForKit(row) {
  const c = inferCommercialFields(row), p = row?.payload || {};
  const inverter = c._inverterProfile, modules = c._moduleCandidates;
  const micro = c._microProfile;
+ const model=modules.length===1?{module:modules[0]}:modules.length?{moduleCandidates:modules}:{};
  if (micro && Number.isSafeInteger(c.inverterCount) && c.inverterCount<=32 && Number.isSafeInteger(p.placas) && p.placas>0) {
   const microLayout = buildMicroStudy(p.placas,c.inverterCount,modules,micro);
-  return {status:microLayout.status,micro,microLayout,
+  return {...model,status:microLayout.status,micro,microLayout,
    documentSources:[...new Set([...modules.map(m=>m.document),micro.document])]};
  }
  if (!inverter && /^Leapton\s+7[,.]3\s*kW\s*\(S1X-K1P-Y\)/i.test(clean(p.inversor))) {
-  return {status:'needs_configuration',reason:'Confirmar os limites CC e as entradas por MPPT na ficha Fotus S1X-7.3K-1P-Y antes de distribuir as strings.'};
+  return {...model,status:'needs_configuration',reason:'Confirmar os limites CC e as entradas por MPPT na ficha Fotus S1X-7.3K-1P-Y antes de distribuir as strings.'};
  }
  if (!inverter || !modules.length || c.inverterCount !== 1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
  const protectionV = /clamper/i.test(c._protectionDescription) ? 1000 : null;
  const layout = buildStudy(p.placas, modules, inverter, protectionV);
  const {alias, catalogSku, ...publicInverter} = inverter;
- const model = modules.length === 1 ? {module:modules[0]} : {moduleCandidates:modules};
  return {
   ...model, inverter:publicInverter, layout,
   status:layout?.status ?? 'needs_configuration',

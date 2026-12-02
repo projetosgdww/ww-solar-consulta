@@ -22,7 +22,7 @@ export function assessCatalogKit(row,engineering){
  if(!moduleName)requirements.push('Identificar fabricante do módulo e variante.');
  if(layoutStatus==='pending'){
   if(engineering?.reason)requirements.push(engineering.reason);
-  requirements.push('Vincular e validar a ficha exata do módulo '+(moduleName||'sem fabricante')+' '+wp+' W: Voc, Vmp, Imp, Isc, coeficientes térmicos e dimensões; pesquisar candidatos na Base Técnica WW.');
+  if(!engineering?.module&&!engineering?.moduleCandidates?.length)requirements.push('Vincular e validar a ficha exata do módulo '+(moduleName||'sem fabricante')+' '+wp+' W: Voc, Vmp, Imp, Isc, coeficientes térmicos e dimensões; pesquisar candidatos na Base Técnica WW.');
   if(!engineering?.reason)requirements.push('Vincular e validar a ficha exata do '+(mlpe?'microinversor/MLPE ':'inversor ')+(inverterName||'não identificado')+': entradas, limites CC, MPPT e variante; pesquisar candidatos na Base Técnica WW.');
  }
  if(layoutStatus==='strings'||layoutStatus==='restricted')requirements.push('Validar modelo, temperatura de projeto, tensão Vmp a quente, ganho bifacial e proteções com documentos e local.');

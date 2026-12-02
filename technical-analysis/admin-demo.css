@@ -60,8 +60,14 @@
 @media(max-width:620px){.ta-form-group{padding:12px}.ta-field-grid{grid-template-columns:minmax(0,1fr)}.ta-field-grid .ta-field-wide{grid-column:auto}}
 
 /* Explicit distinction between cumulative monthly production and annual year-by-year projection. */
-.ta-generation-explained{align-items:start}
+.ta-generation-explained{align-items:stretch}
 .ta-generation-explained>.ta-card{min-width:0}
+@supports (grid-template-rows:subgrid){
+ @media(min-width:681px){
+  .ta-generation-explained>.ta-card{display:grid;grid-template-rows:subgrid;grid-row:span 6}
+  .ta-generation-explained>.ta-card>p,.ta-generation-explained .ta-generation-highlights,.ta-generation-explained .ta-generation-table{margin:0!important}
+ }
+}
 .ta-generation-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 6px}
 .ta-generation-highlights>div{display:grid;gap:4px;padding:12px;border:1px solid #e2ece2;border-radius:10px;background:#f8faf7}
 .ta-generation-highlights small{font-size:.72rem;color:#536962}
@@ -73,7 +79,6 @@
 .ta-generation-table table{min-width:430px;font-size:.78rem}
 .ta-generation-table th,.ta-generation-table td{text-align:right;padding:8px;white-space:nowrap}
 .ta-generation-table th:first-child,.ta-generation-table td:first-child{text-align:left}
-.ta-generation-method{color:#536962!important;font-size:.79rem!important;line-height:1.5}
 .ta-generation-alert{margin:10px 0 16px;padding:13px 15px;border-left:4px solid #FA4100;background:#fff8f4;border-radius:8px;font-size:.83rem;color:#713400}
 @media(max-width:650px){.ta-generation-highlights{grid-template-columns:1fr}}
 
@@ -108,6 +113,8 @@
 .ta-proposal-conditions{padding:16px clamp(18px,5vw,40px);background:#f8faf7;color:#455d54;font-size:.82rem}
 .ta-proposal-conditions p{margin:0 0 3px}
 .ta-proposal-advanced>fieldset{margin-top:12px}
+.ta-equipment-grid>.ta-option{grid-template-rows:auto auto minmax(3em,auto) auto 1fr;align-items:start}
+.ta-equipment-grid>.ta-option>.ta-tech-facts{align-content:start}
 .ta-proposal-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ta-share-panel .ta-proposal-actions .button{margin:0}
 .ta-share-panel .ta-proposal-actions a{padding:8px 0}

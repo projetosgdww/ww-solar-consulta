@@ -2,9 +2,11 @@
 const clean=x=>typeof x==='string'?x.trim():'';
 const parse=line=>{const m=clean(line).match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),description:m[2].trim()}:null;};
 const valid=x=>Number.isSafeInteger(x)&&x>=0;
+export const isStructureKitDescription=text=>/^(?:kits?\s+(?:de\s+)?(?:estrutura|solo|telhado|fixa[cç][aã]o|para\s+(?:telhado|solo))|estrutura)\b/i.test(text)
+ && !/\b(?:microinversor|RSD)\b/i.test(text);
 export function analyzeKitStructure(row){
  const p=row?.payload||{},text=Array.isArray(p.componentesIncluidos)?p.componentesIncluidos.filter(x=>typeof x==='string'):[];
- const matched=text.map(parse).filter(Boolean).filter(x=>/^(?:kit\s+(?:de\s+)?(?:estrutura|solo|telhado|fixa[cç][aã]o)|estrutura)\b/i.test(x.description)&&!/\b(?:microinversor|RSD)\b/i.test(x.description));
+ const matched=text.map(parse).filter(x=>x&&isStructureKitDescription(x.description));
  const entry=matched.length===1?matched[0]:null,fixation=clean(p.fixacao),description=entry?.description||'',label=fixation+' '+description;
  const brand=/\bPRATYC\b/i.test(label)?'PRATYC':/\bCCM\b/i.test(label)?'CCM':null;
  const soil=/\b(?:solo|monoposte)\b/i.test(label),roof=/\b(?:telhado|cer[aâ]mic[oa]|fibrocimento)\b/i.test(label);

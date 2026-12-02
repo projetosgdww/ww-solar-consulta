@@ -1,7 +1,7 @@
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {CEARA_MUNICIPALITIES,findCearaMunicipality} from './ceara-municipios.mjs';
 import {shareRequest,reportUrl} from './share-client.mjs';
-import {renderEquipmentFacts,technicalPanel,securityPanel,structurePanel} from './customer-technical.mjs';
+import {equipmentTitle,renderEquipmentFacts,technicalPanel,securityPanel,structurePanel} from './customer-technical.mjs';
 import {reviewImportedKit,syntheticKits,CATALOG_FIXED_FIELDS} from './catalog-import.mjs';
 import {autoEngineeringForDraft} from './auto-engineering.mjs';
 import {auditCatalogKits} from './kit-readiness.mjs';
@@ -71,6 +71,7 @@ export function renderProposal(root,snapshot,synthetic=false){
 
 export function renderCustomer(root,s,synthetic=false,engineering=null,structureAnalysis=null){
  const wrap=el('div',undefined,'ta-demo ta-customer'),p=s.project,g=s.generation,q=s.quote;
+ const electrical=engineering||s.technical||null,structure=structureAnalysis||s.structureAnalysis||null;
  const named=s.schemaVersion===4;
  const hero=named?proposalOverview(s):el('header',undefined,'ta-hero');
  if(!named)hero.append(el('small','WW SOLAR · PROPOSTA DEMONSTRATIVA'),el('h2',p.title),el('p',p.municipality+' · '+p.state+' | Estudo preliminar'));
@@ -87,8 +88,16 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO EM EQUIPAMENTOS'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':'Orçamento único · valor de homologação · instalação e frete conforme condições específicas.'));wrap.append(price);
  }
  const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
- const equipments=section('Equipamentos incluídos');const grid=el('div',undefined,'ta-equipment-grid');q.equipment.forEach(e=>{const c=el('div',undefined,'ta-option');const pic=el('div',undefined,'ta-illustration');pic.append(equipmentIcon(e.kind));c.append(el('small',e.kind),pic,el('strong',e.manufacturer+' · '+e.model),el('span',e.quantity+' un.'),renderEquipmentFacts(e,s,synthetic));grid.append(c);});equipments.id='ta-equipment';equipments.append(grid);if(q.composition?.length){const list=el('ul',undefined,'ta-composition-list');q.composition.forEach(x=>list.append(el('li',x)));equipments.append(detail('Ver composição completa do kit',list));}
- const technical=section('Detalhes da análise','Abra apenas as informações que desejar consultar.');
+ const equipments=section('Equipamentos incluídos'),grid=el('div',undefined,'ta-equipment-grid');
+ for(const e of q.equipment){
+  const c=el('div',undefined,'ta-option'),pic=el('div',undefined,'ta-illustration');
+  pic.append(equipmentIcon(e.kind));
+  c.append(el('small',e.kind),pic,el('strong',equipmentTitle(e,structure)),el('span',e.quantity+' un.'),renderEquipmentFacts(e,s,synthetic,electrical,structure));
+  grid.append(c);
+ }
+ equipments.id='ta-equipment';equipments.append(grid);
+ if(q.composition?.length){const list=el('ul',undefined,'ta-composition-list');q.composition.forEach(x=>list.append(el('li',x)));equipments.append(detail('Ver composição completa do kit',list));}
+ const technical=section('Detalhes da análise');
  const insights=buildGenerationInsights(g),chartGrid=el('div',undefined,'ta-two ta-generation-explained');
  const addHighlights=(target,items)=>{
   const n=el('div',undefined,'ta-generation-highlights');
@@ -103,30 +112,32 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   const tbody=el('tbody');for(const cells of lines){const tr=el('tr');for(const v of cells)tr.append(el('td',String(v)));tbody.append(tr);}table.append(tbody);
   scroll.append(table);container.append(caption,scroll);return container;
  };
- const accCard=section('Geração acumulada no ano','Cada ponto soma a produção desde janeiro até aquele mês. A curva não indica a geração individual de cada mês.');
+ const accCard=section('Geração acumulada no ano','Soma da geração de janeiro até cada mês.');
  addHighlights(accCard,[['Total de janeiro a dezembro',fmt(insights.annualKwh,0)+' kWh'],['Maior geração mensal',months[insights.peakMonth.month-1]+' · '+fmt(insights.peakMonth.kwh,1)+' kWh']]);
  const accSelection=el('p',undefined,'ta-generation-selection');accSelection.setAttribute('role','status');accSelection.setAttribute('aria-live','polite');
- const accSelect=i=>{const m=insights.months[i];accSelection.textContent=months[i]+': '+fmt(m.kwh,1)+' kWh produzidos no mês; '+fmt(m.cumulativeKwh,1)+' kWh acumulados desde janeiro ('+fmt(m.cumulativeKwh/1000,3)+' MWh).';};
+ const accSelect=i=>{const m=insights.months[i];accSelection.textContent=months[i]+' · '+fmt(m.kwh,1)+' kWh no mês · '+fmt(m.cumulativeKwh/1000,2)+' MWh acumulados';};
  const acc=chart(insights.months.map((m,i)=>({label:months[i],value:m.cumulativeKwh/1000})),{line:true,unit:'MWh',name:'Energia acumulada de janeiro a cada mês, em MWh',onSelect:accSelect});
- accCard.append(acc,accSelection,makeTable('Ver tabela mês a mês: geração individual e acumulada',
+ accCard.append(acc,accSelection,makeTable('Ver tabela mensal',
   ['Mês','Geração do mês (kWh)','Acumulado desde janeiro (kWh)','Participação no ano'],
   insights.months.map((m,i)=>[months[i],fmt(m.kwh,1),fmt(m.cumulativeKwh,1),fmt(m.percentageOfYear,1)+'%'])));
- accCard.append(el('p','Cálculo mensal: potência CC × HSP diária × dias reais do mês × PR. Fonte da irradiação: '+g.source,'ta-generation-method'));
  accSelect(11);
- const longCard=section('Geração anual projetada por 30 anos','Cada ponto representa somente a geração daquele ano; não é a soma dos anos anteriores.');
+ const longCard=section('Geração anual projetada por 30 anos','Estimativa da geração de cada ano.');
  addHighlights(longCard,[['Geração ilustrativa — ano 1',fmt(insights.firstYear.kwh/1000,2)+' MWh'],['Total estimado nos 30 anos',fmt(insights.total30Kwh/1000,1)+' MWh']]);
  const yearSelection=el('p',undefined,'ta-generation-selection');yearSelection.setAttribute('role','status');yearSelection.setAttribute('aria-live','polite');
- const yearSelect=i=>{const y=insights.projection[i];yearSelection.textContent='Ano '+y.year+': '+fmt(y.kwh,1)+' kWh naquele ano · retenção de '+fmt(y.fraction*100,1)+'% · acumulado em '+y.year+' anos: '+fmt(y.cumulativeKwh/1000,2)+' MWh.';};
+ const yearSelect=i=>{const y=insights.projection[i];yearSelection.textContent='Ano '+y.year+' · '+fmt(y.kwh/1000,2)+' MWh gerados · '+fmt(y.fraction*100,1)+'% de retenção';};
  const long=chart(insights.projection.map(y=>({label:String(y.year),value:y.kwh/1000})),{line:true,unit:'MWh',name:'Geração anual individual ao longo de 30 anos, cenário hipotético',onSelect:yearSelect});
- longCard.append(long,yearSelection,makeTable('Ver tabela dos 30 anos: geração anual, retenção e total acumulado',
+ longCard.append(long,yearSelection,makeTable('Ver tabela de 30 anos',
   ['Ano','Retenção ilustrativa','Geração no ano (kWh)','Acumulado até o ano (MWh)'],
   insights.projection.map(y=>[String(y.year),fmt(y.fraction*100,1)+'%',fmt(y.kwh,1),fmt(y.cumulativeKwh/1000,2)])));
- longCard.append(el('p','Hipótese aplicada: 99% de retenção no primeiro ano, reduzindo 0,4 ponto percentual por ano após isso. Ano 30: '+fmt(insights.lastYear.fraction*100,1)+'% de retenção. Não é garantia do fabricante nem previsão validada de degradação.','ta-generation-method'));
  yearSelect(0);
  chartGrid.append(accCard,longCard);wrap.append(chartGrid);
  if(/sint[eé]tic|exemplo|demonstra/i.test(g.source))wrap.append(el('p','Estimativas ilustrativas com dados de irradiação de homologação.','ta-generation-alert'));
  wrap.append(equipments);
- technical.id='ta-technical';technical.append(detail('Irradiação e perdas',el('p','Fonte: '+g.source),el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),detail('Premissas de cálculo',el('p','Estimativa baseada em potência CC, irradiação diária, dias do mês e PR. Não representa garantia de geração.')));wrap.append(technicalPanel(s,synthetic,engineering||s.technical||null),structurePanel(s,structureAnalysis||s.structureAnalysis||null),securityPanel(),technical);
+ technical.id='ta-technical';
+ technical.append(detail('Irradiação e perdas',el('p','Fonte: '+g.source),el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),
+  detail('Premissas de cálculo',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
+   el('p','Projeção ilustrativa com 99% de retenção no primeiro ano e redução de 0,4 ponto percentual por ano depois disso. Retenção estimada no ano 30: '+fmt(insights.lastYear.fraction*100,1)+'%.')));
+ wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure),securityPanel(),technical);
  const conclusion=section('Conclusão e condições da proposta',s.disclaimer);conclusion.id='ta-conclusion';conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));wrap.append(conclusion);root.replaceChildren(wrap);
 }
 export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null}={}){

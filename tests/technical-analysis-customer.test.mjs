@@ -2,7 +2,30 @@ import test from 'node:test';import assert from 'node:assert/strict';import {dem
 const m={kind:'Módulo',manufacturer:'Fabricante exemplo',model:'M500',quantity:20},i={kind:'Inversor',manufacturer:'Fabricante exemplo',model:'I8',quantity:1};
 const s={project:{dcKwp:10,acKw:8},quote:{equipment:[m,i]}};
 test('demo electrical data only for exact synthetic equipment and quantity',()=>{const f=demoSpec(s,true);assert.equal(evaluateDemo(f).totalModules,20);assert.equal(demoSpec(s,false),null);assert.equal(demoSpec({...s,project:{dcKwp:11,acKw:8}},true),null);assert.equal(demoSpec({...s,quote:{equipment:[{...m,model:'Other'},i]}},true),null);});
-test('real equipment remains pending, not assigned synthetic limits',()=>{assert.equal(equipmentFacts(m,s,false).find(x=>x[0]==='Voc / Vmp (STC)')[1],'Ficha exata pendente');assert.equal(equipmentFacts(m,s,false)[0][1],'500 W');});
+test('equipment without an associated document does not inherit synthetic limits',()=>{
+ const facts=Object.fromEntries(equipmentFacts(m,s,false));
+ assert.equal(facts['Dados elétricos'],'Confirmar ficha da variante');
+ assert.equal(facts['Voc / Vmp (STC)'],undefined);
+ assert.equal(facts['Potência unitária'],'500 W');
+});
+
+test('equipment cards use the same known data as structural and electrical sizing',()=>{
+ const module={...m,manufacturer:'SOLAR N PLUS',model:'SP-N16B/132HG620W',quantity:127};
+ const inverter={...i,manufacturer:'Solplanet',model:'ASW60K-LT-G3'};
+ const structure={kind:'Estrutura',manufacturer:'PRATYC',model:'Estrutura de solo PRATYC para 8 módulos; confirmar variante',quantity:16};
+ const protection={kind:'Proteção CC',manufacturer:'Clamper',model:'string box Clamper 6E/6S DC 1040 V (informada como pronta entrega)',quantity:2};
+ const snapshot={project:{dcKwp:78.74,acKw:60},quote:{equipment:[module,inverter,structure,protection]},
+  technical:{module:{voc:49.08,vmp:40.74,imp:15.22,isc:16.08},inverter:{maxDcV:1100,mpptMaxImp:[40,32,32,40,32]}},
+  structureAnalysis:{capacityPerSet:8,totalCapacity:128,manual:{}}};
+ assert.equal(Object.fromEntries(equipmentFacts(module,snapshot,false))['Voc / Vmp (STC)'],'49,08 / 40,74 V');
+ assert.equal(Object.fromEntries(equipmentFacts(inverter,snapshot,false))['MPPTs'],'5');
+ assert.equal(Object.fromEntries(equipmentFacts(structure,snapshot,false))['Capacidade nominal total'],'128 módulos');
+ assert.equal(Object.fromEntries(equipmentFacts(protection,snapshot,false))['Ficha de referência'],'P36 · cód. 023446');
+ const generic={...protection,manufacturer:'Embrastec',model:'string box Embrastec 3E/3S'};
+ const facts=Object.fromEntries(equipmentFacts(generic,snapshot,false));
+ assert.equal(facts['Ficha de referência'],'S1.10.4.03.03-02.03');
+ assert.equal(facts['Corrente da referência'],undefined);
+});
 
 import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
 import {renderProposal} from '../technical-analysis/single-quote-demo.mjs';
@@ -93,4 +116,7 @@ test('full named proposal shows every technical section with one headline genera
  }
  assert.match(text,/Ver composição completa do kit.*5 × kit estrutura de cobertura para 4 módulos/);
  assert.match(text,/Capacidade nominal 20 módulos/);
+ const details=descendants(nodes.find(node=>node.id==='ta-technical')).map(node=>node.textContent||'').join(' ');
+ assert.match(details,/Geração mensal = potência CC/);
+ assert.match(details,/99% de retenção/);
 });
