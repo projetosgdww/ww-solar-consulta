@@ -35,3 +35,5 @@
 .ta-schematic-viewport{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;background:#fbfdfb;border:1px solid #e3e9e3;border-radius:10px}
 .ta-schematic-viewport svg{display:block;width:100%;min-width:965px;max-height:none!important;height:auto;overflow:visible}
 @media(max-width:980px){.ta-schematic{overflow:hidden!important}.ta-schematic-viewport svg{width:965px}}
+
+.ta-structure-panel .ta-tech-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:8px}.ta-structure-panel .ta-tech-facts>div{display:grid;gap:4px;background:#f8faf7;padding:10px;border:1px solid #e3e9e3;border-radius:9px}.ta-structure-visual{padding:14px;background:#f8faf7;border-radius:10px;margin:12px 0}.ta-structure-track{height:14px;border:1px solid #aec4b0;border-radius:8px;background:#e8eee9;overflow:hidden}.ta-structure-fill{height:100%;background:#81F002}.ta-structure-visual p{font-size:.8rem;margin:7px 0 0}.ta-structure-doc{border:1px solid #dbe6da;padding:12px;margin-top:12px;border-radius:10px}.ta-structure-doc h4{margin:0}

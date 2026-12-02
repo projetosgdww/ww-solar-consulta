@@ -54,6 +54,36 @@ function documentedMpptPanel(s,engineering){
  more.append(el('summary','Fontes documentais e verificações ainda pendentes'),list);panel.append(more);
  return panel;
 }
+export function structurePanel(s,a=null){
+ const panel=el('section',undefined,'ta-card ta-structure-panel');panel.id='ta-structure';
+ panel.append(el('h3','Dimensionamento das estruturas'),el('p','Capacidade nominal calculada automaticamente. Verificações de engenharia e montagem continuam necessárias.'));
+ if(!a){panel.append(facts([['Capacidade nominal','Pendente de identificação do kit e do manual'],['Compatibilidade','Não confirmada']]));return panel;}
+ const display=(v,suffix='')=>v===null?'A confirmar':String(v)+suffix;
+ panel.append(facts([
+ ['Fabricante',a.brand||'Não identificado'],['Tipo',a.installation],
+ ['Conjuntos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',display(a.capacityPerSet)],
+ ['Capacidade nominal',display(a.totalCapacity,' módulos')],['Módulos previstos',String(a.modules)],
+ ['Conjuntos mínimos teóricos',display(a.requiredSets)],
+ ['Saldo nominal',a.remainingPositions===null?'Pendente':a.remainingPositions<0?(-a.remainingPositions)+' posições faltantes':a.remainingPositions+' posições não utilizadas']
+ ]));
+ if(a.totalCapacity!==null&&a.totalCapacity>0){
+  const visual=el('div',undefined,'ta-structure-visual'),bar=el('div',undefined,'ta-structure-track'),fill=el('div',undefined,'ta-structure-fill');
+  fill.style.width=Math.min(100,100*a.modules/a.totalCapacity).toFixed(3)+'%';
+  bar.append(fill);visual.append(bar,el('p',Math.min(a.modules,a.totalCapacity)+' de '+a.totalCapacity+' posições nominais. Representação quantitativa, não da disposição física.'));
+  panel.append(visual);
+ }
+ if(a.remainingPositions>0)panel.append(el('p','Atenção: '+a.remainingPositions+' posição(ões) nominais livres não significa(m) que uma mesa parcialmente ocupada possa ser montada sem validação.','ta-tech-note'));
+ if(a.nominalStatus==='deficit')panel.append(el('p','Capacidade nominal insuficiente — revisar os conjuntos fornecidos.','ta-tech-note'));
+ if(a.manual){
+  const doc=el('div',undefined,'ta-structure-doc');doc.append(el('h4','Documento técnico associado — validar modelo exato'),
+  facts([['Manual',a.manual.title],['Disposição',a.manual.assembly],['Vento declarado',a.manual.wind],['Fundação',a.manual.foundation]]));panel.append(doc);
+ }
+ if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Limite estrutural',a.manual?.maxModule?a.manual.maxModule.lengthMm+' × '+a.manual.maxModule.widthMm+' mm':'Não confirmado'],['Verificação dimensional',a.withinNominalEnvelope===null?'Pendente':a.withinNominalEnvelope?'Dentro do envelope nominal; grampos pendentes':'Excede limite nominal']]));
+ const details=el('details',undefined,'ta-customer-details'),list=el('ul');
+ for(const warning of a.warnings)list.append(el('li',warning));
+ details.append(el('summary','Pendências e verificações estruturais'),list);panel.append(details);return panel;
+}
+
 export function technicalPanel(s,synthetic,engineering=null){
  if(engineering?.status==='preliminary_unvalidated'||engineering?.status==='needs_configuration')return documentedMpptPanel(s,engineering);
  const root=el('section',undefined,'ta-card ta-technical-full');root.id='ta-electrical';
