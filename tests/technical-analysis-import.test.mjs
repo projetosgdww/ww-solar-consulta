@@ -60,3 +60,25 @@ test('Fotus compositions restore documented quantities for the matching kit only
  assert.equal(updated.suggestions.structureCount,3);
  assert.equal(updated.structureAnalysis.totalCapacity,6);
 });
+test('Leapton 7.3 kW supports a conditional two-MPPT layout for the 9.45 kWp kit',()=>{
+ const row={...structuredClone(syntheticKits[0]),id:'LEAPTON-7P3KW-9450',payload:{
+  placas:15,moduloWp:630,potenciaKwp:9.45,moduloFabricante:'PULLING ENERGY',
+  inversor:'Leapton 7,3 kW (S1X-K1P-Y), monofásico 220 V, 2 MPPT, AFCI',quantidadeInversores:1,
+  componentesIncluidos:['15 × módulo PULLING ENERGY 630W N-TYPE BIFACIAL FRAME DE FIBRA DE VIDRO']
+ }};
+ const r=reviewImportedKit(row), e=r.engineering;
+ assert.equal(r.suggestions.inverterModel,'S1X-7.3K1P-Y');
+ assert.equal(e.inverter.maxDcW,14600);
+ assert.equal(e.inverter.maxDcV,600);
+ assert.equal(e.inverter.minInputV,50);
+ assert.equal(e.inverter.startupV,undefined);
+ assert.equal(e.layout.status,'preliminary_unvalidated');
+ assert.deepEqual(e.layout.mppts.map(x=>[x.strings,x.modules]),[[1,7],[1,8]]);
+ assert.ok(e.layout.mppts.every(x=>x.vocCold<600&&x.vmpStc>=50));
+ assert.match(e.inverter.currentScopeNote,/por MPPT ou totais/);
+ assert.ok(r.readiness.requirements.includes(e.inverter.currentScopeNote));
+ assert.equal(r.suggestions.protectionCount,0);
+ assert.equal(e.layout.protectionVoltageLimitV,null);
+ row.payload.inversor='Leapton 7,5 kW S1X-7.5K1P-Y';
+ assert.equal(reviewImportedKit(row).engineering,null);
+});
