@@ -5,6 +5,7 @@ test('demo electrical data only for exact synthetic equipment and quantity',()=>
 test('real equipment remains pending, not assigned synthetic limits',()=>{assert.equal(equipmentFacts(m,s,false).find(x=>x[0]==='Voc / Vmp (STC)')[1],'Ficha exata pendente');assert.equal(equipmentFacts(m,s,false)[0][1],'500 W');});
 
 import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
+import {renderProposal} from '../technical-analysis/single-quote-demo.mjs';
 
 test('the report draws documented, unresolved and microinverter kits using their own counts',t=>{
  function element(tag){
@@ -30,4 +31,22 @@ test('the report draws documented, unresolved and microinverter kits using their
  }
  const demo=descend(technicalPanel(s,true)).find(n=>n.tag==='svg');
  assert.match(demo.attrs['aria-label'],/2 strings.*20 módulos.*2 MPPTs/);
+});
+
+test('simple proposal shows the customer, price and equipment in one view',t=>{
+ const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes);},
+  replaceChildren(...nodes){this.children=nodes;}});
+ const old=globalThis.document;
+ globalThis.document={createElement:element};
+ t.after(()=>{globalThis.document=old;});
+ const root=element('main');
+ const visibleText=node=>[node.textContent,...node.children.flatMap(visibleText)].filter(Boolean).join(' ');
+ const proposal={project:{customerName:'Érica Exemplo',title:'Kit fotovoltaico',municipality:'Canindé',state:'CE',dcKwp:3.6},
+  generation:{averageMonthlyKwh:420},quote:{priceStatus:'fixed',salePriceCents:400000,equipment:[m,i]}};
+ renderProposal(root,proposal);
+ assert.match(visibleText(root),/Érica Exemplo.*Canindé.*R\$\s*4\.000,00.*3,60 kWp.*420 kWh\/mês.*Equipamentos incluídos/);
+ assert.doesNotMatch(visibleText(root),/HSP|Voc|Isc|MPPT|Relação CC\/CA/);
+ renderProposal(root,{...proposal,quote:{...proposal.quote,priceStatus:'on_request',salePriceCents:null}});
+ assert.match(visibleText(root),/Sob consulta/);
+ assert.doesNotMatch(visibleText(root),/R\$/);
 });

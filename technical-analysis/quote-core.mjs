@@ -37,3 +37,16 @@ export function prepareQuote(d){
  if(composition.length>100)throw Error('Composição extensa demais');
  return {schemaVersion:2,project:raw.project,generation:raw.generation,quote:{...raw.alternatives[0],composition},disclaimer:raw.disclaimer};
 }
+
+export function prepareProposal(draft, snapshot = prepareQuote(draft)) {
+ const customerName=text(draft.customerName).replace(/\s+/g,' ').normalize('NFC');
+ if(!customerName||customerName.length>120||/\p{Cc}|\p{Cf}/u.test(customerName))throw Error('Informe um nome de cliente válido, com até 120 caracteres.');
+ const {project,generation,quote}=snapshot;
+ return {
+  schemaVersion:3,
+  project:{customerName,title:project.title,municipality:project.municipality,state:project.state,dcKwp:project.dcKwp},
+  generation:{averageMonthlyKwh:generation.averageMonthlyKwh},
+  quote:{salePriceCents:quote.salePriceCents,priceStatus:quote.priceStatus,
+   equipment:quote.equipment.map(({kind,quantity,manufacturer})=>({kind,quantity,manufacturer}))}
+ };
+}

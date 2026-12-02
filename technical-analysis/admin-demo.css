@@ -85,3 +85,31 @@
 .ta-kb-status{color:#536962}.ta-kb-results{display:grid;gap:8px;max-height:550px;overflow:auto}
 .ta-kb-result{display:grid;gap:6px;padding:12px;border:1px solid #dbe6da;border-radius:9px;background:#fafcf9;overflow-wrap:anywhere}.ta-kb-result>small{color:#9b5100}
 .ta-kb-detail{margin-top:8px;border-top:1px solid #dbe6da;padding:9px 0}.ta-kb-detail .ta-scroll{max-height:320px;overflow:auto}.ta-kb-detail table{font-size:.78rem;width:100%}
+.ta-proposal{max-width:820px;margin:0 auto;width:100%;padding:0;background:#fff;border:1px solid #dbe6da;border-radius:18px;overflow:hidden;color:#172123}
+.ta-proposal-cover{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding:clamp(22px,5vw,46px);background:#172123;color:white;border-bottom:4px solid #FA4100}
+.ta-proposal-cover h2{font-size:clamp(1.65rem,4.5vw,2.85rem);line-height:1.1;margin:8px 0;color:white;overflow-wrap:anywhere}
+.ta-proposal-cover p{margin:0}
+.ta-proposal-kicker{color:#b9f57a;font-size:.88rem;font-weight:700}
+.ta-proposal-location{color:#dce7df;font-size:.94rem}
+.ta-proposal-price{display:grid;gap:5px;padding-left:24px;border-left:1px solid #56736a}
+.ta-proposal-price span{color:#dce7df;font-size:.8rem}
+.ta-proposal-price strong{font-size:clamp(1.35rem,3vw,2rem);color:#fff;font-variant-numeric:tabular-nums}
+.ta-proposal-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:20px clamp(18px,5vw,40px);background:#f3f7f2}
+.ta-proposal-specs dt{font-size:.85rem;color:#455d54}
+.ta-proposal-specs dd{margin:2px 0 0;font-size:clamp(1.1rem,2.7vw,1.45rem);font-weight:750;font-variant-numeric:tabular-nums}
+.ta-proposal-equipment{padding:24px clamp(18px,5vw,40px)}
+.ta-proposal-equipment h3{margin:0;font-size:1.18rem}
+.ta-proposal-equipment p{margin:4px 0 14px;color:#455d54;overflow-wrap:anywhere}
+.ta-proposal-equipment ul{list-style:none;margin:0;padding:0;border-top:1px solid #dbe6da}
+.ta-proposal-equipment li{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #dbe6da;padding:11px 0}
+.ta-proposal-equipment li div{display:grid;gap:2px;overflow-wrap:anywhere}
+.ta-proposal-equipment li span{font-size:.82rem;color:#455d54}
+.ta-proposal-quantity{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ta-proposal-conditions{padding:16px clamp(18px,5vw,40px);background:#f8faf7;color:#455d54;font-size:.82rem}
+.ta-proposal-conditions p{margin:0 0 3px}
+.ta-proposal-advanced>fieldset{margin-top:12px}
+.ta-proposal-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ta-share-panel .ta-proposal-actions .button{margin:0}
+.ta-share-panel .ta-proposal-actions a{padding:8px 0}
+#report-status{max-width:820px;margin:14px auto;color:#455d54;font-size:.84rem}
+@media(max-width:560px){.ta-proposal-cover{grid-template-columns:1fr;gap:15px}.ta-proposal-price{padding:14px 0 0;border-left:0;border-top:1px solid #56736a}}

@@ -1,4 +1,4 @@
-import {prepareQuote} from './quote-core.mjs';
+import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {hashShareToken,generateShareToken} from './share-core.mjs';
 import {reviewImportedKit,CATALOG_FIXED_FIELDS} from './catalog-import.mjs';
 import {findCearaMunicipality} from './ceara-municipios.mjs';
@@ -38,6 +38,7 @@ async function validatedDraft(d,actor,fetcher){
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
  if(d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
+ const proposal=d.presentation==='proposal';
  if(d.state!=='CE'||!findCearaMunicipality(d.municipality)||d.municipalityIbgeId!==findCearaMunicipality(d.municipality).id)throw new HttpError(400,'Município deve ser selecionado da lista oficial do Ceará.');
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
@@ -48,11 +49,14 @@ async function validatedDraft(d,actor,fetcher){
   const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
   const k=reviewImportedKit(rows[0]);if(!k.priceCents&&!k.quoteOnly)throw new HttpError(400,'Kit sem preço de venda.');
   for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
-  engineering=k.engineering;
+  if(!proposal)engineering=k.engineering;
   d={...d,catalogPriceCents:k.priceCents,catalogQuoteOnly:k.quoteOnly,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
  let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
+ if(proposal){
+  try{return prepareProposal(d,snapshot);}catch(e){throw new HttpError(400,e.message);}
+ }
  if(d.quoteMode!=='catalog')engineering=autoEngineeringForDraft(d);
  return engineering?{...snapshot,technical:engineering}:snapshot;
 }
