@@ -56,7 +56,7 @@ export function renderProposal(root,{project,generation,quote}){
   if(!/^fabricante (não identificado|a confirmar)$/i.test(item.manufacturer))name.append(el('span',item.manufacturer));
   row.append(name,el('span',fmt(item.quantity)+' un.','ta-proposal-quantity'));list.append(row);
  }
- equipment.append(el('h3','Equipamentos incluídos'),el('p',project.title),list);
+ equipment.append(el('h3','Equipamentos incluídos'),list);
  const conditions=el('footer',undefined,'ta-proposal-conditions');
  conditions.append(el('p','Frete e instalação a combinar.'),el('p','Proposta de teste com geração ilustrativa e sem validade comercial.'));
  proposal.append(cover,specs,equipment,conditions);root.replaceChildren(proposal);

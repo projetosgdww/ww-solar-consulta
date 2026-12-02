@@ -98,8 +98,7 @@
 .ta-proposal-specs dt{font-size:.85rem;color:#455d54}
 .ta-proposal-specs dd{margin:2px 0 0;font-size:clamp(1.1rem,2.7vw,1.45rem);font-weight:750;font-variant-numeric:tabular-nums}
 .ta-proposal-equipment{padding:24px clamp(18px,5vw,40px)}
-.ta-proposal-equipment h3{margin:0;font-size:1.18rem}
-.ta-proposal-equipment p{margin:4px 0 14px;color:#455d54;overflow-wrap:anywhere}
+.ta-proposal-equipment h3{margin:0 0 14px;font-size:1.18rem}
 .ta-proposal-equipment ul{list-style:none;margin:0;padding:0;border-top:1px solid #dbe6da}
 .ta-proposal-equipment li{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #dbe6da;padding:11px 0}
 .ta-proposal-equipment li div{display:grid;gap:2px;overflow-wrap:anywhere}
