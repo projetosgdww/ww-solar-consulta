@@ -27,6 +27,12 @@ function reportModal(title,...nodes){
  dialog.addEventListener('close',()=>button.focus());container.append(button,dialog);return container;
 }
 function detail(t,...nodes){return reportModal(t,...nodes);}
+function analysisCard(title,subtitle,eyebrow,...nodes){
+ const entry=reportModal(title,...nodes),button=entry.children[0],arrow=button.children[1],copy=el('span',undefined,'ta-analysis-copy');
+ entry.className+=' ta-analysis-card';
+ copy.append(el('small',eyebrow),el('strong',title),el('span',subtitle));button.replaceChildren(copy,arrow);
+ return entry;
+}
 function metric(t,v,u){const n=el('div',undefined,'ta-metric');n.append(el('small',t),el('strong',v),el('span',u));return n;}
 function chart(rows,{line=false,dual=false,unit='kWh',name='Geração',onSelect}={}){
  const w=720,h=260,l=60,r=dual?55:25,t=25,b=40,pw=w-l-r,ph=h-t-b,s=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':name});
@@ -38,6 +44,27 @@ function chart(rows,{line=false,dual=false,unit='kWh',name='Geração',onSelect}
  return s;
 }
 function reportNav(entries){const n=el('nav',undefined,'ta-report-nav ta-client-nav');n.setAttribute('aria-label','Seções do relatório');for(const [id,t] of entries){const a=el('a',t);a.href='#'+id;n.append(a);}return n;}
+const reportNavControls=new WeakMap();
+export function activateReportNav(root,nav){
+ reportNavControls.get(root)?.abort();
+ const view=document.defaultView;
+ if(!view?.addEventListener||!nav.querySelectorAll)return;
+ const entries=[...nav.querySelectorAll('a[href^="#ta-"]')].map(link=>[link,root.querySelector(link.getAttribute('href'))]).filter(([,section])=>section);
+ if(!entries.length)return;
+ const controller=new AbortController();reportNavControls.set(root,controller);
+ const update=()=>{
+  const boundary=nav.getBoundingClientRect().bottom+24;
+  let active=entries[0][0];
+  for(const [link,section] of entries)if(section.getBoundingClientRect().top<=boundary)active=link;
+  const page=document.scrollingElement||document.documentElement;
+  if(page&&page.scrollHeight>view.innerHeight+4&&page.scrollTop+view.innerHeight>=page.scrollHeight-4)active=entries.at(-1)[0];
+  for(const [link] of entries)if(link===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+ };
+ let queued=false;
+ const schedule=()=>{if(queued)return;queued=true;const run=()=>{queued=false;if(!controller.signal.aborted)update();};if(view.requestAnimationFrame)view.requestAnimationFrame(run);else setTimeout(run,0);};
+ view.addEventListener('scroll',schedule,{passive:true,capture:true,signal:controller.signal});
+ view.addEventListener('resize',schedule,{signal:controller.signal});update();
+}
 function globalLossChart(pr){const s=svg('svg',{viewBox:'0 0 220 190',role:'img','aria-label':'Desempenho e perdas globais'}),circ=2*Math.PI*60;for(const [v,color,offset] of [[1,'#e3e9e3',0],[pr,'#26463e',0],[1-pr,'#FA4100',pr*circ]])if(v>0){const e=svg('circle',{cx:110,cy:90,r:60,fill:'none',stroke:color,'stroke-width':22,'stroke-dasharray':v*circ+' '+(circ-v*circ),'stroke-dashoffset':-offset,transform:'rotate(-90 110 90)'});s.append(e);}label(s,110,86,fmt(pr*100,1)+'%',{'text-anchor':'middle','font-size':25,'font-weight':800,fill:'#172123'});label(s,110,105,'desempenho',{'text-anchor':'middle'});return s;}
 function equipmentIcon(kind){const s=svg('svg',{viewBox:'0 0 160 105',role:'img','aria-label':'Ilustração genérica: '+kind});const rect=(x,y,w,h,fill,rx=3)=>s.append(svg('rect',{x,y,width:w,height:h,fill,rx,stroke:'#65776e','stroke-width':1}));const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#a5b7ac','stroke-width':1}));if(kind==='Módulo'){rect(52,5,56,94,'#172123');for(let i=1;i<5;i++)line(52+i*11.2,5,52+i*11.2,99);for(let i=1;i<8;i++)line(52,5+i*11.75,108,5+i*11.75);}else if(kind==='Estrutura'){s.append(svg('polygon',{points:'20,45 130,19 139,29 29,55',fill:'#172123',stroke:'#FA4100','stroke-width':2}),svg('path',{d:'M45 51V94M115 35V94M30 95H137M45 80L115 56',stroke:'#65776e','stroke-width':5,fill:'none'}));}else{rect(35,12,90,77,kind==='Inversor'?'#fff':'#172123',7);rect(46,22,68,17,'#172123');s.append(svg('circle',{cx:55,cy:30,r:3,fill:'#81F002'}));for(let i=0;i<4;i++)rect(46+i*20,89,8,9,i%2?'#FA4100':'#65776e');}return s;}
 
@@ -96,7 +123,8 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const named=s.schemaVersion===4;
  const hero=named?proposalOverview(s,true):el('header',undefined,'ta-hero');
  if(!named)hero.append(el('small',s.publication==='official_pilot'?'WW SOLAR · ESTUDO PRELIMINAR':'WW SOLAR · PROPOSTA DEMONSTRATIVA'),el('h2',p.title),el('p',p.municipality+' · '+p.state+' | Estudo preliminar'));
- hero.id='ta-summary';wrap.append(hero,reportNav([['ta-summary','Visão geral'],['ta-energy','Geração'],['ta-equipment','Equipamentos'],['ta-electrical','Strings e diagrama'],['ta-structure','Estruturas'],['ta-security','Segurança'],['ta-technical','Detalhes'],['ta-conclusion','Condições']]));
+ const nav=reportNav([['ta-summary','Visão geral'],['ta-energy','Geração'],['ta-equipment','Equipamentos'],['ta-electrical','Strings e diagrama'],['ta-structure','Estruturas'],['ta-security','Segurança'],['ta-technical','Detalhes'],['ta-conclusion','Condições']]);
+ hero.id='ta-summary';wrap.append(hero,nav);
  if(named&&s.publication==='official_pilot'){
   const status=s.technical?.status;
   const exceeded=status==='constraint_exceeded'||status==='micro_constraint_exceeded';
@@ -174,9 +202,11 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
    irradianceDetails.push(link);
   }
  }
- technical.append(detail('Irradiação e perdas',...irradianceDetails,el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),
-  detail('Premissas de cálculo',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
+ const analysisCards=el('div',undefined,'ta-analysis-cards');
+ analysisCards.append(analysisCard('Irradiação e perdas','Fonte dos dados e desempenho estimado','Dados do estudo',...irradianceDetails,el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),
+  analysisCard('Premissas de cálculo','Como estimamos geração e retenção','Metodologia',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
    el('p','Projeção ilustrativa com 99% de retenção no primeiro ano e redução de 0,4 ponto percentual por ano depois disso. Retenção estimada no ano 30: '+fmt(insights.lastYear.fraction*100,1)+'%.')));
+ technical.append(analysisCards);
  wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure),securityPanel(),technical);
  const conclusion=section('Condições da proposta',s.publication==='official_pilot'?null:s.disclaimer);
  conclusion.id='ta-conclusion';
@@ -201,7 +231,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   }
   footer.append(supplier,links);conclusion.append(footer);
  }else conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));
- wrap.append(conclusion);root.replaceChildren(wrap);
+ wrap.append(conclusion);root.replaceChildren(wrap);activateReportNav(root,nav);
 }
 export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null}={}){
  if(root.querySelector('.ta-single-root'))return;
