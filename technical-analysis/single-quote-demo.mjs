@@ -77,9 +77,16 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const hero=named?proposalOverview(s):el('header',undefined,'ta-hero');
  if(!named)hero.append(el('small',s.publication==='official_pilot'?'WW SOLAR · ESTUDO PRELIMINAR':'WW SOLAR · PROPOSTA DEMONSTRATIVA'),el('h2',p.title),el('p',p.municipality+' · '+p.state+' | Estudo preliminar'));
  hero.id='ta-summary';wrap.append(hero,reportNav([['ta-summary','Visão geral'],['ta-energy','Geração'],['ta-equipment','Equipamentos'],['ta-electrical','Strings e diagrama'],['ta-structure','Estruturas'],['ta-security','Segurança'],['ta-technical','Detalhes'],['ta-conclusion','Condições']]));
- if(named&&s.publication==='official_pilot')wrap.append(el('p',s.technicalReview?.issue
-  ?'Verificação técnica pendente: '+s.technicalReview.issue+' O diagrama mostra um cenário de estudo, ainda não aprovado para instalação. A geração estimada usa a potência nominal e não considera possíveis limitações elétricas.'
-  :'Dimensionamento preliminar: confirme as características dos equipamentos e do local antes da instalação.','ta-generation-alert'));
+ if(named&&s.publication==='official_pilot'){
+  const status=s.technical?.status;
+  const exceeded=status==='constraint_exceeded'||status==='micro_constraint_exceeded';
+  const missing=!s.technical||status==='needs_configuration'||status==='micro_pending_limits';
+  const note=exceeded
+   ?'Atenção: o arranjo ilustrado excede um limite elétrico do equipamento no cenário analisado. A geração estimada não considera a possível limitação. Consulte os detalhes antes de definir o equipamento.'
+   :missing?'A compatibilidade elétrica ainda depende dos datasheets. O desenho de strings é ilustrativo.'
+    :'Arranjo de strings preliminar; o projeto executivo pode ajustar as ligações.';
+  wrap.append(el('p',note,'ta-generation-alert'));
+ }
  const metrics=el('div',undefined,'ta-metrics');
  const module=q.equipment.find(e=>e.kind==='Módulo');
  const weighted=g.months.reduce((a,m)=>a+m.hsp*m.days,0)/g.months.reduce((a,m)=>a+m.days,0);
@@ -388,7 +395,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const pending=readiness.requirements.filter(req=>!(pilot&&!review.commercialIssue&&req.startsWith('Valor comercial sob consulta:')));
  const checklist=el('details'),ul=el('ul');for(const req of pending)ul.append(el('li',req));
  checklist.append(el('summary','Documentos e verificações pendentes ('+pending.length+')'),ul);kitInfo.append(checklist);
- kitStatus.textContent=review.commercialIssue?'Preço não liberado: '+review.commercialIssue:review.technicalIssue?'Proposta disponível · verificação técnica pendente: '+review.technicalIssue:'Kit selecionado para proposta.';
+ kitStatus.textContent=review.commercialIssue?'Preço não liberado: '+review.commercialIssue:'Proposta comercial disponível. O desenho de strings é preliminar.';
  applyMode(quoteMode);}catch(e){selectedReview=null;kitStatus.textContent=e.message;customer.replaceChildren();}}
  kitSelect.addEventListener('change',renderKit);const blank=el('button','Novo kit em branco','button');blank.type='button';kitPanel.append(blank);blank.addEventListener('click',()=>{selectedReview=null;kitSelect.value='';modelInfo.replaceChildren();for(const [k,input] of Object.entries(fields))if(!['municipality','state','year','pr','source'].includes(k))input.value='';compositionInput.value='';kitInfo.replaceChildren();kitDetail.open=false;applyMode('custom');});
  void loadKits().then(rows=>{if(!root.contains(outer))return;
@@ -399,13 +406,13 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   ||collator.compare(a.id,b.id));
  const report=auditCatalogKits(kitRows),summary=report.counts,coverage=report.layouts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<kitRows.length;i++){const row=kitRows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
- const opt=el('option',row.title+' · '+inv+' · '+(pilot?(row.commercial?.issue?'Preço não liberado':row.commercial?.technicalIssue?'Técnica pendente':'Proposta disponível'):audit.label)+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;kitSelect.append(opt);}
+ const opt=el('option',row.title+' · '+inv+' · '+(pilot?(row.commercial?.issue?'Preço não liberado':'Proposta disponível'):audit.label)+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;kitSelect.append(opt);}
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits com diagrama · '+(rows.length-coverage.pending)+' com distribuição de strings ou entradas · '+coverage.pending+' com distribuição a definir.';
  if(pilot){
   blank.hidden=true;
   const eligible=kitRows.filter(row=>row.commercial?.priceCents);
   auditSummary.textContent='Publicação de propostas ('+eligible.length+' de '+kitRows.length+' kits)';
-  auditInfo.textContent='Preço e composição seguem a versão aprovada do catálogo. Alertas de dimensionamento permanecem na proposta e exigem validação antes da instalação.';
+  auditInfo.textContent='Preço e composição seguem a versão aprovada do catálogo. Os desenhos de strings são preliminares; alertas elétricos aparecem nos detalhes da proposta.';
   const held=el('ul');
   for(const row of kitRows)if(row.commercial?.issue)held.append(el('li',row.id+' · '+row.commercial.issue));
   auditList.replaceChildren(held);
