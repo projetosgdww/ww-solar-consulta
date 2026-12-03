@@ -19,7 +19,11 @@
   <button id="admin-tab-sales" class="active" type="button" aria-pressed="true" data-admin-panel="sales"><span aria-hidden="true">▣</span><strong>Vendas</strong><small>Registrar venda fechada</small></button>
   <button id="admin-tab-composer" type="button" aria-pressed="false" data-admin-panel="composer"><span aria-hidden="true">▤</span><strong>Composição</strong><small>Montar kits com custos privados</small></button>
   <button id="admin-tab-tariffs" type="button" aria-pressed="false" data-admin-panel="tariffs"><span aria-hidden="true">⚡</span><strong>Tarifas</strong><small>Economia Solar</small></button>
+  <button id="admin-tab-proposals" type="button" aria-pressed="false" data-admin-panel="proposals"><span aria-hidden="true">▧</span><strong>Propostas</strong><small>Emitir orçamentos online</small></button>
 </div>
+<section id="admin-proposals-panel" class="admin-orders-panel" hidden aria-label="Propostas comerciais">
+ <iframe id="admin-proposals-frame" class="admin-proposals-frame" title="Emissão de propostas WW Solar" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+</section>
 <section id="admin-sales-panel" class="admin-orders-panel" hidden>
  <div class="admin-section-row"><div><h2>Registrar <em>venda</em></h2><p>Preencha apenas quando a negociação estiver concluída. Cotação pelo WhatsApp não é venda.</p></div></div>
  <form id="admin-sale-form" class="admin-sale-form" autocomplete="on">

@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
+const proposalOrigin='https://propostas.wwplatform.com.br';
 let db=null,ready=false,saleKits=[];
 const status=m=>{$('admin-sale-status').textContent=m;};
 const element=(tag,content,cls)=>{
@@ -19,7 +20,7 @@ const date=iso=>{
 };
 function showPanel(which){
  if(!ready)return;
- for(const name of ['sales','composer','tariffs']){
+ for(const name of ['sales','composer','tariffs','proposals']){
   $('admin-'+name+'-panel').hidden=which!==name;
   $('admin-tab-'+name).classList.toggle('active',which===name);
   $('admin-tab-'+name).setAttribute('aria-pressed',String(which===name));
@@ -27,6 +28,7 @@ function showPanel(which){
  if(which==='sales')void loadSales();
  if(which==='composer')void loadCompositionCatalog();
  if(which==='tariffs'){renderTariffs();renderOfficialTariffs();void loadCentralTariffs();void loadEcr();}
+ if(which==='proposals'&&!$('admin-proposals-frame').hasAttribute('src'))$('admin-proposals-frame').src=proposalOrigin+'/integracao';
 }
 async function init(){
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl||'')||
@@ -73,8 +75,10 @@ async function signInAdmin(event){
  }finally{submit.disabled=false;}
 }
 async function signOutAdmin(){
- if(db)await db.auth.signOut();
  ready=false;
+ $('admin-proposals-panel').hidden=true;
+ $('admin-proposals-frame').removeAttribute('src');
+ if(db)await db.auth.signOut();
  $('admin-tabs').hidden=true;
  $('admin-session-actions').hidden=true;
  $('admin-sales-panel').hidden=true;
@@ -163,6 +167,22 @@ $('admin-signin-form').addEventListener('submit',signInAdmin);
 $('admin-session-logout').addEventListener('click',()=>void signOutAdmin());
 $('admin-tab-sales').addEventListener('click',()=>showPanel('sales'));
 $('admin-tab-composer').addEventListener('click',()=>showPanel('composer'));
+$('admin-tab-proposals').addEventListener('click',()=>showPanel('proposals'));
+window.addEventListener('message',async event=>{
+ const frame=$('admin-proposals-frame');
+ if(event.origin!==proposalOrigin||event.source!==frame.contentWindow||
+    event.data?.type!=='wwsolar:proposal-session'||event.ports.length!==1)return;
+ const port=event.ports[0];
+ let accessToken=null;
+ try{
+  if(ready&&db&&frame.hasAttribute('src')){
+   const {data,error}=await db.auth.getSession();
+   if(ready&&frame.hasAttribute('src')&&!error)accessToken=data?.session?.access_token||null;
+  }
+ }catch{}
+ port.postMessage({accessToken});
+ port.close();
+});
 $('admin-sale-form').addEventListener('submit',saveSale);
 $('sale-refresh').addEventListener('click',()=>void loadSales());
 
@@ -621,3 +641,4 @@ $('admin-ecr-draft')?.addEventListener('submit',ev=>{
 
 void init();
 })();
+
