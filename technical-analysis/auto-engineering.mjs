@@ -42,20 +42,18 @@ export function inferCommercialFields(row){
 }
 
 const minCellC = 5;
-const designShortFactor = 1.25;
 const range = values => [Math.min(...values), Math.max(...values)];
 const bifacialScenario = modules => modules.some(m => m.bifacial10)
- ? 'Tabela do fabricante para ganho bifacial de 10% da potência, nas fichas em que se aplica.'
- : modules.some(m => m.bifacial) ? 'Acréscimo ilustrativo de 25% nas correntes bifaciais.' : 'Módulo monofacial.';
+ ? 'Comparação pelo maior valor entre STC e a tabela bifacial de 10% quando constar no datasheet. Outras condições de instalação ainda precisam de avaliação.'
+ : modules.some(m => m.bifacial) ? 'O datasheet associado não traz corrente por ganho traseiro para esta potência. Comparação apenas pelos valores STC; ganho local pendente.' : 'Comparação pelos valores STC do datasheet.';
 
 function studyModule(module) {
- const bifacialFactor = module.bifacial && !module.bifacial10 ? 1.25 : 1;
  const rear = module.bifacial10;
  return {
   voc: Math.max(module.voc, rear?.voc ?? module.voc) * (1 + module.vocTempCoefficient * (minCellC - 25)),
   vmp: module.vmp,
-  imp: Math.max(module.imp * bifacialFactor, rear?.imp ?? module.imp),
-  isc: Math.max(module.isc * bifacialFactor, rear?.isc ?? module.isc) * designShortFactor
+  imp: Math.max(module.imp, rear?.imp ?? module.imp),
+  isc: Math.max(module.isc, rear?.isc ?? module.isc)
  };
 }
 
@@ -119,25 +117,25 @@ function buildStudy(total, modules, inverter, protectionV) {
    vocCold: range(conditions.map(m => m.voc * length)),
    vmpStc: range(conditions.map(m => m.vmp * length)),
    impTotal: range(conditions.map(m => m.imp * strings)),
-   iscDesignTotal: range(conditions.map(m => m.isc * strings))
+   iscTotal: range(conditions.map(m => m.isc * strings))
   };
   const vocCold = values.vocCold[1], vmpStc = values.vmpStc[0];
-  const impTotal = values.impTotal[1], iscDesignTotal = values.iscDesignTotal[1];
+  const impTotal = values.impTotal[1], iscTotal = values.iscTotal[1];
   const maxImp = inverter.mpptMaxImp[i], maxIsc = inverter.mpptMaxIsc[i];
   if (strings) {
    if (vocCold > limitVoc) alerts.push('MPPT '+(i+1)+': Voc no cenário frio acima do limite CC usado no estudo.');
    if (vmpStc < minOperatingV || values.vmpStc[1] > inverter.mpptMaxV)
     alerts.push('MPPT '+(i+1)+': Vmp em STC fora da faixa de tensão usada no estudo.');
    if (impTotal > (maxImp ?? Infinity) || highImp > (inverter.maxStringImp ?? Infinity)) alerts.push('MPPT '+(i+1)+': corrente de operação acima do limite usado no estudo.');
-   if (iscDesignTotal > (maxIsc ?? Infinity)) alerts.push('MPPT '+(i+1)+': corrente de curto-circuito de estudo acima do limite usado na comparação.');
+   if (iscTotal > (maxIsc ?? Infinity)) alerts.push('MPPT '+(i+1)+': corrente de curto-circuito do datasheet acima do limite informado para o inversor.');
   }
   return {mppt:i+1, strings, modulesPerString:length, modules:strings*length,
-   vocCold,vmpStc,impTotal,iscDesignTotal,maxImp,maxIsc,ranges:values,
-   utilizationImpPercent:maxImp===null?null:100*impTotal/maxImp,utilizationIscPercent:maxIsc===null?null:100*iscDesignTotal/maxIsc};
+   vocCold,vmpStc,impTotal,iscTotal,maxImp,maxIsc,ranges:values,
+   utilizationImpPercent:maxImp===null?null:100*impTotal/maxImp,utilizationIscPercent:maxIsc===null?null:100*iscTotal/maxIsc};
  });
  if (!withinPower) alerts.push('Potência dos módulos acima da potência CC declarada para o inversor.');
  return {
-  totalModules:total,strings:selected.strings,mppts,minCellC,designShortFactor,
+  totalModules:total,strings:selected.strings,mppts,minCellC,
   protectionVoltageLimitV:protectionV,minSeriesAtStc:minLength,maxSeriesByKnownVoltage:maxLength,
   status:valid?'preliminary_unvalidated':'constraint_exceeded',alerts,
   bifacialScenario:bifacialScenario(modules)
@@ -156,7 +154,7 @@ function buildMicroStudy(total, count, modules, micro) {
  if (total > capacity) alerts.push('O kit tem '+(total-capacity)+' módulo(s) além das entradas CC disponíveis.');
  if (!modules.length) pending.push('Confirmar a ficha do módulo antes de avaliar tensão e corrente em cada entrada.');
  if (micro.maxIsc === null) pending.push('Confirmar a corrente de curto-circuito admissível por entrada nesta revisão.');
- if (micro.mppts === null) pending.push('Confirmar na etiqueta e no manual como as entradas são agrupadas por MPPT.');
+ if (micro.mppts === null) pending.push('O datasheet disponível não esclarece o agrupamento das entradas por MPPT.');
  const conditions = modules.map(studyModule);
  const ranges=conditions.length ? {
   vocCold:range(conditions.map(m=>m.voc)),vmpStc:range(conditions.map(m=>m.vmp)),
@@ -168,14 +166,14 @@ function buildMicroStudy(total, count, modules, micro) {
    pending.push('O Vmp em STC fica fora da faixa MPPT informada em pelo menos uma ficha de módulo.');
   if (ranges.imp[1] > micro.maxImp) alerts.push('Corrente de operação acima do limite de uma entrada no cenário avaliado.');
   if (micro.maxIsc !== null && ranges.isc[1] > micro.maxIsc)
-   alerts.push('Corrente de curto-circuito de estudo acima do limite de uma entrada no cenário avaliado.');
+   alerts.push('Corrente de curto-circuito do datasheet acima do limite informado por entrada.');
   if (modules.some(m=>m.wp<micro.minWp||m.wp>micro.maxWp))
    pending.push('Potência de módulo fora da faixa recomendada na ficha do microinversor.');
  }
  return {
   status:alerts.length ? 'micro_constraint_exceeded' : pending.length ? 'micro_pending_limits' : 'micro_preliminary',
   totalModules:total, inputsPerUnit:micro.inputs, freeInputs:capacity-occupied, unassignedModules:total-occupied,
-  units, ranges, alerts, pending, minCellC, designShortFactor,
+  units, ranges, alerts, pending, minCellC,
   bifacialScenario:modules.length ? bifacialScenario(modules) : null
  };
 }

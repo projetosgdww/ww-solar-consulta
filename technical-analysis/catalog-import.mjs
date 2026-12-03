@@ -44,7 +44,7 @@ export function technicalKitIssue(review){
   const box=findEmbrastecBoxReference(review.suggestions.protectionModel);
   const embrastec=box&&review.suggestions.protectionCount===1&&e.layout?.protectionVoltageLimitV===box.maxV
    &&e.layout.strings<=box.inputs&&e.layout.mppts.every(mppt=>!mppt.strings||
-    mppt.iscDesignTotal/mppt.strings<=box.maxInputA);
+    mppt.iscTotal/mppt.strings<=box.maxInputA);
   if(!clamper&&!embrastec)return 'Confirmar o código e os limites da string box.';
  }
  return null;

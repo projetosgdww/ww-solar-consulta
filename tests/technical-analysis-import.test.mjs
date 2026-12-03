@@ -19,7 +19,7 @@ test('Fotus Solplanet 60kW 127 x 620W is autofilled with documented partial MPPT
  const r=reviewImportedKit(row),s=r.suggestions,e=r.engineering;
  assert.equal(s.moduleModel,'SP-N16B/132HG620W');assert.equal(s.inverterModel,'ASW60K-LT-G3');assert.equal(s.inverterKw,60);assert.equal(s.inverterManufacturer,'Solplanet');assert.equal(s.structureCount,16);assert.equal(s.protectionCount,2);assert.equal(s.structureManufacturer,'PRATYC');assert.equal(s.protectionManufacturer,'Clamper');
  assert.equal(e.status,'preliminary_unvalidated');assert.equal(e.layout.strings,7);assert.equal(e.layout.mppts.reduce((n,v)=>n+v.modules,0),127);assert.equal(e.layout.mppts.length,5);assert.equal(e.layout.protectionVoltageLimitV,1000);
- assert.equal(e.module.vmpTempCoefficient,null);assert.ok(e.layout.mppts.every(m=>m.vocCold<=1000&&m.impTotal<=m.maxImp&&m.iscDesignTotal<=m.maxIsc));
+ assert.equal(e.module.vmpTempCoefficient,null);assert.ok(e.layout.mppts.every(m=>m.vocCold<=1000&&m.impTotal<=m.maxImp&&m.iscTotal<=m.maxIsc));
  assert.equal(r.priceCents,15976625);
 });
 test('Auxsol 15 kW and composite Ronma combine the documented candidates',()=>{

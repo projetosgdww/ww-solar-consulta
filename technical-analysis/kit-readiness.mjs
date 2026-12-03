@@ -32,10 +32,10 @@ export function assessCatalogKit(catalogRow,engineering){
  if(layoutStatus==='restricted')requirements.push(...engineering.layout.alerts);
  if(microLayout)requirements.push(...microLayout.alerts,...microLayout.pending,'Conferir a revisão, o agrupamento das entradas CC e o ramal CA.');
  if(technical==='mlpe'&&!microLayout)requirements.push('Dimensionamento específico de MLPE/microinversores; não utilizar a distribuição de strings de inversor convencional.');
- if(!structure?.totalCapacity)requirements.push('Informar quantidade e capacidade de cada conjunto estrutural; localizar manual da variante.');
+ if(!structure?.totalCapacity)requirements.push('Informar quantidade e capacidade de cada conjunto estrutural no cadastro do kit.');
  else if(structure.remainingPositions<0)requirements.push('Estruturas insuficientes: revisar '+(-structure.remainingPositions)+' posições faltantes.');
  else if(structure.remainingPositions>0)requirements.push('Confirmar montagem parcial e disposição das '+structure.remainingPositions+' posições nominais não utilizadas.');
- if(!structure?.manual)requirements.push('Manual da estrutura '+(friendly(p.fixacao)||'não identificada')+', grampos, vento, corrosão e fundação.');
+ requirements.push('Validar a fixação da estrutura '+(friendly(p.fixacao)||'não identificada')+', vento, corrosão e fundação em etapa própria.');
  if(basic.quoteOnly)requirements.push('Valor comercial sob consulta: não transformar preço referencial em proposta fechada.');
  const labels={preliminary:'Arranjo preliminar',restricted:'Limite excedido no cenário',missing_documents:'Dados técnicos a validar',mlpe:'MLPE: validação técnica pendente'};
  const microLabels={micro_preliminary:'MLPE: ocupação preliminar',micro_pending_limits:'MLPE: limites a confirmar',micro_constraint_exceeded:'MLPE: limite excedido no cenário'};

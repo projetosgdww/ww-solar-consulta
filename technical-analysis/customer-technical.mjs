@@ -54,7 +54,7 @@ export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s
   const rows=[];
   if(structure?.capacityPerSet)rows.push(['Capacidade por conjunto',structure.capacityPerSet+' módulos']);
   if(structure?.totalCapacity)rows.push(['Capacidade nominal total',structure.totalCapacity+' módulos']);
-  rows.push(['Montagem',structure?.manual?'Manual de referência localizado':'Confirmar modelo e montagem']);
+  rows.push(['Montagem','Confirmar modelo e montagem']);
   return rows;
  }
  const rows=[],ports=portsOf(e),volts=e.model.match(/\b(\d{3,4})\s*V(?:CC|DC)?\b/i)?.[1];
@@ -129,14 +129,14 @@ function documentedMicroPanel(s, engineering) {
   section.append(facts([
    ['Voc no cenário frio',interval(r.vocCold,r.vocCold[1],1)+' V'],
    ['Vmp por entrada em STC',interval(r.vmpStc,r.vmpStc[1],1)+' V'],
-   ['Corrente de operação de estudo por entrada',interval(r.imp,r.imp[1],2)+' A'],
-   ['Corrente de curto de estudo por entrada',interval(r.isc,r.isc[1],2)+' A']
+   ['Imp do datasheet por entrada',interval(r.imp,r.imp[1],2)+' A'],
+   ['Isc do datasheet por entrada',interval(r.isc,r.isc[1],2)+' A']
   ]));
  }
  for(const message of [...layout.alerts,...layout.pending])section.append(el('p',message,'ta-tech-note'));
  const sources=el('details',undefined,'ta-customer-details'),list=el('ul');
  for(const source of engineering.documentSources)list.append(el('li',source));
- list.append(el('li','Cenário de temperatura mínima da célula de '+layout.minCellC+' °C e fator de curto-circuito de '+fmt(layout.designShortFactor,2)+'. Conferir fichas, revisão e condições do local.'));
+ list.append(el('li','Comparação de correntes com dados dos datasheets, sem multiplicador adicional. Voc considera hipótese de célula a '+layout.minCellC+' °C; confirmar a temperatura e as condições do local.'));
  if(layout.bifacialScenario)list.append(el('li',layout.bifacialScenario));
  sources.append(el('summary','Fontes e premissas do estudo'),list);
  section.append(sources);
@@ -179,7 +179,7 @@ function documentedMpptPanel(s,engineering) {
     ['Voc corrigida (cenário frio)',interval(x.ranges?.vocCold,x.vocCold,1)+' V'],
     ['Vmp por string (STC)',interval(x.ranges?.vmpStc,x.vmpStc,1)+' V'],
     ['Corrente de operação',interval(x.ranges?.impTotal,x.impTotal,2)+' A'+comparison(x.maxImp)],
-    ['Corrente de curto-circuito de estudo',interval(x.ranges?.iscDesignTotal,x.iscDesignTotal,2)+' A'+comparison(x.maxIsc)]
+    ['Isc do datasheet por MPPT',interval(x.ranges?.iscTotal,x.iscTotal,2)+' A'+comparison(x.maxIsc)]
    ]));
    for(const [name,percent] of [['Utilização máxima da corrente de operação',x.utilizationImpPercent],['Utilização máxima da corrente de curto-circuito',x.utilizationIscPercent]]){
     if(v.currentScopeNote||!Number.isFinite(percent))continue;
@@ -197,7 +197,7 @@ function documentedMpptPanel(s,engineering) {
  if(modules.length>1)panel.append(el('p',engineering.association,'ta-tech-note'));
  const more=el('details',undefined,'ta-customer-details'),list=el('ul');
  const rear=layout.bifacialScenario||(Number.isFinite(layout.rearCurrentGainPercent)?'Ganho hipotético de corrente de '+fmt(layout.rearCurrentGainPercent,0)+'%.':'');
- const assumptions='Temperatura mínima da célula no cenário: '+layout.minCellC+' °C. Fator de curto-circuito: '+fmt(layout.designShortFactor,2)+'. '+rear;
+ const assumptions='Correntes comparadas diretamente com as fichas, sem fator adicional. Voc considera célula a '+layout.minCellC+' °C como hipótese a confirmar. '+rear;
  for(const item of [assumptions,...(engineering.documentSources||[]),engineering.structureReview].filter(Boolean))list.append(el('li',item));
  more.append(el('summary','Fontes e premissas do estudo'),list);panel.append(more);
  return panel;
@@ -205,7 +205,7 @@ function documentedMpptPanel(s,engineering) {
 export function structurePanel(s,a=null){
  const panel=el('section',undefined,'ta-card ta-structure-panel');panel.id='ta-structure';
  panel.append(el('h3','Dimensionamento das estruturas'),el('p','Capacidade nominal calculada automaticamente. Verificações de engenharia e montagem continuam necessárias.'));
- if(!a){panel.append(facts([['Capacidade nominal','Pendente de identificação do kit e do manual'],['Compatibilidade','Não confirmada']]));return panel;}
+ if(!a){panel.append(facts([['Capacidade nominal','Pendente de identificação do kit'],['Compatibilidade','Não confirmada']]));return panel;}
  const display=(v,suffix='')=>v===null?'A confirmar':String(v)+suffix;
  panel.append(facts([
  ['Fabricante',a.brand||'Não identificado'],['Tipo',a.installation],
@@ -222,11 +222,7 @@ export function structurePanel(s,a=null){
  }
  if(a.remainingPositions>0)panel.append(el('p','Atenção: '+a.remainingPositions+' posição(ões) nominais livres não significa(m) que uma mesa parcialmente ocupada possa ser montada sem validação.','ta-tech-note'));
  if(a.nominalStatus==='deficit')panel.append(el('p','Capacidade nominal insuficiente — revisar os conjuntos fornecidos.','ta-tech-note'));
- if(a.manual){
-  const doc=el('div',undefined,'ta-structure-doc');doc.append(el('h4','Documento técnico associado — validar modelo exato'),
-  facts([['Manual',a.manual.title],['Disposição',a.manual.assembly],['Vento declarado',a.manual.wind],['Fundação',a.manual.foundation]]));panel.append(doc);
- }
- if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Limite estrutural',a.manual?.maxModule?a.manual.maxModule.lengthMm+' × '+a.manual.maxModule.widthMm+' mm':'Não confirmado'],['Verificação dimensional',a.withinNominalEnvelope===null?'Pendente':a.withinNominalEnvelope?'Dentro do envelope nominal; grampos pendentes':'Excede limite nominal']]));
+ if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Compatibilidade com fixação','Pendente']]));
  const details=el('details',undefined,'ta-customer-details'),list=el('ul');
  for(const warning of a.warnings)list.append(el('li',warning));
  details.append(el('summary','Pendências e verificações estruturais'),list);panel.append(details);return panel;
@@ -255,4 +251,4 @@ export function technicalPanel(s,synthetic,engineering=null){
  function render(){const t=Number(temp.a.value),g=Number(gain.a.value);temp.v.textContent=t+' °C';gain.v.textContent=g+'%';const r=evaluateDemo(spec,t,g);if(r.status==='incomplete'){out.textContent=r.reason;limits.replaceChildren();return;}out.replaceChildren(facts([['Voc corrigida máxima',fmt(Math.max(...r.groups.map(x=>x.vocCold)))+' V'],['Vmp nominal por string',fmt(spec.module.vmp*10)+' V'],['Imp máxima por MPPT',fmt(Math.max(...r.groups.map(x=>x.impTotal)))+' A'],['CC/CA',fmt(r.dcAcRatio*100)+'%']]));limits.replaceChildren();for(const check of r.checks.filter(c=>/\.voc$|\.imp_total$|\.isc_total$|^potencia_dc$/.test(c.id))){const row=el('div',undefined,'ta-limit'+(check.passed?'':' ta-over')),ratio=100*check.actual/check.limit,bar=el('progress');bar.max=Math.max(100,ratio);bar.value=ratio;bar.setAttribute('aria-label',check.id);const name=check.id.replace(/^mppt(\d+)\./,'MPPT $1 · ').replace('imp_total','Imp').replace('isc_total','Isc').replace('voc','Voc').replace('potencia_dc','Potência CC');row.append(el('span',name),el('strong',fmt(ratio)+'% · '+fmt(check.actual)+' / '+fmt(check.limit)),bar);limits.append(row);}limits.append(el('p',r.status==='preliminary_pass'?'Limites do exemplo atendidos nas verificações calculadas.':'Há limites não atendidos no exemplo.',r.status==='preliminary_pass'?'ta-good':'ta-warn')); }
  controls.addEventListener('input',render);render();root.append(el('p','Especificações fictícias, fatores ilustrativos. Não transferir este resultado a outros modelos.','ta-tech-note'));return root;
 }
-export function securityPanel(){const root=el('section',undefined,'ta-card');root.id='ta-security';root.append(el('h3','Segurança, garantias e certificações'),el('p','Situação documental do kit. Nenhum registro é considerado confirmado sem evidência vinculada.'));const grid=el('div',undefined,'ta-security');for(const [t,p] of [['Registro Inmetro','Conferir modelo e registro'],['Garantia dos módulos','Conferir termo de produto e potência'],['Proteções do inversor','Confirmar AFCI, DPS e seccionamento'],['Proteção CC e CA','Validar tensão, corrente e coordenação'],['Estrutura e corrosão','Conferir manual, ambiente e cargas'],['Documentação técnica','Vincular fichas e validar dimensionamento']]){const card=el('div',undefined,'ta-option');card.append(el('small','Pendente de validação','ta-state'),el('strong',t),el('p',p));grid.append(card);}root.append(grid);return root;}
+export function securityPanel(){const root=el('section',undefined,'ta-card');root.id='ta-security';root.append(el('h3','Segurança, garantias e certificações'),el('p','Situação documental do kit. Nenhum registro é considerado confirmado sem evidência vinculada.'));const grid=el('div',undefined,'ta-security');for(const [t,p] of [['Registro Inmetro','Conferir modelo e registro'],['Garantia dos módulos','Conferir termo de produto e potência'],['Proteções do inversor','Confirmar AFCI, DPS e seccionamento'],['Proteção CC e CA','Validar tensão, corrente e coordenação'],['Estrutura e corrosão','Verificar fixação, ambiente e cargas'],['Documentação técnica','Vincular fichas e validar dimensionamento']]){const card=el('div',undefined,'ta-option');card.append(el('small','Pendente de validação','ta-state'),el('strong',t),el('p',p));grid.append(card);}root.append(grid);return root;}
