@@ -7,7 +7,8 @@ import {inferCommercialFields,autoEngineeringForKit} from './auto-engineering.mj
 import {restoreFotusComposition} from './fotus-composition-evidence.mjs';
 const text=v=>typeof v==='string'?v.trim():'';
 export const CATALOG_FIXED_FIELDS=['moduleCount','moduleWp','moduleManufacturer','moduleModel',
- 'inverterCount','inverterKw','inverterManufacturer','inverterModel','structureCount','protectionCount'];
+ 'inverterCount','inverterKw','inverterManufacturer','inverterModel',
+ 'structureCount','structureManufacturer','structureModel','protectionCount','protectionManufacturer','protectionModel'];
 
 export function reviewImportedKit(catalogRow){
  const {row,source:compositionSource}=restoreFotusComposition(catalogRow);

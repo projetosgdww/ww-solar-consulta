@@ -54,7 +54,9 @@ async function validatedDraft(d,actor,fetcher){
   d={...d,catalogPriceCents:k.priceCents,catalogQuoteOnly:k.quoteOnly,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
- let snapshot;try{snapshot=prepareQuote(d);}catch{throw new HttpError(400,'Confira as informações do orçamento.');}
+ let snapshot;
+ try{snapshot=prepareQuote(proposal?{...d,useMunicipalIrradiance:true}:d);}
+ catch{throw new HttpError(400,'Confira as informações do orçamento.');}
  if(d.quoteMode!=='catalog')engineering=autoEngineeringForDraft(d);
  if(proposal){
   try{return prepareProposal(d,snapshot,engineering,structureAnalysis);}catch(e){throw new HttpError(400,e.message);}

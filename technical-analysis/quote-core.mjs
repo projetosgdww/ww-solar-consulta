@@ -1,5 +1,6 @@
 import {estimateGeneration,sellingPriceCents} from './core.mjs';
 import {buildPublicSnapshot} from './share-core.mjs';
+import {municipalIrradiance} from './municipal-irradiance.mjs';
 const text=(v)=>typeof v==='string'?v.trim():'';
 export function importCatalogKit(row){
  if(!row||row.kind!=='kit'||row.active!==true||row.approved!==true||!text(row.id))throw Error('Kit não ativo ou aprovado');
@@ -13,7 +14,8 @@ export function prepareQuote(d){
  if(!d||!Number.isSafeInteger(d.moduleCount)||d.moduleCount<1||!Number.isFinite(d.moduleWp)||d.moduleWp<=0)throw Error('Confira quantidade e potência dos módulos');
  if(!Number.isSafeInteger(d.inverterCount)||d.inverterCount<1||!Number.isFinite(d.inverterKw)||d.inverterKw<=0)throw Error('Confira quantidade e potência dos inversores');
  const dcKwp=d.moduleCount*d.moduleWp/1000,acKw=d.inverterCount*d.inverterKw;
- const generation=estimateGeneration({year:d.year,dcKwp,pr:d.pr,monthlyHsp:d.monthlyHsp,source:d.source});
+ const irradiance=d.useMunicipalIrradiance===true?municipalIrradiance(d.municipality):d;
+ const generation=estimateGeneration({year:d.year,dcKwp,pr:d.pr,monthlyHsp:irradiance.monthlyHsp,source:irradiance.source});
  const mode=d.quoteMode??'custom';
  if(!['catalog','custom'].includes(mode))throw Error('Selecione a origem do orçamento');
  let salePriceCents,priceStatus='fixed';
@@ -35,7 +37,10 @@ export function prepareQuote(d){
  // Public fields are reconstructed, never spread the draft or internal data.
  const composition=Array.isArray(d.reviewedComposition)?d.reviewedComposition.map(v=>{if(typeof v!=='string'||!v.trim()||v.length>250||/R\$|preço de custo|margem comercial/i.test(v))throw Error('Revise a descrição pública dos componentes');return v.trim();}):[];
  if(composition.length>100)throw Error('Composição extensa demais');
- return {schemaVersion:2,project:raw.project,generation:raw.generation,quote:{...raw.alternatives[0],composition},disclaimer:raw.disclaimer};
+ const publicGeneration=d.useMunicipalIrradiance===true
+  ?{...raw.generation,basis:irradiance.basis,...(irradiance.sourceUrl?{sourceUrl:irradiance.sourceUrl}:{})}
+  :raw.generation;
+ return {schemaVersion:2,project:raw.project,generation:publicGeneration,quote:{...raw.alternatives[0],composition},disclaimer:raw.disclaimer};
 }
 
 export function prepareProposal(draft, snapshot = prepareQuote(draft), technical = null, structureAnalysis = null) {
