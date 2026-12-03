@@ -108,7 +108,7 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
  assert.equal(realCustomerGuard.status,400);
  const names=['  Érica   Exemplo  ','Empresa de Teste'];
  for(const customerName of names){
-  const response=await createProposal({customerName,catalogPriceCents:1,
+  const response=await createProposal({customerName,catalogPriceCents:1,useMunicipalIrradiance:false,
    email:'private@example.com',costCents:99,internalNotes:'PRIVATE'});
   assert.equal(response.status,201);
   const link=await response.json();
@@ -119,7 +119,9 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
   assert.equal(snapshot.quote.salePriceCents,100000);
   assert.equal(snapshot.quote.equipment[0].quantity,6);
   assert.equal(snapshot.generation.months.length,12);
-  assert.equal(snapshot.generation.months[0].hsp,5);
+  assert.equal(snapshot.generation.months[0].hsp,5.4082);
+  assert.equal(snapshot.generation.basis,'municipal_climatology');
+  assert.match(snapshot.generation.source,/NASA POWER.*2001–2025/);
   assert.equal(snapshot.technical.layout.strings,1);
   assert.equal(snapshot.technical.layout.mppts[0].modulesPerString,6);
   assert.equal(snapshot.structureAnalysis.totalCapacity,8);
@@ -127,5 +129,16 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
   assert.deepEqual(snapshot.quote.composition,kit.payload.componentesIncluidos);
   assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|costCents/);
  }
- assert.equal(reports.size,3);
+ const mislabeledProtection=await createProposal({customerName:'Cliente Exemplo',structureModel:'Estrutura diferente'});
+ assert.equal(mislabeledProtection.status,400);
+ const withoutSeries=await createProposal({customerName:'Cliente Exemplo',municipality:'Quixadá',
+  municipalityIbgeId:findCearaMunicipality('Quixadá').id,source:'NASA POWER',monthlyHsp:Array(12).fill(7)});
+ assert.equal(withoutSeries.status,201);
+ const otherLink=await withoutSeries.json();
+ const otherRead=await handleShare(req({action:'read',token:otherLink.token}),env,options);
+ const other=await otherRead.json();
+ assert.equal(other.snapshot.generation.basis,'synthetic');
+ assert.doesNotMatch(other.snapshot.generation.source,/NASA/);
+ assert.equal(other.snapshot.generation.months[0].hsp,5);
+ assert.equal(reports.size,4);
 });
