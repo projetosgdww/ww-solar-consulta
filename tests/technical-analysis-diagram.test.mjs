@@ -59,9 +59,11 @@ test('microinverter diagrams allocate physical ports per unit, including free an
  assert.equal(study.microLayout.freeInputs,2);
  assert.equal(study.status,'micro_constraint_exceeded');
  const rockcore=autoEngineeringForKit(kit3600('Rockcore 2,5 kW (MI2S-2500Q)'));
+ assert.equal(rockcore.micro.mppts,2);
  assert.equal(rockcore.micro.maxIsc,null);
  assert.equal(rockcore.microLayout.unassignedModules,2);
  assert.ok(rockcore.microLayout.pending.some(note=>note.includes('curto-circuito')));
+ assert.ok(rockcore.microLayout.pending.some(note=>note.includes('cada par')));
  const tsun=kit3600('TSUNESS 3 kW (TSOL-MX3000D)');
  tsun.payload.placas=4;
  const tsunStudy=autoEngineeringForKit(tsun);
