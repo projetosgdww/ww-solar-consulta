@@ -22,7 +22,7 @@ if(official){
    '<div class="preview-notice" role="note"><strong>Propostas de equipamentos no Ceará.</strong> Selecione o kit, o cliente e uma cidade atendida. Use o link individual para enviar a proposta.</div>')
   .replace('Protótipo de homologação · Não é proposta comercial','Emissão de propostas comerciais');
  await writeFile(join(out,'admin.html'),admin);
- await writeFile(join(out,'index.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WW Solar | Propostas</title><link rel="stylesheet" href="./preview.css"><main class="preview-shell"><h1>Propostas WW Solar</h1><p>Para abrir seu orçamento, use o link individual recebido no atendimento.</p><p><a href="https://catalogo.wwplatform.com.br/">Consultar o catálogo</a></p><p><a href="/admin">Acesso administrativo</a></p></main></html>');
+ await writeFile(join(out,'index.html'),'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=https://catalogo.wwplatform.com.br/admin"><title>WW Solar | Painel comercial</title></head><body><p>Abra as propostas no <a href="https://catalogo.wwplatform.com.br/admin">painel comercial da WW Solar</a>.</p></body></html>');
 }else{
  await copyFile(join(here,'preview-entry.mjs'),join(out,'preview-entry.mjs'));
  await copyFile(join(here,'preview.html'),join(out,'index.html'));
