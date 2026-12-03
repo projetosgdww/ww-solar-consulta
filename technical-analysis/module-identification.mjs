@@ -15,9 +15,19 @@ export function resolveModuleModel(payload){
  if(solar)return {model:'SP-N16B/132HG620W',code:'SP-N16B/132HG620W',confidence:'associated',source:'Datasheet Solar N Plus V4.1 associado por descrição; conferir modelo fornecido.',url:null};
  const pulling=/\bPULLING(?:\s+ENERGY)?\b/i.test(manufacturer);
  const bifacial=/\bbifacial\b/i.test(combined)&&!/\bmonofacial\b/i.test(combined);
+ // The supplied 2.40 kWp composition specifies 72 full cells (72×2 half cells)
+ // and a fiberglass frame. Of the supplied 600 W fiberglass datasheets, only
+ // 860006158 has that cell count; 860006157 specifies 66×2 half cells.
+ const moduleLines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(line=>
+  typeof line==='string'&&/^\s*(?:\d+\s*[×x]?\s*)?(?:m[oó]dulos?|pain[eé]is?)\b/i.test(line));
+ const moduleDescription=[type,...moduleLines].join(' ');
+ if(pulling&&wp===600&&bifacial&&Number(p.placas)===4&&Number(p.potenciaKwp)===2.4&&
+  /\b72\s*(?:c[eé]lulas|cells)\b/i.test(moduleDescription)&&
+  /\b(?:fibra\s+de\s+vidro|fiberglass)\b/i.test(moduleDescription)&&
+  !/\balum[ií]nio\b/i.test(moduleDescription))
+  return {model:'PU600DNM101',code:'PU600DNM101',confidence:'associated',
+   source:'Ficha Pulling Energy 860006158, p. 2: 600 W bifacial, moldura de fibra de vidro, 72×2 meias células e eficiência de 23,23%. Associação pela composição do kit; confirmar a ficha do lote fornecido.',url:null};
  if(pulling&&wp===630&&bifacial){
-  const moduleLines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(line=>
-   typeof line==='string'&&/^\s*(?:\d+\s*[×x]?\s*)?(?:m[oó]dulos?|pain[eé]is?)\b/i.test(line));
   const specs=[type,...moduleLines].join(' ');
   if(/\bfibra\s+de\s+vidro\b/i.test(specs)&&!/alum[ií]nio/i.test(specs)&&/\b23[.,]3\s*%/.test(specs))
    return {model:'PU630DNG12R',code:'PU630DNG12R',confidence:'associated',
