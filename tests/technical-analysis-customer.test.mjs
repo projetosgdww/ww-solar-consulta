@@ -123,4 +123,10 @@ test('full named proposal shows every technical section with one headline genera
  const details=descendants(nodes.find(node=>node.id==='ta-technical')).map(node=>node.textContent||'').join(' ');
  assert.match(details,/Geração mensal = potência CC/);
  assert.match(details,/99% de retenção/);
+ renderProposal(root,{...proposal,publication:'official_pilot',technical:{status:'constraint_exceeded'},technicalReview:{issue:'Limite elétrico excedido'}},true);
+ assert.match(descendants(root).map(node=>node.textContent||'').join(' '),/arranjo ilustrado excede um limite elétrico/);
+ renderProposal(root,{...proposal,publication:'official_pilot',technical:null,technicalReview:{issue:'Arranjo ou limites elétricos pendentes'}},true);
+ assert.match(descendants(root).map(node=>node.textContent||'').join(' '),/compatibilidade elétrica ainda depende dos datasheets/);
+ renderProposal(root,{...proposal,publication:'official_pilot',technical:{status:'preliminary_unvalidated'},technicalReview:{issue:'Confirmar capacidade nominal da estrutura'}},true);
+ assert.match(descendants(root).map(node=>node.textContent||'').join(' '),/projeto executivo pode ajustar as ligações/);
 });
