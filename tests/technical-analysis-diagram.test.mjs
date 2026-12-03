@@ -30,7 +30,8 @@ test('6-module Fotus variants build diagrams using their own inverter and docume
   assert.deepEqual(diagram.rows.map(r=>[r.mppt,r.strings.length,r.modules]),[[1,1,6]]);
  }
  const deye=autoEngineeringForKit(kit3600(cases[0][0]));
- assert.ok(deye.layout.alerts.some(a=>a.includes('270 V')));
+ assert.match(deye.inverter.document,/datasheet BR de 13\/11\/2026/);
+ assert.deepEqual(deye.layout.alerts,[]);
  const solis=autoEngineeringForKit(kit3600(cases[2][0]));
  assert.ok(solis.layout.alerts.some(a=>a.includes('corrente de operação acima')));
 });
@@ -59,11 +60,11 @@ test('microinverter diagrams allocate physical ports per unit, including free an
  assert.equal(study.microLayout.freeInputs,2);
  assert.equal(study.status,'micro_constraint_exceeded');
  const rockcore=autoEngineeringForKit(kit3600('Rockcore 2,5 kW (MI2S-2500Q)'));
- assert.equal(rockcore.micro.mppts,2);
+ assert.equal(rockcore.micro.mppts,null);
  assert.equal(rockcore.micro.maxIsc,null);
  assert.equal(rockcore.microLayout.unassignedModules,2);
  assert.ok(rockcore.microLayout.pending.some(note=>note.includes('curto-circuito')));
- assert.ok(rockcore.microLayout.pending.some(note=>note.includes('cada par')));
+ assert.ok(rockcore.microLayout.pending.some(note=>note.includes('agrupadas por MPPT')));
  const tsun=kit3600('TSUNESS 3 kW (TSOL-MX3000D)');
  tsun.payload.placas=4;
  const tsunStudy=autoEngineeringForKit(tsun);
@@ -72,11 +73,13 @@ test('microinverter diagrams allocate physical ports per unit, including free an
  assert.equal(tsunStudy.microLayout.freeInputs,2);
 });
 
-test('generic Deye 7.3 kW uses only the documented SKU candidate',()=>{
+test('generic Deye 7.3 kW requires its exact datasheet before distributing strings',()=>{
  const kit=kit3600('Deye 7,3 kW, on-grid monofásico 220 V, 2 MPPT');
  assert.equal(autoEngineeringForKit(kit),null);
  kit.payload.componentesIncluidos[1]='1 inversor Deye 7,3 kW [SOO-665373]';
  const study=autoEngineeringForKit(kit);
  assert.equal(study.inverter.model,'SUN-7.3K-G05P1-EU-CM2');
- assert.equal(study.layout.mppts.length,2);
+ assert.equal(study.inverter.mppts,2);
+ assert.equal(study.layout,null);
+ assert.match(study.reason,/Vincular o datasheet/);
 });
