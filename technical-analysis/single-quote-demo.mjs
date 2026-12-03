@@ -209,11 +209,16 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  if(s.publication==='official_pilot'){
   conclusion.className+=' ta-conditions-official';
   const grid=el('div',undefined,'ta-conditions-grid');
-  for(const [title,description] of [
-   ['Equipamentos','O investimento apresentado corresponde aos equipamentos listados nesta proposta.'],
-   ['Validade','O preço vale até a data e o horário indicados no topo. Disponibilidade, entrega e pagamento são confirmados pelo atendimento.'],
-   ['Serviços e geração','Frete, instalação e projeto são definidos separadamente. A geração é estimada para a cidade selecionada e pode variar conforme o imóvel.']
-  ]){const card=el('div',undefined,'ta-condition-item');card.append(el('strong',title),el('p',description));grid.append(card);}
+  for(const [title,description,contact] of [
+   ['Equipamentos','Valor para os itens listados. Substituições serão informadas antes da contratação.'],
+   ['Validade','Proposta e preço válidos até a data e hora indicadas no topo.'],
+   ['Estoque e cotação','Sem reserva de estoque. Confirme a disponibilidade e peça uma cotação atualizada pelo ',true],
+   ['Serviços e geração','Frete, instalação e projeto à parte. Geração estimada para a cidade, sujeita às condições do imóvel.']
+  ]){
+   const card=el('div',undefined,'ta-condition-item'),descriptionNode=el('p',description);
+   if(contact){const link=el('a','WhatsApp (85) 99272-3637');link.href='https://wa.me/5585992723637';link.target='_blank';link.rel='noopener noreferrer';descriptionNode.append(link);}
+   card.append(el('strong',title),descriptionNode);grid.append(card);
+  }
   conclusion.append(grid);
   const footer=el('div',undefined,'ta-conditions-footer'),supplier=el('p',undefined,'ta-supplier');
   supplier.append(el('strong','WW Solar'),el('span','70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE'));
