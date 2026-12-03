@@ -17,7 +17,7 @@ async function refresh(){if(busy)return;busy=true;const reading=revision;try{
   root.querySelectorAll('a[href^="#ta-"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const id=a.getAttribute('href').slice(1);document.getElementById(id)?.scrollIntoView({block:'start',behavior:'smooth'});}));
   shown=true;
  }
- status.textContent='Link válido até '+new Date(expires).toLocaleString('pt-BR')+'.';
+ status.textContent=(snapshot.schemaVersion===4?(snapshot.quote?.priceStatus==='fixed'?'Link, proposta e preço válidos até ':'Link e proposta válidos até '):'Link válido até ')+new Date(expires).toLocaleString('pt-BR')+'.';
  }catch{if(reading===revision)unavailable();}finally{if(reading===revision)busy=false;}}
 window.addEventListener('hashchange',()=>{
  const next=location.hash.slice(1);

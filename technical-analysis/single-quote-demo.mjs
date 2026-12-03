@@ -14,7 +14,19 @@ const money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const svg=(t,a={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const [k,v] of Object.entries(a))e.setAttribute(k,String(v));return e;};
 function label(s,x,y,v,a={}){const n=svg('text',{x,y,fill:'#536962','font-size':11,...a});n.textContent=v;s.append(n);}
 function section(t,sub){const n=el('section',undefined,'ta-card');n.append(el('h3',t));if(sub)n.append(el('p',sub));return n;}
-function detail(t,...nodes){const d=el('details',undefined,'ta-customer-details');d.append(el('summary',t),...nodes);return d;}
+let reportModalId=0;
+function reportModal(title,...nodes){
+ const container=el('div',undefined,'ta-report-modal-entry'),button=el('button',undefined,'ta-modal-trigger'),dialog=el('dialog',undefined,'ta-report-modal');
+ const id='ta-report-modal-'+(++reportModalId),heading=el('h3',title),close=el('button','Fechar','ta-modal-close'),top=el('div',undefined,'ta-modal-heading'),body=el('div',undefined,'ta-modal-body');
+ heading.id=id+'-title';dialog.id=id;dialog.setAttribute('aria-labelledby',heading.id);
+ button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',id);
+ const arrow=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});arrow.append(svg('path',{d:'M5 12h14m-6-6 6 6-6 6',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+ button.append(el('span',title),arrow);close.type='button';top.append(heading,close);body.append(...nodes);dialog.append(top,body);
+ button.addEventListener('click',()=>dialog.showModal());close.addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ dialog.addEventListener('close',()=>button.focus());container.append(button,dialog);return container;
+}
+function detail(t,...nodes){return reportModal(t,...nodes);}
 function metric(t,v,u){const n=el('div',undefined,'ta-metric');n.append(el('small',t),el('strong',v),el('span',u));return n;}
 function chart(rows,{line=false,dual=false,unit='kWh',name='Geração',onSelect}={}){
  const w=720,h=260,l=60,r=dual?55:25,t=25,b=40,pw=w-l-r,ph=h-t-b,s=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':name});
@@ -29,7 +41,7 @@ function reportNav(entries){const n=el('nav',undefined,'ta-report-nav ta-client-
 function globalLossChart(pr){const s=svg('svg',{viewBox:'0 0 220 190',role:'img','aria-label':'Desempenho e perdas globais'}),circ=2*Math.PI*60;for(const [v,color,offset] of [[1,'#e3e9e3',0],[pr,'#26463e',0],[1-pr,'#FA4100',pr*circ]])if(v>0){const e=svg('circle',{cx:110,cy:90,r:60,fill:'none',stroke:color,'stroke-width':22,'stroke-dasharray':v*circ+' '+(circ-v*circ),'stroke-dashoffset':-offset,transform:'rotate(-90 110 90)'});s.append(e);}label(s,110,86,fmt(pr*100,1)+'%',{'text-anchor':'middle','font-size':25,'font-weight':800,fill:'#172123'});label(s,110,105,'desempenho',{'text-anchor':'middle'});return s;}
 function equipmentIcon(kind){const s=svg('svg',{viewBox:'0 0 160 105',role:'img','aria-label':'Ilustração genérica: '+kind});const rect=(x,y,w,h,fill,rx=3)=>s.append(svg('rect',{x,y,width:w,height:h,fill,rx,stroke:'#65776e','stroke-width':1}));const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#a5b7ac','stroke-width':1}));if(kind==='Módulo'){rect(52,5,56,94,'#172123');for(let i=1;i<5;i++)line(52+i*11.2,5,52+i*11.2,99);for(let i=1;i<8;i++)line(52,5+i*11.75,108,5+i*11.75);}else if(kind==='Estrutura'){s.append(svg('polygon',{points:'20,45 130,19 139,29 29,55',fill:'#172123',stroke:'#FA4100','stroke-width':2}),svg('path',{d:'M45 51V94M115 35V94M30 95H137M45 80L115 56',stroke:'#65776e','stroke-width':5,fill:'none'}));}else{rect(35,12,90,77,kind==='Inversor'?'#fff':'#172123',7);rect(46,22,68,17,'#172123');s.append(svg('circle',{cx:55,cy:30,r:3,fill:'#81F002'}));for(let i=0;i<4;i++)rect(46+i*20,89,8,9,i%2?'#FA4100':'#65776e');}return s;}
 
-function proposalOverview({project,generation,quote}){
+function proposalOverview({project,generation,quote},detailed=false){
  const proposal=el('article',undefined,'ta-proposal');
  const cover=el('header',undefined,'ta-proposal-cover');
  const heading=el('div');
@@ -40,12 +52,20 @@ function proposalOverview({project,generation,quote}){
   el('strong',quote.priceStatus==='on_request'?'Sob consulta':money(quote.salePriceCents)));
  cover.append(heading,price);
 
- const specs=el('dl',undefined,'ta-proposal-specs');
- for(const [label,value] of [
-  ['Potência do sistema',fmt(project.dcKwp,2)+' kWp'],
-  ['Geração média estimada',fmt(generation.averageMonthlyKwh)+' kWh/mês']
+ const specs=el(detailed?'div':'dl',undefined,'ta-proposal-specs');
+ for(const [label,value,target,icon] of [
+  ['Potência do sistema',fmt(project.dcKwp,2)+' kWp','ta-equipment','module'],
+  ['Geração média estimada',fmt(generation.averageMonthlyKwh)+' kWh/mês','ta-energy','sun']
  ]){
-  const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);
+  if(!detailed){const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);continue;}
+  const item=el('a',undefined,'ta-proposal-stat');item.href='#'+target;
+  const symbol=svg('svg',{viewBox:'0 0 32 32','aria-hidden':'true'});
+  if(icon==='module'){
+   symbol.append(svg('rect',{x:5,y:6,width:22,height:18,rx:2,fill:'none',stroke:'currentColor','stroke-width':2}),svg('path',{d:'M12 6v18M19 6v18M5 15h22M12 24l-2 4m9-4 2 4M8 28h16',fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linecap':'round'}));
+  }else{
+   symbol.append(svg('circle',{cx:16,cy:15,r:6,fill:'none',stroke:'currentColor','stroke-width':2}),svg('path',{d:'M16 2v4m0 18v4M3 15h4m18 0h4M6.8 5.8l2.8 2.8m12.8 12.8 2.8 2.8M25.2 5.8l-2.8 2.8M9.6 21.4l-2.8 2.8',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'}));
+  }
+  const text=el('span',undefined,'ta-proposal-stat-text');text.append(el('span',label),el('strong',value));item.append(symbol,text);specs.append(item);
  }
  proposal.append(cover,specs);
  return proposal;
@@ -74,7 +94,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const wrap=el('div',undefined,'ta-demo ta-customer'),p=s.project,g=s.generation,q=s.quote;
  const electrical=engineering||s.technical||null,structure=structureAnalysis||s.structureAnalysis||null;
  const named=s.schemaVersion===4;
- const hero=named?proposalOverview(s):el('header',undefined,'ta-hero');
+ const hero=named?proposalOverview(s,true):el('header',undefined,'ta-hero');
  if(!named)hero.append(el('small',s.publication==='official_pilot'?'WW SOLAR · ESTUDO PRELIMINAR':'WW SOLAR · PROPOSTA DEMONSTRATIVA'),el('h2',p.title),el('p',p.municipality+' · '+p.state+' | Estudo preliminar'));
  hero.id='ta-summary';wrap.append(hero,reportNav([['ta-summary','Visão geral'],['ta-energy','Geração'],['ta-equipment','Equipamentos'],['ta-electrical','Strings e diagrama'],['ta-structure','Estruturas'],['ta-security','Segurança'],['ta-technical','Detalhes'],['ta-conclusion','Condições']]));
  if(named&&s.publication==='official_pilot'){
@@ -116,12 +136,11 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   target.append(n);
  };
  const makeTable=(summary,headers,lines)=>{
-  const container=el('details',undefined,'ta-generation-table');
-  const caption=el('summary',summary),scroll=el('div',undefined,'ta-scroll'),table=el('table');
+  const scroll=el('div',undefined,'ta-scroll ta-generation-table'),table=el('table');
   const hrow=el('tr');for(const h of headers){const th=el('th',h);th.scope='col';hrow.append(th);}
   const thead=el('thead');thead.append(hrow);table.append(thead);
   const tbody=el('tbody');for(const cells of lines){const tr=el('tr');for(const v of cells)tr.append(el('td',String(v)));tbody.append(tr);}table.append(tbody);
-  scroll.append(table);container.append(caption,scroll);return container;
+  scroll.append(table);return reportModal(summary,scroll);
  };
  const accCard=section('Geração acumulada no ano','Soma da geração de janeiro até cada mês.');
  addHighlights(accCard,[['Total de janeiro a dezembro',fmt(insights.annualKwh,0)+' kWh'],['Maior geração mensal',months[insights.peakMonth.month-1]+' · '+fmt(insights.peakMonth.kwh,1)+' kWh']]);
