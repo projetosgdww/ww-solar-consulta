@@ -140,7 +140,10 @@ test('full named proposal shows every technical section with one headline genera
  renderProposal(root,{...proposal,publication:'official_pilot',technical:{status:'preliminary_unvalidated'},technicalReview:{issue:'Confirmar capacidade nominal da estrutura'}},true);
  const officialText=descendants(root).map(node=>node.textContent||'').join(' ');
  assert.match(officialText,/projeto executivo pode ajustar as ligações/);
- assert.match(officialText,/Condições da proposta.*Equipamentos.*Validade.*Serviços e geração.*Falar com WW Solar.*Termos.*Privacidade/);
+ assert.match(officialText,/Condições da proposta.*Equipamentos.*Validade.*Estoque e cotação.*WhatsApp \(85\) 99272-3637.*Serviços e geração.*Falar com WW Solar.*Termos.*Privacidade/);
+ const cards=descendants(root).filter(node=>node.className==='ta-condition-item');
+ assert.equal(cards.length,4);
+ assert.equal(descendants(cards[2]).find(node=>node.tag==='a')?.href,'https://wa.me/5585992723637');
  assert.doesNotMatch(officialText,/O nome serve para identificar o destinatário/);
  assert.ok(descendants(root).some(node=>node.className?.includes('ta-conditions-grid')));
 });
