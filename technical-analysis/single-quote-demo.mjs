@@ -280,6 +280,33 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  function show(which){panel.hidden=which!=='edit';customer.hidden=which==='edit';sharePanel.hidden=online.hidden=which!=='view'||!getAccessToken;edit.setAttribute('aria-pressed',String(which==='edit'));view.setAttribute('aria-pressed',String(which==='view'));tech.setAttribute('aria-pressed',String(which==='technical'));}
  const sharePanel=el('section',undefined,'ta-card ta-share-panel');sharePanel.hidden=true;outer.append(sharePanel);
  sharePanel.tabIndex=-1;
+ const historyPanel=el('section',undefined,'ta-card ta-history-panel');historyPanel.hidden=true;
+ let refreshHistory=()=>{};
+ if(pilot&&getAccessToken){
+  const heading=el('h3','Histórico de propostas'),hint=el('p','Acesso exclusivo do superadmin. Links antigos podem não ter o nome registrado.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
+  refresh.type=more.type='button';more.hidden=true;
+  let nextOffset=null,loading=false;
+  const date=value=>new Date(value).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',dateStyle:'short',timeStyle:'short'});
+  const load=async(append=false)=>{
+   if(loading)return;
+   loading=true;refresh.disabled=more.disabled=true;
+   try{
+    const data=await shareRequest(getAccessToken,{action:'history',offset:append?nextOffset:0});
+    if(!append)list.replaceChildren();
+    for(const item of data.items){
+     const entry=el('div',undefined,'ta-history-entry'),name=el('strong',item.customerName||'Nome indisponível (link anterior)'),kit=el('p',(item.kitTitle||'Kit não identificado')+(item.kitId?' · '+item.kitId:'')),dates=el('p','Gerado: '+date(item.createdAt)+' · Expira: '+date(item.expiresAt)+(item.revokedAt?' · Revogado: '+date(item.revokedAt):'')),state=el('span',item.status==='ativo'?'Ativo':item.status==='revogado'?'Revogado':'Expirado','ta-history-state');
+     entry.append(name,state,kit,dates);list.append(entry);
+    }
+    nextOffset=data.nextOffset;more.hidden=nextOffset===null;
+    info.textContent=list.childElementCount?list.childElementCount+' proposta(s) exibida(s).':'Nenhuma proposta gerada até agora.';
+    historyPanel.hidden=false;
+   }catch(e){if(/histórico restrito|acesso não autorizado/i.test(e.message))historyPanel.hidden=true;else{historyPanel.hidden=false;info.textContent=e.message;}}
+   finally{loading=false;refresh.disabled=more.disabled=false;}
+  };
+  refresh.addEventListener('click',()=>void load());more.addEventListener('click',()=>void load(true));
+  historyPanel.append(heading,hint,refresh,info,list,more);outer.append(historyPanel);
+  refreshHistory=()=>void load();void load();
+ }
  online.addEventListener('click',()=>{sharePanel.focus({preventScroll:true});sharePanel.scrollIntoView({block:'start'});});
  function applyMode(mode){
   quoteMode=mode;catalogMode.setAttribute('aria-pressed',String(mode==='catalog'));customMode.setAttribute('aria-pressed',String(mode==='custom'));
@@ -360,7 +387,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    try{
     const confirmation=pilot?{officialConfirmed:true}:{demoConfirmed:true};
     const link=await shareRequest(getAccessToken,{action:'create',draft:{...draft,presentation:'proposal',...confirmation}});
-    issued.set(key,link);refreshLink();
+    issued.set(key,link);refreshLink();refreshHistory();
    }catch(e){if(currentProposalKey===key)message.textContent=e.message;}
    finally{busy=false;updateButtons();}
   });
@@ -371,7 +398,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    busy=true;updateButtons();
    try{
     await shareRequest(getAccessToken,{action:'revoke',reportId:link.reportId});
-    issued.delete(key);refreshLink();
+    issued.delete(key);refreshLink();refreshHistory();
     if(currentProposalKey===key){confirm.checked=false;message.textContent='Link revogado.';}
    }catch(e){if(currentProposalKey===key)message.textContent=e.message;}
    finally{busy=false;updateButtons();}
