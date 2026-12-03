@@ -170,8 +170,14 @@ $('admin-tab-composer').addEventListener('click',()=>showPanel('composer'));
 $('admin-tab-proposals').addEventListener('click',()=>showPanel('proposals'));
 window.addEventListener('message',async event=>{
  const frame=$('admin-proposals-frame');
- if(event.origin!==proposalOrigin||event.source!==frame.contentWindow||
-    event.data?.type!=='wwsolar:proposal-session'||event.ports.length!==1)return;
+ if(event.origin!==proposalOrigin||event.source!==frame.contentWindow)return;
+ if(event.data?.type==='wwsolar:proposal-height'){
+  const height=event.data.height;
+  if(frame.hasAttribute('src')&&Number.isSafeInteger(height)&&height>0&&height<100000)
+   frame.style.height=Math.max(560,height+8)+'px';
+  return;
+ }
+ if(event.data?.type!=='wwsolar:proposal-session'||event.ports.length!==1)return;
  const port=event.ports[0];
  let accessToken=null;
  try{
