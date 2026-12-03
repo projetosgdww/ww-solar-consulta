@@ -102,14 +102,10 @@ function buildStudy(total, modules, inverter, protectionV) {
  const minLength = Math.max(...conditions.map(m => Math.ceil(minOperatingV / m.vmp)));
  const maxLength = Math.min(...conditions.map(m => Math.floor(Math.min(limitVoc / m.voc, inverter.mpptMaxV / m.vmp))));
  const inputs = inverter.stringsByMppt ?? inverter.mpptMaxImp.map(() => inverter.maxStringsPerMppt);
- const capacities = inverter.mpptMaxImp.map((max, i) => highImp > inverter.maxStringImp ? 0
-  : Math.min(inputs[i], Math.floor(max / highImp), Math.floor(inverter.mpptMaxIsc[i] / highIsc)));
+ const capacities = inputs.map((count, i) => highImp > (inverter.maxStringImp ?? Infinity) ? 0
+  : Math.min(count, Math.floor((inverter.mpptMaxImp[i] ?? Infinity) / highImp), Math.floor((inverter.mpptMaxIsc[i] ?? Infinity) / highIsc)));
  const withinPower = total * modules[0].wp <= inverter.maxDcW;
- const ratedLength = inverter.ratedMpptMinV
-  ? Math.max(...conditions.map(m => Math.ceil(inverter.ratedMpptMinV / m.vmp))) : minLength;
- const preferredLength = Math.max(minLength,ratedLength);
- const pick = caps => selectDistribution(total,caps,preferredLength,maxLength)
-  ?? (preferredLength>minLength ? selectDistribution(total,caps,minLength,maxLength) : null);
+ const pick = caps => selectDistribution(total,caps,minLength,maxLength);
  const valid = withinPower ? pick(capacities) : null;
  // If constraints fail, a test configuration can still be drawn with an explicit exceeded-limit state.
  const oneInput = inputs.length === 1 && inputs[0] === 1;
@@ -132,14 +128,12 @@ function buildStudy(total, modules, inverter, protectionV) {
    if (vocCold > limitVoc) alerts.push('MPPT '+(i+1)+': Voc no cenário frio acima do limite CC usado no estudo.');
    if (vmpStc < minOperatingV || values.vmpStc[1] > inverter.mpptMaxV)
     alerts.push('MPPT '+(i+1)+': Vmp em STC fora da faixa de tensão usada no estudo.');
-   if (impTotal > maxImp || highImp > inverter.maxStringImp) alerts.push('MPPT '+(i+1)+': corrente de operação acima do limite usado no estudo.');
-   if (iscDesignTotal > maxIsc) alerts.push('MPPT '+(i+1)+': corrente de curto-circuito de estudo acima do limite usado na comparação.');
-   if (inverter.ratedMpptMinV && vmpStc < inverter.ratedMpptMinV)
-    alerts.push('MPPT '+(i+1)+': Vmp do arranjo abaixo do início da faixa de plena potência ('+inverter.ratedMpptMinV+' V) em pelo menos uma ficha considerada.');
+   if (impTotal > (maxImp ?? Infinity) || highImp > (inverter.maxStringImp ?? Infinity)) alerts.push('MPPT '+(i+1)+': corrente de operação acima do limite usado no estudo.');
+   if (iscDesignTotal > (maxIsc ?? Infinity)) alerts.push('MPPT '+(i+1)+': corrente de curto-circuito de estudo acima do limite usado na comparação.');
   }
   return {mppt:i+1, strings, modulesPerString:length, modules:strings*length,
    vocCold,vmpStc,impTotal,iscDesignTotal,maxImp,maxIsc,ranges:values,
-   utilizationImpPercent:100*impTotal/maxImp,utilizationIscPercent:100*iscDesignTotal/maxIsc};
+   utilizationImpPercent:maxImp===null?null:100*impTotal/maxImp,utilizationIscPercent:maxIsc===null?null:100*iscDesignTotal/maxIsc};
  });
  if (!withinPower) alerts.push('Potência dos módulos acima da potência CC declarada para o inversor.');
  return {
@@ -195,6 +189,11 @@ export function autoEngineeringForKit(row) {
   const microLayout = buildMicroStudy(p.placas,c.inverterCount,modules,micro);
   return {...model,status:microLayout.status,micro,microLayout,
    documentSources:[...new Set([...modules.map(m=>m.document),micro.document])]};
+ }
+ if (inverter?.datasheetPending) {
+  const {model: inverterModel, manufacturer, acW, mppts} = inverter;
+  return {...model,status:'needs_configuration',layout:null,inverter:{model:inverterModel,manufacturer,acW,mppts},
+   reason:'Vincular o datasheet da versão '+manufacturer+' '+inverterModel+' para calcular a distribuição.'};
  }
  if (!inverter || !modules.length || c.inverterCount !== 1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
  const protectionV = /clamper/i.test(c._protectionDescription) ? 1000 : null;

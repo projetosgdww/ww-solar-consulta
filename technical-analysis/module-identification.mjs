@@ -15,6 +15,14 @@ export function resolveModuleModel(payload){
  if(solar)return {model:'SP-N16B/132HG620W',code:'SP-N16B/132HG620W',confidence:'associated',source:'Datasheet Solar N Plus V4.1 associado por descrição; conferir modelo fornecido.',url:null};
  const pulling=/\bPULLING(?:\s+ENERGY)?\b/i.test(manufacturer);
  const bifacial=/\bbifacial\b/i.test(combined)&&!/\bmonofacial\b/i.test(combined);
+ if(pulling&&wp===630&&bifacial){
+  const moduleLines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(line=>
+   typeof line==='string'&&/^\s*(?:\d+\s*[×x]?\s*)?(?:m[oó]dulos?|pain[eé]is?)\b/i.test(line));
+  const specs=[type,...moduleLines].join(' ');
+  if(/\bfibra\s+de\s+vidro\b/i.test(specs)&&!/alum[ií]nio/i.test(specs)&&/\b23[.,]3\s*%/.test(specs))
+   return {model:'PU630DNG12R',code:'PU630DNG12R',confidence:'associated',
+    source:'Ficha Pulling Energy 860006159, p. 2. Associação por descrição: bifacial, moldura de fibra de vidro e eficiência de 23,3%. Confirmar o código do lote.',url:null};
+ }
  if(pulling&&((wp===600&&bifacial)||wp===630)){
   const source=wp===600
    ?'PU600DNM101 tem fichas com molduras, dimensões e valores elétricos distintos. PU600DNM102 é outra variante de 600 W bifacial. Conferir etiqueta, código do fornecedor e revisão da ficha.'

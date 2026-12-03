@@ -60,10 +60,10 @@ const inverters = [
  {
   model:'S1X-7.3K1P-Y',manufacturer:'Leapton',acW:7300,maxDcW:14600,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,minInputV:50,stringsByMppt:[1,1],
-  mpptMaxImp:[20,20],mpptMaxIsc:[30,30],maxStringImp:20,
+  mpptMaxImp:[null,null],mpptMaxIsc:[null,null],maxStringImp:null,
   alias:/^Leapton\s+7[,.]3\s*kW\s*\(S1X-K1P-Y\)/i,
-  currentScopeNote:'A ficha informa 20 A de operação e 30 A de curto-circuito sem indicar se os valores são por MPPT ou totais. O estudo usa a hipótese por MPPT. Confirme com a Leapton antes de aprovar o arranjo.',
-  document:'Leapton S1X-7.3K1P-Y · ficha da biblioteca Fotus, p. 2, coluna 7,3 kW · registro Inmetro 006343/2026'
+  currentScopeNote:'A ficha informa 20 A de operação e 30 A de curto-circuito. Falta indicar se os valores são por MPPT ou totais.',
+  document:'Leapton S1X-7.3K1P-Y · datasheet da biblioteca Fotus, p. 2, coluna 7,3 kW'
  },
  {
   model:'ASN-15TL-G2',manufacturer:'Auxsol',acW:15000,maxDcW:22500,maxDcV:1100,
@@ -75,7 +75,7 @@ const inverters = [
   model:'ASN-20TL',manufacturer:'Auxsol',acW:20000,maxDcW:26000,maxDcV:1100,
   mpptMinV:200,mpptMaxV:1000,startupV:200,maxStringsPerMppt:2,mpptMaxImp:[32,32],mpptMaxIsc:[40,40],maxStringImp:16,
   alias:/^Auxsol\s+20\s*kW\s*\(TL\)/i,
-  document:'Auxsol ASN-20TL 220/380 V · ficha BR rev. 25/11/2024 e manual PT V3, coluna ASN-20TL'
+  document:'Auxsol ASN-20TL 220/380 V · datasheet BR rev. 25/11/2024, coluna ASN-20TL'
  },
  {
   model:'ASW17K-LT-G2 PRO',manufacturer:'Solplanet',acW:17000,maxDcW:25500,maxDcV:1100,
@@ -90,22 +90,20 @@ const inverters = [
   document:'Solplanet ASW7300-S · ficha BR do fabricante, p. 2, revisão 12.000 Wp'
  },
  {
-  model:'R5-6K-S2-15',manufacturer:'SAJ',acW:6000,maxDcW:9000,maxDcV:600,
+  model:'R5-6K-S2-15',manufacturer:'SAJ',acW:6000,maxDcW:10200,maxDcV:600,
   mpptMinV:90,mpptMaxV:550,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[15,15],mpptMaxIsc:[18,18],maxStringImp:15,
   catalogSku:'SOO-665286',alias:/^SAJ\s+6\s*kW\s*\(6K-R5\)/i,
-  document:'SAJ R5-6K-S2-15 · manual PT-BR V1.0, p. 19, revisão 15 A candidata ao SKU SOO-665286. Conferir a etiqueta.'
+  document:'SAJ R5-6K-S2-15 · tabela técnica do arquivo SOO-665286, p. 3, coluna 6 kW'
  },
  {
-  model:'R5-7.3K-S2-15',manufacturer:'SAJ',acW:7300,maxDcW:10950,maxDcV:600,
-  mpptMinV:90,mpptMaxV:550,startupV:100,stringsByMppt:[2,1],mpptMaxImp:[30,15],mpptMaxIsc:[36,18],maxStringImp:15,
+  model:'R5-7.3K-S2-15',manufacturer:'SAJ',acW:7300,maxDcW:15000,maxDcV:600,
+  mpptMinV:90,mpptMaxV:550,startupV:100,stringsByMppt:[2,1],mpptMaxImp:[30,15],mpptMaxIsc:[36,18],maxStringImp:null,
   catalogSku:'SOO-657996',alias:/^SAJ\s+AFCI\s+7[,.]3\s*kW\s*\(7\.3KW-R5\)/i,
-  document:'SAJ R5-7.3K-S2-15 · manual PT-BR V1.0, p. 19, revisão 15 A candidata ao SKU SOO-657996. Conferir a etiqueta.'
+  document:'SAJ R5-7.3K-S2-15 · datasheet SOO-657996, p. 1, coluna 7,3 kW'
  },
  {
-  model:'SUN-7.3K-G05P1-EU-CM2',manufacturer:'Deye',acW:7300,maxDcW:11300,maxDcV:550,
-  mpptMinV:70,mpptMaxV:500,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
-  ratedMpptMinV:270,catalogSku:'SOO-665373',alias:/^Deye\s+7[,.]3\s*kW,\s*on-grid\s+monof[aá]sico\s+220\s*V,\s*2\s*MPPT/i,
-  document:'Deye SUN-7.3K-G05P1-EU-CM2 · manual PT de 27/04/2026, coluna 7,3 kW, cenário candidato para SOO-665373. Conferir a etiqueta.'
+  model:'SUN-7.3K-G05P1-EU-CM2',manufacturer:'Deye',acW:7300,mppts:2,datasheetPending:true,
+  catalogSku:'SOO-665373',alias:/^Deye\s+7[,.]3\s*kW,\s*on-grid\s+monof[aá]sico\s+220\s*V,\s*2\s*MPPT/i
  },
  {
   model:'ASW60K-LT-G3',manufacturer:'Solplanet',acW:60000,maxDcW:90000,maxDcV:1100,
@@ -117,8 +115,8 @@ const inverters = [
  {
   model:'SUN-3K-G05P1-EU-CM1',manufacturer:'Deye',acW:3000,maxDcW:4500,maxDcV:550,
   mpptMinV:40,mpptMaxV:500,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20],mpptMaxIsc:[30],maxStringImp:20,
-  ratedMpptMinV:270,alias:/^Deye\s+3\s*kW\s*\(G05P1-EU-CM1\)/i,
-  document:'Deye SUN-(1–4)K-G05P1-EU-CM1 · manual EN de 25/02/2026, coluna SUN-3K'
+  alias:/^Deye\s+3\s*kW\s*\(G05P1-EU-CM1\)/i,
+  document:'Deye SUN-(1–4)K-G05P1-EU-CM1 · datasheet BR de 13/11/2026, p. 2, coluna SUN-3K'
  },
  {
   model:'ASN-3SL',manufacturer:'Auxsol',acW:3000,maxDcW:4500,maxDcV:550,
@@ -141,18 +139,18 @@ const inverters = [
  {
   model:'GW3300-XS-30',manufacturer:'GoodWe',acW:3300,maxDcW:6600,maxDcV:600,
   mpptMinV:40,mpptMaxV:550,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[16],mpptMaxIsc:[25],maxStringImp:16,
-  ratedMpptMinV:280,alias:/^GoodWe\s+3[,.]3\s*kW\s*\(XS-30\)/i,document:'GoodWe XS G3 · manual PT V1.8, coluna GW3300-XS-30'
+  alias:/^GoodWe\s+3[,.]3\s*kW\s*\(XS-30\)/i,document:'GoodWe XS G3 · datasheet PT, p. 2, coluna GW3300-XS-30'
  },
  {
   model:'GW5K-DNS-G40',manufacturer:'GoodWe',acW:5000,maxDcW:10000,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20,20],mpptMaxIsc:[26,26],maxStringImp:20,
-  ratedMpptMinV:165,alias:/^GoodWe\s+5\s*kW\s*\(DNS-G40\)/i,document:'GoodWe DNS G4 · ficha e manual PT, coluna GW5K-DNS-G40'
+  alias:/^GoodWe\s+5\s*kW\s*\(DNS-G40\)/i,document:'GoodWe DNS G4 · datasheet PT, p. 2, coluna GW5K-DNS-G40'
  },
  {
   model:'SUN-5K-G05P1-EU-CM2',manufacturer:'Deye',acW:5000,maxDcW:7500,maxDcV:500,
   mpptMinV:70,mpptMaxV:450,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
-  ratedMpptMinV:180,alias:/^Deye\s+5\s*kW\s*\(G05P1-EU-CM2\)/i,
-  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · manual PT de 04/01/2026, coluna SUN-5K'
+  alias:/^Deye\s+5\s*kW\s*\(G05P1-EU-CM2\)/i,
+  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · datasheet BR de 29/10/2025, p. 2, coluna SUN-5K'
  },
  {
   model:'ASW5000-S-G2',manufacturer:'Solplanet',acW:5000,maxDcW:7500,maxDcV:600,
@@ -169,20 +167,20 @@ const inverters = [
  {
   model:'SUN-6K-G05P1-EU-CM2',manufacturer:'Deye',acW:6000,maxDcW:9000,maxDcV:500,
   mpptMinV:70,mpptMaxV:450,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
-  ratedMpptMinV:215,alias:/^Deye\s+6\s*kW\s*\(G05P1-EU-CM2\)/i,
-  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · manual PT de 04/01/2026, coluna SUN-6K'
+  alias:/^Deye\s+6\s*kW\s*\(G05P1-EU-CM2\)/i,
+  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · datasheet BR de 29/10/2025, p. 2, coluna SUN-6K'
  },
  {
   model:'SUN-7.5K-G05P1-EU-CM2',manufacturer:'Deye',acW:7500,maxDcW:11300,maxDcV:550,
   mpptMinV:70,mpptMaxV:500,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
-  ratedMpptMinV:270,alias:/^Deye\s+7[,.]5\s*kW\s*\(G05P1-EU-CM2\)/i,
-  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · manual PT de 04/01/2026, coluna SUN-7.5K'
+  alias:/^Deye\s+7[,.]5\s*kW\s*\(G05P1-EU-CM2\)/i,
+  document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · datasheet BR de 29/10/2025, p. 2, coluna SUN-7.5K'
  },
  {
   model:'GW6K-DNS-G40',manufacturer:'GoodWe',acW:6000,maxDcW:12000,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20,20],mpptMaxIsc:[26,26],maxStringImp:20,
-  ratedMpptMinV:195,alias:/^GoodWe\s+6\s*kW\s*\(DNS-G40\)/i,
-  document:'GoodWe DNS G4 · ficha e manual PT, coluna GW6K-DNS-G40'
+  alias:/^GoodWe\s+6\s*kW\s*\(DNS-G40\)/i,
+  document:'GoodWe DNS G4 · datasheet PT, p. 2, coluna GW6K-DNS-G40'
  },
  {
   model:'ASW6000-S-G2',manufacturer:'Solplanet',acW:6000,maxDcW:9000,maxDcV:600,
@@ -220,7 +218,7 @@ const microinverters = [
  {
   manufacturer:'Deye', model:'SUN-M225G4-EU-Q0-I', acW:2250, inputs:4, mppts:4,
   maxDcV:60, mpptMinV:25, mpptMaxV:55, startupV:20, maxImp:18, maxIsc:20, minWp:210, maxWp:790,
-  document:'Deye · Manual BR SUN-M225G4-EU-Q0-I V3.0.0 · tabela CC'
+  document:'Deye SUN-M130–225G4-EU-Q0-I · datasheet BR de 29/07/2026, p. 2, coluna SUN-M225G4-EU-Q0-I'
  },
  {
   manufacturer:'Rockcore', model:'MI2S-2500Q', acW:2500, inputs:4, mppts:null,
@@ -235,7 +233,7 @@ const microinverters = [
  {
   manufacturer:'TSUNESS', model:'TSOL-MX3000D', acW:3000, inputs:6, mppts:3,
   maxDcV:60, mpptMinV:16, mpptMaxV:60, startupV:22, maxImp:18, maxIsc:20, minWp:300, maxWp:650,
-  document:'TSUNESS · GEN3 TSOL-MX3000D, cabo tronco Wi-Fi, ficha BR de 06/2026, p. 2. Conferir a revisão: a página ENCE também indica 25 A.'
+  document:'TSUNESS · GEN3 TSOL-MX3000D, cabo tronco Wi-Fi, datasheet BR de 06/2026, p. 2'
  },
  {
   manufacturer:'Hoymiles', model:'HMS-2000-4T', acW:2000, inputs:4, mppts:4,

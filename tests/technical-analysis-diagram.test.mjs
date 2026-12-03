@@ -30,7 +30,8 @@ test('6-module Fotus variants build diagrams using their own inverter and docume
   assert.deepEqual(diagram.rows.map(r=>[r.mppt,r.strings.length,r.modules]),[[1,1,6]]);
  }
  const deye=autoEngineeringForKit(kit3600(cases[0][0]));
- assert.ok(deye.layout.alerts.some(a=>a.includes('270 V')));
+ assert.match(deye.inverter.document,/datasheet BR de 13\/11\/2026/);
+ assert.deepEqual(deye.layout.alerts,[]);
  const solis=autoEngineeringForKit(kit3600(cases[2][0]));
  assert.ok(solis.layout.alerts.some(a=>a.includes('corrente de operação acima')));
 });
@@ -70,11 +71,14 @@ test('microinverter diagrams allocate physical ports per unit, including free an
  assert.equal(tsunStudy.microLayout.freeInputs,2);
 });
 
-test('generic Deye 7.3 kW uses only the documented SKU candidate',()=>{
+test('generic Deye 7.3 kW with matching SKU retains the topology while its datasheet is pending',()=>{
  const kit=kit3600('Deye 7,3 kW, on-grid monofásico 220 V, 2 MPPT');
  assert.equal(autoEngineeringForKit(kit),null);
  kit.payload.componentesIncluidos[1]='1 inversor Deye 7,3 kW [SOO-665373]';
  const study=autoEngineeringForKit(kit);
  assert.equal(study.inverter.model,'SUN-7.3K-G05P1-EU-CM2');
- assert.equal(study.layout.mppts.length,2);
+ assert.equal(study.inverter.mppts,2);
+ assert.equal(study.inverter.maxDcV,undefined);
+ assert.equal(study.layout,null);
+ assert.match(study.reason,/datasheet.*SUN-7\.3K-G05P1-EU-CM2/);
 });
