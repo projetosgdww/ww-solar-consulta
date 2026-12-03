@@ -12,6 +12,13 @@ const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov',
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
 const fmt=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+export function availabilityMessage(s){
+ const p=s.project||{},q=s.quote||{},kit=s.connectionKit?.id||p.title||'da proposta';
+ const power=Number.isFinite(p.dcKwp)?' ('+fmt(p.dcKwp,2)+' kWp)':'';
+ const reference=[p.customerName,p.municipality?(p.municipality+(p.state?'/'+p.state:'')):''].filter(Boolean).join(' · ');
+ const price=q.priceStatus==='fixed'&&Number.isSafeInteger(q.salePriceCents)?' Valor exibido: '+money(q.salePriceCents)+'.':'';
+ return 'Olá! Gostaria de confirmar a disponibilidade e pedir uma cotação atualizada do kit '+kit+power+'.'+(reference?' Proposta: '+reference+'.':'')+price;
+}
 const svg=(t,a={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const [k,v] of Object.entries(a))e.setAttribute(k,String(v));return e;};
 function label(s,x,y,v,a={}){const n=svg('text',{x,y,fill:'#536962','font-size':11,...a});n.textContent=v;s.append(n);}
 function section(t,sub){const n=el('section',undefined,'ta-card');n.append(el('h3',t));if(sub)n.append(el('p',sub));return n;}
@@ -216,7 +223,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
    ['Serviços e geração','Frete, instalação e projeto à parte. Geração estimada para a cidade, sujeita às condições do imóvel.']
   ]){
    const card=el('div',undefined,'ta-condition-item'),descriptionNode=el('p',description);
-   if(contact){const link=el('a','WhatsApp (85) 99272-3637');link.href='https://wa.me/5585992723637';link.target='_blank';link.rel='noopener noreferrer';descriptionNode.append(link);}
+   if(contact){const link=el('a','WhatsApp (85) 99272-3637');link.href='https://wa.me/5585992723637?text='+encodeURIComponent(availabilityMessage(s));link.target='_blank';link.rel='noopener noreferrer';descriptionNode.append(link);}
    card.append(el('strong',title),descriptionNode);grid.append(card);
   }
   conclusion.append(grid);

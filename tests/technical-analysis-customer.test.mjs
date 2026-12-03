@@ -32,7 +32,7 @@ test('equipment cards use the same known data as structural and electrical sizin
 });
 
 import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
-import {renderProposal,activateReportNav} from '../technical-analysis/single-quote-demo.mjs';
+import {renderProposal,activateReportNav,availabilityMessage} from '../technical-analysis/single-quote-demo.mjs';
 import {prepareProposal,prepareQuote} from '../technical-analysis/quote-core.mjs';
 
 test('the report draws documented, unresolved and microinverter kits using their own counts',t=>{
@@ -143,7 +143,10 @@ test('full named proposal shows every technical section with one headline genera
  assert.match(officialText,/Condições da proposta.*Equipamentos.*Validade.*Estoque e cotação.*WhatsApp \(85\) 99272-3637.*Serviços e geração.*Falar com WW Solar.*Termos.*Privacidade/);
  const cards=descendants(root).filter(node=>node.className==='ta-condition-item');
  assert.equal(cards.length,4);
- assert.equal(descendants(cards[2]).find(node=>node.tag==='a')?.href,'https://wa.me/5585992723637');
+ const contact=new URL(descendants(cards[2]).find(node=>node.tag==='a')?.href);
+ assert.equal(contact.origin+contact.pathname,'https://wa.me/5585992723637');
+ assert.equal(contact.searchParams.get('text'),availabilityMessage(proposal));
+ assert.match(contact.searchParams.get('text'),/Érica Exemplo.*Canindé\/CE.*R\$\s*12\.000,00/);
  assert.doesNotMatch(officialText,/O nome serve para identificar o destinatário/);
  assert.ok(descendants(root).some(node=>node.className?.includes('ta-conditions-grid')));
 });
