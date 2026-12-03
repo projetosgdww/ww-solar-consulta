@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {reviewImportedKit,readApprovedKits,syntheticKits} from '../technical-analysis/catalog-import.mjs';import {lookupTechnicalSku,technicalInventory} from '../technical-analysis/technical-inventory.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {reviewImportedKit,commercialKitIssue,readApprovedKits,syntheticKits} from '../technical-analysis/catalog-import.mjs';import {lookupTechnicalSku,technicalInventory} from '../technical-analysis/technical-inventory.mjs';
 test('import keeps composition and does not guess model or cost',()=>{const q=reviewImportedKit({...syntheticKits[0],price:20000});assert.equal(q.suggestions.moduleCount,20);assert.equal(q.suggestions.structureCount,3);assert.equal(q.suggestions.protectionCount,1);assert.equal(q.suggestions.inverterKw,8);assert.equal(q.suggestions.costReais,'');assert.equal(q.lines.length,5);assert.equal(q.moduleReference,null);});
 test('references are SKU-specific and never automatically approved',()=>{assert.equal(technicalInventory().length,9);assert.equal(lookupTechnicalSku('PAV-037').specs.maxDcW,10200);assert.equal(lookupTechnicalSku('PAV-040').specs.maxDcW,15000);assert.equal(lookupTechnicalSku('PAV-037').verified,false);assert.equal(lookupTechnicalSku('PAV-044').verified,false);assert.equal(lookupTechnicalSku('PAV-999'),null);const r=structuredClone(syntheticKits[0]);r.payload.moduleSku='PAV-044';assert.equal(reviewImportedKit(r).moduleReference.sku,'PAV-044');assert.equal(reviewImportedKit(r).suggestions.moduleModel,'500 W (referência comercial — código pendente)');assert.equal(reviewImportedKit(r).moduleIdentity.confidence,'commercial');});
 test('client cannot query administrative catalog adapter',async()=>{let queried=false;const db={auth:{getUser:async()=>({data:{user:{app_metadata:{wwsolar_role:'client'}}}})},from:()=>{queried=true;throw Error('unexpected')}};await assert.rejects(()=>readApprovedKits(db),/não autorizada/);assert.equal(queried,false);});
@@ -30,8 +30,27 @@ test('Auxsol 15 kW and composite Ronma combine the documented candidates',()=>{
  assert.deepEqual(r.engineering.inverter.stringsByMppt,[2,1]);
  assert.deepEqual(r.engineering.layout.mppts.map(x=>x.modules),[13,13]);
  assert.equal(r.engineering.module.voc,49.60);
+ assert.equal(r.engineering.layout.protectionVoltageLimitV,1040);
+ assert.equal(commercialKitIssue(r),null);
  row.payload.componentesIncluidos[0]=row.payload.componentesIncluidos[0].replace('COMPÓSITO','ALUMÍNIO');
  assert.equal(reviewImportedKit(row).engineering,null);
+});
+test('Pulling variants are released only when the entire documented envelope and box reference fit',()=>{
+ const row={id:'FOTUS-2400-AUXSOL-3',kind:'kit',title:'Kit 2,40 kWp',price:10000,active:true,approved:true,payload:{
+  placas:4,moduloWp:600,potenciaKwp:2.4,moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
+  inversor:'Auxsol 3 kW (SL)',quantidadeInversores:1,fixacao:'Telhado cerâmico para 4 módulos',
+  componentesIncluidos:['4 × módulos PULLING ENERGY 600 W N-Type bifacial','1 × inversor Auxsol 3 kW (SL)',
+   '1 × string box Embrastec 1E/1S','1 × kit telhado cerâmico CCM para 4 módulos']
+ }};
+ const r=reviewImportedKit(row);
+ assert.equal(r.engineering.moduleCandidates.length,3);
+ assert.equal(r.engineering.layout.protectionVoltageLimitV,1040);
+ assert.equal(r.engineering.layout.status,'preliminary_unvalidated');
+ assert.equal(commercialKitIssue(r),null);
+ const other=structuredClone(row);other.payload.inversor='Solis 3 kW (S6-GR1P-M)';
+ assert.equal(commercialKitIssue(reviewImportedKit(other)),'Limite elétrico excedido no cenário analisado.');
+ const unknownBox=structuredClone(row);unknownBox.payload.componentesIncluidos[2]='1 × string box Embrastec 4E/4S';
+ assert.equal(commercialKitIssue(reviewImportedKit(unknownBox)),'Confirmar o código e os limites da string box.');
 });
 test('no guessed model from loose wattage without matching supplier family',()=>{
  const row=structuredClone(syntheticKits[0]);row.payload.inversor='Inversor 8 kW sem modelo';row.payload.moduloFabricante='OUTRA MARCA';const a=inferCommercialFields(row);assert.equal(a.inverterKw,8);assert.equal(autoEngineeringForKit(row),null);assert.equal(a.moduleModel.includes('SP-N16B'),false);
