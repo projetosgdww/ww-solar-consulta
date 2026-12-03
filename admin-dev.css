@@ -185,3 +185,5 @@
 #admin-tariff-central{margin-top:24px;padding-top:16px;border-top:1px solid #dae9e3}
 #admin-tariff-central .eco-sandbox-entry{border:1px solid #dae9e3;border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
 #admin-tariff-central button,#admin-tariff-preview button{margin:10px 0}
+
+.admin-proposals-frame{display:block;width:100%;height:calc(100vh - 24px);min-height:560px;border:0}
