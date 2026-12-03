@@ -128,6 +128,35 @@ test('D1 commercial approval exposes a price only for the exact reviewed catalog
  assert.equal((await list()).kits[0].commercial.priceCents,null);
 });
 
+test('an approved price issues a proposal while preserving an electrical warning',async()=>{
+ const uid='12345678-1234-1234-1234-123456789abc',revision='2026-11-17T18:38:53.904737Z';
+ const kit={id:'FOTUS-2400-SOLIS-3',kind:'kit',title:'Kit 2,40 kWp',price:7857.72,
+  updated_at:revision,active:true,approved:true,payload:{placas:4,moduloWp:600,potenciaKwp:2.4,
+   moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
+   inversor:'Solis 3 kW (S6-GR1P-M)',quantidadeInversores:1,fixacao:'Telhado cerâmico',somenteCotacao:true,
+   componentesIncluidos:['4 × módulos PULLING ENERGY 600 W N-Type bifacial','1 × inversor Solis 3 kW (S6-GR1P-M)',
+    '1 × string box Embrastec 1E/1S','1 × kit telhado cerâmico CCM para 4 módulos']}};
+ const rows=new Map();
+ const db={prepare:sql=>({all:async()=>({results:[{kit_id:kit.id,price_cents:785772,catalog_updated_at:revision}]}),
+  bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')?{user_id:uid}:rows.get(args[0])})}),
+  batch:async([report,link])=>rows.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS})};
+ const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')
+  ?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_NAME_KEY:'f'.repeat(64),
+  PILOT_KIT_APPROVALS:JSON.stringify({OTHER:[1,revision]})};
+ const draft={...reviewImportedKit(kit).suggestions,quoteMode:'catalog',sourceKitId:kit.id,
+  presentation:'proposal',officialConfirmed:true,customerName:'Cliente Exemplo',
+  municipality:'Canindé',municipalityIbgeId:'2302800',state:'CE',year:2027,pr:.77};
+ const options={official:true,clock:()=>now,fetcher,cryptoImpl:webcrypto};
+ const post=data=>handleShare(req(data,{Authorization:'Bearer '+token}),env,options);
+ const issued=await post({action:'create',draft});
+ assert.equal(issued.status,201,await issued.clone().text());
+ const link=await issued.json(),{snapshot}=await(await post({action:'read',token:link.token})).json();
+ assert.equal(snapshot.quote.salePriceCents,785772);
+ assert.equal(snapshot.technicalReview.issue,'Limite elétrico excedido no cenário analisado.');
+ assert.equal(snapshot.technical.layout.status,'constraint_exceeded');
+});
+
 test('temporary proposals freeze the selected kit, charts, strings and structural checks',async()=>{
  const kit={id:'FOTUS-3600-DEYE-3',title:'Kit solar de teste',kind:'kit',price:1000,active:true,approved:true,payload:{
   placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
