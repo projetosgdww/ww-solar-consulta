@@ -298,6 +298,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  let refreshLink=()=>{};
  function preview(technical=false){
   try{
+   if(pilot&&!technical&&selectedReview?.commercialIssue)throw Error('Kit em revisão: '+selectedReview.commercialIssue+' Consulte o estudo técnico enquanto a validação é concluída.');
    const draft=readDraft(),snapshot=prepareQuote(draft);
    const engineering=quoteMode==='catalog'?selectedReview?.engineering:autoEngineeringForDraft(draft);
    const structure=quoteMode==='catalog'?selectedReview?.structureAnalysis:null;
@@ -371,8 +372,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  let kitRows=[];
  function renderKit(){try{const row=kitRows.find(r=>r.id===kitSelect.value);if(!row){selectedReview=null;applyMode(quoteMode);return;}const review=reviewImportedKit(row);
  if(pilot){
-  if(!row.commercial?.priceCents)throw Error(row.commercial?.issue||'Kit sem liberação comercial.');
-  review.priceCents=row.commercial.priceCents;review.quoteOnly=false;
+  review.commercialIssue=row.commercial?.issue||null;
+  if(!review.commercialIssue){review.priceCents=row.commercial.priceCents;review.quoteOnly=false;}
  }
  selectedReview=review;compositionInput.value=review.lines.join('\n');
  modelInfo.replaceChildren(el('span',review.moduleIdentity.source));
@@ -380,9 +381,10 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  if(review.compositionSource)kitInfo.append(el('p',review.compositionSource));
  const readiness=review.readiness;
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));
- const checklist=el('details'),ul=el('ul');for(const req of readiness.requirements)ul.append(el('li',req));
- checklist.append(el('summary','Documentos e verificações pendentes ('+readiness.requirements.length+')'),ul);kitInfo.append(checklist);
- kitStatus.textContent='Kit selecionado.';
+ const pending=readiness.requirements.filter(req=>!(pilot&&!review.commercialIssue&&req.startsWith('Valor comercial sob consulta:')));
+ const checklist=el('details'),ul=el('ul');for(const req of pending)ul.append(el('li',req));
+ checklist.append(el('summary','Documentos e verificações pendentes ('+pending.length+')'),ul);kitInfo.append(checklist);
+ kitStatus.textContent=review.commercialIssue?'Kit em revisão: '+review.commercialIssue+' Você pode consultar o estudo técnico.':'Kit selecionado para proposta.';
  applyMode(quoteMode);}catch(e){selectedReview=null;kitStatus.textContent=e.message;customer.replaceChildren();}}
  kitSelect.addEventListener('change',renderKit);const blank=el('button','Novo kit em branco','button');blank.type='button';kitPanel.append(blank);blank.addEventListener('click',()=>{selectedReview=null;kitSelect.value='';modelInfo.replaceChildren();for(const [k,input] of Object.entries(fields))if(!['municipality','state','year','pr','source'].includes(k))input.value='';compositionInput.value='';kitInfo.replaceChildren();kitDetail.open=false;applyMode('custom');});
  void loadKits().then(rows=>{if(!root.contains(outer))return;
@@ -393,13 +395,13 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   ||collator.compare(a.id,b.id));
  const report=auditCatalogKits(kitRows),summary=report.counts,coverage=report.layouts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<kitRows.length;i++){const row=kitRows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
- const opt=el('option',row.title+' · '+inv+' · '+(pilot&&row.commercial?.issue?'Em revisão':audit.label)+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;opt.disabled=!!(pilot&&!row.commercial?.priceCents);kitSelect.append(opt);}
+ const opt=el('option',row.title+' · '+inv+' · '+(pilot&&row.commercial?.issue?'Em revisão':audit.label)+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;kitSelect.append(opt);}
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits com diagrama · '+(rows.length-coverage.pending)+' com distribuição de strings ou entradas · '+coverage.pending+' com distribuição a definir.';
  if(pilot){
   blank.hidden=true;
   const eligible=kitRows.filter(row=>row.commercial?.priceCents);
   auditSummary.textContent='Publicação de propostas ('+eligible.length+' de '+kitRows.length+' kits)';
-  auditInfo.textContent='A emissão comercial está disponível para Canindé. Consulte abaixo o que falta nos demais kits.';
+  auditInfo.textContent='Todos os kits podem ser consultados. A emissão comercial fica disponível quando a revisão do kit estiver concluída.';
   const held=el('ul');
   for(const row of kitRows)if(row.commercial?.issue)held.append(el('li',row.id+' · '+row.commercial.issue));
   auditList.replaceChildren(held);

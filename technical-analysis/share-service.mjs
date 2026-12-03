@@ -21,6 +21,21 @@ function commercialApproval(row,review,approvals){
  }
  return {issue:null,priceCents:approval[0]};
 }
+async function releaseList(env,legacy){
+ let results;
+ try{
+  const page=await env.TECHNICAL_DB.prepare('SELECT kit_id,price_cents,catalog_updated_at FROM pilot_kit_approvals').all();
+  results=page.results;
+ }catch{throw new HttpError(503,'Liberações comerciais indisponíveis.');}
+ if(!Array.isArray(results))throw new HttpError(503,'Liberações comerciais indisponíveis.');
+ const saved={};
+ for(const x of results){
+  if(/^[A-Za-z0-9_-]{1,100}$/.test(x.kit_id)&&Number.isSafeInteger(x.price_cents)&&x.price_cents>0&&
+     typeof x.catalog_updated_at==='string'&&Number.isFinite(Date.parse(x.catalog_updated_at)))
+   saved[x.kit_id]=[x.price_cents,x.catalog_updated_at];
+ }
+ return {...legacy,...saved};
+}
 async function body(req){
  if(!(req.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))throw new HttpError(415,'Formato inválido.');
  const reader=req.body?.getReader();if(!reader)throw new HttpError(400,'Corpo obrigatório.');
@@ -112,6 +127,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
       !/^[0-9a-f]{64}$/.test(env.PILOT_NAME_KEY??''))throw new HttpError(503,'Piloto comercial não configurado.');
   }
   if(data.action==='session')return response(200,pilot?{authorized:true,pilot:true}:{authorized:true});
+  if(pilot&&(data.action==='kits'||data.action==='create'))pilot=await releaseList(env,pilot);
   if(official&&data.action.startsWith('knowledge'))throw new HttpError(404,'Consulta indisponível no piloto.');
   if(data.action==='knowledge'){
    // Authenticated, read-only query of the independent DEV technical index.

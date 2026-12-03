@@ -76,7 +76,7 @@ test('commercial release uses the approved revision and keeps the customer name 
   componentesIncluidos:['15 × módulo PULLING ENERGY 630 W N-TYPE BIFACIAL FRAME DE FIBRA DE VIDRO','4 × kit telhado CCM para 4 módulos']
  }};
  const rows=new Map();
- const db={prepare:sql=>({bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')?{user_id:uid}:rows.get(args[0])})}),
+ const db={prepare:sql=>({all:async()=>({results:[]}),bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')?{user_id:uid}:rows.get(args[0])})}),
   batch:async ([report,link])=>rows.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS})};
  const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
  const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_NAME_KEY:'f'.repeat(64),PILOT_KIT_APPROVALS:JSON.stringify({[kit.id]:[1944705,revision]})};
@@ -100,6 +100,28 @@ test('commercial release uses the approved revision and keeps the customer name 
  assert.equal((await post({action:'create',draft:{...draft,municipality:'Quixadá',municipalityIbgeId:findCearaMunicipality('Quixadá').id}})).status,400);
  kit.price=19000;
  assert.equal((await post({action:'create',draft})).status,409);
+});
+
+test('D1 commercial approval exposes a price only for the exact reviewed catalog revision',async()=>{
+ const uid='12345678-1234-1234-1234-123456789abc';
+ const revision='2026-11-17T18:38:53.904737+00:00';
+ const kit={id:'FOTUS-2400-AUXSOL-3',title:'Kit 2,40 kWp',kind:'kit',price:6946.84,
+  updated_at:revision,active:true,approved:true,payload:{placas:4,moduloWp:600,potenciaKwp:2.4,
+   moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',inversor:'Auxsol 3 kW (SL)',
+   quantidadeInversores:1,fixacao:'Telhado cerâmico, 4 módulos',somenteCotacao:true,
+   componentesIncluidos:['4 × módulos PULLING ENERGY 600 W N-Type bifacial','1 × inversor Auxsol 3 kW (SL)',
+    '1 × string box Embrastec 1E/1S','1 × kit telhado cerâmico CCM para 4 módulos']}};
+ const db={prepare:sql=>({all:async()=>({results:[{kit_id:kit.id,price_cents:694684,catalog_updated_at:revision}]}),
+  bind:()=>({first:async()=>({user_id:uid})})})};
+ const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')
+  ?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_NAME_KEY:'f'.repeat(64),
+  PILOT_KIT_APPROVALS:JSON.stringify({OTHER:[1,revision]})};
+ const list=async()=>await (await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,
+  {official:true,fetcher})).json();
+ assert.equal((await list()).kits[0].commercial.priceCents,694684);
+ kit.updated_at='2026-11-18T18:38:53.904737+00:00';
+ assert.equal((await list()).kits[0].commercial.priceCents,null);
 });
 
 test('temporary proposals freeze the selected kit, charts, strings and structural checks',async()=>{

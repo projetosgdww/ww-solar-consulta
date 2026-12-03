@@ -1,5 +1,5 @@
 import {resolveModuleModel} from './module-identification.mjs';
-import {findInverterProfile, findMicroinverterProfile, findModuleCandidates} from './electrical-profiles.mjs';
+import {findInverterProfile, findMicroinverterProfile, findModuleCandidates, findEmbrastecBoxReference} from './electrical-profiles.mjs';
 import {isStructureKitDescription} from './structure-engineering.mjs';
 const clean=s=>typeof s==='string'?s.trim():'';
 const decimal=s=>Number(String(s).replace(',','.'));
@@ -196,7 +196,8 @@ export function autoEngineeringForKit(row) {
    reason:'Vincular o datasheet da versão '+manufacturer+' '+inverterModel+' para calcular a distribuição.'};
  }
  if (!inverter || !modules.length || c.inverterCount !== 1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
- const protectionV = /clamper/i.test(c._protectionDescription) ? 1000 : null;
+ const boxReference=findEmbrastecBoxReference(c._protectionDescription);
+ const protectionV = /clamper/i.test(c._protectionDescription) ? 1000 : boxReference?.maxV??null;
  const layout = buildStudy(p.placas, modules, inverter, protectionV);
  const {alias, catalogSku, ...publicInverter} = inverter;
  return {

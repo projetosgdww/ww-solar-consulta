@@ -4,6 +4,7 @@ import {analyzeKitStructure} from './structure-engineering.mjs';
 import {assessCatalogKit} from './kit-readiness.mjs';
 import {resolveModuleModel} from './module-identification.mjs';
 import {inferCommercialFields,autoEngineeringForKit} from './auto-engineering.mjs';
+import {findEmbrastecBoxReference} from './electrical-profiles.mjs';
 import {restoreFotusComposition} from './fotus-composition-evidence.mjs';
 const text=v=>typeof v==='string'?v.trim():'';
 export const CATALOG_FIXED_FIELDS=['moduleCount','moduleWp','moduleManufacturer','moduleModel',
@@ -29,12 +30,21 @@ export function commercialKitIssue(review){
  const e=review.engineering;
  if(e?.status==='constraint_exceeded'||e?.status==='micro_constraint_exceeded')return 'Limite elétrico excedido no cenário analisado.';
  if(!['preliminary_unvalidated','micro_preliminary'].includes(e?.status))return 'Arranjo ou limites elétricos pendentes.';
- if(!e.module?.model)return 'Confirmar a variante exata do módulo.';
+ // A commercial study can use the documented envelope when every candidate
+ // datasheet was included in the electrical calculation. The supplied lot
+ // remains unconfirmed in the technical notes until the factory code is known.
+ if(!e.module?.model&&!e.moduleCandidates?.length)return 'Fichas elétricas do módulo indisponíveis.';
  if(e.inverter?.currentScopeNote||e.layout?.alerts.length)return 'Revisar as condições elétricas indicadas no estudo.';
  if(review.structureAnalysis?.nominalStatus!=='sufficient')return 'Confirmar capacidade nominal da estrutura.';
- if(review.suggestions.protectionCount>0&&
-    !(/^clamper$/i.test(review.suggestions.protectionManufacturer)&&/\b6E\s*\/\s*6S\b.*\b1040\s*V\b/i.test(review.suggestions.protectionModel)
-       &&e.layout?.protectionVoltageLimitV===1000))return 'Confirmar o código e os limites da string box.';
+ if(review.suggestions.protectionCount>0){
+  const clamper=/^clamper$/i.test(review.suggestions.protectionManufacturer)&&/\b6E\s*\/\s*6S\b.*\b1040\s*V\b/i.test(review.suggestions.protectionModel)
+   &&e.layout?.protectionVoltageLimitV===1000;
+  const box=findEmbrastecBoxReference(review.suggestions.protectionModel);
+  const embrastec=box&&review.suggestions.protectionCount===1&&e.layout?.protectionVoltageLimitV===box.maxV
+   &&e.layout.strings<=box.inputs&&e.layout.mppts.every(mppt=>!mppt.strings||
+    mppt.iscDesignTotal/mppt.strings<=box.maxInputA);
+  if(!clamper&&!embrastec)return 'Confirmar o código e os limites da string box.';
+ }
  return null;
 }
 export async function readApprovedKits(db){

@@ -36,6 +36,18 @@ const znshine600 = {
  document:'ZNSHINE ZXNR-MD120 · ficha SOO-545852 · tabela 600 W. Monofacial conforme composição comercial, confirmar tecnologia na etiqueta.'
 };
 
+// Reference envelopes from the supplied Embrastec 1040 Vcc datasheets.
+// The commercial composition names the port count, not the shipped SKU.
+export function findEmbrastecBoxReference(description) {
+ const label=String(description||'');
+ if(!/\bEmbrastec\b/i.test(label))return null;
+ const match=label.match(/\b([13])\s*E\s*[/–-]\s*\1\s*S\b/i);
+ if(!match)return null;
+ return match[1]==='1'
+  ?{inputs:1,outputs:1,maxV:1040,maxInputA:40,code:'S1.10.4.01.01-01.01'}
+  :{inputs:3,outputs:3,maxV:1040,maxInputA:32,code:'S1.10.4.03.03-02.03'};
+}
+
 export function findModuleCandidates(payload, identity, description) {
  const make = String(payload.moduloFabricante || '').trim();
  const code = identity.code?.toUpperCase();
