@@ -79,7 +79,7 @@ test('commercial release uses the approved revision and keeps the customer name 
  const db={prepare:sql=>({bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')?{user_id:uid}:rows.get(args[0])})}),
   batch:async ([report,link])=>rows.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS})};
  const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
- const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_KIT_APPROVALS:JSON.stringify({[kit.id]:[1944705,revision]})};
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_NAME_KEY:'f'.repeat(64),PILOT_KIT_APPROVALS:JSON.stringify({[kit.id]:[1944705,revision]})};
  const options={official:true,clock:()=>now,fetcher,cryptoImpl:webcrypto};
  const post=(payload,opts=options)=>handleShare(req(payload,{Authorization:'Bearer '+token}),env,opts);
  const draft={...reviewImportedKit(kit).suggestions,presentation:'proposal',officialConfirmed:true,

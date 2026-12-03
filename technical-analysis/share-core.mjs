@@ -39,15 +39,15 @@ const toBytes=hex=>Uint8Array.from(hex.match(/../g),part=>parseInt(part,16));
 const toHex=bytes=>Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
 
 // The database authenticates the complete link by hash and keeps no customer name.
-async function sealShareName(secret,name,webCrypto=globalThis.crypto){
- const key=await webCrypto.subtle.importKey('raw',toBytes(secret),'AES-GCM',false,['encrypt']);
+async function sealShareName(secret,name,encryptionKey,webCrypto=globalThis.crypto){
+ const key=await webCrypto.subtle.importKey('raw',toBytes(encryptionKey),'AES-GCM',false,['encrypt']);
  const iv=webCrypto.getRandomValues(new Uint8Array(12));
  const sealed=await webCrypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(name));
  return secret+'.'+toHex(iv)+toHex(new Uint8Array(sealed));
 }
-async function openShareName(token,webCrypto=globalThis.crypto){
- const [secret,encoded]=token.split('.');
- const key=await webCrypto.subtle.importKey('raw',toBytes(secret),'AES-GCM',false,['decrypt']);
+async function openShareName(token,encryptionKey,webCrypto=globalThis.crypto){
+ const encoded=token.split('.')[1];
+ const key=await webCrypto.subtle.importKey('raw',toBytes(encryptionKey),'AES-GCM',false,['decrypt']);
  const plain=await webCrypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(encoded.slice(0,24))},key,toBytes(encoded.slice(24)));
  return new TextDecoder('utf-8',{fatal:true}).decode(plain);
 }

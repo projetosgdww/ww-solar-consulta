@@ -154,6 +154,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  if(s.publication==='official_pilot'){
   conclusion.append(el('p','O valor cobre os equipamentos listados e vale até a data e o horário exibidos no link. Frete, instalação e projeto são tratados à parte. Disponibilidade, entrega e pagamento são confirmados pelo atendimento.'));
   conclusion.append(el('p','Fornecedor: 70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE.'));
+  conclusion.append(el('p','O nome serve para identificar o destinatário e fica protegido no link individual. Qualquer pessoa com o link ativo pode abrir a proposta.'));
   for(const [label,url] of [
    ['Atendimento comercial','https://wa.me/5585992723637'],
    ['Termos do catálogo','https://catalogo.wwplatform.com.br/termos.html'],

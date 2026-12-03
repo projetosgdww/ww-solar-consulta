@@ -97,7 +97,10 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    const row=await env.TECHNICAL_DB.prepare('SELECT r.snapshot_json,l.expires_ms FROM technical_links l JOIN technical_reports r ON r.id=l.report_id WHERE l.token_hash=? AND l.revoked_ms IS NULL AND l.expires_ms>?').bind(hash,now).first();
    if(!row||!Number.isSafeInteger(row.expires_ms)||row.expires_ms<=clock())throw new HttpError(404,'Relatório indisponível ou expirado.');
    const snapshot=JSON.parse(row.snapshot_json);
-   if(official)snapshot.project.customerName=await openShareName(data.token,cryptoImpl);
+   if(official){
+    if(!/^[0-9a-f]{64}$/.test(env.PILOT_NAME_KEY??''))throw new HttpError(503,'Emissão comercial indisponível.');
+    snapshot.project.customerName=await openShareName(data.token,env.PILOT_NAME_KEY,cryptoImpl);
+   }
    return response(200,{snapshot,expiresAt:new Date(row.expires_ms).toISOString()});
   }
   if(!['create','revoke','session','kits','knowledge','knowledge_detail'].includes(data.action))throw new HttpError(400,'Ação inválida.');
@@ -105,7 +108,8 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   let pilot=null;
   if(official){
    try{pilot=JSON.parse(env.PILOT_KIT_APPROVALS);}catch{}
-   if(!pilot||Array.isArray(pilot)||typeof pilot!=='object'||!Object.keys(pilot).length)throw new HttpError(503,'Piloto comercial não configurado.');
+   if(!pilot||Array.isArray(pilot)||typeof pilot!=='object'||!Object.keys(pilot).length||
+      !/^[0-9a-f]{64}$/.test(env.PILOT_NAME_KEY??''))throw new HttpError(503,'Piloto comercial não configurado.');
   }
   if(data.action==='session')return response(200,pilot?{authorized:true,pilot:true}:{authorized:true});
   if(official&&data.action.startsWith('knowledge'))throw new HttpError(404,'Consulta indisponível no piloto.');
@@ -171,7 +175,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   }
   const snapshot=await validatedDraft(data.draft,actor,fetcher,pilot);
   const id=cryptoImpl.randomUUID(),secret=await generateShareToken(cryptoImpl);
-  const token=pilot?await sealShareName(secret,snapshot.project.customerName,cryptoImpl):secret;
+  const token=pilot?await sealShareName(secret,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):secret;
   if(pilot)delete snapshot.project.customerName;
   const hash=await hashShareToken(token,cryptoImpl),created=clock(),expires=created+DAY_MS;
   await env.TECHNICAL_DB.batch([
