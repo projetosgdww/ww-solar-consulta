@@ -108,6 +108,13 @@ test('full named proposal shows every technical section with one headline genera
  const descendants=node=>[node,...node.children.flatMap(descendants)];
  const nodes=descendants(root),text=nodes.map(node=>node.textContent||'').join(' ');
  assert.match(text,/Érica Exemplo.*R\$\s*12\.000,00.*Geração média estimada/);
+ const shortcuts=nodes.filter(node=>node.tag==='a'&&node.className==='ta-proposal-stat');
+ assert.deepEqual(shortcuts.map(node=>node.href),['#ta-equipment','#ta-energy']);
+ assert.ok(shortcuts.every(node=>descendants(node).some(child=>child.tag==='svg'&&child.attrs['aria-hidden']==='true')));
+ const dialogs=nodes.filter(node=>node.tag==='dialog'&&node.className==='ta-report-modal');
+ assert.equal(dialogs.length,5);
+ assert.ok(dialogs.every(node=>node.attrs['aria-labelledby']));
+ assert.ok(nodes.filter(node=>node.tag==='button'&&node.className==='ta-modal-trigger').every(node=>node.attrs['aria-haspopup']==='dialog'));
  assert.doesNotMatch(text,/1\.200 kWh\/mês/);
  assert.equal(text.match(/kWh\/mês/g).length,1);
  for(const name of ['Geração e irradiação mensal','Desempenho e perdas globais',
