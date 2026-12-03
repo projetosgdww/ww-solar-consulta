@@ -4,15 +4,21 @@ import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
 const row=(manufacturer,wp,type,extra={})=>({id:'FOTUS-'+wp,kind:'kit',title:'Kit',price:1000,active:true,approved:true,payload:{
  placas:4,moduloWp:wp,potenciaKwp:4*wp/1000,moduloFabricante:manufacturer,tipoModulo:type,inversor:'Deye 3 kW (G05P1-EU-CM1)',quantidadeInversores:1,
  fixacao:'Telhado cerâmico CCM para 4 módulos',componentesIncluidos:['4 módulos '+manufacturer+' '+wp+' W N-Type bifacial, 72 células, moldura de fibra de vidro','1 inversor Deye 3 kW','1 kit telhado cerâmico CCM para 4 módulos'],...extra}});
-test('Pulling Energy 600 W bifacial with a fiberglass frame still requires the exact variant',()=>{
+test('Fotus 2.40 kWp 72-cell fiberglass module associates only the matching datasheet',()=>{
  const r=reviewImportedKit(row('PULLING ENERGY',600,'600 W N-Type bifacial'));
- assert.match(r.suggestions.moduleModel,/código pendente/);
- assert.equal(r.moduleIdentity.code,null);
- assert.equal(r.moduleIdentity.confidence,'commercial');
- assert.match(r.moduleIdentity.source,/PU600DNM101.*PU600DNM102/);
- assert.equal(r.engineering.module,undefined);
- assert.deepEqual(r.engineering.moduleCandidates.map(x=>x.model),['PU600DNM101','PU600DNM102']);
+ assert.equal(r.suggestions.moduleModel,'PU600DNM101');
+ assert.equal(r.moduleIdentity.confidence,'associated');
+ assert.match(r.moduleIdentity.source,/860006158.*72×2/);
+ assert.equal(r.engineering.module.document,'Pulling Energy · ficha 860006158 · p. 2');
+ assert.equal(r.engineering.moduleCandidates,undefined);
  assert.equal(r.engineering.layout.strings,1);assert.equal(r.engineering.layout.totalModules,4);
+});
+test('without the 72-cell count a fiberglass commercial description retains both candidates',()=>{
+ const kit=row('PULLING ENERGY',600,'600 W N-Type bifacial');
+ kit.payload.componentesIncluidos[0]=kit.payload.componentesIncluidos[0].replace(', 72 células','');
+ const r=reviewImportedKit(kit);
+ assert.equal(r.moduleIdentity.confidence,'commercial');
+ assert.deepEqual(r.engineering.moduleCandidates.map(x=>x.model),['PU600DNM101','PU600DNM102']);
 });
 test('a declared supplier part number always overrides any inferred candidate',()=>{
  const r=reviewImportedKit(row('PULLING ENERGY',600,'600 W N-Type bifacial',{modeloModulo:'PU600DNM101-V2'}));
