@@ -112,7 +112,8 @@ test('full named proposal shows every technical section with one headline genera
  assert.deepEqual(shortcuts.map(node=>node.href),['#ta-equipment','#ta-energy']);
  assert.ok(shortcuts.every(node=>descendants(node).some(child=>child.tag==='svg'&&child.attrs['aria-hidden']==='true')));
  const dialogs=nodes.filter(node=>node.tag==='dialog'&&node.className==='ta-report-modal');
- assert.equal(dialogs.length,5);
+ assert.equal(dialogs.length,6);
+ assert.ok(nodes.some(node=>node.tag==='h3'&&node.textContent==='Pendências e verificações estruturais'));
  assert.equal(nodes.filter(node=>node.className?.endsWith(' ta-analysis-card')).length,2);
  assert.match(text,/Fonte dos dados e desempenho estimado.*Como estimamos geração e retenção/);
  assert.ok(dialogs.every(node=>node.attrs['aria-labelledby']));

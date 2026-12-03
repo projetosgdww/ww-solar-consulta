@@ -5,6 +5,21 @@ const catalogOrigin='https://catalogo.wwplatform.com.br';
 const status=document.getElementById('proposal-session-status');
 const root=document.getElementById('technical-demo-root');
 
+function reportHeight(){
+ if(window.parent===window)return;
+ let queued=false,lastHeight=0;
+ const send=()=>{
+  queued=false;
+  const height=Math.ceil(document.body.getBoundingClientRect().height);
+  if(height>0&&height!==lastHeight){lastHeight=height;window.parent.postMessage({type:'wwsolar:proposal-height',height},catalogOrigin);}
+ };
+ const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(send);}};
+ new ResizeObserver(schedule).observe(document.body);
+ window.addEventListener('resize',schedule);
+ schedule();
+}
+reportHeight();
+
 function getAccessToken(){
  return new Promise((resolve,reject)=>{
   const channel=new MessageChannel();

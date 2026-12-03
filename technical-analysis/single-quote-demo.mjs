@@ -7,6 +7,7 @@ import {reviewImportedKit,syntheticKits,CATALOG_FIXED_FIELDS,technicalKitIssue} 
 import {autoEngineeringForDraft} from './auto-engineering.mjs';
 import {auditCatalogKits} from './kit-readiness.mjs';
 import {buildGenerationInsights} from './generation-insights.mjs';
+import {reportModal} from './report-modal.mjs';
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
 const fmt=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -14,18 +15,6 @@ const money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const svg=(t,a={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const [k,v] of Object.entries(a))e.setAttribute(k,String(v));return e;};
 function label(s,x,y,v,a={}){const n=svg('text',{x,y,fill:'#536962','font-size':11,...a});n.textContent=v;s.append(n);}
 function section(t,sub){const n=el('section',undefined,'ta-card');n.append(el('h3',t));if(sub)n.append(el('p',sub));return n;}
-let reportModalId=0;
-function reportModal(title,...nodes){
- const container=el('div',undefined,'ta-report-modal-entry'),button=el('button',undefined,'ta-modal-trigger'),dialog=el('dialog',undefined,'ta-report-modal');
- const id='ta-report-modal-'+(++reportModalId),heading=el('h3',title),close=el('button','Fechar','ta-modal-close'),top=el('div',undefined,'ta-modal-heading'),body=el('div',undefined,'ta-modal-body');
- heading.id=id+'-title';dialog.id=id;dialog.setAttribute('aria-labelledby',heading.id);
- button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',id);
- const arrow=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});arrow.append(svg('path',{d:'M5 12h14m-6-6 6 6-6 6',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));
- button.append(el('span',title),arrow);close.type='button';top.append(heading,close);body.append(...nodes);dialog.append(top,body);
- button.addEventListener('click',()=>dialog.showModal());close.addEventListener('click',()=>dialog.close());
- dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
- dialog.addEventListener('close',()=>button.focus());container.append(button,dialog);return container;
-}
 function detail(t,...nodes){return reportModal(t,...nodes);}
 function analysisCard(title,subtitle,eyebrow,...nodes){
  const entry=reportModal(title,...nodes),button=entry.children[0],arrow=button.children[1],copy=el('span',undefined,'ta-analysis-copy');

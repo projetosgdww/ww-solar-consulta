@@ -1,6 +1,7 @@
 import {evaluateElectrical} from './core.mjs';
 import {findInverterProfile} from './electrical-profiles.mjs';
 import {renderWiringSvg, renderUnassignedWiringSvg, renderMicroWiringSvg} from './wiring-visual.mjs';
+import {reportModal} from './report-modal.mjs';
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function demoSpec(snapshot,synthetic){
@@ -134,12 +135,11 @@ function documentedMicroPanel(s, engineering) {
   ]));
  }
  for(const message of [...layout.alerts,...layout.pending])section.append(el('p',message,'ta-tech-note'));
- const sources=el('details',undefined,'ta-customer-details'),list=el('ul');
+ const list=el('ul');
  for(const source of engineering.documentSources)list.append(el('li',source));
  list.append(el('li','Comparação de correntes com dados dos datasheets, sem multiplicador adicional. Voc considera hipótese de célula a '+layout.minCellC+' °C; confirmar a temperatura e as condições do local.'));
  if(layout.bifacialScenario)list.append(el('li',layout.bifacialScenario));
- sources.append(el('summary','Fontes e premissas do estudo'),list);
- section.append(sources);
+ section.append(reportModal('Fontes e premissas do estudo',list));
  return section;
 }
 
@@ -195,11 +195,11 @@ function documentedMpptPanel(s,engineering) {
  for(const alert of layout.alerts||[])alerts.append(el('li',alert));
  if(alerts.childElementCount)panel.append(alerts);
  if(modules.length>1)panel.append(el('p',engineering.association,'ta-tech-note'));
- const more=el('details',undefined,'ta-customer-details'),list=el('ul');
+ const list=el('ul');
  const rear=layout.bifacialScenario||(Number.isFinite(layout.rearCurrentGainPercent)?'Ganho hipotético de corrente de '+fmt(layout.rearCurrentGainPercent,0)+'%.':'');
  const assumptions='Correntes comparadas diretamente com as fichas, sem fator adicional. Voc considera célula a '+layout.minCellC+' °C como hipótese a confirmar. '+rear;
  for(const item of [assumptions,...(engineering.documentSources||[]),engineering.structureReview].filter(Boolean))list.append(el('li',item));
- more.append(el('summary','Fontes e premissas do estudo'),list);panel.append(more);
+ panel.append(reportModal('Fontes e premissas do estudo',list));
  return panel;
 }
 export function structurePanel(s,a=null){
@@ -223,9 +223,9 @@ export function structurePanel(s,a=null){
  if(a.remainingPositions>0)panel.append(el('p','Atenção: '+a.remainingPositions+' posição(ões) nominais livres não significa(m) que uma mesa parcialmente ocupada possa ser montada sem validação.','ta-tech-note'));
  if(a.nominalStatus==='deficit')panel.append(el('p','Capacidade nominal insuficiente — revisar os conjuntos fornecidos.','ta-tech-note'));
  if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Compatibilidade com fixação','Pendente']]));
- const details=el('details',undefined,'ta-customer-details'),list=el('ul');
+ const list=el('ul');
  for(const warning of a.warnings)list.append(el('li',warning));
- details.append(el('summary','Pendências e verificações estruturais'),list);panel.append(details);return panel;
+ panel.append(reportModal('Pendências e verificações estruturais',list));return panel;
 }
 
 export function technicalPanel(s,synthetic,engineering=null){

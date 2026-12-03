@@ -119,11 +119,13 @@
 .ta-share-panel .ta-proposal-actions .button{margin:0}
 .ta-share-panel .ta-proposal-actions a{padding:8px 0}
 .ta-history-panel{border-left:4px solid #81F002;background:#fff;margin:0}.ta-history-panel>p{color:#536962;font-size:.86rem}
-.ta-history-panel>button{margin:6px 0 12px}.ta-history-list{display:grid;gap:10px;max-height:500px;overflow:auto}
-.ta-history-entry{padding:14px;border:1px solid #dbe6da;border-radius:10px;background:#fafcf9;overflow-wrap:anywhere}
+.ta-history-panel>button{margin:6px 0 12px}.ta-history-list{display:grid;gap:10px;overflow:visible}
+.ta-history-entry{padding:14px;border:1px solid #dbe6da;border-radius:10px;background:#fafcf9;overflow-wrap:anywhere;transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
 .ta-history-entry strong{display:inline-block;margin-right:12px}.ta-history-entry p{margin:6px 0 0;font-size:.84rem;color:#455d54}
 .ta-history-state{display:inline-block;padding:2px 9px;border-radius:999px;background:#e9f8d9;font-size:.78rem;font-weight:750;color:#26463e}
 .ta-history-link{display:inline-block;margin-top:10px;color:#a83000;font-weight:750}
+.ta-history-entry:hover,.ta-history-entry:focus-within{background:#81F002;border-color:#81F002;box-shadow:0 12px 24px #1721231e;transform:translateY(-3px)}.ta-history-entry:hover p,.ta-history-entry:focus-within p{color:#172123}.ta-history-entry:hover .ta-history-state,.ta-history-entry:focus-within .ta-history-state{background:#fff;color:#172123}.ta-history-entry:hover .ta-history-link,.ta-history-entry:focus-within .ta-history-link{color:#172123;text-decoration-thickness:2px}
+@media(prefers-reduced-motion:reduce){.ta-history-entry{transition:none}.ta-history-entry:hover,.ta-history-entry:focus-within{transform:none}}
 .ta-primary-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}.ta-primary-actions button{min-height:44px;padding:10px 17px;border:1px solid #172123;border-radius:9px;background:#172123;color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .ta-primary-actions button+button{background:#fff;color:#172123;border-color:#dbe6da}.ta-primary-actions button[aria-expanded=true]{border-color:#FA4100;box-shadow:inset 0 -3px #FA4100}.ta-primary-actions button:disabled{opacity:.55;cursor:not-allowed}
 .ta-quick-panel{border-left:4px solid #FA4100;padding:20px 24px;background:#fff;box-shadow:0 9px 28px #1721230c}
