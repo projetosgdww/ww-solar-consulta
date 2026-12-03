@@ -12,6 +12,8 @@ const out=join(here,'dist-preview');await rm(out,{recursive:true,force:true});aw
 for(const file of ['admin-demo.css','core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','ceara-municipios.mjs','municipal-irradiance.mjs','module-identification.mjs','generation-insights.mjs','electrical-profiles.mjs','auto-engineering.mjs','wiring-diagram-model.mjs','wiring-visual.mjs','structure-engineering.mjs','fotus-composition-evidence.mjs','kit-readiness.mjs','technical-inventory.mjs','customer-technical.mjs','single-quote-demo.mjs','share-client.mjs','preview.css','admin-entry.mjs','report-entry.mjs'])await copyFile(join(here,file),join(out,file));
 await copyFile(join(here,'report.html'),join(out,'report.html'));
 if(official){
+ execFileSync(process.execPath,['--check',join(here,'integracao-entry.mjs')],{stdio:'inherit'});
+ for(const file of ['integracao.html','integracao-entry.mjs'])await copyFile(join(here,file),join(out,file));
  const admin=(await readFile(join(here,'technical-admin.html'),'utf8'))
   .replace('Análise Técnica — Homologação','Emissão de propostas')
   .replace('SUPER ADMIN · DEV','ADMINISTRAÇÃO · PROPOSTAS')
@@ -36,7 +38,10 @@ if(unauthorized.status!==401)throw Error('Worker authorization probe failed');
 await writeFile(join(out,'_worker.js'),worker);
 await writeFile(join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*'],exclude:[]}));
 console.log('Worker explicit routing checks passed.');
-await writeFile(join(out,'_headers'),"/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drutoqwkjzdsirqthdux.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n");
+const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drutoqwkjzdsirqthdux.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors ";
+const standaloneHeaders="/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Content-Security-Policy: "+csp+"'none'\n";
+const integrationHeaders=official?['/integracao','/integracao.html'].map(path=>path+"\n  ! X-Frame-Options\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"https://catalogo.wwplatform.com.br\n").join('\n'):'';
+await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders);
 await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await writeFile(join(out,'404.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Não encontrado</title><h1>Página não encontrada</h1><a href="/">Voltar</a></html>');
 console.log(official?'Propostas comerciais: emissão exige autorização e revisão aprovada.':'DEV: visualizador temporário e API isolada; emissão exige autorização.');

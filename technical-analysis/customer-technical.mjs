@@ -117,7 +117,7 @@ function documentedMicroPanel(s, engineering) {
   ['Módulos do kit',String(layout.totalModules)],['Entradas por microinversor',String(micro.inputs)],
   ['MPPTs por microinversor',micro.mppts?String(micro.mppts):'A confirmar'],
   ['Entradas livres',String(layout.freeInputs)],['Tensão CC máxima por entrada',fmt(micro.maxDcV,0)+' V'],
-  [micro.mppts===null?'Faixa MPPT de pico':'Faixa MPPT',fmt(micro.mpptMinV,0)+' a '+fmt(micro.mpptMaxV,0)+' V'],
+  [micro.peakMpptRange||micro.mppts===null?'Faixa MPPT de pico':'Faixa MPPT',fmt(micro.mpptMinV,0)+' a '+fmt(micro.mpptMaxV,0)+' V'],
   ['Corrente de operação máxima por entrada',fmt(micro.maxImp,1)+' A'],
   ['Corrente máxima de curto por entrada',micro.maxIsc===null?'A confirmar':fmt(micro.maxIsc,1)+' A']
  ]));

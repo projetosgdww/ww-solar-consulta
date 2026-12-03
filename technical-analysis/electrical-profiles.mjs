@@ -223,9 +223,10 @@ const microinverters = [
   document:'Deye · Manual BR SUN-M225G4-EU-Q0-I V3.0.0 · tabela CC'
  },
  {
-  manufacturer:'Rockcore', model:'MI2S-2500Q', acW:2500, inputs:4, mppts:null,
+  manufacturer:'Rockcore', model:'MI2S-2500Q', acW:2500, inputs:4, mppts:2,
   maxDcV:60, mpptMinV:30, mpptMaxV:48, startupV:null, maxImp:20, maxIsc:null, minWp:500, maxWp:750,
-  document:'Rockcore · MI2S-2500Q · ficha PT, p. 2. A faixa de 30 a 48 V é a faixa MPPT de potência de pico.'
+  peakMpptRange:true,sharedMpptLimitsUnconfirmed:true,
+  document:'Rockcore · MI2S-2500Q · ficha PT, p. 2, e manual 2000-A01, seção Produto: quatro entradas e dois MPPTs. Pendente confirmar os pares e os limites da revisão fornecida.'
  },
  {
   manufacturer:'TSUNESS', model:'TSOL-MX2250', acW:2250, inputs:4, mppts:4,

@@ -163,6 +163,7 @@ function buildMicroStudy(total, count, modules, micro) {
  if (!modules.length) pending.push('Confirmar a ficha do módulo antes de avaliar tensão e corrente em cada entrada.');
  if (micro.maxIsc === null) pending.push('Confirmar a corrente de curto-circuito admissível por entrada nesta revisão.');
  if (micro.mppts === null) pending.push('Confirmar na etiqueta e no manual como as entradas são agrupadas por MPPT.');
+ if (micro.sharedMpptLimitsUnconfirmed) pending.push('Confirmar quais entradas formam cada par e os limites de corrente por MPPT.');
  const conditions = modules.map(studyModule);
  const ranges=conditions.length ? {
   vocCold:range(conditions.map(m=>m.voc)),vmpStc:range(conditions.map(m=>m.vmp)),
