@@ -145,7 +145,7 @@ test('an approved price issues a proposal while preserving an electrical warning
  const uid='12345678-1234-1234-1234-123456789abc',revision='2026-11-17T18:38:53.904737Z';
  const kit={id:'FOTUS-2400-SOLIS-3',kind:'kit',title:'Kit 2,40 kWp',price:7857.72,
   updated_at:revision,active:true,approved:true,payload:{placas:4,moduloWp:600,potenciaKwp:2.4,
-   moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
+   moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',tipoRede:'Monofásico 220 V',privateCostCents:12345,
    inversor:'Solis 3 kW (S6-GR1P-M)',quantidadeInversores:1,fixacao:'Telhado cerâmico',somenteCotacao:true,
    componentesIncluidos:['4 × módulos PULLING ENERGY 600 W N-Type bifacial','1 × inversor Solis 3 kW (S6-GR1P-M)',
     '1 × string box Embrastec 1E/1S','1 × kit telhado cerâmico CCM para 4 módulos']}};
@@ -166,6 +166,9 @@ test('an approved price issues a proposal while preserving an electrical warning
  assert.equal(issued.status,201,await issued.clone().text());
  const link=await issued.json(),{snapshot}=await(await post({action:'read',token:link.token})).json();
  assert.equal(snapshot.quote.salePriceCents,785772);
+ assert.deepEqual(snapshot.connectionKit,{id:kit.id,payload:{tipoRede:'Monofásico 220 V',inversor:kit.payload.inversor,
+  componentesIncluidos:['1 × inversor Solis 3 kW (S6-GR1P-M)']}});
+ assert.doesNotMatch(JSON.stringify(snapshot.connectionKit),/privateCostCents|12345/);
  assert.equal(snapshot.technicalReview.issue,'Limite elétrico excedido no cenário analisado.');
  assert.equal(snapshot.technical.layout.status,'constraint_exceeded');
 });
