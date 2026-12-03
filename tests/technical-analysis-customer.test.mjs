@@ -128,5 +128,9 @@ test('full named proposal shows every technical section with one headline genera
  renderProposal(root,{...proposal,publication:'official_pilot',technical:null,technicalReview:{issue:'Arranjo ou limites elétricos pendentes'}},true);
  assert.match(descendants(root).map(node=>node.textContent||'').join(' '),/compatibilidade elétrica ainda depende dos datasheets/);
  renderProposal(root,{...proposal,publication:'official_pilot',technical:{status:'preliminary_unvalidated'},technicalReview:{issue:'Confirmar capacidade nominal da estrutura'}},true);
- assert.match(descendants(root).map(node=>node.textContent||'').join(' '),/projeto executivo pode ajustar as ligações/);
+ const officialText=descendants(root).map(node=>node.textContent||'').join(' ');
+ assert.match(officialText,/projeto executivo pode ajustar as ligações/);
+ assert.match(officialText,/Condições da proposta.*Equipamentos.*Validade.*Serviços e geração.*Falar com WW Solar.*Termos.*Privacidade/);
+ assert.doesNotMatch(officialText,/O nome serve para identificar o destinatário/);
+ assert.ok(descendants(root).some(node=>node.className?.includes('ta-conditions-grid')));
 });

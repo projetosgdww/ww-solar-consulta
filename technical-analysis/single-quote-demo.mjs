@@ -159,27 +159,35 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   detail('Premissas de cálculo',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
    el('p','Projeção ilustrativa com 99% de retenção no primeiro ano e redução de 0,4 ponto percentual por ano depois disso. Retenção estimada no ano 30: '+fmt(insights.lastYear.fraction*100,1)+'%.')));
  wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure),securityPanel(),technical);
- const conclusion=section('Condições da proposta',s.disclaimer);
+ const conclusion=section('Condições da proposta',s.publication==='official_pilot'?null:s.disclaimer);
  conclusion.id='ta-conclusion';
  if(s.publication==='official_pilot'){
-  conclusion.append(el('p','O valor cobre os equipamentos listados e vale até a data e o horário exibidos no link. Frete, instalação e projeto são tratados à parte. Disponibilidade, entrega e pagamento são confirmados pelo atendimento.'));
-  conclusion.append(el('p','Fornecedor: 70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE.'));
-  conclusion.append(el('p','O nome serve para identificar o destinatário e fica protegido no link individual. Qualquer pessoa com o link ativo pode abrir a proposta.'));
+  conclusion.className+=' ta-conditions-official';
+  const grid=el('div',undefined,'ta-conditions-grid');
+  for(const [title,description] of [
+   ['Equipamentos','O investimento apresentado corresponde aos equipamentos listados nesta proposta.'],
+   ['Validade','O preço vale até a data e o horário indicados no topo. Disponibilidade, entrega e pagamento são confirmados pelo atendimento.'],
+   ['Serviços e geração','Frete, instalação e projeto são definidos separadamente. A geração é estimada para a cidade selecionada e pode variar conforme o imóvel.']
+  ]){const card=el('div',undefined,'ta-condition-item');card.append(el('strong',title),el('p',description));grid.append(card);}
+  conclusion.append(grid);
+  const footer=el('div',undefined,'ta-conditions-footer'),supplier=el('p',undefined,'ta-supplier');
+  supplier.append(el('strong','WW Solar'),el('span','70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE'));
+  const links=el('div',undefined,'ta-conditions-links');
   for(const [label,url] of [
-   ['Atendimento comercial','https://wa.me/5585992723637'],
-   ['Termos do catálogo','https://catalogo.wwplatform.com.br/termos.html'],
+   ['Falar com WW Solar','https://wa.me/5585992723637'],
+   ['Termos','https://catalogo.wwplatform.com.br/termos.html'],
    ['Privacidade','https://catalogo.wwplatform.com.br/privacidade.html']
   ]){
-   const link=el('a',label);link.href=url;link.rel='noreferrer noopener';link.target='_blank';
-   const line=el('p');line.append(link);conclusion.append(line);
+   const link=el('a',label);link.href=url;link.rel='noreferrer noopener';link.target='_blank';links.append(link);
   }
+  footer.append(supplier,links);conclusion.append(footer);
  }else conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));
  wrap.append(conclusion);root.replaceChildren(wrap);
 }
 export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null}={}){
  if(root.querySelector('.ta-single-root'))return;
- const outer=el('div',undefined,'ta-single-root ta-demo');const toolbar=el('div',undefined,'ta-filter'),newProposal=el('button','Nova proposta'),edit=el('button','Editar detalhes'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
- newProposal.type=edit.type=view.type=tech.type=online.type='button';newProposal.className='ta-new-proposal';newProposal.hidden=!pilot;newProposal.disabled=!!pilot;online.hidden=true;toolbar.append(newProposal,edit,view,tech,online);outer.append(toolbar);
+ const outer=el('div',undefined,'ta-single-root ta-demo'),primary=el('div',undefined,'ta-primary-actions'),toolbar=el('div',undefined,'ta-filter'),newProposal=el('button','Nova proposta'),historyButton=el('button','Histórico'),edit=el('button','Editar detalhes'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
+ newProposal.type=historyButton.type=edit.type=view.type=tech.type=online.type='button';newProposal.disabled=historyButton.disabled=!!pilot;primary.hidden=!pilot;online.hidden=true;historyButton.setAttribute('aria-expanded','false');primary.append(newProposal,historyButton);toolbar.append(edit,view,tech,online);outer.append(primary,toolbar);
  const panel=el('section',undefined,'ta-card'),customer=el('div');outer.append(panel,customer);root.replaceChildren(outer);
  panel.append(el('h3','Criar orçamento'),el('p',pilot?'Selecione o kit, o cliente e a cidade para preparar a proposta.':'Homologação. Use um nome fictício.'));
  const origin=el('div',undefined,'ta-origin');const modes=el('div',undefined,'ta-two'),catalogMode=el('button',undefined,'ta-origin-option'),customMode=el('button',undefined,'ta-origin-option');catalogMode.type=customMode.type='button';catalogMode.append(el('strong','Kit cadastrado'));customMode.append(el('strong','Kit personalizado'));modes.append(catalogMode,customMode);origin.append(modes);panel.append(origin);
@@ -277,11 +285,11 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  fields.structureCount.required=false;fields.structureCount.min='0';
  fields.structureManufacturer.required=false;fields.structureModel.required=false;
  const status=el('p',undefined,'ta-status');status.setAttribute('role','status');const action=el('button','Visualizar proposta','button');action.type='button';panel.append(status,action);
- function show(which){panel.hidden=which!=='edit';customer.hidden=which==='edit';sharePanel.hidden=online.hidden=which!=='view'||!getAccessToken;edit.setAttribute('aria-pressed',String(which==='edit'));view.setAttribute('aria-pressed',String(which==='view'));tech.setAttribute('aria-pressed',String(which==='technical'));}
+ function show(which){panel.hidden=which!=='edit';customer.hidden=which==='edit';toolbar.hidden=!!pilot&&which==='start';sharePanel.hidden=online.hidden=which!=='view'||!getAccessToken;edit.setAttribute('aria-pressed',String(which==='edit'));view.setAttribute('aria-pressed',String(which==='view'));tech.setAttribute('aria-pressed',String(which==='technical'));}
  const sharePanel=el('section',undefined,'ta-card ta-share-panel');sharePanel.hidden=true;outer.append(sharePanel);
  sharePanel.tabIndex=-1;
  const historyPanel=el('section',undefined,'ta-card ta-history-panel');historyPanel.hidden=true;
- let refreshHistory=()=>{};
+ let refreshHistory=()=>{},closeQuick=()=>{},historyOpen=false;
  if(pilot&&getAccessToken){
   const heading=el('h3','Histórico de propostas'),hint=el('p','Acesso exclusivo do superadmin. Links anteriores a esta atualização podem não ter nome ou endereço recuperável.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
   refresh.type=more.type='button';more.hidden=true;
@@ -303,25 +311,33 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
     }
     nextOffset=data.nextOffset;more.hidden=nextOffset===null;
     info.textContent=list.childElementCount?list.childElementCount+' proposta(s) exibida(s).':'Nenhuma proposta gerada até agora.';
-    historyPanel.hidden=false;
-   }catch(e){if(/histórico restrito|acesso não autorizado/i.test(e.message))historyPanel.hidden=true;else{historyPanel.hidden=false;info.textContent=e.message;}}
+    historyButton.disabled=false;historyPanel.hidden=!historyOpen;
+   }catch(e){if(/histórico restrito|acesso não autorizado/i.test(e.message)){historyPanel.hidden=true;historyButton.hidden=true;}else{historyButton.disabled=false;historyPanel.hidden=!historyOpen;info.textContent=e.message;}}
    finally{loading=false;refresh.disabled=more.disabled=false;}
   };
   refresh.addEventListener('click',()=>void load());more.addEventListener('click',()=>void load(true));
-  historyPanel.append(heading,hint,refresh,info,list,more);outer.append(historyPanel);
+  historyPanel.append(heading,hint,refresh,info,list,more);outer.insertBefore(historyPanel,toolbar);
+  historyButton.addEventListener('click',()=>{historyOpen=!historyOpen;historyPanel.hidden=!historyOpen;historyButton.setAttribute('aria-expanded',String(historyOpen));if(historyOpen){closeQuick();historyPanel.scrollIntoView({block:'nearest'});}});
   refreshHistory=()=>void load();void load();
  }
  online.addEventListener('click',()=>{sharePanel.focus({preventScroll:true});sharePanel.scrollIntoView({block:'start'});});
  if(pilot){
-  const modal=el('dialog',undefined,'ta-quick-modal'),quick=el('form',undefined,'ta-quick-form'),title=el('h2','Nova proposta'),description=el('p','Escolha o kit, informe o cliente e selecione a cidade.'),kitLabel=el('label','Kit solar'),quickKit=el('select'),nameLabel=el('label','Nome do cliente'),quickName=el('input'),cityLabel=el('label','Cidade'),quickCity=el('select'),buttons=el('div',undefined,'ta-quick-actions'),cancel=el('button','Cancelar','button'),continueButton=el('button','Ver proposta','button'),modalStatus=el('p',undefined,'ta-status');
+  const quickPanel=el('section',undefined,'ta-card ta-quick-panel'),quick=el('form',undefined,'ta-quick-form'),title=el('h2','Nova proposta'),description=el('p','Escolha o kit, informe o cliente e selecione a cidade.'),kitLabel=el('label','Kit solar'),quickKit=el('select'),nameLabel=el('label','Nome do cliente'),quickName=el('input'),cityLabel=el('label','Cidade'),quickCity=el('select'),buttons=el('div',undefined,'ta-quick-actions'),cancel=el('button','Cancelar','button'),continueButton=el('button','Ver proposta','button'),modalStatus=el('p',undefined,'ta-status');
+  quickPanel.hidden=true;quickPanel.id='ta-quick-panel';newProposal.setAttribute('aria-controls',quickPanel.id);newProposal.setAttribute('aria-expanded','false');
   quickKit.required=quickCity.required=quickName.required=true;quickName.maxLength=120;quickName.autocomplete='name';quickName.placeholder='Nome do cliente';
   const blank=el('option','Escolha um kit…');blank.value='';quickKit.append(blank);
   for(const {id,name} of CEARA_MUNICIPALITIES)if(COMMERCIAL_MUNICIPALITY_IDS.includes(id)){const option=el('option',name);option.value=name;quickCity.append(option);}
   quickCity.value='Canindé';
   kitLabel.append(quickKit);nameLabel.append(quickName);cityLabel.append(quickCity);cancel.type='button';continueButton.type='submit';buttons.append(cancel,continueButton);
-  quick.append(title,description,kitLabel,nameLabel,cityLabel,buttons,modalStatus);modal.append(quick);outer.append(modal);
-  newProposal.addEventListener('click',()=>{quickKit.replaceChildren(blank);for(const row of kitRows){const option=el('option',row.title+' · '+String(row.payload?.inversor||'').slice(0,52));option.value=row.id;option.disabled=!!row.commercial?.issue;quickKit.append(option);}quickKit.value='';quickName.value='';quickCity.value='Canindé';modalStatus.textContent='';modal.showModal();quickKit.focus();});
-  cancel.addEventListener('click',()=>modal.close());
+  quick.append(title,description,kitLabel,nameLabel,cityLabel,buttons,modalStatus);quickPanel.append(quick);outer.insertBefore(quickPanel,toolbar);
+  closeQuick=()=>{quickPanel.hidden=true;newProposal.setAttribute('aria-expanded','false');};
+  newProposal.addEventListener('click',()=>{
+   if(!quickPanel.hidden){closeQuick();return;}
+   quickKit.replaceChildren(blank);for(const row of kitRows){const option=el('option',row.title+' · '+String(row.payload?.inversor||'').slice(0,52));option.value=row.id;option.disabled=!!row.commercial?.issue;quickKit.append(option);}
+   quickKit.value='';quickName.value='';quickCity.value='Canindé';modalStatus.textContent='';
+   historyOpen=false;historyPanel.hidden=true;historyButton.setAttribute('aria-expanded','false');quickPanel.hidden=false;newProposal.setAttribute('aria-expanded','true');quickPanel.scrollIntoView({block:'nearest'});quickKit.focus();
+  });
+  cancel.addEventListener('click',closeQuick);
   quick.addEventListener('submit',event=>{
    event.preventDefault();
    const row=kitRows.find(item=>item.id===quickKit.value);
@@ -329,7 +345,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    if(!quickName.value.trim()){modalStatus.textContent='Informe o nome do cliente.';quickName.focus();return;}
    kitSelect.value=row.id;renderKit();
    fields.customerName.value=quickName.value.trim();municipalityField.value=quickCity.value;municipalityField.dispatchEvent(new Event('change'));
-   modal.close();edit.hidden=view.hidden=tech.hidden=false;preview();
+   closeQuick();edit.hidden=view.hidden=tech.hidden=false;preview();
   });
  }
  function applyMode(mode){
@@ -503,5 +519,5 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const tbody=el('tbody');for(const item of report.items){const tr=el('tr');for(const txt of [item.id,item.moduleFamily,item.inverterFamily,item.label,item.structure==='sufficient'?'Capacidade identificada':item.structure==='deficit'?'Insuficiente':'Pendente'])tr.append(el('td',txt));tbody.append(tr);}
  table.append(tbody);auditList.append(table);
  }).catch(()=>{kitStatus.textContent='Consulta indisponível. Nenhum dado importado.';});
- compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');if(pilot){edit.hidden=view.hidden=tech.hidden=true;customer.replaceChildren(section('Sua próxima proposta','Clique em Nova proposta para escolher o kit, o cliente e a cidade.'));show('start');}}else{applyMode('custom');preview();}
+ compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');if(pilot){edit.hidden=view.hidden=tech.hidden=true;const intro=section('Sua próxima proposta','Escolha Nova proposta para selecionar o kit, o cliente e a cidade.');intro.className+=' ta-start-card';customer.replaceChildren(intro);show('start');}}else{applyMode('custom');preview();}
 }
