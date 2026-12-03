@@ -75,9 +75,9 @@ test('commercial release uses the approved revision and keeps the customer name 
   inversor:'Deye 7,5 kW (G05P1-EU-CM2), monofásico 220 V, 2 MPPT',quantidadeInversores:1,fixacao:'Telhado cerâmico CCM',somenteCotacao:true,
   componentesIncluidos:['15 × módulo PULLING ENERGY 630 W N-TYPE BIFACIAL FRAME DE FIBRA DE VIDRO','4 × kit telhado CCM para 4 módulos']
  }};
- const rows=new Map();
+ const rows=new Map();let savedHistory;
  const db={prepare:sql=>({all:async()=>({results:[]}),bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')?{user_id:uid}:rows.get(args[0])})}),
-  batch:async ([report,link])=>rows.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS})};
+  batch:async ([report,link,history])=>{rows.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS});savedHistory=history.args;}};
  const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
  const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_NAME_KEY:'f'.repeat(64),PILOT_KIT_APPROVALS:JSON.stringify({[kit.id]:[1944705,revision]})};
  const options={official:true,clock:()=>now,fetcher,cryptoImpl:webcrypto};
@@ -90,6 +90,9 @@ test('commercial release uses the approved revision and keeps the customer name 
  const result=await issued.json();
  assert.match(result.token,/^[0-9a-f]{64}\./);
  assert.doesNotMatch([...rows.values()][0].snapshot_json,/customerName|Érica/);
+ assert.equal(savedHistory[0],result.reportId);
+ assert.doesNotMatch(savedHistory[1],/Érica|Exemplo/);
+ assert.equal(savedHistory[2],kit.id);
  const report=await (await post({action:'read',token:result.token})).json();
  assert.equal(report.snapshot.project.customerName,'Érica Exemplo');
  assert.equal(report.snapshot.quote.salePriceCents,1944705);
