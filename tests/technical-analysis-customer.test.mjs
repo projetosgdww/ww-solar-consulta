@@ -32,7 +32,7 @@ test('equipment cards use the same known data as structural and electrical sizin
 });
 
 import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
-import {renderProposal} from '../technical-analysis/single-quote-demo.mjs';
+import {renderProposal,activateReportNav} from '../technical-analysis/single-quote-demo.mjs';
 import {prepareProposal,prepareQuote} from '../technical-analysis/quote-core.mjs';
 
 test('the report draws documented, unresolved and microinverter kits using their own counts',t=>{
@@ -113,6 +113,8 @@ test('full named proposal shows every technical section with one headline genera
  assert.ok(shortcuts.every(node=>descendants(node).some(child=>child.tag==='svg'&&child.attrs['aria-hidden']==='true')));
  const dialogs=nodes.filter(node=>node.tag==='dialog'&&node.className==='ta-report-modal');
  assert.equal(dialogs.length,5);
+ assert.equal(nodes.filter(node=>node.className?.endsWith(' ta-analysis-card')).length,2);
+ assert.match(text,/Fonte dos dados e desempenho estimado.*Como estimamos geração e retenção/);
  assert.ok(dialogs.every(node=>node.attrs['aria-labelledby']));
  assert.ok(nodes.filter(node=>node.tag==='button'&&node.className==='ta-modal-trigger').every(node=>node.attrs['aria-haspopup']==='dialog'));
  assert.doesNotMatch(text,/1\.200 kWh\/mês/);
@@ -140,4 +142,23 @@ test('full named proposal shows every technical section with one headline genera
  assert.match(officialText,/Condições da proposta.*Equipamentos.*Validade.*Serviços e geração.*Falar com WW Solar.*Termos.*Privacidade/);
  assert.doesNotMatch(officialText,/O nome serve para identificar o destinatário/);
  assert.ok(descendants(root).some(node=>node.className?.includes('ta-conditions-grid')));
+});
+
+test('report navigation follows the visible section and reaches conditions at the bottom',t=>{
+ const old=globalThis.document,events={};
+ const view={innerHeight:800,requestAnimationFrame(fn){fn();},addEventListener(name,fn){events[name]=fn;}};
+ const page={scrollTop:0,scrollHeight:2400};
+ globalThis.document={defaultView:view,scrollingElement:page};
+ t.after(()=>{globalThis.document=old;});
+ const tops=[-300,240,1500];
+ const links=['ta-summary','ta-energy','ta-conclusion'].map(id=>({href:'#'+id,attrs:{},getAttribute(k){return k==='href'?this.href:this.attrs[k];},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];}}));
+ const sections=tops.map((_,i)=>({getBoundingClientRect(){return {top:tops[i]};}}));
+ const root={querySelector(selector){return sections[links.findIndex(link=>link.href===selector)];}};
+ const nav={querySelectorAll(){return links;},getBoundingClientRect(){return {bottom:60};}};
+ activateReportNav(root,nav);
+ assert.deepEqual(links.map(link=>link.attrs['aria-current']),['location',undefined,undefined]);
+ tops[1]=40;events.scroll();
+ assert.deepEqual(links.map(link=>link.attrs['aria-current']),[undefined,'location',undefined]);
+ page.scrollTop=1600;events.scroll();
+ assert.deepEqual(links.map(link=>link.attrs['aria-current']),[undefined,undefined,'location']);
 });
