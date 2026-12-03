@@ -2,11 +2,11 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {autoEngineeringForKit} from '../technical-analysis/auto-engineering.mjs';
 import {buildWiringDiagramModel} from '../technical-analysis/wiring-diagram-model.mjs';
 const row={payload:{placas:127,moduloWp:620,moduloFabricante:'SOLAR N PLUS',quantidadeInversores:1,inversor:'Solplanet ASW 60 kW (LTG3), trifásico 380 V, 5 MPPT, AFCI',fixacao:'Solo PRATYC',componentesIncluidos:['127 × módulo Solar N Plus 620 W N-Type bifacial, frame de fibra de vidro','1 × inversor Solplanet ASW 60 kW (LTG3)','2 × string box Clamper 6E/6S DC 1040 V','16 × kit estrutura de solo PRATYC para 8 módulos']}};
-test('drawing derives 7 strings / 127 modules from computed five-MPPT layout',()=>{const e=autoEngineeringForKit(row),d=buildWiringDiagramModel(e.layout);assert.equal(d.totalModules,127);assert.equal(d.totalStrings,7);assert.deepEqual(d.rows.map(r=>[r.mppt,r.strings.length,r.modules]),[[1,2,36],[2,1,18],[3,1,18],[4,2,36],[5,1,19]]);});
+test('drawing derives 7 strings / 127 modules from computed five-MPPT layout',()=>{const e=autoEngineeringForKit(row),d=buildWiringDiagramModel(e.layout);assert.equal(d.totalModules,127);assert.equal(d.totalStrings,7);assert.deepEqual(d.rows.map(r=>[r.mppt,r.strings.length,r.modules]),[[1,1,18],[2,1,18],[3,1,19],[4,2,36],[5,2,36]]);});
 test('drawing cannot hide an inconsistent or duplicate electrical arrangement',()=>{const x=autoEngineeringForKit(row).layout;assert.throws(()=>buildWiringDiagramModel({...x,totalModules:128}),/não corresponde/);assert.throws(()=>buildWiringDiagramModel({...x,strings:8}),/não corresponde/);assert.throws(()=>buildWiringDiagramModel({...x,mppts:[x.mppts[0],x.mppts[0]]}),/inválido/);});
 
 import {mpptRowLabel} from '../technical-analysis/wiring-visual.mjs';
-test('SVG labels use numeric string counts, never object stringification',()=>{const layout=autoEngineeringForKit(row).layout;const d=buildWiringDiagramModel(layout);assert.equal(mpptRowLabel(d.rows[0]),'2 strings · 36 módulos');assert.equal(mpptRowLabel(d.rows[4]),'1 string · 19 módulos');assert.equal(mpptRowLabel(d.rows[0]).includes('[object Object]'),false);});
+test('SVG labels use numeric string counts, never object stringification',()=>{const layout=autoEngineeringForKit(row).layout;const d=buildWiringDiagramModel(layout);assert.equal(mpptRowLabel(d.rows[0]),'1 string · 18 módulos');assert.equal(mpptRowLabel(d.rows[4]),'2 strings · 36 módulos');assert.equal(mpptRowLabel(d.rows[0]).includes('[object Object]'),false);});
 
 const kit3600 = (inversor) => ({payload:{
  placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',
@@ -45,6 +45,19 @@ test('a two-MPPT kit uses its own inputs and a restricted scenario retains its l
  assert.ok(solplanet.layout.mppts.every(m=>m.impTotal>m.maxImp));
 });
 
+test('datasheet-only current comparison does not add invented bifacial or short-circuit factors',()=>{
+ const ronma={payload:{placas:6,moduloWp:620,moduloFabricante:'RONMA SOLAR',tipoModulo:'N-Type bifacial frame compósito',quantidadeInversores:1,
+  inversor:'Auxsol 3 kW (SL)',componentesIncluidos:['6 × módulo RONMA SOLAR 620 W bifacial frame compósito','1 × inversor Auxsol 3 kW (SL)']}};
+ const r=autoEngineeringForKit(ronma);
+ assert.equal(r.layout.mppts[0].impTotal,14.99);
+ assert.equal(r.layout.mppts[0].iscTotal,15.91);
+ assert.match(r.layout.bifacialScenario,/apenas pelos valores STC/);
+ const pulling=autoEngineeringForKit(kit3600('Auxsol 3 kW (SL)'));
+ assert.equal(pulling.layout.mppts[0].impTotal,16.05);
+ assert.equal(pulling.layout.mppts[0].iscTotal,17.04);
+ assert.equal(pulling.layout.designShortFactor,undefined);
+});
+
 test('other hardware variants do not inherit an inverter profile from the same power or model prefix',()=>{
  assert.equal(autoEngineeringForKit(kit3600('Deye 3 kW (G05P1-EU-AM1)')),null);
  assert.equal(autoEngineeringForKit(kit3600('Auxsol 3 kW (ASN-3SL-G2)')),null);
@@ -58,13 +71,14 @@ test('microinverter diagrams allocate physical ports per unit, including free an
  assert.equal(study.layout,undefined);
  assert.deepEqual(study.microLayout.units,[{unit:1,modules:3},{unit:2,modules:3}]);
  assert.equal(study.microLayout.freeInputs,2);
- assert.equal(study.status,'micro_constraint_exceeded');
+ assert.equal(study.status,'micro_preliminary');
+ assert.ok(study.microLayout.ranges.isc[1]<=study.micro.maxIsc);
  const rockcore=autoEngineeringForKit(kit3600('Rockcore 2,5 kW (MI2S-2500Q)'));
  assert.equal(rockcore.micro.mppts,null);
  assert.equal(rockcore.micro.maxIsc,null);
  assert.equal(rockcore.microLayout.unassignedModules,2);
  assert.ok(rockcore.microLayout.pending.some(note=>note.includes('curto-circuito')));
- assert.ok(rockcore.microLayout.pending.some(note=>note.includes('agrupadas por MPPT')));
+ assert.ok(rockcore.microLayout.pending.some(note=>note.includes('agrupamento das entradas por MPPT')));
  const tsun=kit3600('TSUNESS 3 kW (TSOL-MX3000D)');
  tsun.payload.placas=4;
  const tsunStudy=autoEngineeringForKit(tsun);
