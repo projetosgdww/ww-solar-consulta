@@ -1,6 +1,6 @@
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {hashShareToken,generateShareToken,isShareToken,sealShareName,openShareName} from './share-core.mjs';
-import {reviewImportedKit,CATALOG_FIXED_FIELDS,commercialKitIssue} from './catalog-import.mjs';
+import {reviewImportedKit,CATALOG_FIXED_FIELDS,commercialKitIssue,technicalKitIssue} from './catalog-import.mjs';
 import {findCearaMunicipality} from './ceara-municipios.mjs';
 import {autoEngineeringForDraft} from './auto-engineering.mjs';
 export const DAY_MS=86400000;
@@ -60,7 +60,7 @@ async function admin(req,env,fetcher){
  return {id:u.id,headers:h};
 }
 async function validatedDraft(d,actor,fetcher,pilot){
- let engineering=null,structureAnalysis=null;
+ let engineering=null,structureAnalysis=null,technicalIssue=null;
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
  if(!pilot&&d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
@@ -80,6 +80,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
   for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
   engineering=k.engineering;
   structureAnalysis=k.structureAnalysis;
+  technicalIssue=technicalKitIssue(k);
   const approval=pilot?commercialApproval(rows[0],k,pilot):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
   const commercialFields=pilot?Object.fromEntries([
@@ -95,7 +96,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
  if(proposal){
   try{
    const result=prepareProposal(d,snapshot,engineering,structureAnalysis);
-   return pilot?{...result,publication:'official_pilot'}:result;
+   return pilot?{...result,publication:'official_pilot',technicalReview:{issue:technicalIssue}}:result;
   }catch(e){throw new HttpError(400,e.message);}
  }
  return engineering?{...snapshot,technical:engineering}:snapshot;
@@ -178,8 +179,8 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
-    let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null};
-    try{commercial=commercialApproval(x,reviewImportedKit(kit),pilot);}catch{}
+    let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
+    try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
    return response(200,{kits});

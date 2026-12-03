@@ -120,6 +120,10 @@ test('D1 commercial approval exposes a price only for the exact reviewed catalog
  const list=async()=>await (await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,
   {official:true,fetcher})).json();
  assert.equal((await list()).kits[0].commercial.priceCents,694684);
+ kit.payload.inversor='Solis 3 kW (S6-GR1P-M)';
+ const pending=await list();
+ assert.equal(pending.kits[0].commercial.priceCents,694684);
+ assert.equal(pending.kits[0].commercial.technicalIssue,'Limite elétrico excedido no cenário analisado.');
  kit.updated_at='2026-11-18T18:38:53.904737+00:00';
  assert.equal((await list()).kits[0].commercial.priceCents,null);
 });

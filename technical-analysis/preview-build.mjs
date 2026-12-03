@@ -44,4 +44,4 @@ const integrationHeaders=official?['/integracao','/integracao.html'].map(path=>p
 await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders);
 await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await writeFile(join(out,'404.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Não encontrado</title><h1>Página não encontrada</h1><a href="/">Voltar</a></html>');
-console.log(official?'Propostas comerciais: emissão exige autorização e revisão aprovada.':'DEV: visualizador temporário e API isolada; emissão exige autorização.');
+console.log(official?'Propostas comerciais: emissão exige autorização, preço e versão aprovados no catálogo; alertas técnicos permanecem visíveis.':'DEV: visualizador temporário e API isolada; emissão exige autorização.');

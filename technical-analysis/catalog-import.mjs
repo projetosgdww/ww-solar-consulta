@@ -26,7 +26,9 @@ export function reviewImportedKit(catalogRow){
  return {sourceKitId:k.sourceKitId,priceCents,storedPriceCents,quoteOnly,lines,compositionSource,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 
-export function commercialKitIssue(review){
+// Technical findings remain visible in the proposal, but do not suppress the
+// catalog's independently approved selling price.
+export function technicalKitIssue(review){
  const e=review.engineering;
  if(e?.status==='constraint_exceeded'||e?.status==='micro_constraint_exceeded')return 'Limite elétrico excedido no cenário analisado.';
  if(!['preliminary_unvalidated','micro_preliminary'].includes(e?.status))return 'Arranjo ou limites elétricos pendentes.';
@@ -45,6 +47,11 @@ export function commercialKitIssue(review){
     mppt.iscDesignTotal/mppt.strings<=box.maxInputA);
   if(!clamper&&!embrastec)return 'Confirmar o código e os limites da string box.';
  }
+ return null;
+}
+export function commercialKitIssue(review){
+ // reviewImportedKit already rejects inconsistent module counts and power.
+ // The server separately checks the approved price and exact catalog revision.
  return null;
 }
 export async function readApprovedKits(db){
