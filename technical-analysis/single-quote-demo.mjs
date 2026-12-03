@@ -196,7 +196,14 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   analysisCard('Premissas de cálculo','Como estimamos geração e retenção','Metodologia',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
    el('p','Projeção ilustrativa com 99% de retenção no primeiro ano e redução de 0,4 ponto percentual por ano depois disso. Retenção estimada no ano 30: '+fmt(insights.lastYear.fraction*100,1)+'%.')));
  technical.append(analysisCards);
- wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure),securityPanel(),technical);
+ wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure));
+ if(named&&s.connectionKit&&globalThis.WWSolarPadraoEntrada){
+  const connection=section('Referência de conexão e cabo de saída','Consulta preliminar da rede aérea Enel Ceará. O simulador trata o alimentador após o disjuntor geral, não o circuito exclusivo do inversor.');
+  connection.className+=' ta-connection-panel';
+  connection.append(globalThis.WWSolarPadraoEntrada.renderKit(document,s.connectionKit));
+  wrap.append(connection);
+ }
+ wrap.append(securityPanel(),technical);
  const conclusion=section('Condições da proposta',s.publication==='official_pilot'?null:s.disclaimer);
  conclusion.id='ta-conclusion';
  if(s.publication==='official_pilot'){
@@ -421,7 +428,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
     renderCustomer(customer,pilot?{...snapshot,publication:'official_pilot'}:snapshot,!authenticatedCatalog,engineering,structure);
     show('technical');
    }else{
-    const proposal=prepareProposal(draft,snapshot,engineering,structure);
+    const proposal=prepareProposal(draft,snapshot,engineering,structure,quoteMode==='catalog'?selectedReview?.connectionKit:null);
     if(pilot){proposal.publication='official_pilot';proposal.technicalReview={issue:selectedReview?technicalKitIssue(selectedReview):null};}
     renderProposal(customer,proposal,!authenticatedCatalog);
     currentDraft=draft;currentProposalKey=JSON.stringify(proposal);

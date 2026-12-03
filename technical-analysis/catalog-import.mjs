@@ -11,6 +11,15 @@ export const CATALOG_FIXED_FIELDS=['moduleCount','moduleWp','moduleManufacturer'
  'inverterCount','inverterKw','inverterManufacturer','inverterModel',
  'structureCount','structureManufacturer','structureModel','protectionCount','protectionManufacturer','protectionModel'];
 
+// Only the fields consumed by the catalog's RDA/cable calculator go into a proposal.
+// In particular, the catalog payload and its private commercial fields never do.
+export function connectionKitForProposal(row){
+ const p=row?.payload||{};
+ const equipment=/^(?:(\d+)\s*(?:[x×]\s*)?)?(?:micro[- ]?inversor|inversor)(?:es|\(es\))?(?=\s|$)/;
+ return {id:row.id,payload:{tipoRede:text(p.tipoRede),inversor:text(p.inversor),
+  componentesIncluidos:Array.isArray(p.componentesIncluidos)?p.componentesIncluidos.filter(v=>typeof v==='string'&&equipment.test(v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())).map(v=>v.slice(0,250)).slice(0,100):[]}};
+}
+
 export function reviewImportedKit(catalogRow){
  const {row,source:compositionSource}=restoreFotusComposition(catalogRow);
  const k=importCatalogKit(row),p=row.payload;
@@ -23,7 +32,7 @@ export function reviewImportedKit(catalogRow){
  const modules=lines.map(parse).filter(x=>x&&/^(?:m[oó]dulos?|pain[eé]is?)\b/i.test(x.description));
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
  const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row),structureAnalysis=analyzeKitStructure(row);
- return {sourceKitId:k.sourceKitId,priceCents,storedPriceCents,quoteOnly,lines,compositionSource,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+ return {sourceKitId:k.sourceKitId,priceCents,storedPriceCents,quoteOnly,lines,compositionSource,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,connectionKit:connectionKitForProposal(catalogRow),moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
 }
 
 // Technical findings remain visible in the proposal, but do not suppress the

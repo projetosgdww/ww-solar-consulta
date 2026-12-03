@@ -60,7 +60,7 @@ async function admin(req,env,fetcher){
  return {id:u.id,headers:h};
 }
 async function validatedDraft(d,actor,fetcher,pilot){
- let engineering=null,structureAnalysis=null,technicalIssue=null;
+ let engineering=null,structureAnalysis=null,technicalIssue=null,connectionKit=null;
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
  if(!pilot&&d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
@@ -80,6 +80,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
   for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
   engineering=k.engineering;
   structureAnalysis=k.structureAnalysis;
+  connectionKit=k.connectionKit;
   technicalIssue=technicalKitIssue(k);
   const approval=pilot?commercialApproval(rows[0],k,pilot):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
@@ -95,7 +96,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
  if(d.quoteMode!=='catalog')engineering=autoEngineeringForDraft(d);
  if(proposal){
   try{
-   const result=prepareProposal(d,snapshot,engineering,structureAnalysis);
+   const result=prepareProposal(d,snapshot,engineering,structureAnalysis,connectionKit);
    return pilot?{...result,publication:'official_pilot',technicalReview:{issue:technicalIssue}}:result;
   }catch(e){throw new HttpError(400,e.message);}
  }

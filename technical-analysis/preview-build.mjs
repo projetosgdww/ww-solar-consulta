@@ -11,6 +11,7 @@ for(const file of ['core.mjs','share-core.mjs','quote-core.mjs','catalog-import.
 const out=join(here,'dist-preview');await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 for(const file of ['admin-demo.css','core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','ceara-municipios.mjs','municipal-irradiance.mjs','module-identification.mjs','generation-insights.mjs','electrical-profiles.mjs','auto-engineering.mjs','wiring-diagram-model.mjs','wiring-visual.mjs','structure-engineering.mjs','fotus-composition-evidence.mjs','kit-readiness.mjs','technical-inventory.mjs','report-modal.mjs','customer-technical.mjs','single-quote-demo.mjs','share-client.mjs','preview.css','admin-entry.mjs','report-entry.mjs'])await copyFile(join(here,file),join(out,file));
 await copyFile(join(here,'report.html'),join(out,'report.html'));
+await copyFile(join(repo,'padrao-entrada-enel-ce.js'),join(out,'padrao-entrada-enel-ce.js'));
 if(official){
  execFileSync(process.execPath,['--check',join(here,'integracao-entry.mjs')],{stdio:'inherit'});
  for(const file of ['integracao.html','integracao-entry.mjs'])await copyFile(join(here,file),join(out,file));
