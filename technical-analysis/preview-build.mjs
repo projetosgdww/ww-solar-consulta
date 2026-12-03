@@ -19,7 +19,7 @@ if(official){
   .replace('SUPER ADMIN · DEV','ADMINISTRAÇÃO · PROPOSTAS')
   .replace('Super Admin / Análise Técnica','WW Solar / Propostas')
   .replace(/<div class="preview-notice"[^>]*>.*?<\/div>/,
-   '<div class="preview-notice" role="note"><strong>Propostas de equipamentos em Canindé.</strong> Informe apenas o nome do destinatário. Use o link individual para enviar a proposta.</div>')
+   '<div class="preview-notice" role="note"><strong>Propostas de equipamentos no Ceará.</strong> Selecione o kit, o cliente e uma cidade atendida. Use o link individual para enviar a proposta.</div>')
   .replace('Protótipo de homologação · Não é proposta comercial','Emissão de propostas comerciais');
  await writeFile(join(out,'admin.html'),admin);
  await writeFile(join(out,'index.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WW Solar | Propostas</title><link rel="stylesheet" href="./preview.css"><main class="preview-shell"><h1>Propostas WW Solar</h1><p>Para abrir seu orçamento, use o link individual recebido no atendimento.</p><p><a href="https://catalogo.wwplatform.com.br/">Consultar o catálogo</a></p><p><a href="/admin">Acesso administrativo</a></p></main></html>');

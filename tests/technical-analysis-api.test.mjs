@@ -7,6 +7,7 @@ test('anonymous issuance and cross origin blocked before mutation',async()=>{con
 test('authenticated client and unlisted admin cannot issue',async()=>{const db={prepare:()=>({bind:()=>({first:async()=>null})})},env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};for(const role of ['client','admin']){const fetcher=async()=>new Response(JSON.stringify({id:'12345678-1234-1234-1234-123456789abc',app_metadata:{wwsolar_role:role}}),{status:200});const r=await handleShare(req({action:'create',draft:{}},{Authorization:'Bearer '+token}),env,{fetcher});assert.equal(r.status,403);}});
 
 import {shareRequest,reportUrl} from '../technical-analysis/share-client.mjs';
+import {openHistoryToken} from '../technical-analysis/share-core.mjs';
 test('client emits request with session and token fragment only',async()=>{let opts;const result=await shareRequest(async()=>token,{action:'create',draft:{}},async(url,o)=>{assert.equal(url,'/api/technical-share');opts=o;return new Response(JSON.stringify({token}),{status:201});});assert.equal(opts.headers.Authorization,'Bearer '+token);assert.equal(result.token,token);assert.equal(reportUrl('https://demo.example',token),'https://demo.example/report.html#'+token);await assert.rejects(()=>shareRequest(async()=>null,{}));assert.throws(()=>reportUrl('https://demo.example','invalid'));});
 
 test('authorized kit listing excludes private payload properties',async()=>{const db={prepare:()=>({bind:()=>({first:async()=>({user_id:'12345678-1234-1234-1234-123456789abc'})})})};const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test'};const fetcher=async url=>new Response(JSON.stringify(url.includes('/auth/')?{id:'12345678-1234-1234-1234-123456789abc',app_metadata:{wwsolar_role:'admin'}}:[{id:'K1',kind:'kit',title:'Kit',price:100,active:true,approved:true,payload:{placas:20,moduloWp:500,secret_cost:999}},{id:'K2',kind:'kit',active:false,approved:true}]),{status:200});const r=await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,{fetcher});assert.equal(r.status,200);const {kits}=await r.json();assert.equal(kits.length,1);assert.equal(kits[0].payload.placas,20);assert.equal(kits[0].payload.secret_cost,undefined);});
@@ -93,6 +94,7 @@ test('commercial release uses the approved revision and keeps the customer name 
  assert.equal(savedHistory[0],result.reportId);
  assert.doesNotMatch(savedHistory[1],/Érica|Exemplo/);
  assert.equal(savedHistory[2],kit.id);
+ assert.equal(await openHistoryToken(result.reportId,savedHistory[4],env.PILOT_NAME_KEY,webcrypto),result.token);
  const report=await (await post({action:'read',token:result.token})).json();
  assert.equal(report.snapshot.project.customerName,'Érica Exemplo');
  assert.equal(report.snapshot.quote.salePriceCents,1944705);
@@ -100,6 +102,14 @@ test('commercial release uses the approved revision and keeps the customer name 
  const altered=result.token.slice(0,-1)+(result.token.endsWith('a')?'b':'a');
  assert.equal((await post({action:'read',token:altered})).status,404);
  assert.equal((await post({action:'create',draft:{...draft,officialConfirmed:false}})).status,400);
+ for(const municipality of ['Caridade','Paramoti','Madalena','Boa Viagem','Itatira']){
+  const created=await post({action:'create',draft:{...draft,municipality,municipalityIbgeId:findCearaMunicipality(municipality).id}});
+  assert.equal(created.status,201,municipality+' '+await created.clone().text());
+  const item=await (await post({action:'read',token:(await created.json()).token})).json();
+  assert.equal(item.snapshot.project.municipality,municipality);
+  assert.equal(item.snapshot.generation.basis,'municipal_climatology');
+  assert.match(item.snapshot.generation.source,new RegExp(municipality));
+ }
  assert.equal((await post({action:'create',draft:{...draft,municipality:'Quixadá',municipalityIbgeId:findCearaMunicipality('Quixadá').id}})).status,400);
  kit.price=19000;
  assert.equal((await post({action:'create',draft})).status,409);

@@ -1,11 +1,11 @@
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
-import {hashShareToken,generateShareToken,isShareToken,sealShareName,openShareName,sealHistoryName,openHistoryName} from './share-core.mjs';
+import {hashShareToken,generateShareToken,isShareToken,sealShareName,openShareName,sealHistoryName,openHistoryName,sealHistoryToken,openHistoryToken} from './share-core.mjs';
 import {reviewImportedKit,CATALOG_FIXED_FIELDS,commercialKitIssue,technicalKitIssue} from './catalog-import.mjs';
 import {findCearaMunicipality} from './ceara-municipios.mjs';
+import {COMMERCIAL_MUNICIPALITY_IDS} from './municipal-irradiance.mjs';
 import {autoEngineeringForDraft} from './auto-engineering.mjs';
 export const DAY_MS=86400000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PILOT_MUNICIPALITY_ID='2302800';
 const BASE='https://drutoqwkjzdsirqthdux.supabase.co';
 const HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
@@ -66,8 +66,8 @@ async function validatedDraft(d,actor,fetcher,pilot){
  if(!pilot&&d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
  const proposal=d.presentation==='proposal';
  if(d.state!=='CE'||!findCearaMunicipality(d.municipality)||d.municipalityIbgeId!==findCearaMunicipality(d.municipality).id)throw new HttpError(400,'Município deve ser selecionado da lista oficial do Ceará.');
- if(pilot&&(!proposal||d.quoteMode!=='catalog'||d.municipalityIbgeId!==PILOT_MUNICIPALITY_ID||d.officialConfirmed!==true)){
-  throw new HttpError(400,'O piloto atende kits cadastrados para Canindé. Confirme as condições da proposta.');
+ if(pilot&&(!proposal||d.quoteMode!=='catalog'||!COMMERCIAL_MUNICIPALITY_IDS.includes(d.municipalityIbgeId)||d.officialConfirmed!==true)){
+  throw new HttpError(400,'Selecione uma das cidades atendidas e confirme as condições da proposta.');
  }
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
@@ -136,7 +136,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    try{
     allowed=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_history_admins WHERE user_id=? AND enabled=1').bind(actor.id).first();
     if(!allowed)throw new HttpError(403,'Histórico restrito ao superadmin.');
-    const page=await env.TECHNICAL_DB.prepare("SELECT r.id, r.created_ms, l.expires_ms, l.revoked_ms, h.customer_name_sealed, h.kit_id, COALESCE(h.kit_title,json_extract(r.snapshot_json,'$.project.title')) AS kit_title FROM technical_reports r JOIN technical_links l ON l.report_id=r.id LEFT JOIN technical_report_history h ON h.report_id=r.id ORDER BY r.created_ms DESC,r.id DESC LIMIT 51 OFFSET ?").bind(offset).all();
+    const page=await env.TECHNICAL_DB.prepare("SELECT r.id, r.created_ms, l.expires_ms, l.revoked_ms, h.customer_name_sealed, h.link_token_sealed, h.kit_id, COALESCE(h.kit_title,json_extract(r.snapshot_json,'$.project.title')) AS kit_title FROM technical_reports r JOIN technical_links l ON l.report_id=r.id LEFT JOIN technical_report_history h ON h.report_id=r.id ORDER BY r.created_ms DESC,r.id DESC LIMIT 51 OFFSET ?").bind(offset).all();
     rows=page.results;
     if(!Array.isArray(rows))throw Error('Invalid history page');
    }catch(e){if(e instanceof HttpError)throw e;throw new HttpError(503,'Histórico temporariamente indisponível.');}
@@ -147,7 +147,13 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
      try{name=await openHistoryName(row.id,row.customer_name_sealed,env.PILOT_NAME_KEY,cryptoImpl);}
      catch{throw new HttpError(503,'Não foi possível ler os nomes do histórico.');}
     }
-    items.push({reportId:row.id,customerName:name,kitId:row.kit_id||null,kitTitle:row.kit_title||'Kit não identificado',createdAt:new Date(row.created_ms).toISOString(),expiresAt:new Date(row.expires_ms).toISOString(),revokedAt:row.revoked_ms===null?null:new Date(row.revoked_ms).toISOString(),status:row.revoked_ms!==null?'revogado':row.expires_ms<=now?'expirado':'ativo'});
+    const active=row.revoked_ms===null&&row.expires_ms>now;
+    let token=null;
+    if(active&&row.link_token_sealed){
+     try{token=await openHistoryToken(row.id,row.link_token_sealed,env.PILOT_NAME_KEY,cryptoImpl);}
+     catch{throw new HttpError(503,'Não foi possível ler os links do histórico.');}
+    }
+    items.push({reportId:row.id,customerName:name,kitId:row.kit_id||null,kitTitle:row.kit_title||'Kit não identificado',createdAt:new Date(row.created_ms).toISOString(),expiresAt:new Date(row.expires_ms).toISOString(),revokedAt:row.revoked_ms===null?null:new Date(row.revoked_ms).toISOString(),status:row.revoked_ms!==null?'revogado':active?'ativo':'expirado',token});
    }
    return response(200,{items,nextOffset:rows.length>50?offset+50:null});
   }
@@ -217,12 +223,13 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   const id=cryptoImpl.randomUUID(),secret=await generateShareToken(cryptoImpl);
   const token=pilot?await sealShareName(secret,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):secret;
   const historyName=pilot?await sealHistoryName(id,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):null;
+  const historyToken=pilot?await sealHistoryToken(id,token,env.PILOT_NAME_KEY,cryptoImpl):null;
   if(pilot)delete snapshot.project.customerName;
   const hash=await hashShareToken(token,cryptoImpl),created=clock(),expires=created+DAY_MS;
   await env.TECHNICAL_DB.batch([
    env.TECHNICAL_DB.prepare('INSERT INTO technical_reports(id,owner_id,snapshot_json,created_ms) VALUES(?,?,?,?)').bind(id,actor.id,JSON.stringify(snapshot),created),
    env.TECHNICAL_DB.prepare('INSERT INTO technical_links(token_hash,report_id,created_ms,expires_ms,revoked_ms) VALUES(?,?,?,?,NULL)').bind(hash,id,created,expires),
-   ...(pilot?[env.TECHNICAL_DB.prepare('INSERT INTO technical_report_history(report_id,customer_name_sealed,kit_id,kit_title) VALUES(?,?,?,?)').bind(id,historyName,data.draft.sourceKitId,snapshot.project.title)]:[])
+   ...(pilot?[env.TECHNICAL_DB.prepare('INSERT INTO technical_report_history(report_id,customer_name_sealed,kit_id,kit_title,link_token_sealed) VALUES(?,?,?,?,?)').bind(id,historyName,data.draft.sourceKitId,snapshot.project.title,historyToken)]:[])
   ]);
   return response(201,{reportId:id,token,expiresAt:new Date(expires).toISOString()});
  }catch(e){if(e instanceof HttpError)return response(e.status,{error:e.message});return response(503,{error:'Serviço temporariamente indisponível [SHARE_RUNTIME].'});}

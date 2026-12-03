@@ -123,5 +123,13 @@
 .ta-history-entry{padding:14px;border:1px solid #dbe6da;border-radius:10px;background:#fafcf9;overflow-wrap:anywhere}
 .ta-history-entry strong{display:inline-block;margin-right:12px}.ta-history-entry p{margin:6px 0 0;font-size:.84rem;color:#455d54}
 .ta-history-state{font-size:.8rem;font-weight:700;color:#26463e}
+.ta-history-link{display:inline-block;margin-top:10px;color:#a83000;font-weight:750}
+.ta-filter .ta-new-proposal{background:#172123;color:#fff;border-color:#FA4100}
+.ta-quick-modal{width:min(560px,calc(100% - 24px));max-height:min(90vh,760px);overflow:auto;border:1px solid #dbe6da;border-radius:16px;padding:24px;background:#fff;color:#172123;box-shadow:0 22px 80px #17212340}
+.ta-quick-modal::backdrop{background:#101b1bd1}
+.ta-quick-form{display:grid;gap:15px}.ta-quick-form h2{margin:0;font-size:1.5rem}.ta-quick-form p{margin:0;color:#536962}
+.ta-quick-form label{display:grid;gap:6px;font-weight:700;font-size:.9rem}.ta-quick-form select,.ta-quick-form input{width:100%;min-height:44px;padding:10px;border:1px solid #b8c9bd;border-radius:8px;background:white;color:#172123;font:inherit}
+.ta-quick-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.ta-quick-actions button{padding:10px 16px;border:1px solid #dbe6da;border-radius:8px;background:#fff;font-weight:700;cursor:pointer}.ta-quick-actions button[type=submit]{background:#FA4100;border-color:#FA4100;color:#172123}
+@media(max-width:560px){.ta-quick-modal{padding:16px}}
 #report-status{max-width:820px;margin:14px auto;color:#455d54;font-size:.84rem}
 @media(max-width:560px){.ta-proposal-cover{grid-template-columns:1fr;gap:15px}.ta-proposal-price{padding:14px 0 0;border-left:0;border-top:1px solid #56736a}}

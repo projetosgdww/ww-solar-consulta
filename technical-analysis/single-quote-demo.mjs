@@ -1,6 +1,6 @@
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {CEARA_MUNICIPALITIES,findCearaMunicipality} from './ceara-municipios.mjs';
-import {DEMO_HSP,DEMO_SOURCE,municipalIrradiance} from './municipal-irradiance.mjs';
+import {DEMO_HSP,DEMO_SOURCE,municipalIrradiance,COMMERCIAL_MUNICIPALITY_IDS} from './municipal-irradiance.mjs';
 import {shareRequest,reportUrl} from './share-client.mjs';
 import {equipmentTitle,renderEquipmentFacts,technicalPanel,securityPanel,structurePanel} from './customer-technical.mjs';
 import {reviewImportedKit,syntheticKits,CATALOG_FIXED_FIELDS,technicalKitIssue} from './catalog-import.mjs';
@@ -178,10 +178,10 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
 }
 export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null}={}){
  if(root.querySelector('.ta-single-root'))return;
- const outer=el('div',undefined,'ta-single-root ta-demo');const toolbar=el('div',undefined,'ta-filter'),edit=el('button','Editar orçamento'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
- edit.type=view.type=tech.type=online.type='button';online.hidden=true;toolbar.append(edit,view,tech,online);outer.append(toolbar);
+ const outer=el('div',undefined,'ta-single-root ta-demo');const toolbar=el('div',undefined,'ta-filter'),newProposal=el('button','Nova proposta'),edit=el('button','Editar detalhes'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
+ newProposal.type=edit.type=view.type=tech.type=online.type='button';newProposal.className='ta-new-proposal';newProposal.hidden=!pilot;newProposal.disabled=!!pilot;online.hidden=true;toolbar.append(newProposal,edit,view,tech,online);outer.append(toolbar);
  const panel=el('section',undefined,'ta-card'),customer=el('div');outer.append(panel,customer);root.replaceChildren(outer);
- panel.append(el('h3','Criar orçamento'),el('p',pilot?'Piloto comercial em Canindé. Informe apenas o nome do cliente.':'Homologação. Use um nome fictício.'));
+ panel.append(el('h3','Criar orçamento'),el('p',pilot?'Selecione o kit, o cliente e a cidade para preparar a proposta.':'Homologação. Use um nome fictício.'));
  const origin=el('div',undefined,'ta-origin');const modes=el('div',undefined,'ta-two'),catalogMode=el('button',undefined,'ta-origin-option'),customMode=el('button',undefined,'ta-origin-option');catalogMode.type=customMode.type='button';catalogMode.append(el('strong','Kit cadastrado'));customMode.append(el('strong','Kit personalizado'));modes.append(catalogMode,customMode);origin.append(modes);panel.append(origin);
  let quoteMode='custom',selectedReview=null;
  if(pilot)origin.hidden=true;
@@ -238,7 +238,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  municipalityField.required=true;municipalityField.setAttribute('aria-label','Município do Ceará');
  const placeholder=el('option','Selecione um município do Ceará');placeholder.value='';placeholder.disabled=true;
  municipalityField.append(placeholder);
- for(const {id,name} of CEARA_MUNICIPALITIES){if(pilot&&id!=='2302800')continue;const option=el('option',name);option.value=name;option.dataset.ibge=id;municipalityField.append(option);}
+ for(const {id,name} of CEARA_MUNICIPALITIES){if(pilot&&!COMMERCIAL_MUNICIPALITY_IDS.includes(id))continue;const option=el('option',name);option.value=name;option.dataset.ibge=id;municipalityField.append(option);}
  municipalityField.value=pilot||!authenticatedCatalog?'Canindé':'';originalMunicipality.replaceWith(municipalityField);fields.municipality=municipalityField;municipalityField.parentElement.classList.add('ta-municipality-field');
  const uf=field('state','UF','CE');uf.readOnly=true;uf.maxLength=2;uf.title='Estado fixo: Ceará';uf.parentElement.classList.add('ta-uf-field');
  n('year','Ano de referência',2027,1900,2200,1);
@@ -283,7 +283,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const historyPanel=el('section',undefined,'ta-card ta-history-panel');historyPanel.hidden=true;
  let refreshHistory=()=>{};
  if(pilot&&getAccessToken){
-  const heading=el('h3','Histórico de propostas'),hint=el('p','Acesso exclusivo do superadmin. Links antigos podem não ter o nome registrado.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
+  const heading=el('h3','Histórico de propostas'),hint=el('p','Acesso exclusivo do superadmin. Links anteriores a esta atualização podem não ter nome ou endereço recuperável.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
   refresh.type=more.type='button';more.hidden=true;
   let nextOffset=null,loading=false;
   const date=value=>new Date(value).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',dateStyle:'short',timeStyle:'short'});
@@ -295,7 +295,11 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
     if(!append)list.replaceChildren();
     for(const item of data.items){
      const entry=el('div',undefined,'ta-history-entry'),name=el('strong',item.customerName||'Nome indisponível (link anterior)'),kit=el('p',(item.kitTitle||'Kit não identificado')+(item.kitId?' · '+item.kitId:'')),dates=el('p','Gerado: '+date(item.createdAt)+' · Expira: '+date(item.expiresAt)+(item.revokedAt?' · Revogado: '+date(item.revokedAt):'')),state=el('span',item.status==='ativo'?'Ativo':item.status==='revogado'?'Revogado':'Expirado','ta-history-state');
-     entry.append(name,state,kit,dates);list.append(entry);
+     entry.append(name,state,kit,dates);
+     if(item.token&&item.status==='ativo'){
+      const link=el('a','Abrir proposta','ta-history-link');link.href=reportUrl(location.origin,item.token);link.target='_blank';link.rel='noopener noreferrer';entry.append(link);
+     }else if(item.status==='ativo')entry.append(el('small','Link antigo indisponível no histórico.'));
+     list.append(entry);
     }
     nextOffset=data.nextOffset;more.hidden=nextOffset===null;
     info.textContent=list.childElementCount?list.childElementCount+' proposta(s) exibida(s).':'Nenhuma proposta gerada até agora.';
@@ -308,6 +312,26 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   refreshHistory=()=>void load();void load();
  }
  online.addEventListener('click',()=>{sharePanel.focus({preventScroll:true});sharePanel.scrollIntoView({block:'start'});});
+ if(pilot){
+  const modal=el('dialog',undefined,'ta-quick-modal'),quick=el('form',undefined,'ta-quick-form'),title=el('h2','Nova proposta'),description=el('p','Escolha o kit, informe o cliente e selecione a cidade.'),kitLabel=el('label','Kit solar'),quickKit=el('select'),nameLabel=el('label','Nome do cliente'),quickName=el('input'),cityLabel=el('label','Cidade'),quickCity=el('select'),buttons=el('div',undefined,'ta-quick-actions'),cancel=el('button','Cancelar','button'),continueButton=el('button','Ver proposta','button'),modalStatus=el('p',undefined,'ta-status');
+  quickKit.required=quickCity.required=quickName.required=true;quickName.maxLength=120;quickName.autocomplete='name';quickName.placeholder='Nome do cliente';
+  const blank=el('option','Escolha um kit…');blank.value='';quickKit.append(blank);
+  for(const {id,name} of CEARA_MUNICIPALITIES)if(COMMERCIAL_MUNICIPALITY_IDS.includes(id)){const option=el('option',name);option.value=name;quickCity.append(option);}
+  quickCity.value='Canindé';
+  kitLabel.append(quickKit);nameLabel.append(quickName);cityLabel.append(quickCity);cancel.type='button';continueButton.type='submit';buttons.append(cancel,continueButton);
+  quick.append(title,description,kitLabel,nameLabel,cityLabel,buttons,modalStatus);modal.append(quick);outer.append(modal);
+  newProposal.addEventListener('click',()=>{quickKit.replaceChildren(blank);for(const row of kitRows){const option=el('option',row.title+' · '+String(row.payload?.inversor||'').slice(0,52));option.value=row.id;option.disabled=!!row.commercial?.issue;quickKit.append(option);}quickKit.value='';quickName.value='';quickCity.value='Canindé';modalStatus.textContent='';modal.showModal();quickKit.focus();});
+  cancel.addEventListener('click',()=>modal.close());
+  quick.addEventListener('submit',event=>{
+   event.preventDefault();
+   const row=kitRows.find(item=>item.id===quickKit.value);
+   if(!row||row.commercial?.issue){modalStatus.textContent='Selecione um kit com preço liberado.';return;}
+   if(!quickName.value.trim()){modalStatus.textContent='Informe o nome do cliente.';quickName.focus();return;}
+   kitSelect.value=row.id;renderKit();
+   fields.customerName.value=quickName.value.trim();municipalityField.value=quickCity.value;municipalityField.dispatchEvent(new Event('change'));
+   modal.close();edit.hidden=view.hidden=tech.hidden=false;preview();
+  });
+ }
  function applyMode(mode){
   quoteMode=mode;catalogMode.setAttribute('aria-pressed',String(mode==='catalog'));customMode.setAttribute('aria-pressed',String(mode==='custom'));
   cost.disabled=mode==='catalog';cost.parentElement.hidden=mode==='catalog';
@@ -437,6 +461,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits com diagrama · '+(rows.length-coverage.pending)+' com distribuição de strings ou entradas · '+coverage.pending+' com distribuição a definir.';
  if(pilot){
   blank.hidden=true;
+  newProposal.disabled=false;
   const eligible=kitRows.filter(row=>row.commercial?.priceCents);
   auditSummary.textContent='Publicação de propostas ('+eligible.length+' de '+kitRows.length+' kits)';
   auditInfo.textContent='Preço e composição seguem a versão aprovada do catálogo. Os desenhos de strings são preliminares; alertas elétricos aparecem nos detalhes da proposta.';
@@ -478,5 +503,5 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const tbody=el('tbody');for(const item of report.items){const tr=el('tr');for(const txt of [item.id,item.moduleFamily,item.inverterFamily,item.label,item.structure==='sufficient'?'Capacidade identificada':item.structure==='deficit'?'Insuficiente':'Pendente'])tr.append(el('td',txt));tbody.append(tr);}
  table.append(tbody);auditList.append(table);
  }).catch(()=>{kitStatus.textContent='Consulta indisponível. Nenhum dado importado.';});
- compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');}else{applyMode('custom');preview();}
+ compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');if(pilot){edit.hidden=view.hidden=tech.hidden=true;customer.replaceChildren(section('Sua próxima proposta','Clique em Nova proposta para escolher o kit, o cliente e a cidade.'));show('start');}}else{applyMode('custom');preview();}
 }

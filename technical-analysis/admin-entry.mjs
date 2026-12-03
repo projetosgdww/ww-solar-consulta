@@ -13,7 +13,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true
  status.textContent='Validando autorização técnica…';const auth=await shareRequest(getAccessToken,{action:'session'});if(auth.authorized!==true)throw Error('Acesso não autorizado.');
  status.textContent='Consultando kits cadastrados…';const result=await shareRequest(getAccessToken,{action:'kits'});if(!Array.isArray(result.kits))throw Error('Catálogo indisponível.');
  timer=setTimeout(()=>{clear();status.textContent='Sessão expirada. Entre novamente.';},Math.max(0,expires-Date.now()));
- form.hidden=true;logout.hidden=false;root.hidden=false;status.textContent=auth.pilot?'Acesso autorizado · Piloto comercial Canindé.':'Acesso autorizado · '+result.kits.length+' kits ativos e aprovados. Homologação: não use dados de clientes.';
+ form.hidden=true;logout.hidden=false;root.hidden=false;status.textContent=auth.pilot?'Acesso autorizado · Propostas comerciais nas cidades atendidas.':'Acesso autorizado · '+result.kits.length+' kits ativos e aprovados. Homologação: não use dados de clientes.';
  mountSingleQuoteDemo(root,{authenticatedCatalog:true,getAccessToken,loadKits:async()=>result.kits,pilot:auth.pilot});
  }catch(err){clear();status.textContent=err.message||'Acesso indisponível.';}finally{submit.disabled=false;}});
 logout.addEventListener('click',async()=>{const token=accessToken;clear();status.textContent='Sessão encerrada.';if(token)try{await fetch(BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},credentials:'omit',cache:'no-store',redirect:'error'});}catch{}});

@@ -64,6 +64,21 @@ async function openHistoryName(reportId,encoded,encryptionKey,webCrypto=globalTh
  const plain=await webCrypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(encoded.slice(0,24)),additionalData:new TextEncoder().encode('wwsolar:history:v1:'+reportId)},key,toBytes(encoded.slice(24)));
  return new TextDecoder('utf-8',{fatal:true}).decode(plain);
 }
+async function sealHistoryToken(reportId,token,encryptionKey,webCrypto=globalThis.crypto){
+ if(!isShareToken(token))throw Error('Token inválido');
+ const key=await webCrypto.subtle.importKey('raw',toBytes(encryptionKey),'AES-GCM',false,['encrypt']);
+ const iv=webCrypto.getRandomValues(new Uint8Array(12));
+ const sealed=await webCrypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('wwsolar:history-link:v1:'+reportId)},key,new TextEncoder().encode(token));
+ return toHex(iv)+toHex(new Uint8Array(sealed));
+}
+async function openHistoryToken(reportId,encoded,encryptionKey,webCrypto=globalThis.crypto){
+ if(typeof encoded!=='string'||!/^[0-9a-f]{24}(?:[0-9a-f]{2}){80,1000}$/.test(encoded))throw Error('Link cifrado inválido');
+ const key=await webCrypto.subtle.importKey('raw',toBytes(encryptionKey),'AES-GCM',false,['decrypt']);
+ const plain=await webCrypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(encoded.slice(0,24)),additionalData:new TextEncoder().encode('wwsolar:history-link:v1:'+reportId)},key,toBytes(encoded.slice(24)));
+ const token=new TextDecoder('utf-8',{fatal:true}).decode(plain);
+ if(!isShareToken(token))throw Error('Link inválido');
+ return token;
+}
 
 async function hashShareToken(token,webCrypto=globalThis.crypto){
  if(!isShareToken(token))throw Error("Token inválido");
@@ -75,4 +90,4 @@ function canReadShare({expiresAt,revokedAt},nowMs){
  if(!Number.isFinite(nowMs)||typeof expiresAt!=="string"||revokedAt!==null)return false;
  const expires=Date.parse(expiresAt);return Number.isFinite(expires)&&nowMs<expires;
 }
-export {buildPublicSnapshot,generateShareToken,hashShareToken,canReadShare,isShareToken,sealShareName,openShareName,sealHistoryName,openHistoryName};
+export {buildPublicSnapshot,generateShareToken,hashShareToken,canReadShare,isShareToken,sealShareName,openShareName,sealHistoryName,openHistoryName,sealHistoryToken,openHistoryToken};
