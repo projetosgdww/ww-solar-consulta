@@ -39,7 +39,8 @@ export function assessCatalogKit(catalogRow,engineering){
  if(basic.quoteOnly)requirements.push('Valor comercial sob consulta: não transformar preço referencial em proposta fechada.');
  const labels={preliminary:'Arranjo preliminar',restricted:'Limite excedido no cenário',missing_documents:'Dados técnicos a validar',mlpe:'MLPE: validação técnica pendente'};
  const microLabels={micro_preliminary:'MLPE: ocupação preliminar',micro_pending_limits:'MLPE: limites a confirmar',micro_constraint_exceeded:'MLPE: limite excedido no cenário'};
- return {...basic,status:technical,layoutStatus,label:microLabels[engineering?.status]||labels[technical],
+ const label=layoutStatus==='strings'&&engineering?.inverter?.currentScopeNote?'Corrente por MPPT a confirmar':microLabels[engineering?.status]||labels[technical];
+ return {...basic,status:technical,layoutStatus,label,
   structure:structure?.nominalStatus||'unknown',requirements,technical:engineering?.status||null};
 }
 export function auditCatalogKits(rows){

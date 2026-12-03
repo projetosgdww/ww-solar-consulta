@@ -64,7 +64,10 @@ export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s
   rows.push(['Ficha de referência','P36 · cód. 023446'],['Corrente da referência','32 A a 1.000 Vcc']);
  }else{
   if(/^embrastec$/i.test(e.manufacturer)&&ports?.[1]===ports?.[2]){
-   const reference={1:{code:'S1.10.4.01.01-01.01',amps:40},3:{code:'S1.10.4.03.03-02.03',amps:32}}[ports?.[1]];
+   const reference={
+    1:{code:'S1.10.4.01.01-01.01',amps:40},2:{code:'S1.10.4.02.02-01.02',amps:32},
+    3:{code:'S1.10.4.03.03-02.03',amps:32},6:{code:'S1.10.4.06.06-03.06',amps:32}
+   }[ports?.[1]];
    if(reference)rows.push(['Ficha de referência',reference.code],['Limites da referência','1.040 Vcc · '+reference.amps+' A por entrada']);
   }
   rows.push(['Limites da caixa do kit','Confirmar código na etiqueta']);
@@ -89,7 +92,7 @@ function buildSchematic(s, layout, inverter, title) {
  viewport.setAttribute('aria-label','Diagrama elétrico com rolagem horizontal');
  viewport.append(layout?renderWiringSvg(layout,s.project.acKw):renderUnassignedWiringSvg({
   modules:module.quantity,inverters:device.quantity,acKw:s.project.acKw,micro,
-  mppts:profile?.mpptMaxImp?.length??declaredMPPTs
+  mppts:profile?.mpptMaxImp?.length??profile?.mppts??declaredMPPTs
  }));
  schematic.append(viewport);
  const protection=equipment.find(x=>x.kind==='Proteção CC');
@@ -117,7 +120,7 @@ function documentedMicroPanel(s, engineering) {
   ['Módulos do kit',String(layout.totalModules)],['Entradas por microinversor',String(micro.inputs)],
   ['MPPTs por microinversor',micro.mppts?String(micro.mppts):'A confirmar'],
   ['Entradas livres',String(layout.freeInputs)],['Tensão CC máxima por entrada',fmt(micro.maxDcV,0)+' V'],
-  [micro.peakMpptRange||micro.mppts===null?'Faixa MPPT de pico':'Faixa MPPT',fmt(micro.mpptMinV,0)+' a '+fmt(micro.mpptMaxV,0)+' V'],
+  [micro.mppts===null?'Faixa MPPT de pico':'Faixa MPPT',fmt(micro.mpptMinV,0)+' a '+fmt(micro.mpptMaxV,0)+' V'],
   ['Corrente de operação máxima por entrada',fmt(micro.maxImp,1)+' A'],
   ['Corrente máxima de curto por entrada',micro.maxIsc===null?'A confirmar':fmt(micro.maxIsc,1)+' A']
  ]));
@@ -160,7 +163,8 @@ function documentedMpptPanel(s,engineering) {
   ['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(modules[0].wp,0)+' W'],
   [modules.length>1?'Fichas candidatas':'Módulo associado',modules.map(m=>m.model+(m.frame?' · '+m.frame:'')).join(' | ')],
   ['Inversor associado',v.model],['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
-  ...inputVoltage,['Tensão CC máxima',fmt(v.maxDcV,0)+' V'],['Voc / Vmp do módulo (STC)',moduleValue('voc')+' / '+moduleValue('vmp')+' V'],
+  ...inputVoltage,['Tensão CC máxima',fmt(v.maxDcV,0)+' V'],['Potência CC máxima da ficha',fmt(v.maxDcW/1000,2)+' kWp'],
+  ['Voc / Vmp do módulo (STC)',moduleValue('voc')+' / '+moduleValue('vmp')+' V'],
   ['Imp / Isc do módulo (STC)',moduleValue('imp')+' / '+moduleValue('isc')+' A']]));
  const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
  panel.append(buildSchematic(s,layout,v,title));
@@ -170,14 +174,15 @@ function documentedMpptPanel(s,engineering) {
   card.append(el('small',restricted?'Cenário avaliado':'Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),
    el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Disponível, sem string atribuída'));
   if(x.strings){
-   const comparison=v.currentScopeNote?' · hipótese ':' · limite ';
+   const comparison=limit=>v.currentScopeNote||!Number.isFinite(limit)?' · limite por MPPT a confirmar':' · limite '+fmt(limit,1)+' A';
    card.append(facts([
     ['Voc corrigida (cenário frio)',interval(x.ranges?.vocCold,x.vocCold,1)+' V'],
     ['Vmp por string (STC)',interval(x.ranges?.vmpStc,x.vmpStc,1)+' V'],
-    ['Corrente de operação',interval(x.ranges?.impTotal,x.impTotal,2)+' A'+comparison+fmt(x.maxImp,1)+' A'],
-    ['Corrente de curto-circuito de estudo',interval(x.ranges?.iscDesignTotal,x.iscDesignTotal,2)+' A'+comparison+fmt(x.maxIsc,1)+' A']
+    ['Corrente de operação',interval(x.ranges?.impTotal,x.impTotal,2)+' A'+comparison(x.maxImp)],
+    ['Corrente de curto-circuito de estudo',interval(x.ranges?.iscDesignTotal,x.iscDesignTotal,2)+' A'+comparison(x.maxIsc)]
    ]));
    for(const [name,percent] of [['Utilização máxima da corrente de operação',x.utilizationImpPercent],['Utilização máxima da corrente de curto-circuito',x.utilizationIscPercent]]){
+    if(v.currentScopeNote||!Number.isFinite(percent))continue;
     const row=el('div',undefined,'ta-limit'+(percent>100?' ta-over':'')),bar=el('progress');
     bar.max=Math.max(100,percent);bar.value=percent;bar.setAttribute('aria-label',name);
     row.append(el('span',name),el('strong',fmt(percent,1)+'%'),bar);card.append(row);
