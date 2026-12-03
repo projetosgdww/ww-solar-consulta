@@ -34,8 +34,26 @@ async function generateShareToken(webCrypto=globalThis.crypto){
  return Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");
 }
 
+const isShareToken=token=>typeof token==='string'&&/^[0-9a-f]{64}(?:\.[0-9a-f]{24}(?:[0-9a-f]{2}){17,496})?$/.test(token);
+const toBytes=hex=>Uint8Array.from(hex.match(/../g),part=>parseInt(part,16));
+const toHex=bytes=>Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+
+// The database authenticates the complete link by hash and keeps no customer name.
+async function sealShareName(secret,name,webCrypto=globalThis.crypto){
+ const key=await webCrypto.subtle.importKey('raw',toBytes(secret),'AES-GCM',false,['encrypt']);
+ const iv=webCrypto.getRandomValues(new Uint8Array(12));
+ const sealed=await webCrypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(name));
+ return secret+'.'+toHex(iv)+toHex(new Uint8Array(sealed));
+}
+async function openShareName(token,webCrypto=globalThis.crypto){
+ const [secret,encoded]=token.split('.');
+ const key=await webCrypto.subtle.importKey('raw',toBytes(secret),'AES-GCM',false,['decrypt']);
+ const plain=await webCrypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(encoded.slice(0,24))},key,toBytes(encoded.slice(24)));
+ return new TextDecoder('utf-8',{fatal:true}).decode(plain);
+}
+
 async function hashShareToken(token,webCrypto=globalThis.crypto){
- if(typeof token!=="string"||!/^[0-9a-f]{64}$/.test(token))throw Error("Token inválido");
+ if(!isShareToken(token))throw Error("Token inválido");
  const digest=await webCrypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
 }
@@ -44,4 +62,4 @@ function canReadShare({expiresAt,revokedAt},nowMs){
  if(!Number.isFinite(nowMs)||typeof expiresAt!=="string"||revokedAt!==null)return false;
  const expires=Date.parse(expiresAt);return Number.isFinite(expires)&&nowMs<expires;
 }
-export {buildPublicSnapshot,generateShareToken,hashShareToken,canReadShare};
+export {buildPublicSnapshot,generateShareToken,hashShareToken,canReadShare,isShareToken,sealShareName,openShareName};

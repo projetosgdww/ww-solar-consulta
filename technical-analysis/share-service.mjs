@@ -1,15 +1,26 @@
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
-import {hashShareToken,generateShareToken} from './share-core.mjs';
-import {reviewImportedKit,CATALOG_FIXED_FIELDS} from './catalog-import.mjs';
+import {hashShareToken,generateShareToken,isShareToken,sealShareName,openShareName} from './share-core.mjs';
+import {reviewImportedKit,CATALOG_FIXED_FIELDS,commercialKitIssue} from './catalog-import.mjs';
 import {findCearaMunicipality} from './ceara-municipios.mjs';
 import {autoEngineeringForDraft} from './auto-engineering.mjs';
 export const DAY_MS=86400000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TOKEN=/^[0-9a-f]{64}$/;
+const PILOT_MUNICIPALITY_ID='2302800';
 const BASE='https://drutoqwkjzdsirqthdux.supabase.co';
 const HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
 const response=(status,data)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
+function commercialApproval(row,review,approvals){
+ const issue=commercialKitIssue(review);
+ const approval=approvals[row.id];
+ if(issue)return {issue,priceCents:null};
+ if(!Array.isArray(approval)||!Number.isSafeInteger(approval[0])||approval[0]<=0||
+    review.storedPriceCents!==approval[0]||!Number.isFinite(Date.parse(approval[1]))||
+    Date.parse(row.updated_at)!==Date.parse(approval[1])){
+  return {issue:'Preço ou composição sem aprovação para esta versão do kit.',priceCents:null};
+ }
+ return {issue:null,priceCents:approval[0]};
+}
 async function body(req){
  if(!(req.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))throw new HttpError(415,'Formato inválido.');
  const reader=req.body?.getReader();if(!reader)throw new HttpError(400,'Corpo obrigatório.');
@@ -33,16 +44,19 @@ async function admin(req,env,fetcher){
  if(!row)throw new HttpError(403,'Acesso técnico não habilitado.');
  return {id:u.id,headers:h};
 }
-async function validatedDraft(d,actor,fetcher){
+async function validatedDraft(d,actor,fetcher,pilot){
  let engineering=null,structureAnalysis=null;
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
- if(d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
+ if(!pilot&&d.demoConfirmed!==true)throw new HttpError(400,'Homologação exige confirmação de dados fictícios.');
  const proposal=d.presentation==='proposal';
  if(d.state!=='CE'||!findCearaMunicipality(d.municipality)||d.municipalityIbgeId!==findCearaMunicipality(d.municipality).id)throw new HttpError(400,'Município deve ser selecionado da lista oficial do Ceará.');
+ if(pilot&&(!proposal||d.quoteMode!=='catalog'||d.municipalityIbgeId!==PILOT_MUNICIPALITY_ID||d.officialConfirmed!==true)){
+  throw new HttpError(400,'O piloto atende kits cadastrados para Canindé. Confirme as condições da proposta.');
+ }
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
-  const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
+  const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
   const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});
   if(r.status>=300&&r.status<400)throw new HttpError(503,'Consulta do kit redirecionada [CATALOG_REDIRECT].');
   if(!r.ok)throw new HttpError(400,'Consulta do kit indisponível.');
@@ -51,7 +65,12 @@ async function validatedDraft(d,actor,fetcher){
   for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
   engineering=k.engineering;
   structureAnalysis=k.structureAnalysis;
-  d={...d,catalogPriceCents:k.priceCents,catalogQuoteOnly:k.quoteOnly,reviewedComposition:k.lines};
+  const approval=pilot?commercialApproval(rows[0],k,pilot):null;
+  if(approval?.issue)throw new HttpError(409,approval.issue);
+  const commercialFields=pilot?Object.fromEntries([
+   'title','structureManufacturer','structureModel','structureCount','protectionManufacturer','protectionModel','protectionCount'
+  ].filter(key=>k.suggestions[key]!==''&&k.suggestions[key]!=null).map(key=>[key,k.suggestions[key]])):{};
+  d={...d,...commercialFields,catalogPriceCents:approval?.priceCents??k.priceCents,catalogQuoteOnly:!pilot&&k.quoteOnly,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
  let snapshot;
@@ -59,26 +78,37 @@ async function validatedDraft(d,actor,fetcher){
  catch{throw new HttpError(400,'Confira as informações do orçamento.');}
  if(d.quoteMode!=='catalog')engineering=autoEngineeringForDraft(d);
  if(proposal){
-  try{return prepareProposal(d,snapshot,engineering,structureAnalysis);}catch(e){throw new HttpError(400,e.message);}
+  try{
+   const result=prepareProposal(d,snapshot,engineering,structureAnalysis);
+   return pilot?{...result,publication:'official_pilot'}:result;
+  }catch(e){throw new HttpError(400,e.message);}
  }
  return engineering?{...snapshot,technical:engineering}:snapshot;
 }
-export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto}={}){
+export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto,official=false}={}){
  try{
   if(request.method!=='POST')return response(405,{error:'Método não permitido.'});
   const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return response(403,{error:'Origem não permitida.'});
   if(!env.TECHNICAL_DB)return response(503,{error:'Armazenamento indisponível.'});
   let data;try{data=await body(request);}catch(e){if(e instanceof HttpError)throw e;throw new HttpError(400,'Não foi possível ler os dados [REQUEST_BODY].');}const now=clock();
   if(data.action==='read'){
-   if(typeof data.token!=='string'||!TOKEN.test(data.token))throw new HttpError(404,'Relatório indisponível.');
+   if(!isShareToken(data.token)||data.token.includes('.')!==official)throw new HttpError(404,'Relatório indisponível.');
    const hash=await hashShareToken(data.token,cryptoImpl);
    const row=await env.TECHNICAL_DB.prepare('SELECT r.snapshot_json,l.expires_ms FROM technical_links l JOIN technical_reports r ON r.id=l.report_id WHERE l.token_hash=? AND l.revoked_ms IS NULL AND l.expires_ms>?').bind(hash,now).first();
    if(!row||!Number.isSafeInteger(row.expires_ms)||row.expires_ms<=clock())throw new HttpError(404,'Relatório indisponível ou expirado.');
-   return response(200,{snapshot:JSON.parse(row.snapshot_json),expiresAt:new Date(row.expires_ms).toISOString()});
+   const snapshot=JSON.parse(row.snapshot_json);
+   if(official)snapshot.project.customerName=await openShareName(data.token,cryptoImpl);
+   return response(200,{snapshot,expiresAt:new Date(row.expires_ms).toISOString()});
   }
   if(!['create','revoke','session','kits','knowledge','knowledge_detail'].includes(data.action))throw new HttpError(400,'Ação inválida.');
   const actor=await admin(request,env,fetcher);
-  if(data.action==='session')return response(200,{authorized:true});
+  let pilot=null;
+  if(official){
+   try{pilot=JSON.parse(env.PILOT_KIT_APPROVALS);}catch{}
+   if(!pilot||Array.isArray(pilot)||typeof pilot!=='object'||!Object.keys(pilot).length)throw new HttpError(503,'Piloto comercial não configurado.');
+  }
+  if(data.action==='session')return response(200,pilot?{authorized:true,pilot:true}:{authorized:true});
+  if(official&&data.action.startsWith('knowledge'))throw new HttpError(404,'Consulta indisponível no piloto.');
   if(data.action==='knowledge'){
    // Authenticated, read-only query of the independent DEV technical index.
    const query=typeof data.query==='string'?data.query.trim():'';
@@ -110,7 +140,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   }
   if(data.action==='kits'){
    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
-   url.searchParams.set('select','id,kind,title,price,payload,active,approved');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','id.asc');url.searchParams.set('limit','200');
+   url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','id.asc');url.searchParams.set('limit','200');
    // Read-only pagination with a hard bound: never silently omit newer registered kits.
    const rows=[];let complete=false;
    for(let page=0;page<20;page++){
@@ -125,15 +155,25 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    }
    if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
-   return response(200,{kits:rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>({id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))}))});
+   const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
+    const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
+    if(!pilot)return kit;
+    let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null};
+    try{commercial=commercialApproval(x,reviewImportedKit(kit),pilot);}catch{}
+    return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
+   });
+   return response(200,{kits});
   }
   if(data.action==='revoke'){
    if(!UUID.test(data.reportId||''))throw new HttpError(400,'Identificador inválido.');
    await env.TECHNICAL_DB.prepare('UPDATE technical_links SET revoked_ms=? WHERE report_id IN (SELECT id FROM technical_reports WHERE id=? AND owner_id=?) AND revoked_ms IS NULL').bind(now,data.reportId,actor.id).run();
    return response(200,{ok:true});
   }
-  const snapshot=await validatedDraft(data.draft,actor,fetcher);
-  const id=cryptoImpl.randomUUID(),token=await generateShareToken(cryptoImpl),hash=await hashShareToken(token,cryptoImpl),created=clock(),expires=created+DAY_MS;
+  const snapshot=await validatedDraft(data.draft,actor,fetcher,pilot);
+  const id=cryptoImpl.randomUUID(),secret=await generateShareToken(cryptoImpl);
+  const token=pilot?await sealShareName(secret,snapshot.project.customerName,cryptoImpl):secret;
+  if(pilot)delete snapshot.project.customerName;
+  const hash=await hashShareToken(token,cryptoImpl),created=clock(),expires=created+DAY_MS;
   await env.TECHNICAL_DB.batch([
    env.TECHNICAL_DB.prepare('INSERT INTO technical_reports(id,owner_id,snapshot_json,created_ms) VALUES(?,?,?,?)').bind(id,actor.id,JSON.stringify(snapshot),created),
    env.TECHNICAL_DB.prepare('INSERT INTO technical_links(token_hash,report_id,created_ms,expires_ms,revoked_ms) VALUES(?,?,?,?,NULL)').bind(hash,id,created,expires)

@@ -1,18 +1,32 @@
 import {execFileSync} from 'node:child_process';
-import {mkdir,rm,copyFile,writeFile} from 'node:fs/promises';
+import {mkdir,rm,copyFile,writeFile,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
 import {buildTechnicalWorker} from './build-worker.mjs';
 const here=dirname(fileURLToPath(import.meta.url)),repo=join(here,'..');
-if(process.env.CF_PAGES_BRANCH!=='feat/wwsolar-analise-tecnica-dev')throw Error('Build exclusivo de homologação técnica');
+const official=process.env.CF_PAGES_BRANCH==='release/wwsolar-propostas';
+if(!official&&process.env.CF_PAGES_BRANCH!=='feat/wwsolar-analise-tecnica-dev')throw Error('Branch de propostas não autorizada');
 execFileSync(process.execPath,['--test','tests/technical-analysis-core.test.mjs','tests/technical-analysis-share.test.mjs','tests/technical-analysis-demo.test.mjs','tests/technical-analysis-extras.test.mjs','tests/technical-analysis-quote.test.mjs','tests/technical-analysis-import.test.mjs','tests/technical-analysis-detailed.test.mjs','tests/technical-analysis-modes.test.mjs','tests/technical-analysis-customer.test.mjs','tests/technical-analysis-api.test.mjs','tests/technical-analysis-ceara.test.mjs','tests/technical-analysis-diagram.test.mjs','tests/technical-analysis-structures.test.mjs','tests/technical-analysis-readiness.test.mjs','tests/technical-analysis-module-models.test.mjs','tests/technical-analysis-generation-insights.test.mjs'],{cwd:repo,stdio:'inherit'});
 for(const file of ['core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','ceara-municipios.mjs','municipal-irradiance.mjs','module-identification.mjs','generation-insights.mjs','electrical-profiles.mjs','auto-engineering.mjs','wiring-diagram-model.mjs','wiring-visual.mjs','structure-engineering.mjs','fotus-composition-evidence.mjs','kit-readiness.mjs','technical-inventory.mjs','customer-technical.mjs','single-quote-demo.mjs','share-client.mjs','preview-entry.mjs','admin-entry.mjs','report-entry.mjs','share-service.mjs'])execFileSync(process.execPath,['--check',join(here,file)],{stdio:'inherit'});
 const out=join(here,'dist-preview');await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
-for(const file of ['admin-demo.css','core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','ceara-municipios.mjs','municipal-irradiance.mjs','module-identification.mjs','generation-insights.mjs','electrical-profiles.mjs','auto-engineering.mjs','wiring-diagram-model.mjs','wiring-visual.mjs','structure-engineering.mjs','fotus-composition-evidence.mjs','kit-readiness.mjs','technical-inventory.mjs','customer-technical.mjs','single-quote-demo.mjs','share-client.mjs','preview.css','preview-entry.mjs','admin-entry.mjs','report-entry.mjs'])await copyFile(join(here,file),join(out,file));
-await copyFile(join(here,'preview.html'),join(out,'index.html'));
+for(const file of ['admin-demo.css','core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','ceara-municipios.mjs','municipal-irradiance.mjs','module-identification.mjs','generation-insights.mjs','electrical-profiles.mjs','auto-engineering.mjs','wiring-diagram-model.mjs','wiring-visual.mjs','structure-engineering.mjs','fotus-composition-evidence.mjs','kit-readiness.mjs','technical-inventory.mjs','customer-technical.mjs','single-quote-demo.mjs','share-client.mjs','preview.css','admin-entry.mjs','report-entry.mjs'])await copyFile(join(here,file),join(out,file));
 await copyFile(join(here,'report.html'),join(out,'report.html'));
-await copyFile(join(here,'technical-admin.html'),join(out,'admin.html'));
-const worker=await buildTechnicalWorker(here);
+if(official){
+ const admin=(await readFile(join(here,'technical-admin.html'),'utf8'))
+  .replace('Análise Técnica — Homologação','Emissão de propostas')
+  .replace('SUPER ADMIN · DEV','ADMINISTRAÇÃO · PROPOSTAS')
+  .replace('Super Admin / Análise Técnica','WW Solar / Propostas')
+  .replace(/<div class="preview-notice"[^>]*>.*?<\/div>/,
+   '<div class="preview-notice" role="note"><strong>Propostas de equipamentos em Canindé.</strong> Informe apenas o nome do destinatário. Use o link individual para enviar a proposta.</div>')
+  .replace('Protótipo de homologação · Não é proposta comercial','Emissão de propostas comerciais');
+ await writeFile(join(out,'admin.html'),admin);
+ await writeFile(join(out,'index.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WW Solar | Propostas</title><link rel="stylesheet" href="./preview.css"><main class="preview-shell"><h1>Propostas WW Solar</h1><p>Para abrir seu orçamento, use o link individual recebido no atendimento.</p><p><a href="https://catalogo.wwplatform.com.br/">Consultar o catálogo</a></p><p><a href="/admin">Acesso administrativo</a></p></main></html>');
+}else{
+ await copyFile(join(here,'preview-entry.mjs'),join(out,'preview-entry.mjs'));
+ await copyFile(join(here,'preview.html'),join(out,'index.html'));
+ await copyFile(join(here,'technical-admin.html'),join(out,'admin.html'));
+}
+const worker=await buildTechnicalWorker(here,{official});
 const mod=await import('data:text/javascript;base64,'+Buffer.from(worker).toString('base64'));
 const env={TECHNICAL_DB:{prepare:()=>({first:async()=>({ok:1})})},CATALOG_PUBLISHABLE_KEY:'test'};
 const probe=await mod.default.fetch(new Request('https://dev.example/api/technical-health'),env);
@@ -25,4 +39,4 @@ console.log('Worker explicit routing checks passed.');
 await writeFile(join(out,'_headers'),"/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drutoqwkjzdsirqthdux.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n");
 await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await writeFile(join(out,'404.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Não encontrado</title><h1>Página não encontrada</h1><a href="/">Voltar</a></html>');
-console.log('DEV: visualizador temporário e API isolada; emissão exige autorização.');
+console.log(official?'Propostas comerciais: emissão exige autorização e revisão aprovada.':'DEV: visualizador temporário e API isolada; emissão exige autorização.');

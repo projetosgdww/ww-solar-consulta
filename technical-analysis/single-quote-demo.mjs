@@ -75,7 +75,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const electrical=engineering||s.technical||null,structure=structureAnalysis||s.structureAnalysis||null;
  const named=s.schemaVersion===4;
  const hero=named?proposalOverview(s):el('header',undefined,'ta-hero');
- if(!named)hero.append(el('small','WW SOLAR · PROPOSTA DEMONSTRATIVA'),el('h2',p.title),el('p',p.municipality+' · '+p.state+' | Estudo preliminar'));
+ if(!named)hero.append(el('small',s.publication==='official_pilot'?'WW SOLAR · ESTUDO PRELIMINAR':'WW SOLAR · PROPOSTA DEMONSTRATIVA'),el('h2',p.title),el('p',p.municipality+' · '+p.state+' | Estudo preliminar'));
  hero.id='ta-summary';wrap.append(hero,reportNav([['ta-summary','Visão geral'],['ta-energy','Geração'],['ta-equipment','Equipamentos'],['ta-electrical','Strings e diagrama'],['ta-structure','Estruturas'],['ta-security','Segurança'],['ta-technical','Detalhes'],['ta-conclusion','Condições']]));
  const metrics=el('div',undefined,'ta-metrics');
  const module=q.equipment.find(e=>e.kind==='Módulo');
@@ -86,7 +86,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  metrics.append(metric('Geração anual',fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
  wrap.append(metrics);
  if(!named){
-  const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO EM EQUIPAMENTOS'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':'Orçamento único · valor de homologação · instalação e frete conforme condições específicas.'));wrap.append(price);
+  const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO EM EQUIPAMENTOS'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete e instalação tratados à parte.':'Orçamento único · valor de homologação · instalação e frete conforme condições específicas.'));wrap.append(price);
  }
  const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
  const equipments=section('Equipamentos incluídos'),grid=el('div',undefined,'ta-equipment-grid');
@@ -149,20 +149,35 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   detail('Premissas de cálculo',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
    el('p','Projeção ilustrativa com 99% de retenção no primeiro ano e redução de 0,4 ponto percentual por ano depois disso. Retenção estimada no ano 30: '+fmt(insights.lastYear.fraction*100,1)+'%.')));
  wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure),securityPanel(),technical);
- const conclusion=section('Conclusão e condições da proposta',s.disclaimer);conclusion.id='ta-conclusion';conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));wrap.append(conclusion);root.replaceChildren(wrap);
+ const conclusion=section('Condições da proposta',s.disclaimer);
+ conclusion.id='ta-conclusion';
+ if(s.publication==='official_pilot'){
+  conclusion.append(el('p','O valor cobre os equipamentos listados e vale até a data e o horário exibidos no link. Frete, instalação e projeto são tratados à parte. Disponibilidade, entrega e pagamento são confirmados pelo atendimento.'));
+  conclusion.append(el('p','Fornecedor: 70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE.'));
+  for(const [label,url] of [
+   ['Atendimento comercial','https://wa.me/5585992723637'],
+   ['Termos do catálogo','https://catalogo.wwplatform.com.br/termos.html'],
+   ['Privacidade','https://catalogo.wwplatform.com.br/privacidade.html']
+  ]){
+   const link=el('a',label);link.href=url;link.rel='noreferrer noopener';link.target='_blank';
+   const line=el('p');line.append(link);conclusion.append(line);
+  }
+ }else conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));
+ wrap.append(conclusion);root.replaceChildren(wrap);
 }
-export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null}={}){
+export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null}={}){
  if(root.querySelector('.ta-single-root'))return;
  const outer=el('div',undefined,'ta-single-root ta-demo');const toolbar=el('div',undefined,'ta-filter'),edit=el('button','Editar orçamento'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
  edit.type=view.type=tech.type=online.type='button';online.hidden=true;toolbar.append(edit,view,tech,online);outer.append(toolbar);
  const panel=el('section',undefined,'ta-card'),customer=el('div');outer.append(panel,customer);root.replaceChildren(outer);
- panel.append(el('h3','Criar orçamento'),el('p','Homologação. Use um nome fictício.'));
+ panel.append(el('h3','Criar orçamento'),el('p',pilot?'Piloto comercial em Canindé. Informe apenas o nome do cliente.':'Homologação. Use um nome fictício.'));
  const origin=el('div',undefined,'ta-origin');const modes=el('div',undefined,'ta-two'),catalogMode=el('button',undefined,'ta-origin-option'),customMode=el('button',undefined,'ta-origin-option');catalogMode.type=customMode.type='button';catalogMode.append(el('strong','Kit cadastrado'));customMode.append(el('strong','Kit personalizado'));modes.append(catalogMode,customMode);origin.append(modes);panel.append(origin);
  let quoteMode='custom',selectedReview=null;
+ if(pilot)origin.hidden=true;
  const kitPanel=el('div',undefined,'ta-card ta-kit-import'),kitLabel=el('label','Selecionar kit cadastrado'),kitSelect=el('select'),kitStatus=el('p','Carregando kits…','ta-status'),kitDetail=el('details');kitDetail.append(el('summary','Composição original e referências técnicas'));const kitInfo=el('div');kitDetail.append(kitInfo);kitSelect.setAttribute('aria-label','Kit cadastrado');kitSelect.disabled=true;kitLabel.append(kitSelect);kitPanel.append(kitLabel,kitStatus,kitDetail);
  const auditBox=el('details',undefined,'ta-audit-box'),auditSummary=el('summary','Auditoria técnica de todos os kits — carregando…'),auditInfo=el('p'),auditList=el('div',undefined,'ta-scroll');
  auditBox.append(auditSummary,auditInfo,auditList);kitPanel.append(auditBox);
- if(authenticatedCatalog&&getAccessToken){
+ if(authenticatedCatalog&&getAccessToken&&!pilot){
   const knowledge=el('details',undefined,'ta-kb-panel'),summary=el('summary','Base Técnica WW — pesquisar equipamentos e fontes candidatas');
   const note=el('p','Pesquisa exclusiva do Super Admin. Os registros da biblioteca ainda não estão aprovados para cálculos elétricos.');
   const searchForm=el('form',undefined,'ta-kb-search'),input=el('input'),go=el('button','Pesquisar'),status=el('p','Digite fabricante ou modelo (mínimo 2 caracteres).','ta-kb-status'),results=el('div',undefined,'ta-kb-results');
@@ -212,8 +227,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  municipalityField.required=true;municipalityField.setAttribute('aria-label','Município do Ceará');
  const placeholder=el('option','Selecione um município do Ceará');placeholder.value='';placeholder.disabled=true;
  municipalityField.append(placeholder);
- for(const {id,name} of CEARA_MUNICIPALITIES){const option=el('option',name);option.value=name;option.dataset.ibge=id;municipalityField.append(option);}
- municipalityField.value=authenticatedCatalog?'':'Canindé';originalMunicipality.replaceWith(municipalityField);fields.municipality=municipalityField;municipalityField.parentElement.classList.add('ta-municipality-field');
+ for(const {id,name} of CEARA_MUNICIPALITIES){if(pilot&&id!=='2302800')continue;const option=el('option',name);option.value=name;option.dataset.ibge=id;municipalityField.append(option);}
+ municipalityField.value=pilot||!authenticatedCatalog?'Canindé':'';originalMunicipality.replaceWith(municipalityField);fields.municipality=municipalityField;municipalityField.parentElement.classList.add('ta-municipality-field');
  const uf=field('state','UF','CE');uf.readOnly=true;uf.maxLength=2;uf.title='Estado fixo: Ceará';uf.parentElement.classList.add('ta-uf-field');
  n('year','Ano de referência',2027,1900,2200,1);
  n('moduleCount','Quantidade de módulos',20,1,100000,1);n('moduleWp','Potência por módulo (W)',500,1,2000,1);field('moduleManufacturer','Fabricante do módulo','Fabricante exemplo');field('moduleModel','Modelo do módulo','M500');
@@ -231,6 +246,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   fields.source.readOnly=true;
   inputs.forEach(input=>{input.readOnly=true;});
   municipalityField.addEventListener('change',refreshIrradiance);
+  if(pilot)refreshIrradiance();
  }
  const advanced=el('details',undefined,'ta-customer-details ta-proposal-advanced');
  advanced.append(el('summary','Equipamentos e parâmetros técnicos'));
@@ -285,10 +301,11 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    const engineering=quoteMode==='catalog'?selectedReview?.engineering:autoEngineeringForDraft(draft);
    const structure=quoteMode==='catalog'?selectedReview?.structureAnalysis:null;
    if(technical){
-    renderCustomer(customer,snapshot,!authenticatedCatalog,engineering,structure);
+    renderCustomer(customer,pilot?{...snapshot,publication:'official_pilot'}:snapshot,!authenticatedCatalog,engineering,structure);
     show('technical');
    }else{
     const proposal=prepareProposal(draft,snapshot,engineering,structure);
+    if(pilot)proposal.publication='official_pilot';
     renderProposal(customer,proposal,!authenticatedCatalog);
     currentDraft=draft;currentProposalKey=JSON.stringify(proposal);
     show('view');
@@ -298,9 +315,9 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   }catch(e){currentDraft=null;currentProposalKey=null;customer.replaceChildren();status.textContent=e.message;show('edit');}
  }
  if(typeof getAccessToken==='function'){
-  const heading=el('h3','Orçamento online'),note=el('p','O link de teste expira em 24 horas.');
-  const confirmLabel=el('label',' Confirmo que o nome e os dados são fictícios'),confirm=el('input');confirm.type='checkbox';confirmLabel.prepend(confirm);
-  const generate=el('button','Gerar link de teste','button'),revoke=el('button','Revogar link','button'),copy=el('button','Copiar link','button'),output=el('input'),message=el('p',undefined,'ta-status'),open=el('a','Abrir proposta');
+  const heading=el('h3','Orçamento online'),note=el('p',pilot?'A proposta e o link valem por 24 horas. Compartilhe o link apenas com o destinatário.':'O link de teste expira em 24 horas.');
+  const confirmLabel=el('label',pilot?' Confirmo o valor dos equipamentos e as condições da proposta':' Confirmo que o nome e os dados são fictícios'),confirm=el('input');confirm.type='checkbox';confirmLabel.prepend(confirm);
+  const generate=el('button',pilot?'Gerar link da proposta':'Gerar link de teste','button'),revoke=el('button','Revogar link','button'),copy=el('button','Copiar link','button'),output=el('input'),message=el('p',undefined,'ta-status'),open=el('a','Abrir proposta');
   const issued=new Map();let busy=false;
   let visibleKey=null;
   const activeLink=()=>{
@@ -329,7 +346,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    if(busy||!confirm.checked||activeLink()||!draft)return;
    busy=true;updateButtons();
    try{
-    const link=await shareRequest(getAccessToken,{action:'create',draft:{...draft,presentation:'proposal',demoConfirmed:true}});
+    const confirmation=pilot?{officialConfirmed:true}:{demoConfirmed:true};
+    const link=await shareRequest(getAccessToken,{action:'create',draft:{...draft,presentation:'proposal',...confirmation}});
     issued.set(key,link);refreshLink();
    }catch(e){if(currentProposalKey===key)message.textContent=e.message;}
    finally{busy=false;updateButtons();}
@@ -350,7 +368,12 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   refreshLink();
  }
  let kitRows=[];
- function renderKit(){try{const row=kitRows.find(r=>r.id===kitSelect.value);if(!row){selectedReview=null;applyMode(quoteMode);return;}const review=reviewImportedKit(row);selectedReview=review;compositionInput.value=review.lines.join('\n');
+ function renderKit(){try{const row=kitRows.find(r=>r.id===kitSelect.value);if(!row){selectedReview=null;applyMode(quoteMode);return;}const review=reviewImportedKit(row);
+ if(pilot){
+  if(!row.commercial?.priceCents)throw Error(row.commercial?.issue||'Kit sem liberação comercial.');
+  review.priceCents=row.commercial.priceCents;review.quoteOnly=false;
+ }
+ selectedReview=review;compositionInput.value=review.lines.join('\n');
  modelInfo.replaceChildren(el('span',review.moduleIdentity.source));
  if(review.moduleIdentity.url){const link=el('a','Consultar registro Inmetro');link.href=review.moduleIdentity.url;link.target='_blank';link.rel='noopener noreferrer';modelInfo.append(link);}for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+review.sourceKitId),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));
  if(review.compositionSource)kitInfo.append(el('p',review.compositionSource));
@@ -359,7 +382,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const checklist=el('details'),ul=el('ul');for(const req of readiness.requirements)ul.append(el('li',req));
  checklist.append(el('summary','Documentos e verificações pendentes ('+readiness.requirements.length+')'),ul);kitInfo.append(checklist);
  kitStatus.textContent='Kit selecionado.';
- applyMode(quoteMode);}catch(e){kitStatus.textContent=e.message;customer.replaceChildren();}}
+ applyMode(quoteMode);}catch(e){selectedReview=null;kitStatus.textContent=e.message;customer.replaceChildren();}}
  kitSelect.addEventListener('change',renderKit);const blank=el('button','Novo kit em branco','button');blank.type='button';kitPanel.append(blank);blank.addEventListener('click',()=>{selectedReview=null;kitSelect.value='';modelInfo.replaceChildren();for(const [k,input] of Object.entries(fields))if(!['municipality','state','year','pr','source'].includes(k))input.value='';compositionInput.value='';kitInfo.replaceChildren();kitDetail.open=false;applyMode('custom');});
  void loadKits().then(rows=>{if(!root.contains(outer))return;
  const collator=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
@@ -369,8 +392,19 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   ||collator.compare(a.id,b.id));
  const report=auditCatalogKits(kitRows),summary=report.counts,coverage=report.layouts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<kitRows.length;i++){const row=kitRows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
- const opt=el('option',row.title+' · '+inv+' · '+audit.label+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;kitSelect.append(opt);}
+ const opt=el('option',row.title+' · '+inv+' · '+(pilot&&row.commercial?.issue?'Em revisão':audit.label)+' · '+row.id);opt.value=row.id;opt.title='Kit '+row.id;opt.disabled=!!(pilot&&!row.commercial?.priceCents);kitSelect.append(opt);}
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits com diagrama · '+(rows.length-coverage.pending)+' com distribuição de strings ou entradas · '+coverage.pending+' com distribuição a definir.';
+ if(pilot){
+  blank.hidden=true;
+  const eligible=kitRows.filter(row=>row.commercial?.priceCents);
+  auditSummary.textContent='Publicação de propostas ('+eligible.length+' de '+kitRows.length+' kits)';
+  auditInfo.textContent='A emissão comercial está disponível para Canindé. Consulte abaixo o que falta nos demais kits.';
+  const held=el('ul');
+  for(const row of kitRows)if(row.commercial?.issue)held.append(el('li',row.id+' · '+row.commercial.issue));
+  auditList.replaceChildren(held);
+  kitStatus.textContent=eligible.length+' kits com preço liberado para emissão.';
+  return;
+ }
  auditSummary.textContent='Auditoria técnica dos '+summary.total+' kits cadastrados';
  const exceeded=report.items.filter(item=>item.layoutStatus==='restricted'||item.technical==='micro_constraint_exceeded');
  auditInfo.textContent=coverage.strings+' arranjos preliminares de strings · '+coverage.micro+' diagramas com entradas individuais · '+exceeded.length+' kits com limite excedido no cenário · '+coverage.pending+' com distribuição a definir · '+summary.structureKnown+' com capacidade estrutural identificada.';
@@ -403,5 +437,5 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const tbody=el('tbody');for(const item of report.items){const tr=el('tr');for(const txt of [item.id,item.moduleFamily,item.inverterFamily,item.label,item.structure==='sufficient'?'Capacidade identificada':item.structure==='deficit'?'Insuficiente':'Pendente'])tr.append(el('td',txt));tbody.append(tr);}
  table.append(tbody);auditList.append(table);
  }).catch(()=>{kitStatus.textContent='Consulta indisponível. Nenhum dado importado.';});
- compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key))input.value='';fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});applyMode('catalog');}else{applyMode('custom');preview();}
+ compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');}else{applyMode('custom');preview();}
 }

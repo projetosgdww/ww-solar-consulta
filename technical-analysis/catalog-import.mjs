@@ -15,13 +15,27 @@ export function reviewImportedKit(catalogRow){
  const k=importCatalogKit(row),p=row.payload;
  const rawPrice=typeof row.price==='number'||typeof row.price==='string'&&row.price.trim()?Number(row.price):NaN;
  const quoteOnly=p.somenteCotacao===true;
- const priceCents=Number.isFinite(rawPrice)&&rawPrice>0&&Number.isSafeInteger(Math.round(rawPrice*100))&&!quoteOnly?Math.round(rawPrice*100):null;
+ const storedPriceCents=Number.isFinite(rawPrice)&&rawPrice>0&&Number.isSafeInteger(Math.round(rawPrice*100))?Math.round(rawPrice*100):null;
+ const priceCents=quoteOnly?null:storedPriceCents;
  const lines=k.components.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
  const parse=line=>{const m=line.match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m&&Number.isSafeInteger(Number(m[1]))&&Number(m[1])>0?{quantity:Number(m[1]),description:m[2].trim()}:null;};
  const modules=lines.map(parse).filter(x=>x&&/^(?:m[oó]dulos?|pain[eé]is?)\b/i.test(x.description));
  const moduleReference=lookupTechnicalSku(text(p.moduleSku||p.moduloSku||p.module_id)),inverterReference=lookupTechnicalSku(text(p.inverterSku||p.inversorSku||p.inverter_id));
  const auto=inferCommercialFields(row),engineering=autoEngineeringForKit(row),structureAnalysis=analyzeKitStructure(row);
- return {sourceKitId:k.sourceKitId,priceCents,quoteOnly,lines,compositionSource,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+ return {sourceKitId:k.sourceKitId,priceCents,storedPriceCents,quoteOnly,lines,compositionSource,moduleDescription:modules.length===1?modules[0].description:auto._moduleDescription,inverterDescription:k.inverterDescription,fixation:k.fixation,moduleReference,inverterReference,engineering,structureAnalysis,moduleIdentity:resolveModuleModel(p),readiness:assessCatalogKit(row,engineering),suggestions:{title:k.title,...Object.fromEntries(Object.entries(auto).filter(([key])=>!key.startsWith('_')))},needsReview:true};
+}
+
+export function commercialKitIssue(review){
+ const e=review.engineering;
+ if(e?.status==='constraint_exceeded'||e?.status==='micro_constraint_exceeded')return 'Limite elétrico excedido no cenário analisado.';
+ if(!['preliminary_unvalidated','micro_preliminary'].includes(e?.status))return 'Arranjo ou limites elétricos pendentes.';
+ if(!e.module?.model)return 'Confirmar a variante exata do módulo.';
+ if(e.inverter?.currentScopeNote||e.layout?.alerts.length)return 'Revisar as condições elétricas indicadas no estudo.';
+ if(review.structureAnalysis?.nominalStatus!=='sufficient')return 'Confirmar capacidade nominal da estrutura.';
+ if(review.suggestions.protectionCount>0&&
+    !(/^clamper$/i.test(review.suggestions.protectionManufacturer)&&/\b6E\s*\/\s*6S\b.*\b1040\s*V\b/i.test(review.suggestions.protectionModel)
+       &&e.layout?.protectionVoltageLimitV===1000))return 'Confirmar o código e os limites da string box.';
+ return null;
 }
 export async function readApprovedKits(db){
  const {data,error}=await db.auth.getUser(),user=data?.user;

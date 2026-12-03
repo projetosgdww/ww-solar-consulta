@@ -1,9 +1,10 @@
 import {renderCustomer,renderProposal} from './single-quote-demo.mjs';
+import {isShareToken} from './share-core.mjs';
 const root=document.getElementById('technical-report-root'),status=document.getElementById('report-status');
 let token=location.hash.slice(1),revision=0,expires=0,shown=false,busy=false;
 function unavailable(){root.replaceChildren();status.textContent='Relatório indisponível, revogado ou expirado.';shown=false;}
 async function refresh(){if(busy)return;busy=true;const reading=revision;try{
- if(!/^[a-f0-9]{64}$/.test(token)){unavailable();return;}
+ if(!isShareToken(token)){unavailable();return;}
  const r=await fetch('/api/technical-share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'read',token}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
  if(reading!==revision)return;
  if(!r.ok){unavailable();return;}
