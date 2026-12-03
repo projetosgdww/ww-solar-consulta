@@ -68,6 +68,40 @@ test('candidate detail cannot claim technical approval or disclose internal raw 
 import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
 import {findCearaMunicipality} from '../technical-analysis/ceara-municipios.mjs';
 
+test('commercial release uses the approved revision and keeps the customer name outside storage',async()=>{
+ const uid='12345678-1234-1234-1234-123456789abc',revision='2026-11-19T19:55:35.114Z';
+ const kit={id:'DEYE-7P5KW-9450',title:'Kit solar de teste',kind:'kit',price:19447.05,updated_at:revision,active:true,approved:true,payload:{
+  placas:15,moduloWp:630,potenciaKwp:9.45,moduloFabricante:'PULLING ENERGY',tipoModulo:'630 W N-Type bifacial, frame de fibra de vidro',
+  inversor:'Deye 7,5 kW (G05P1-EU-CM2), monofásico 220 V, 2 MPPT',quantidadeInversores:1,fixacao:'Telhado cerâmico CCM',somenteCotacao:true,
+  componentesIncluidos:['15 × módulo PULLING ENERGY 630 W N-TYPE BIFACIAL FRAME DE FIBRA DE VIDRO','4 × kit telhado CCM para 4 módulos']
+ }};
+ const rows=new Map();
+ const db={prepare:sql=>({bind:(...args)=>({args,first:async()=>sql.includes('technical_admins')?{user_id:uid}:rows.get(args[0])})}),
+  batch:async ([report,link])=>rows.set(link.args[0],{snapshot_json:report.args[2],expires_ms:now+DAY_MS})};
+ const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
+ const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_KIT_APPROVALS:JSON.stringify({[kit.id]:[1944705,revision]})};
+ const options={official:true,clock:()=>now,fetcher,cryptoImpl:webcrypto};
+ const post=(payload,opts=options)=>handleShare(req(payload,{Authorization:'Bearer '+token}),env,opts);
+ const draft={...reviewImportedKit(kit).suggestions,presentation:'proposal',officialConfirmed:true,
+  quoteMode:'catalog',sourceKitId:kit.id,state:'CE',municipality:'Canindé',municipalityIbgeId:'2302800',
+  year:2027,pr:.77,customerName:'Érica Exemplo',catalogPriceCents:1};
+ const issued=await post({action:'create',draft});
+ assert.equal(issued.status,201,await issued.clone().text());
+ const result=await issued.json();
+ assert.match(result.token,/^[0-9a-f]{64}\./);
+ assert.doesNotMatch([...rows.values()][0].snapshot_json,/customerName|Érica/);
+ const report=await (await post({action:'read',token:result.token})).json();
+ assert.equal(report.snapshot.project.customerName,'Érica Exemplo');
+ assert.equal(report.snapshot.quote.salePriceCents,1944705);
+ assert.equal(report.snapshot.publication,'official_pilot');
+ const altered=result.token.slice(0,-1)+(result.token.endsWith('a')?'b':'a');
+ assert.equal((await post({action:'read',token:altered})).status,404);
+ assert.equal((await post({action:'create',draft:{...draft,officialConfirmed:false}})).status,400);
+ assert.equal((await post({action:'create',draft:{...draft,municipality:'Quixadá',municipalityIbgeId:findCearaMunicipality('Quixadá').id}})).status,400);
+ kit.price=19000;
+ assert.equal((await post({action:'create',draft})).status,409);
+});
+
 test('temporary proposals freeze the selected kit, charts, strings and structural checks',async()=>{
  const kit={id:'FOTUS-3600-DEYE-3',title:'Kit solar de teste',kind:'kit',price:1000,active:true,approved:true,payload:{
   placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',
