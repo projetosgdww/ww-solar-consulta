@@ -23,6 +23,20 @@ test('Pulling Energy 630 W lists its documentary options without defaulting to a
  assert.equal(a.code,null);assert.match(a.model,/código pendente/);
  assert.match(a.source,/PU630DNG12R.*PU630SNM102/);
 });
+test('Pulling Energy 630 W associates the bifacial fiberglass datasheet when the efficiency also matches',()=>{
+ const kit=row('PULLING ENERGY',630,'630 W N-Type bifacial · fibra de vidro · 23,3%');
+ kit.payload.componentesIncluidos.push('4 × trilho de alumínio');
+ const exact=resolveModuleModel(kit.payload);
+ assert.equal(exact.code,'PU630DNG12R');
+ assert.equal(exact.confidence,'associated');
+ assert.match(exact.source,/860006159/);
+ const originalModuleLine=kit.payload.componentesIncluidos[0];
+ kit.payload.componentesIncluidos[0]='4 × módulo Pulling Energy 630 W bifacial, moldura de alumínio';
+ assert.equal(resolveModuleModel(kit.payload).code,null);
+ kit.payload.componentesIncluidos[0]=originalModuleLine;
+ kit.payload.tipoModulo='630 W N-Type bifacial · fibra de vidro · 23,0%';
+ assert.equal(resolveModuleModel(kit.payload).code,null);
+});
 test('a full model code in the supplier composition retains its provenance',()=>{
  const a=resolveModuleModel(row('PULLING ENERGY',630,'630 W N-Type bifacial',{
   componentesIncluidos:['4 módulos Pulling Energy PU630DNG12R']

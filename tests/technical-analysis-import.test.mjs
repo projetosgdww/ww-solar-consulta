@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {reviewImportedKit,readApprovedKits,syntheticKits} from '../technical-analysis/catalog-import.mjs';import {lookupTechnicalSku,technicalInventory} from '../technical-analysis/technical-inventory.mjs';
 test('import keeps composition and does not guess model or cost',()=>{const q=reviewImportedKit({...syntheticKits[0],price:20000});assert.equal(q.suggestions.moduleCount,20);assert.equal(q.suggestions.structureCount,3);assert.equal(q.suggestions.protectionCount,1);assert.equal(q.suggestions.inverterKw,8);assert.equal(q.suggestions.costReais,'');assert.equal(q.lines.length,5);assert.equal(q.moduleReference,null);});
-test('references are SKU-specific and never automatically approved',()=>{assert.equal(technicalInventory().length,9);assert.equal(lookupTechnicalSku('PAV-037').specs.maxDcW,null);assert.equal(lookupTechnicalSku('PAV-044').verified,false);assert.equal(lookupTechnicalSku('PAV-999'),null);const r=structuredClone(syntheticKits[0]);r.payload.moduleSku='PAV-044';assert.equal(reviewImportedKit(r).moduleReference.sku,'PAV-044');assert.equal(reviewImportedKit(r).suggestions.moduleModel,'500 W (referência comercial — código pendente)');assert.equal(reviewImportedKit(r).moduleIdentity.confidence,'commercial');});
+test('references are SKU-specific and never automatically approved',()=>{assert.equal(technicalInventory().length,9);assert.equal(lookupTechnicalSku('PAV-037').specs.maxDcW,10200);assert.equal(lookupTechnicalSku('PAV-040').specs.maxDcW,15000);assert.equal(lookupTechnicalSku('PAV-037').verified,false);assert.equal(lookupTechnicalSku('PAV-044').verified,false);assert.equal(lookupTechnicalSku('PAV-999'),null);const r=structuredClone(syntheticKits[0]);r.payload.moduleSku='PAV-044';assert.equal(reviewImportedKit(r).moduleReference.sku,'PAV-044');assert.equal(reviewImportedKit(r).suggestions.moduleModel,'500 W (referência comercial — código pendente)');assert.equal(reviewImportedKit(r).moduleIdentity.confidence,'commercial');});
 test('client cannot query administrative catalog adapter',async()=>{let queried=false;const db={auth:{getUser:async()=>({data:{user:{app_metadata:{wwsolar_role:'client'}}}})},from:()=>{queried=true;throw Error('unexpected')}};await assert.rejects(()=>readApprovedKits(db),/não autorizada/);assert.equal(queried,false);});
 test('authorized adapter pages through all approved kit rows',async()=>{
  const calls=[];
@@ -14,6 +14,19 @@ test('authorized adapter pages through all approved kit rows',async()=>{
 });
 
 import {inferCommercialFields,autoEngineeringForKit} from '../technical-analysis/auto-engineering.mjs';
+import {findInverterProfile} from '../technical-analysis/electrical-profiles.mjs';
+test('SAJ catalog aliases use the datasheet for the SKU in the supplier composition',()=>{
+ const six='SAJ 6 kW (6K-R5)',seven='SAJ AFCI 7,3 kW (7.3KW-R5)';
+ const first=findInverterProfile(six,'SAJ',6,'SAJ 6 kW [SOO-665286]');
+ const second=findInverterProfile(seven,'SAJ',7.3,'SAJ 7,3 kW [SOO-657996]');
+ assert.equal(first.maxDcW,10200);
+ assert.deepEqual(first.mpptMaxImp,[15,15]);
+ assert.equal(second.maxDcW,15000);
+ assert.deepEqual(second.mpptMaxImp,[30,15]);
+ assert.deepEqual(second.stringsByMppt,[2,1]);
+ assert.equal(second.maxStringImp,null);
+ assert.equal(findInverterProfile(six,'SAJ',6,'SAJ 6 kW [SOO-657996]'),null);
+});
 test('Fotus Solplanet 60kW 127 x 620W is autofilled with documented partial MPPT proposal',()=>{
  const row={id:'SOLPLANET-60KW-78740-PRATYC',kind:'kit',title:'Kit solar 78,74 kWp',price:159766.25,active:true,approved:true,payload:{placas:127,moduloWp:620,potenciaKwp:78.74,moduloFabricante:'SOLAR N PLUS',inversor:'Solplanet ASW 60 kW (LTG3), trifásico 380 V, 5 MPPT, AFCI',quantidadeInversores:1,fixacao:'Estrutura de solo PRATYC para 8 módulos; compatibilidade e fundação a confirmar',componentesIncluidos:['127 × módulo Solar N Plus 620 W N-Type bifacial, cabo 300 mm, frame de fibra de vidro','1 × inversor Solplanet ASW 60 kW (LTG3)','2 × string box Clamper 6E/6S DC 1040 V','16 × kit estrutura de solo PRATYC para 8 módulos']}};
  const r=reviewImportedKit(row),s=r.suggestions,e=r.engineering;
@@ -75,7 +88,9 @@ test('Leapton 7.3 kW supports a conditional two-MPPT layout for the 9.45 kWp kit
  assert.equal(e.layout.status,'preliminary_unvalidated');
  assert.deepEqual(e.layout.mppts.map(x=>[x.strings,x.modules]),[[1,7],[1,8]]);
  assert.ok(e.layout.mppts.every(x=>x.vocCold<600&&x.vmpStc>=50));
+ assert.ok(e.layout.mppts.every(x=>x.maxImp===null&&x.maxIsc===null&&x.utilizationImpPercent===null&&x.utilizationIscPercent===null));
  assert.match(e.inverter.currentScopeNote,/por MPPT ou totais/);
+ assert.equal(r.readiness.label,'Corrente por MPPT a confirmar');
  assert.ok(r.readiness.requirements.includes(e.inverter.currentScopeNote));
  assert.equal(r.suggestions.protectionCount,0);
  assert.equal(e.layout.protectionVoltageLimitV,null);
