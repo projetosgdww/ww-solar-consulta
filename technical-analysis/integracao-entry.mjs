@@ -1,7 +1,18 @@
 import {mountSingleQuoteDemo} from './single-quote-demo.mjs';
 import {shareRequest} from './share-client.mjs';
 
-const catalogOrigin='https://catalogo.wwplatform.com.br';
+const officialCatalogOrigin='https://catalogo.wwplatform.com.br';
+const previewCatalogOrigin='https://feat-vendedores-propostas-painel.ww-solar.pages.dev';
+const isPreviewHost=location.hostname.endsWith('.ww-solar-propostas.pages.dev');
+function resolveCatalogOrigin(){
+ if(!isPreviewHost)return officialCatalogOrigin;
+ try{
+  const ref=document.referrer?new URL(document.referrer).origin:'';
+  if(ref===previewCatalogOrigin||ref===officialCatalogOrigin)return ref;
+ }catch{}
+ return previewCatalogOrigin;
+}
+const catalogOrigin=resolveCatalogOrigin();
 const status=document.getElementById('proposal-session-status');
 const root=document.getElementById('technical-demo-root');
 
@@ -40,7 +51,7 @@ function getAccessToken(){
 
 async function start(){
  if(window.parent===window){
-  status.textContent='Abra Propostas pelo painel administrativo do catálogo.';
+  status.textContent='Abra Propostas pelo painel comercial do catálogo.';
   return;
  }
  try{
@@ -48,7 +59,14 @@ async function start(){
   if(auth.authorized!==true||auth.pilot!==true)throw Error('Acesso às propostas não habilitado.');
   const {kits}=await shareRequest(getAccessToken,{action:'kits'});
   if(!Array.isArray(kits))throw Error('Catálogo indisponível.');
-  mountSingleQuoteDemo(root,{authenticatedCatalog:true,getAccessToken,loadKits:async()=>kits,pilot:true});
+  mountSingleQuoteDemo(root,{
+   authenticatedCatalog:true,
+   getAccessToken,
+   loadKits:async()=>kits,
+   pilot:true,
+   sellerMode:auth.role==='seller',
+   canViewHistory:auth.role==='admin'&&auth.isSuperAdmin===true
+  });
   status.hidden=true;
  }catch(error){status.textContent=error.message||'Propostas indisponíveis.';}
 }

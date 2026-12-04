@@ -43,9 +43,9 @@ async function body(req){
  const buf=new Uint8Array(total);let off=0;for(const c of chunks){buf.set(c,off);off+=c.byteLength;}
  try{const j=JSON.parse(new TextDecoder().decode(buf));if(!j||typeof j!=='object'||Array.isArray(j))throw Error();return j;}catch{throw new HttpError(400,'Dados inválidos.');}
 }
-async function admin(req,env,fetcher){
+async function authorizeActor(req,env,fetcher,official){
  const auth=req.headers.get('authorization')||'';
- if(!/^Bearer [A-Za-z0-9._-]{30,8192}$/.test(auth))throw new HttpError(401,'Sessão administrativa obrigatória.');
+ if(!/^Bearer [A-Za-z0-9._-]{30,8192}$/.test(auth))throw new HttpError(401,'Sessão obrigatória.');
  if(!env.CATALOG_PUBLISHABLE_KEY)throw new HttpError(503,'Autorização ainda não configurada.');
  const h={apikey:env.CATALOG_PUBLISHABLE_KEY,Authorization:auth};
  let r;
@@ -53,11 +53,31 @@ async function admin(req,env,fetcher){
  if(r.status>=300&&r.status<400)throw new HttpError(503,'Autenticação redirecionada inesperadamente [AUTH_REDIRECT].');
  if(r.status===401||r.status===403)throw new HttpError(401,'Sessão inválida.');
  if(!r.ok)throw new HttpError(503,'Autenticação indisponível [AUTH_UPSTREAM].');
- let u;try{u=await r.json();}catch{throw new HttpError(503,'Resposta de autenticação inválida [AUTH_JSON].');}if(!UUID.test(u.id||'')||u.app_metadata?.wwsolar_role!=='admin'||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');
- let row;
- try{row=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_admins WHERE user_id=? AND enabled=1').bind(u.id).first();}catch{throw new HttpError(503,'Autorização técnica indisponível [ADMIN_DB].');}
- if(!row)throw new HttpError(403,'Acesso técnico não habilitado.');
- return {id:u.id,headers:h};
+ let u;try{u=await r.json();}catch{throw new HttpError(503,'Resposta de autenticação inválida [AUTH_JSON].');}
+ if(!UUID.test(u.id||'')||String(u.app_metadata?.wwsolar_password_change_required)==='true')throw new HttpError(403,'Acesso não autorizado.');
+ const role=u.app_metadata?.wwsolar_role;
+ if(role==='admin'){
+  let row;
+  try{row=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_admins WHERE user_id=? AND enabled=1').bind(u.id).first();}catch{throw new HttpError(503,'Autorização técnica indisponível [ADMIN_DB].');}
+  if(!row)throw new HttpError(403,'Acesso técnico não habilitado.');
+  return {id:u.id,role:'admin',fullName:null,headers:h};
+ }
+ if(official&&role==='seller'){
+  const sellerUrl=new URL(BASE+'/rest/v1/wwsolar_sellers');
+  sellerUrl.searchParams.set('select','user_id,full_name,active');
+  sellerUrl.searchParams.set('user_id','eq.'+u.id);
+  sellerUrl.searchParams.set('active','eq.true');
+  let sr;
+  try{sr=await fetcher(sellerUrl.toString(),{headers:h,redirect:'manual'});}catch{throw new HttpError(503,'Verificação de vendedor indisponível [SELLER_NETWORK].');}
+  if(sr.status>=300&&sr.status<400)throw new HttpError(503,'Verificação de vendedor redirecionada [SELLER_REDIRECT].');
+  if(sr.status===401||sr.status===403)throw new HttpError(403,'Acesso de vendedor não autorizado.');
+  if(!sr.ok)throw new HttpError(503,'Verificação de vendedor indisponível [SELLER_UPSTREAM].');
+  let srows;try{srows=await sr.json();}catch{throw new HttpError(503,'Resposta de vendedor inválida [SELLER_JSON].');}
+  if(!Array.isArray(srows)||srows.length!==1||srows[0]?.user_id!==u.id||srows[0]?.active!==true)throw new HttpError(403,'Acesso de vendedor desativado ou não habilitado.');
+  const fullName=typeof srows[0].full_name==='string'?srows[0].full_name.trim()||null:null;
+  return {id:u.id,role:'seller',fullName,headers:h};
+ }
+ throw new HttpError(403,'Acesso não autorizado.');
 }
 async function validatedDraft(d,actor,fetcher,pilot){
  let engineering=null,structureAnalysis=null,technicalIssue=null,connectionKit=null;
@@ -121,23 +141,30 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    return response(200,{snapshot,expiresAt:new Date(row.expires_ms).toISOString()});
   }
   if(!['create','revoke','session','kits','history','knowledge','knowledge_detail'].includes(data.action))throw new HttpError(400,'Ação inválida.');
-  const actor=await admin(request,env,fetcher);
+  const actor=await authorizeActor(request,env,fetcher,official);
   let pilot=null;
   if(official){
    try{pilot=JSON.parse(env.PILOT_KIT_APPROVALS);}catch{}
    if(!pilot||Array.isArray(pilot)||typeof pilot!=='object'||!Object.keys(pilot).length||
       !/^[0-9a-f]{64}$/.test(env.PILOT_NAME_KEY??''))throw new HttpError(503,'Piloto comercial não configurado.');
   }
-  if(data.action==='session')return response(200,pilot?{authorized:true,pilot:true}:{authorized:true});
+  if(data.action==='session'){
+   if(!pilot)return response(200,{authorized:true});
+   if(actor.role==='seller')return response(200,{authorized:true,pilot:true,role:'seller',isSuperAdmin:false,fullName:actor.fullName});
+   let isSuperAdmin=false;
+   try{isSuperAdmin=!!(await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_history_admins WHERE user_id=? AND enabled=1').bind(actor.id).first());}catch{}
+   return response(200,{authorized:true,pilot:true,role:'admin',isSuperAdmin});
+  }
   if(data.action==='history'){
    if(!official)throw new HttpError(404,'Histórico indisponível.');
+   if(actor.role!=='admin')throw new HttpError(403,'Histórico restrito ao superadmin.');
    const offset=data.offset??0;
    if(!Number.isSafeInteger(offset)||offset<0||offset>10000)throw new HttpError(400,'Página inválida.');
    let allowed,rows;
    try{
     allowed=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_history_admins WHERE user_id=? AND enabled=1').bind(actor.id).first();
     if(!allowed)throw new HttpError(403,'Histórico restrito ao superadmin.');
-    const page=await env.TECHNICAL_DB.prepare("SELECT r.id, r.created_ms, l.expires_ms, l.revoked_ms, h.customer_name_sealed, h.link_token_sealed, h.kit_id, COALESCE(h.kit_title,json_extract(r.snapshot_json,'$.project.title')) AS kit_title FROM technical_reports r JOIN technical_links l ON l.report_id=r.id LEFT JOIN technical_report_history h ON h.report_id=r.id ORDER BY r.created_ms DESC,r.id DESC LIMIT 51 OFFSET ?").bind(offset).all();
+    const page=await env.TECHNICAL_DB.prepare("SELECT r.id, r.owner_id, r.created_ms, l.expires_ms, l.revoked_ms, h.customer_name_sealed, h.link_token_sealed, h.kit_id, COALESCE(h.kit_title,json_extract(r.snapshot_json,'$.project.title')) AS kit_title, h.issuer_name FROM technical_reports r JOIN technical_links l ON l.report_id=r.id LEFT JOIN technical_report_history h ON h.report_id=r.id ORDER BY r.created_ms DESC,r.id DESC LIMIT 51 OFFSET ?").bind(offset).all();
     rows=page.results;
     if(!Array.isArray(rows))throw Error('Invalid history page');
    }catch(e){if(e instanceof HttpError)throw e;throw new HttpError(503,'Histórico temporariamente indisponível.');}
@@ -154,12 +181,13 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
      try{token=await openHistoryToken(row.id,row.link_token_sealed,env.PILOT_NAME_KEY,cryptoImpl);}
      catch{throw new HttpError(503,'Não foi possível ler os links do histórico.');}
     }
-    items.push({reportId:row.id,customerName:name,kitId:row.kit_id||null,kitTitle:row.kit_title||'Kit não identificado',createdAt:new Date(row.created_ms).toISOString(),expiresAt:new Date(row.expires_ms).toISOString(),revokedAt:row.revoked_ms===null?null:new Date(row.revoked_ms).toISOString(),status:row.revoked_ms!==null?'revogado':active?'ativo':'expirado',token});
+    items.push({reportId:row.id,ownerId:row.owner_id||null,sellerName:row.issuer_name||null,customerName:name,kitId:row.kit_id||null,kitTitle:row.kit_title||'Kit não identificado',createdAt:new Date(row.created_ms).toISOString(),expiresAt:new Date(row.expires_ms).toISOString(),revokedAt:row.revoked_ms===null?null:new Date(row.revoked_ms).toISOString(),status:row.revoked_ms!==null?'revogado':active?'ativo':'expirado',token});
    }
    return response(200,{items,nextOffset:rows.length>50?offset+50:null});
   }
   if(pilot&&(data.action==='kits'||data.action==='create'))pilot=await releaseList(env,pilot);
   if(official&&data.action.startsWith('knowledge'))throw new HttpError(404,'Consulta indisponível no piloto.');
+  if(data.action.startsWith('knowledge')&&actor.role!=='admin')throw new HttpError(403,'Consulta restrita ao administrador.');
   if(data.action==='knowledge'){
    // Authenticated, read-only query of the independent DEV technical index.
    const query=typeof data.query==='string'?data.query.trim():'';
@@ -213,7 +241,8 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
-   return response(200,{kits});
+   const visibleKits=actor.role==='seller'?kits.filter(k=>k.commercial&&!k.commercial.issue&&Number.isSafeInteger(k.commercial.priceCents)&&k.commercial.priceCents>0):kits;
+   return response(200,{kits:visibleKits});
   }
   if(data.action==='revoke'){
    if(!UUID.test(data.reportId||''))throw new HttpError(400,'Identificador inválido.');
@@ -230,7 +259,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   await env.TECHNICAL_DB.batch([
    env.TECHNICAL_DB.prepare('INSERT INTO technical_reports(id,owner_id,snapshot_json,created_ms) VALUES(?,?,?,?)').bind(id,actor.id,JSON.stringify(snapshot),created),
    env.TECHNICAL_DB.prepare('INSERT INTO technical_links(token_hash,report_id,created_ms,expires_ms,revoked_ms) VALUES(?,?,?,?,NULL)').bind(hash,id,created,expires),
-   ...(pilot?[env.TECHNICAL_DB.prepare('INSERT INTO technical_report_history(report_id,customer_name_sealed,kit_id,kit_title,link_token_sealed) VALUES(?,?,?,?,?)').bind(id,historyName,data.draft.sourceKitId,snapshot.project.title,historyToken)]:[])
+   ...(pilot?[env.TECHNICAL_DB.prepare('INSERT INTO technical_report_history(report_id,customer_name_sealed,kit_id,kit_title,link_token_sealed,issuer_name) VALUES(?,?,?,?,?,?)').bind(id,historyName,data.draft.sourceKitId,snapshot.project.title,historyToken,actor.role==='seller'?actor.fullName:null)]:[])
   ]);
   return response(201,{reportId:id,token,expiresAt:new Date(expires).toISOString()});
  }catch(e){if(e instanceof HttpError)return response(e.status,{error:e.message});return response(503,{error:'Serviço temporariamente indisponível [SHARE_RUNTIME].'});}
