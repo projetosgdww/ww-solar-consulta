@@ -1,0 +1,782 @@
+/* Área do Cliente — visual WW Solar: mesmos tokens, sem modificar site público. */
+.client-main{padding:64px 0 84px;min-height:calc(100vh - 180px)}
+.client-main h1 em{color:#bf9020;font-style:normal}
+.client-muted,.client-main section>p{font-size:13px;line-height:1.75;color:#617770}
+.client-login{max-width:540px;margin:20px auto 30px;background:white;border:1px solid #dce8e3;border-radius:20px;padding:clamp(24px,4vw,46px);box-shadow:0 15px 42px rgba(19,42,36,.045)}
+.client-login h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:4px 0 16px}
+.client-form{display:flex;flex-direction:column;gap:9px;margin:24px 0 12px}
+.client-form label{font-size:12px;color:#315449;font-weight:800}
+.client-form input,.client-controls input[type=number],#client-search,.admin-form input{font:inherit;min-height:47px;width:100%;border-radius:10px;border:1px solid #ccdcd5;padding:11px 13px;color:#163d34;background:#f8fbfa}
+.client-form input:focus-visible,.client-controls input:focus-visible,#client-search:focus-visible,.admin-form input:focus-visible{outline:3px solid #e3b33b;outline-offset:2px}
+.client-form .button{margin-top:13px}
+.client-helper{font-size:11px!important;color:#617770!important}
+.client-status{min-height:18px;font-size:12px;color:#9c3b27;line-height:1.6}
+.client-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:12px 0 28px}
+.client-welcome h1{font-size:clamp(30px,4vw,45px);margin:0 0 9px}
+.client-tools{display:flex;gap:10px;flex-wrap:wrap}
+.client-simulator,.client-catalog,.client-cart{border-radius:18px;background:#fff;padding:clamp(20px,3vw,36px);border:1px solid #dfeae6;margin-top:22px}
+.client-simulator h2,.client-catalog h2,.client-cart h2{margin:11px 0;font-size:clamp(25px,3vw,37px)}
+.client-controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:23px 0}
+.client-controls label{font-size:12px;font-weight:700;color:#2a5347}
+.client-controls input[type=number]{max-width:125px}
+.client-controls input[type=range]{flex:1;min-width:140px;accent-color:#c5a22b}
+.client-recommendation{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#f4f8f6;padding:17px;border-radius:13px;font-size:13px}
+.client-recommendation strong{font-size:16px;color:#14372d}
+.client-recommendation button{margin-left:auto}
+.client-filter-row{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;margin:26px 0 12px}
+.client-filter-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.client-filter-tabs button{border:1px solid #cbdcd4;border-radius:25px;padding:11px 16px;font-weight:750;font-size:12px;color:#1b4a3b;background:white}
+.client-filter-tabs button.active{background:#183b33;color:white}
+#client-search{flex:1;max-width:450px;min-width:220px}
+.client-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding-top:16px}
+.client-product{border:1px solid #dce7e2;padding:20px;border-radius:15px;display:flex;flex-direction:column;gap:13px;min-height:235px}
+.client-product h3{font-size:15px;letter-spacing:0;overflow-wrap:anywhere;line-height:1.45}
+.client-product .client-meta{font-size:12px;line-height:1.5;color:#70847c}
+.client-product strong{font-size:20px;color:#132b25}
+.client-product .button{align-self:flex-start;margin-top:auto}
+.client-cart-lines{border-top:1px solid #e5eee9;margin-top:20px}
+.client-cart-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:14px;border-bottom:1px solid #e5eee9;padding:14px 2px}
+.client-cart-line .client-muted{overflow-wrap:anywhere}
+.client-cart-line strong{font-size:13px}
+.client-qty{display:flex;align-items:center;gap:8px}
+.client-qty button{border:1px solid #cbdcd4;border-radius:7px;width:33px;height:33px;background:#f5faf7;color:#183b33}
+.client-qty output{min-width:25px;text-align:center;font-size:12px;font-weight:800}
+.client-remove{border:0;background:transparent;color:#8b4538;padding:5px;font-size:12px}
+.client-cart-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:24px 0}
+.client-cart-bottom>strong{font-size:27px;color:#183b33}
+[hidden]{display:none!important}
+@media(max-width:920px){.client-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.client-cart-line{grid-template-columns:1fr auto;gap:8px}.client-cart-line .client-qty{grid-column:1}.client-cart-line .client-remove{grid-column:2;justify-self:end}}
+@media(max-width:620px){.client-main{padding:34px 0 56px}.client-login{padding:22px}.client-welcome{align-items:start;flex-direction:column}.client-product-grid{grid-template-columns:1fr}.client-cart-bottom{align-items:stretch;flex-direction:column}.client-cart-bottom .button{width:100%}.client-filter-row{display:block}#client-search{margin-top:12px;max-width:none}.client-recommendation button{width:100%;margin-left:0}.client-tools{width:100%}}
+
+/* Vitrine autenticada reutiliza a geometria e os estilos originais do WW Solar. */
+#client-main.client-main{padding:0;min-height:calc(100vh - 150px)}
+#client-main .client-entry{padding:64px 0 82px}
+#client-app .client-welcome{padding-top:24px;padding-bottom:20px;margin:0 auto}
+#client-app .client-greeting{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 8px}
+#client-app .catalogue-section{padding:72px 0 84px}
+#client-app .client-product-grid{padding-top:0}
+#client-app .client-product-grid .kit-card{min-height:255px}
+#client-app .client-product-grid .kit-card h3{font-size:clamp(18px,2.1vw,26px);overflow-wrap:anywhere}
+#client-app .client-product-grid .empty-state{grid-column:1/-1;width:100%;padding:32px}
+#client-app .client-product-grid .empty-state .button{margin-top:18px}
+#client-app .client-cart{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(22px,3vw,34px);box-shadow:0 6px 20px rgba(17,37,38,.03)}
+#client-app .client-cart-bottom>strong{font-size:27px;color:var(--deep)}
+#client-app .client-cart-line .client-remove{color:#9b4529}
+#client-app .client-filter-tabs{display:flex;gap:10px;flex-wrap:wrap}
+#client-app .client-filter-tabs button{border:1px solid #d9e5e1;background:#fff;color:var(--deep);border-radius:99px;padding:11px 17px;font-weight:800;font-size:12px}
+#client-app .client-filter-tabs button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+#client-app .client-cart button:focus-visible,#client-app .client-filter-tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:840px){#client-app .client-welcome{padding:20px 0;flex-direction:column;align-items:flex-start}#client-app .catalogue-section{padding:46px 0 60px}}
+
+
+/* WW SOLAR — carrinho fixo no topo e visualização rápida */
+body.client-drawer-open{overflow:hidden}
+body .header{position:sticky;top:0;z-index:80}
+#client-nav{margin-left:auto}
+.client-cart-top{margin-left:8px;position:relative;color:#fff;flex:0 0 auto;z-index:90}
+.client-cart-trigger{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:#122c2c;color:white;padding:8px 12px;min-height:58px;white-space:nowrap;transition:background .15s}
+.client-cart-trigger:hover,.client-cart-trigger[aria-expanded="true"]{background:#1c4341}
+.client-cart-trigger svg{width:27px;height:27px;flex:none}
+.client-cart-top-info{display:grid;justify-items:start;line-height:1.2;gap:3px}
+.client-cart-top-name{font-size:10px;color:#b9d0ca;font-weight:700}
+.client-cart-top-name b{font-size:10px;color:#122925;background:var(--accent);min-width:21px;min-height:21px;display:inline-grid;place-items:center;border-radius:99px;margin-left:2px}
+#client-top-total{font-size:15px;letter-spacing:-.03em}
+#client-top-clock{font-size:10px;color:#ffde83;font-variant-numeric:tabular-nums}
+.client-cart-preview{display:none;position:absolute;top:calc(100% + 7px);right:0;width:min(340px,calc(100vw - 32px));background:#fff;color:#173231;border-radius:15px;padding:16px;box-shadow:0 24px 58px rgba(0,0,0,.22);border:1px solid #dce5e1;z-index:150}
+.client-cart-preview>strong{display:block;font-size:13px;margin-bottom:11px}
+.client-cart-preview #client-preview-lines{max-height:200px;overflow:auto;font-size:12px}
+.client-preview-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf2f0}
+.client-preview-row span{max-width:235px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.client-preview-row b{white-space:nowrap}
+.client-cart-preview-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:#5f7671}
+.client-cart-preview-bottom strong{font-size:16px;color:#0e2023}
+@media(hover:hover) and (pointer:fine){.client-cart-top:hover .client-cart-preview{display:block}}
+.client-cart-top:focus-within .client-cart-preview{display:block}
+.client-category-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.client-category-tabs button{padding:9px 15px;background:#fff;border:1px solid #dce6e2;color:#28413b;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.client-category-tabs button[aria-pressed="true"]{background:#0e2023;border-color:#0e2023;color:white}
+.client-category-tabs button:focus-visible{outline:3px solid var(--accent)}
+.client-target-entry>label{display:block;margin-top:18px;color:#607672;font-size:12px;font-weight:800}
+.client-target-input-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.client-target-input-row .target-input-wrap{margin:10px 0 22px}
+.client-target-input-row .target-input-wrap input{width:140px;background:#f7faf8;border:1px solid #c6d8d0;border-radius:9px;padding:6px 10px;font-size:clamp(29px,3vw,44px)}
+.client-target-input-row .target-input-wrap input:focus-visible{outline:3px solid #f4c24e}
+.client-target-input-row #client-target-apply{padding:10px 14px;min-height:45px;margin-bottom:22px;white-space:nowrap}
+.client-quote-footer{border-top:1px solid #edf1ee;margin-top:16px;padding:17px 0 6px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.client-quote-note{font-size:12px;color:#586c66;display:flex;align-items:center;gap:8px;flex:1}
+.client-quote-note svg{width:19px;height:19px;flex:none}
+.client-quote-note strong{color:#173c32;font-variant-numeric:tabular-nums}
+.client-cart-shade{position:fixed;inset:0;background:rgba(3,15,14,.59);z-index:180}
+.client-cart-drawer{position:fixed;top:0;right:0;bottom:0;width:min(530px,100vw);background:white;z-index:190;display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.18);overflow:hidden;color:#142c27}
+.client-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:24px 26px 14px;border-bottom:1px solid #e8eeeb}
+.client-drawer-head h2{font-size:28px;margin:8px 0}
+.client-drawer-head p{color:#69817a;font-size:12px}
+.client-cart-close{border:1px solid #d9e6e0;background:white;border-radius:10px;width:39px;height:39px;font-size:28px;line-height:28px}
+.client-drawer-clock{margin:17px 25px;background:#112325;color:white;border-radius:11px;padding:14px 17px;display:flex;justify-content:space-between;align-items:center;gap:15px;font-size:12px}
+.client-drawer-clock strong{font-variant-numeric:tabular-nums;font-size:20px;color:#ffe18e}
+.client-drawer-items{flex:1;overflow-y:auto;padding:8px 25px}
+.client-drawer-items .client-cart-line{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.client-drawer-items .client-cart-line>strong{justify-self:end}
+.client-drawer-items .client-cart-line>.client-qty{grid-row:2}
+.client-drawer-items .client-cart-line .client-remove{grid-column:2;grid-row:2}
+.client-drawer-bottom{border-top:1px solid #e7efeb;background:#f8faf9;padding:21px 26px 25px;display:grid;gap:10px}
+.client-drawer-bottom>button{width:100%}
+.client-drawer-bottom small{color:#688079;font-size:11px}
+.client-drawer-total{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#58746a;margin-bottom:5px}
+.client-drawer-total strong{font-size:26px;color:#142d27}
+.client-toast{position:fixed;right:24px;top:96px;z-index:210;display:flex;align-items:center;gap:10px;background:#f7fffb;color:#143b2a;border:1px solid #b8e4ca;border-radius:12px;box-shadow:0 15px 42px rgba(20,50,40,.12);padding:13px 18px;font-weight:800;font-size:12px}
+.client-toast>span:first-child{display:grid;place-items:center;width:26px;height:26px;background:#d3f5e1;color:#177c48;border-radius:9px}
+@media(max-width:930px){#client-nav{gap:10px}#client-nav a{font-size:11px}.client-cart-trigger{padding:7px}.client-cart-top{margin-left:auto}}
+@media(max-width:700px){.header .header-inner{gap:9px}.header .brand-copy small{letter-spacing:.05em}.header #client-nav{display:none}.client-cart-top{margin-left:auto}.client-cart-trigger{min-height:49px;padding:5px 8px}.client-cart-trigger svg{width:22px}.client-cart-top-name{font-size:9px}#client-top-total{font-size:12px}#client-top-clock{font-size:9px}.client-cart-preview{display:none!important}.client-target-input-row #client-target-apply{flex:1}.client-quote-footer{flex-direction:column;align-items:stretch}.client-toast{left:14px;right:14px;top:77px}.client-drawer-head{padding:17px}.client-drawer-items{padding:10px 17px}.client-drawer-bottom{padding:15px 17px}}
+
+/* V1: acao secundaria para limpar o carrinho com confirmacao */
+.client-cart-clear{align-self:center;border:0;background:transparent;color:#a3402d;font:inherit;font-size:12px;font-weight:800;padding:9px 16px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.client-cart-clear:hover{color:#782a1d}
+.client-cart-clear:focus-visible{outline:3px solid #cc9b23;outline-offset:3px;border-radius:6px}
+.client-cart-clear:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+
+/* V1: reserva espaco entre a lupa e o placeholder, sem alterar outros inputs. */
+#client-main .search-wrap #client-search{padding-left:46px}
+
+/* Convite discreto quando a geração desejada não possui kit correspondente. */
+.client-custom-kit-cta{margin:18px 0 12px;padding:18px 20px;background:#f3faf5;border:1px solid #d4e7d9;border-radius:14px;color:#17392d}
+.client-custom-kit-cta[hidden]{display:none!important}
+.client-custom-kit-cta strong{display:block;font-size:16px;line-height:1.4}
+.client-custom-kit-cta p{margin:7px 0 14px;font-size:13px;line-height:1.6;color:#4d665b}
+.client-custom-kit-cta a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center;text-decoration:none;font-weight:750}
+.client-custom-kit-cta a:focus-visible{outline:3px solid #e5b433;outline-offset:3px}
+@media(max-width:700px){.client-custom-kit-cta{padding:16px}.client-custom-kit-cta a{width:100%}}
+
+/* WW Solar — projetos elétricos opcionais (preços sem TRT). */
+.client-projects-card{max-width:950px;margin:20px auto 30px;padding:clamp(22px,3vw,34px);background:#fff;border:1px solid #dbe8e2;border-radius:18px;box-shadow:0 12px 38px rgba(15,42,35,.04)}
+.client-projects-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid #e3ece7}
+.client-projects-head strong{display:block;font-size:19px;color:#102b27}
+.client-projects-head small{display:block;margin-top:5px;font-size:12px;color:#58746c}
+.client-projects-head>span{padding:7px 12px;background:#fff2ce;color:#7b5710;border-radius:30px;font-size:11px;font-weight:800}
+.client-projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:15px 0}
+.client-projects-grid>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #e9efec;font-size:13px;color:#536c62}
+.client-projects-grid strong{font-size:16px;white-space:nowrap;color:#16352e}
+.client-projects-important{padding:13px 16px;background:#fff8e7;border:1px solid #fae7b8;border-radius:11px;font-size:13px;color:#634a20;line-height:1.6}
+.result-footer{flex-wrap:wrap}
+.result-footer #client-result-project-button{white-space:normal}
+@media(max-width:700px){.client-projects-grid{grid-template-columns:1fr}.client-projects-grid>div{padding:11px 0}.result-footer #client-result-project-button{width:100%}}
+
+/* Compactação do carrinho para mostrar mais itens sem prejudicar a leitura. */
+.client-drawer-head{padding:12px 18px 8px;flex-shrink:0;align-items:center}
+.client-drawer-head h2{font-size:23px;margin:3px 0}
+.client-drawer-head p{font-size:11px;line-height:1.3;margin:3px 0 0}
+.client-drawer-head .section-label{font-size:10px}
+.client-drawer-clock{margin:7px 18px;padding:8px 13px;border-radius:9px;flex-shrink:0}
+.client-drawer-clock strong{font-size:17px}
+.client-drawer-items{min-height:0;flex:1;overflow-y:auto;padding:4px 18px;overscroll-behavior:contain}
+.client-drawer-item-compact{padding:9px 0;gap:7px!important}
+.client-drawer-item-compact>strong{font-size:13px}
+.client-drawer-item-compact .client-qty{align-items:center}
+.client-drawer-item-compact .client-qty button{min-height:29px;min-width:30px;padding:4px}
+.client-drawer-item-compact .client-remove{font-size:11px}
+.client-drawer-item-compact p{margin:3px 0 0}
+.client-drawer-bottom{padding:10px 18px 12px;gap:6px;flex-shrink:0}
+.client-drawer-bottom>button{min-height:40px;padding:8px 12px;line-height:1.2;font-size:12px}
+.client-drawer-bottom .client-drawer-total{margin:0}
+.client-drawer-bottom .client-drawer-total strong{font-size:22px}
+.client-drawer-bottom small{line-height:1.35;font-size:10px}
+.client-drawer-bottom .client-cart-clear{min-height:28px;padding:3px 6px}
+.client-project-option{display:flex;gap:8px;align-items:flex-start;margin:8px 0 3px;cursor:pointer;border-radius:9px;padding:8px;background:#f1f8f2;border:1px solid #cfe4d4;max-width:100%}
+.client-project-option input{flex:0 0 auto;accent-color:#16804a;width:17px;height:17px;margin-top:2px;cursor:pointer}
+.client-project-option span{min-width:0}
+.client-project-option strong{display:block;font-size:11px;line-height:1.3;color:#173f2d}
+.client-project-option small{display:block;font-size:10px;line-height:1.4;color:#577064;margin-top:3px}
+.client-linked-project-item{background:#f5faf6;border-radius:9px;padding:9px 8px}
+@media(max-width:700px){
+ .client-drawer-head{padding:10px 14px 7px}
+ .client-drawer-head h2{font-size:22px}
+ .client-drawer-clock{margin:6px 14px}
+ .client-drawer-items{padding:3px 14px}
+ .client-drawer-bottom{padding:9px 14px 11px;gap:5px}
+ .client-project-option{padding:7px 6px}
+}
+
+/* Carrinho V3 — priorizar itens, cronômetro compacto e ações secundárias. */
+.client-drawer-clock{margin:5px 18px;padding:5px 11px;min-height:34px;font-size:11px;line-height:1.2}
+.client-drawer-clock strong{font-size:15px}
+.client-drawer-head{padding:9px 18px 6px}
+.client-drawer-head h2{font-size:22px;margin:2px 0}
+.client-drawer-head p{font-size:10px;margin:1px 0}
+.client-drawer-bottom{padding:9px 18px 10px;gap:6px}
+.client-drawer-bottom>button{min-height:40px}
+.client-drawer-secondary-actions{display:flex;align-items:center;justify-content:space-around;gap:10px;flex-wrap:wrap;padding:1px 0}
+.client-drawer-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto!important;min-width:0!important;min-height:30px;padding:5px 8px;border:1px solid transparent;background:transparent;color:#4e7069;font-size:11px;font-weight:700;text-decoration:underline;text-decoration-color:#bdccc7;text-underline-offset:3px;cursor:pointer;border-radius:7px;line-height:1.3}
+.client-drawer-action:hover{background:#ebf5f0;color:#143e34}
+.client-drawer-action:focus-visible{outline:2px solid #c69b23;outline-offset:2px}
+.client-drawer-action:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.client-drawer-action-danger{color:#9c4638}
+.client-drawer-action-danger:hover{color:#8b2d22;background:#fff1ee}
+.client-project-option{margin:6px 0 2px}
+.client-project-option strong{font-size:12px}
+.client-drawer-items{padding-top:3px}
+@media(max-width:700px){
+ .client-drawer-head{padding:8px 14px 5px}
+ .client-drawer-clock{margin:5px 14px}
+ .client-drawer-bottom{padding:8px 14px 10px}
+}
+
+/* Navegação mobile: quatro categorias em uma linha abaixo da marca e do carrinho. */
+@media(max-width:930px){
+  .header{height:auto;min-height:70px}
+  .header .header-inner{height:auto;min-height:70px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0;padding-top:8px;padding-bottom:8px}
+  .header .brand{order:1;min-width:0;flex:1}
+  .header #client-cart-top{order:2;flex:0 0 auto;margin-left:auto}
+  .header #client-nav:not([hidden]){order:3;flex:0 0 100%;width:100%;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:7px 0 0;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);align-items:stretch}
+  .header #client-nav[hidden]{display:none!important}
+  .header #client-nav a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:40px;padding:8px 2px;border-radius:8px;text-align:center;font-weight:750;font-size:12px;color:#deebe8;white-space:nowrap}
+  .header #client-nav a:hover,.header #client-nav a:focus-visible{background:rgba(255,198,53,.12);color:#ffd356}
+  .header #client-nav a[aria-current="location"]{background:rgba(255,198,53,.12);color:#ffd356}
+}
+@media(max-width:420px){
+  .header .header-inner{padding-left:12px;padding-right:12px}
+  .header .brand-copy strong{font-size:19px}
+  .header .brand-copy small{font-size:8px}
+  .header .brand-symbol{width:34px;height:34px}
+  .header .brand-symbol svg{width:32px;height:32px}
+  .header #client-nav a{font-size:11px;min-height:38px}
+}
+
+/* Saudação compacta: preserva bem-vindo, conta e ações sem bloco branco alto. */
+#client-app .client-welcome{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 11px;margin:0 auto;min-width:0}
+#client-app .client-welcome>div:first-child{min-width:0;flex:1}
+#client-app .client-greeting{font-size:clamp(17px,2vw,21px);line-height:1.18;margin:0 0 3px}
+#client-app #client-identity{margin:0;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+#client-app .client-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;width:auto;flex:0 0 auto}
+#client-app .client-tools .button{min-height:30px;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;line-height:1.25;white-space:nowrap}
+@media(max-width:840px){
+ #client-app .client-welcome{display:flex;flex-direction:row;align-items:center;gap:9px;padding:10px 0 11px}
+ #client-app .client-greeting{font-size:18px}
+ #client-app .client-tools{width:auto;flex:0 0 auto;gap:5px}
+ #client-app .client-tools .button{min-height:29px;padding:5px 7px;font-size:10px}
+}
+@media(max-width:380px){
+ #client-app .client-welcome{flex-wrap:wrap;gap:5px;padding:9px 0}
+ #client-app .client-tools{margin-left:auto}
+}
+
+/* Cabeçalho V2: carrinho à direita, sair discreto fora da saudação. */
+.header .header-inner{gap:16px}
+.header .client-header-actions{display:flex;align-items:center;gap:8px;margin-left:0;flex:0 0 auto}
+.header .client-account-link{border:0;background:transparent;color:#c9d7d1;min-height:32px;padding:6px 5px;font:inherit;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;border-radius:7px}
+.header .client-account-link:hover{color:#ffd15b;background:rgba(255,255,255,.06)}
+.header .client-account-link:focus-visible{outline:2px solid #ffcd4d;outline-offset:2px}
+.header .client-account-link[hidden]{display:none!important}
+.header #client-cart-top{margin-left:0;flex:0 0 auto}
+#client-app .client-welcome{display:flex;align-items:center;justify-content:flex-start;padding:17px 0 19px;gap:0;margin:0 auto}
+#client-app .client-welcome>div:first-child{flex:1;min-width:0}
+#client-app .client-greeting{font-size:clamp(24px,3vw,34px);line-height:1.12;margin:0 0 7px}
+#client-app #client-identity{font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+@media(max-width:930px){
+ .header .header-inner{gap:0;column-gap:6px}
+ .header .brand{order:1;min-width:0;flex:1}
+ .header .client-header-actions{order:2;flex:0 0 auto;gap:4px}
+ .header #client-cart-top{order:3;margin-left:0;flex:0 0 auto}
+ .header #client-nav:not([hidden]){order:4}
+ .header .client-account-link{font-size:10px;padding:5px 4px}
+ #client-app .client-welcome{display:flex;align-items:center;padding:14px 0 16px}
+ #client-app .client-greeting{font-size:25px;margin:0 0 5px}
+ #client-app #client-identity{font-size:12px}
+}
+@media(max-width:390px){
+ .header .brand-copy strong{font-size:18px}
+ .header .client-header-actions{gap:1px}
+ .header .client-account-link{font-size:9px;padding:4px 2px}
+ #client-app .client-welcome{padding:13px 0 15px}
+ #client-app .client-greeting{font-size:24px}
+}
+
+/* Primeira senha e recuperação — ações separadas do catálogo autenticado. */
+.client-password-link{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:7px 0;color:#17614c;font:inherit;font-size:13px;font-weight:750;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.client-password-link:hover{color:#0b3f32}
+.client-password-link:focus-visible{outline:2px solid #d7a32c;outline-offset:3px}
+.client-password-link:disabled{opacity:.6;cursor:wait}
+.client-password-setup[hidden],#client-login[hidden]{display:none!important}
+.client-password-setup h1{font-size:clamp(25px,4vw,35px);margin:5px 0 12px}
+.client-password-setup>p{font-size:13px;color:#456358;line-height:1.55}
+.client-password-setup .client-form{gap:10px}
+.client-password-setup .client-form input{width:100%}
+
+/* Projeto Grupo B: largura alinhada à seção e opções uniformes com ação avulsa. */
+.client-projects-card{max-width:none;width:100%;margin:20px 0 30px}
+.client-projects-grid{column-gap:24px;row-gap:0}
+.client-projects-grid>.client-projects-tier{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label price" "button button";align-items:center;gap:9px 14px;min-width:0;padding:14px 0}
+.client-projects-tier>span{grid-area:label;min-width:0;overflow-wrap:break-word}
+.client-projects-tier>strong{grid-area:price;white-space:nowrap;font-variant-numeric:tabular-nums}
+.client-project-add{grid-area:button;justify-self:start;min-height:35px;border:1px solid #d9e4db;border-radius:8px;padding:7px 13px;background:#f6faf4;color:#172123;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer}
+.client-project-add:hover:not(:disabled){background:#FA4100;color:#191919;border-color:#FA4100}
+.client-project-add:focus-visible{outline:3px solid #FA4100;outline-offset:3px}
+.client-project-add:disabled{cursor:not-allowed;opacity:.58}
+.client-projects-hint{margin:4px 0 13px}
+@media(max-width:700px){.client-projects-grid{grid-template-columns:1fr}.client-projects-grid>.client-projects-tier{padding:12px 0}}
+
+/* Carrinho único: painel lateral permanece operacional; ocultar apenas o painel duplicado. */
+#carrinho[hidden]{display:none!important}
+.client-drawer-status{margin:2px 0 0;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.client-drawer-status:empty{display:none}
+
+/* Carrinho no extremo direito do cabeçalho desktop, sem deslocar a marca no mobile. */
+@media(min-width:931px){
+ .header .header-inner.shell{width:100%;max-width:none;padding-left:max(24px,calc((100vw - 1190px)/2));padding-right:20px}
+ .header #client-cart-top{margin-left:auto;flex:0 0 auto}
+}
+
+/* Desktop: navegação e Sair agrupados ao lado do carrinho, que já está na borda direita. */
+@media(min-width:931px){
+ .header #client-nav:not([hidden]){margin-left:auto;gap:clamp(14px,1.65vw,25px)}
+ .header .client-header-actions{gap:clamp(5px,.65vw,10px)}
+ .header #client-cart-top{margin-left:clamp(14px,2.2vw,34px)}
+ /* Painel Admin: 'Voltar ao catálogo' fica alinhado à direita no mesmo cabeçalho. */
+ .header .header-inner>.nav:not(#client-nav){margin-left:auto}
+}
+/* Celular e tablet conservam o cabeçalho responsivo já homologado. */
+
+/* Link simples de solicitação de acesso: mesmo estilo de Esqueci minha senha. */
+.client-access-contact{margin:12px 0 8px}
+.client-access-contact .client-helper{margin:7px 0!important}
+.client-access-link{margin:0 0 5px;text-align:left}
+
+/* Vitrine pública de homologação DEV: o acesso de cliente e o carrinho permanecem controlados. */
+.client-public-preview-banner{margin:0;padding:12px clamp(18px,5vw,64px);text-align:center;background:#fff3d8;border-bottom:1px solid #e8bd62;color:#704108;font-weight:700;font-size:12px;line-height:1.5}
+#client-app .client-welcome{justify-content:flex-start}
+#client-login-open{min-width:72px;border:1px solid #d9e5df;border-radius:10px;padding:9px 13px;background:#f6faf4;color:#193b2f;font-weight:800;cursor:pointer}
+#client-login-open:hover{border-color:#81f002;background:#e9f9df}
+#client-login-open:focus-visible{outline:3px solid #FA4100;outline-offset:3px}
+@media(max-width:640px){#client-login-open{padding:7px 11px;font-size:12px}.client-public-preview-banner{font-size:11px}}
+
+/* Destaque discreto do produto selecionado antes do login. */
+.client-returned-item{outline:3px solid #81F002;outline-offset:3px}
+
+/* Exibe a mensagem da cotação simulada apenas no DEV. */
+.client-quote-preview{max-height:220px;overflow:auto;padding:10px;border:1px solid #d6e8df;border-radius:12px;background:#f7fbf7}
+.client-quote-preview summary{cursor:pointer;font-weight:700;font-size:12px}
+.client-quote-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 system-ui,sans-serif}
+
+/* Navegação por âncora não esconde títulos atrás do cabeçalho fixo. */
+#simulador,#catalogo,#projetos{scroll-margin-top:105px}
+@media(max-width:700px){
+  #simulador,#catalogo,#projetos{scroll-margin-top:148px}
+}
+
+
+/* WW SOLAR — Cards de Kits V2: referência aprovada + paleta WW #FA4100, #FFFFFF, #81F002 (DEV).
+   Classes restritas a #client-product-grid; carrinho, login, projetos e painel
+   administrativo continuam com seus estilos anteriores. */
+#client-app #client-product-grid .ww-kit-card-v2{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;
+  display:flex;flex-direction:column;gap:0;padding:26px 22px 19px;
+  background:#FFFFFF;border:1px solid #e4e9dc;border-radius:23px;
+  box-shadow:0 16px 42px rgba(8,39,58,.085);
+  color:#0c2d40;min-height:552px;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#client-app #client-product-grid .ww-kit-card-v2:before{
+  content:"";position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,#D73700 0%,#FA4100 55%,#FF8A4D 100%);
+}
+#client-app #client-product-grid .ww-kit-card-v2:hover{
+  border-color:#b6de91;box-shadow:0 20px 48px rgba(8,39,58,.14);transform:translateY(-2px);
+}
+#client-product-grid .ww-kit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#client-product-grid .ww-kit-chip{
+  padding:5px 8px;border-radius:6px;background:#fff0e9;color:#ba3906;
+  font-weight:900;font-size:9px;line-height:1.2;letter-spacing:.07em;white-space:nowrap;
+}
+#client-app #client-product-grid .ww-kit-quote{
+  padding:5px 9px;flex-shrink:0;border:1px solid #63bc00;border-radius:20px;
+  background:#81F002;color:#183400;font-size:9px;font-weight:800;
+  letter-spacing:0;line-height:1.2;white-space:nowrap;
+}
+#client-app #client-product-grid .ww-kit-card-v2 h3.ww-kit-title{
+  margin:19px 0 4px;font-size:clamp(18px,1.9vw,22px);
+  color:#0a293e;font-weight:850;line-height:1.18;letter-spacing:-.04em;
+}
+#client-product-grid .ww-kit-generation{font-size:13px;line-height:1.4;font-weight:800;color:#3b7200}
+#client-product-grid .ww-kit-sku{
+  font-size:10px;line-height:1.4;font-weight:500;margin-top:5px;color:#8293a7;
+  overflow-wrap:anywhere;
+}
+#client-product-grid .ww-kit-freight{
+  display:flex;align-items:center;gap:12px;margin-top:20px;
+  min-height:55px;border:1px solid #c9e6aa;border-radius:12px;
+  padding:10px 11px;background:#f3ffe8;color:#233a20;
+}
+#client-product-grid .ww-kit-freight-icon{
+  width:32px;height:32px;flex:none;display:grid;place-items:center;
+  color:#284c00;background:#81F002;border-radius:10px;
+}
+#client-product-grid .ww-kit-freight-icon svg{width:18px;height:18px}
+#client-product-grid .ww-kit-freight-copy{display:grid;gap:3px;min-width:0}
+#client-product-grid .ww-kit-freight-copy strong{
+  font-weight:800;font-size:11px;line-height:1.35;color:#092b3e;
+}
+#client-product-grid .ww-kit-freight-copy small{font-size:10px;line-height:1.3;color:#466c2a}
+#client-product-grid .ww-kit-stats{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px;
+}
+#client-product-grid .ww-kit-stat{
+  background:#f9fbf6;border:1px solid #e3ebda;border-radius:13px;
+  min-height:77px;min-width:0;padding:12px 11px 11px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:7px;
+}
+#client-product-grid .ww-kit-stat-label{
+  display:flex;gap:7px;align-items:center;color:#436b8b;
+  font-size:10px;line-height:1.22;letter-spacing:.035em;font-weight:800;
+}
+#client-product-grid .ww-kit-stat-label svg{flex:none;width:16px;height:16px;color:#579500}
+#client-app #client-product-grid .ww-kit-stat-value{
+  display:block;color:#092b3e;font-size:15px;font-weight:850;
+  line-height:1.2;letter-spacing:-.04em;overflow-wrap:break-word;
+}
+#client-product-grid .ww-kit-commercial{
+  margin-top:auto;padding-top:19px;border-top:1px solid #e4edf1;
+  display:flex;flex-direction:column;min-width:0;
+}
+#client-product-grid .ww-kit-price-label{font-size:10px;line-height:1.3;color:#6e86a0}
+#client-product-grid .ww-kit-price{
+  display:flex;align-items:baseline;gap:4px;margin:7px 0 0;min-width:0;
+}
+#client-product-grid .ww-kit-price-currency{
+  color:#FA4100;font-size:14px;font-weight:900;white-space:nowrap;
+}
+#client-app #client-product-grid .ww-kit-price-value{
+  color:#082b43;font-size:clamp(23px,2.5vw,29px);line-height:1.15;
+  letter-spacing:-.055em;font-weight:900;white-space:nowrap;
+}
+#client-product-grid .ww-kit-login-hint{
+  display:flex;align-items:center;gap:6px;color:#7088a0;
+  font-size:10px;line-height:1.45;margin-top:7px;
+}
+#client-product-grid .ww-kit-login-hint svg{width:12px;height:12px;flex:none;color:#729ac1}
+#client-app #client-product-grid .ww-kit-cta{
+  width:100%;display:flex;align-items:center;justify-content:center;
+  margin-top:15px;min-height:44px;padding:11px 10px;border:0;border-radius:10px;
+  background:#FA4100;color:#17241a;font-size:12px;font-weight:850;
+  box-shadow:0 6px 14px rgba(250,65,0,.18);
+  white-space:normal;text-align:center;
+  transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+#client-app #client-product-grid .ww-kit-cta:hover{
+  background:#ff6631;color:#17241a;box-shadow:0 8px 17px rgba(250,65,0,.25);
+}
+#client-app #client-product-grid .ww-kit-cta:focus-visible{
+  outline:3px solid #81F002;outline-offset:3px;
+}
+#client-product-grid .ww-kit-disclaimer{
+  border-top:1px solid #e9efdf;margin-top:15px;padding-top:12px;
+  color:#8194aa;font-size:10px;line-height:1.5;overflow-wrap:break-word;
+}
+@media(max-width:1080px){
+  #client-app #client-product-grid .ww-kit-card-v2{padding:24px 19px 18px}
+}
+@media(max-width:360px){
+  #client-app #client-product-grid .ww-kit-card-v2{padding:23px 16px 17px}
+  #client-product-grid .ww-kit-freight{gap:9px;padding:9px}
+  #client-product-grid .ww-kit-stat{padding:10px 8px}
+  #client-product-grid .ww-kit-stat-label{gap:4px;font-size:9px}
+  #client-app #client-product-grid .ww-kit-stat-value{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  #client-app #client-product-grid .ww-kit-card-v2,
+  #client-app #client-product-grid .ww-kit-cta{transition:none}
+}
+
+
+/* Detalhes progressivos, sem alterar a geometria aprovada quando fechado. */
+#client-product-grid .ww-kit-detail-panel{
+  background:#f6fbf9;border:1px solid #d5e8df;border-radius:12px;
+  padding:13px;margin-top:12px;
+}
+#client-product-grid .ww-kit-detail-panel[hidden]{display:none!important}
+#client-product-grid .ww-kit-detail-title{display:block;font-size:12px;color:#0b3242;margin-bottom:8px}
+#client-product-grid .ww-kit-detail-specs{margin:0;display:grid;gap:6px}
+#client-product-grid .ww-kit-detail-specs>div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;font-size:10px}
+#client-product-grid .ww-kit-detail-specs dt{color:#657e88}
+#client-product-grid .ww-kit-detail-specs dd{margin:0;font-weight:700;overflow-wrap:anywhere;color:#193b45}
+#client-product-grid .ww-kit-detail-note{font-size:10px;color:#53716d;line-height:1.6;margin-top:9px}
+#client-product-grid .ww-kit-add{width:100%;justify-content:center;min-height:42px;margin-top:13px;border-radius:9px;font-size:11px}
+
+
+/* WW Solar — projetos Grupo B em cards, mesmo padrão visual dos kits DEV.
+   Escopo exclusivo da seção #projetos; não altera carrinho nem cards solares. */
+#projetos .client-projects-card{
+  background:#FFFFFF;border:1px solid #e4e9dc;border-radius:23px;
+  box-shadow:0 16px 42px rgba(8,39,58,.07);padding:clamp(18px,3vw,30px);
+}
+#projetos .client-projects-head>span{
+  background:#81F002;color:#183400;border:1px solid #63bc00;
+  font-weight:850;border-radius:999px;padding:8px 12px;
+}
+#projetos .client-projects-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:16px;row-gap:16px;margin:22px 0;
+}
+#projetos .client-projects-grid>.ww-project-tier-v2{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:245px;
+  padding:19px 18px 17px;border:1px solid #e4e9dc;border-radius:18px;
+  background:#FFFFFF;box-shadow:0 10px 24px rgba(8,39,58,.055);
+  color:#0a293e;gap:0;
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+#projetos .client-projects-grid>.ww-project-tier-v2:before{
+  content:"";position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,#D73700 0%,#FA4100 55%,#FF8A4D 100%);
+}
+#projetos .client-projects-grid>.ww-project-tier-v2:hover{
+  border-color:#b6de91;box-shadow:0 14px 31px rgba(8,39,58,.11);transform:translateY(-2px);
+}
+#projetos .ww-project-tier-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+  margin:3px 0 16px;
+}
+#projetos .ww-project-chip{
+  background:#fff0e9;color:#ba3906;border-radius:6px;
+  padding:5px 8px;font-size:9px;line-height:1.25;letter-spacing:.06em;
+  font-weight:900;white-space:nowrap;
+}
+#projetos .ww-project-optional{
+  background:#81F002;color:#183400;border:1px solid #63bc00;
+  padding:5px 8px;border-radius:20px;
+  font-size:9px;font-weight:800;line-height:1.25;text-align:center;
+}
+#projetos .client-projects-grid>.ww-project-tier-v2>.ww-project-tier-range{
+  display:block;grid-area:auto;line-height:1.27;
+  font-size:clamp(15px,1.6vw,19px);font-weight:850;letter-spacing:-.025em;
+  color:#0a293e;overflow-wrap:anywhere;
+}
+#projetos .ww-project-tier-sku{
+  font-size:10px;font-weight:600;margin-top:7px;color:#7c8ea2;
+}
+#projetos .ww-project-tier-price{
+  display:flex;flex-direction:column;gap:4px;
+  margin-top:17px;padding-top:13px;border-top:1px solid #e5ece4;
+}
+#projetos .ww-project-tier-price small{font-size:10px;color:#748a9d}
+#projetos .ww-project-tier-price strong{
+  font-size:clamp(21px,2.3vw,28px);font-weight:900;line-height:1.2;
+  letter-spacing:-.045em;color:#082b43;font-variant-numeric:tabular-nums;
+}
+#projetos .ww-project-tier-note{
+  font-size:10px;line-height:1.4;color:#658078;margin:8px 0 0;
+}
+#projetos .client-projects-grid .ww-project-tier-action{
+  grid-area:auto;display:flex;align-items:center;justify-content:center;
+  justify-self:stretch;width:100%;min-height:43px;margin-top:auto;
+  padding:11px 12px;border-radius:10px;border:1px solid #FA4100;
+  background:#FA4100;color:#17241a;font:inherit;font-size:12px;font-weight:850;
+  box-shadow:0 6px 14px rgba(250,65,0,.18);
+  white-space:normal;line-height:1.25;text-align:center;
+}
+#projetos .client-projects-grid .ww-project-tier-action:hover:not(:disabled){
+  background:#ff6631;color:#17241a;border-color:#ff6631;
+  box-shadow:0 8px 17px rgba(250,65,0,.25);
+}
+#projetos .client-projects-grid .ww-project-tier-action:focus-visible{
+  outline:3px solid #81F002;outline-offset:3px;
+}
+#projetos .client-projects-grid .ww-project-tier-action:disabled{
+  opacity:.62;cursor:not-allowed;box-shadow:none;
+}
+#projetos .client-projects-important{
+  border:1px solid #d5e8b9;background:#f6ffe9;
+  border-radius:11px;color:#35482b;
+}
+@media(max-width:700px){
+  #projetos .client-projects-grid{grid-template-columns:1fr;gap:13px}
+  #projetos .client-projects-grid>.ww-project-tier-v2{min-height:230px;padding:18px 16px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+  #projetos .client-projects-grid>.ww-project-tier-v2{transition:none}
+}
+
+
+/* WW Solar — informações de projetos: lista discreta como as notas do site.
+   Sem cartões coloridos, faixas ou botões grandes; apenas texto e um link. */
+#projetos .ww-project-notes{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:18px;
+  border-top:1px solid #e9ede7;margin:20px 0 0;
+  padding:20px 0 0;
+}
+#projetos .ww-project-note{
+  display:grid;grid-template-columns:24px minmax(0,1fr);
+  column-gap:13px;align-items:start;min-width:0;
+}
+#projetos .ww-project-note-index{
+  display:block;padding-top:2px;
+  font-size:10px;font-weight:850;line-height:1.4;
+  color:#a66d00;
+}
+#projetos .ww-project-note-content{
+  display:flex;flex-direction:column;align-items:flex-start;min-width:0;
+}
+#projetos .ww-project-note-title{
+  font-size:13px;line-height:1.4;color:#0a293e;
+  font-weight:850;margin:0 0 4px;
+}
+#projetos .ww-project-notes .client-projects-important,
+#projetos .ww-project-notes .ww-project-beyond,
+#projetos .ww-project-notes .client-projects-hint{
+  display:block;margin:0;padding:0;
+  background:transparent;border:0;border-radius:0;
+  box-shadow:none;font-size:12px;line-height:1.6;
+  color:#536b68;max-width:100%;
+}
+#projetos .ww-project-notes a.ww-project-contact{
+  display:inline-flex;align-items:center;gap:5px;
+  margin-top:7px;padding:2px 0;
+  width:auto;min-height:0;border:0;border-radius:0;
+  background:none;box-shadow:none;color:#ba3906;
+  font-size:12px;line-height:1.5;font-weight:750;
+  text-decoration:none;white-space:normal;
+}
+#projetos .ww-project-notes a.ww-installation-contact{margin-top:4px}
+#projetos .ww-project-notes .ww-installation-disclaimer{
+  font-size:11px;line-height:1.5;color:#536b68;margin:5px 0 0;
+}
+#projetos .ww-project-notes a.ww-project-contact:hover{
+  color:#FA4100;background:none;box-shadow:none;text-decoration:underline;
+}
+#projetos .ww-project-notes a.ww-project-contact:focus-visible{
+  outline:2px solid #FA4100;outline-offset:4px;border-radius:2px;
+}
+@media(max-width:700px){
+  #projetos .ww-project-notes{padding-top:16px;gap:16px}
+  #projetos .ww-project-note{grid-template-columns:20px minmax(0,1fr);column-gap:10px}
+}
+
+
+/* Calculadora de consumo V1 — DEV: isolada em #consumo e responsiva. */
+#consumo{scroll-margin-top:110px}
+#consumo .section-title p{max-width:770px}
+#consumo .ww-consumo-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.85fr);gap:24px;align-items:start;background:#fff;border:1px solid #dce8df;border-radius:20px;padding:clamp(17px,3vw,32px);box-shadow:0 12px 33px rgba(20,40,34,.05)}
+#consumo .ww-consumo-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#consumo .ww-consumo-full{grid-column:1/-1}
+#consumo .ww-consumo-field{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:800;color:#234638;min-width:0}
+#consumo .ww-consumo-field input,#consumo .ww-consumo-field select{width:100%;min-width:0;min-height:45px;padding:9px 12px;border:1px solid #cbdcd2;border-radius:10px;color:#163d34;font:inherit;font-size:14px;background:#f8fbf9}
+#consumo .ww-consumo-field :is(input,select):focus-visible{outline:2px solid #81F002;outline-offset:2px}
+#consumo .ww-consumo-current{padding:17px;border-radius:12px;background:#f0fae9;display:flex;flex-direction:column;gap:7px}
+#consumo .ww-consumo-current span{font-size:12px;color:#52705e}
+#consumo .ww-consumo-current strong{font-size:clamp(20px,3vw,27px);color:#102e25;font-variant-numeric:tabular-nums}
+#consumo .ww-consumo-form>.button{background:#FA4100;color:#17241a;border-color:#FA4100;min-height:45px}
+#consumo .ww-consumo-summary{border:1px solid #e2eae1;border-radius:15px;padding:20px;background:#fbfcfa;min-width:0}
+#consumo .ww-consumo-summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#consumo .ww-consumo-summary-head strong{font-size:17px;color:#0d2e29}
+#consumo .ww-consumo-summary-head small{font-size:11px;color:#71837a}
+#consumo .ww-consumo-summary>.client-muted{font-size:12px;margin:15px 0}
+#consumo .ww-consumo-list{list-style:none;padding:0;margin:14px 0}
+#consumo .ww-consumo-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #e0e9e2;padding:10px 0}
+#consumo .ww-consumo-item>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#consumo .ww-consumo-item-name{font-size:12px;font-weight:800;color:#214338;overflow-wrap:anywhere}
+#consumo .ww-consumo-item-desc{font-size:11px;color:#647c71}
+#consumo .ww-consumo-remove{border:0;background:none;color:#b13f11;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+#consumo .ww-consumo-grand{padding:16px 0;border-top:1px solid #dbe7dd;display:flex;flex-direction:column;gap:5px}
+#consumo .ww-consumo-grand span{font-size:12px;color:#587569}
+#consumo .ww-consumo-grand strong{font-size:clamp(21px,3vw,28px);color:#103a2d;font-variant-numeric:tabular-nums}
+#consumo .ww-consumo-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+#consumo .ww-consumo-actions>.button{font-size:12px;padding:9px 13px}
+#consumo .ww-consumo-note{font-size:11px;line-height:1.65;color:#6e847b;margin:15px 0 0}
+@media(max-width:760px){#consumo .ww-consumo-card{grid-template-columns:1fr;gap:15px}#consumo{scroll-margin-top:160px}}
+@media(max-width:360px){#consumo .ww-consumo-form{gap:10px}#consumo .ww-consumo-field input,#consumo .ww-consumo-field select{padding:8px;font-size:13px}}
+
+/* Consumo V2: potência recolhida por padrão e modo mensal para equipamentos cíclicos. */
+#consumo .ww-consumo-source{font-size:11px;color:#607b6d;margin:-5px 0 3px;line-height:1.5}
+#consumo .ww-consumo-time-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#consumo .ww-consumo-manual{border:1px solid #d4e5d7;border-radius:11px;padding:11px 14px;background:#f8fcf7}
+#consumo .ww-consumo-manual summary{cursor:pointer;font-size:12px;color:#315844;font-weight:800;list-style:revert}
+#consumo .ww-consumo-manual .ww-consumo-field{margin-top:12px}
+#consumo .ww-consumo-guide,#consumo .ww-consumo-hint{font-size:12px;line-height:1.55;color:#5b7469;margin:0}
+#consumo .ww-consumo-warning{font-size:12px;line-height:1.6;color:#865219;background:#fff7eb;border:1px solid #f3dfc5;padding:9px 12px;border-radius:9px;margin:0}
+#consumo .ww-consumo-note a{color:#9e431c;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:380px){#consumo .ww-consumo-time-rows{gap:9px}}
+
+
+/* Consumo: sugestão comercial isolada da vitrine e do carrinho. */
+#consumo .ww-consumo-recommend{margin:18px 0 4px;display:grid;gap:11px}
+#consumo .ww-consumo-find-kit{width:100%;min-height:46px;background:#FA4100;color:#17241a;border-color:#FA4100}
+#consumo .ww-consumo-disclaimer{font-size:11px;line-height:1.6;color:#647b71}
+#consumo .ww-consumo-suggestion{display:flex;flex-direction:column;gap:9px;background:#f2faed;border:1px solid #cce8bb;border-radius:13px;padding:16px}
+#consumo .ww-consumo-suggestion[hidden]{display:none!important}
+#consumo .ww-consumo-suggestion-eyebrow{font-size:10px;letter-spacing:.06em;font-weight:900;color:#467023}
+#consumo #ww-consumo-suggestion-title{font-size:17px;line-height:1.35;color:#173c2b}
+#consumo #ww-consumo-suggestion-stats{font-size:12px;line-height:1.5;color:#456655}
+#consumo #ww-consumo-suggestion-price{font-size:17px;color:#123c2b}
+#consumo #ww-consumo-suggestion-explanation{font-size:11px;line-height:1.6;color:#597165;margin:0}
+#consumo .ww-consumo-suggestion .button{width:100%;min-height:42px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+#consumo .ww-consumo-suggestion .button[hidden]{display:none!important}
+
+/* Referência técnica apenas nos detalhes do kit. */
+#client-product-grid .ww-kit-pe{border:1px solid #dce5da;background:#f8faf7;border-radius:8px;padding:10px;margin-top:10px;color:#193b45}
+#client-product-grid .ww-kit-pe summary{cursor:pointer;font-size:11px;font-weight:750;color:#196541;line-height:1.5}
+#client-product-grid .ww-kit-pe p{font-size:10px;line-height:1.5;color:#53716d;margin:8px 0;overflow-wrap:anywhere}
+#client-product-grid .ww-kit-pe .ww-kit-detail-specs>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#client-product-grid .ww-kit-pe summary:focus-visible{outline:2px solid #fa4100;outline-offset:3px}
+
+#client-product-grid .ww-kit-cabo{border-top:1px solid #dce5da;margin-top:10px;padding-top:10px}
+#client-product-grid .ww-kit-cabo-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+#client-product-grid .ww-kit-cabo-fields label{font-size:10px;display:grid;gap:4px;font-weight:700;min-width:0}
+#client-product-grid .ww-kit-cabo-fields input,#client-product-grid .ww-kit-cabo-fields select{font:inherit;width:100%;min-width:0;box-sizing:border-box;border:1px solid #b9cfc2;border-radius:6px;padding:7px;background:#fff;color:#193b45}
+#client-product-grid .ww-kit-cabo .ww-kit-cabo-result{background:#edf4e8;border:1px solid #d3e5c8;border-radius:6px;padding:8px;font-size:12px;font-weight:700;color:#196541}
+
+/* Separação de responsabilidades na referência RDA. */
+#client-product-grid .ww-kit-pe-group{border-top:1px solid #dce5da;margin-top:10px;padding-top:10px;min-width:0}
+#client-product-grid .ww-kit-pe-group h4{font-size:11px;line-height:1.45;font-weight:800;color:#196541;margin:0 0 8px}
+#client-product-grid .ww-kit-pe-group .ww-kit-cabo{border-top:0;margin-top:0;padding-top:0}
+#client-product-grid .ww-kit-pe-group dd{overflow-wrap:anywhere}
+
+/* Modal técnico RDA: cartão compacto, uma janela e duas telas. */
+#client-product-grid .ww-kit-pe{display:grid;gap:7px}
+#client-product-grid .ww-kit-pe-action{display:block;width:100%;box-sizing:border-box;border:1px solid #c5d9c6;border-radius:7px;background:#fff;color:#196541;font:inherit;font-size:12px;font-weight:750;line-height:1.45;padding:10px;text-align:left;cursor:pointer}
+#client-product-grid .ww-kit-pe-action:hover{background:#edf4e8}
+#client-product-grid .ww-kit-pe-action:focus-visible,#client-product-grid .ww-kit-pe-close:focus-visible{outline:2px solid #fa4100;outline-offset:2px}
+#client-product-grid .ww-kit-pe-dialog{position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid #c5d9c6;border-radius:14px;background:#fff;color:#193b45;box-sizing:border-box;overflow:hidden;box-shadow:0 16px 60px #17212340}
+#client-product-grid .ww-kit-pe-dialog:not([open]){display:none}
+#client-product-grid .ww-kit-pe-dialog[open]{display:flex;flex-direction:column}
+#client-product-grid .ww-kit-pe-dialog::backdrop{background:rgba(23,33,35,.65)}
+body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
+#client-product-grid .ww-kit-pe-modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px;flex-shrink:0}
+#client-product-grid .ww-kit-pe-modal-header h2{font-size:17px;line-height:1.4;margin:0;color:#196541;overflow-wrap:anywhere}
+#client-product-grid .ww-kit-pe-close{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dce5da;border-radius:8px;background:#f8faf7;color:#193b45;font-size:26px;line-height:1;cursor:pointer}
+#client-product-grid .ww-kit-pe .ww-kit-pe-modal-context{margin:0;padding:0 18px 12px;border-bottom:1px solid #dce5da;font-size:12px;flex-shrink:0}
+#client-product-grid .ww-kit-pe-modal-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px 20px}
+#client-product-grid .ww-kit-pe-modal-body [hidden]{display:none!important}
+#client-product-grid .ww-kit-pe-dialog p{font-size:12px;line-height:1.55}
+#client-product-grid .ww-kit-pe-dialog .ww-kit-pe-group h4,#client-product-grid .ww-kit-pe-dialog .ww-kit-detail-specs>div{font-size:13px}
+#client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-fields label{font-size:12px}
+#client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-fields input,#client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-fields select{font-size:16px;min-height:44px}
+#client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-result{font-size:14px}
+@media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{padding:12px 14px 8px}#client-product-grid .ww-kit-pe-modal-header h2{font-size:15px}#client-product-grid .ww-kit-pe-modal-body{padding:12px 14px 16px}#client-product-grid .ww-kit-pe .ww-kit-pe-modal-context{padding:0 14px 10px}}
+
+/* Indicação visual de abertura dos modais técnicos. */
+#client-product-grid .ww-kit-pe-action{position:relative;padding-right:34px}
+#client-product-grid .ww-kit-pe-action::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg);pointer-events:none}
+#client-product-grid .ww-kit-pe-modal-body>section:nth-child(2)>button.ww-kit-pe-action{padding-right:10px}
+#client-product-grid .ww-kit-pe-modal-body>section:nth-child(2)>button.ww-kit-pe-action::after{content:none}
+
+/* Detalhes completos do kit em uma única janela, com navegação técnica interna. */
+#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-panel{background:transparent;border:0;border-radius:0;padding:0;margin:0}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-title{font-size:14px;color:#0b3242;margin-bottom:12px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div{grid-template-columns:minmax(100px,36%) minmax(0,1fr);font-size:13px;gap:10px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context{margin:0;padding:0 18px 12px;border-bottom:1px solid #dce5da;font-size:12px;flex-shrink:0;overflow-wrap:anywhere}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-action{min-height:44px;font-size:13px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-back{padding-right:10px;margin-bottom:10px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-back::after{content:none}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-group h4{color:#196541;font-weight:800}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-add{min-height:46px;font-size:14px}
+#client-product-grid .ww-kit-detail-dialog .ww-kit-components-list{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:480px){#client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context{padding:0 14px 10px}#client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div{grid-template-columns:minmax(80px,36%) minmax(0,1fr);font-size:12px}}
+
+/* Navegação SVG e cabeçalho estável nas três telas do kit. */
+#client-product-grid .ww-kit-pe-modal-header h2{flex:1;min-width:0}
+#client-product-grid .ww-kit-pe-modal-header h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
+#client-product-grid .ww-kit-pe-header-back{order:-1;flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dce5da;border-radius:8px;background:#f8faf7;color:#196541;cursor:pointer}
+#client-product-grid .ww-kit-pe-header-back:hover,#client-product-grid .ww-kit-pe-close:hover{background:#edf4e8}
+#client-product-grid .ww-kit-pe-header-back:focus-visible{outline:2px solid #fa4100;outline-offset:2px}
+#client-product-grid .ww-kit-pe-icon{flex:none;display:block;width:20px;height:20px}
+#client-product-grid .ww-kit-pe-action:has(>svg){display:flex;align-items:center;gap:10px}
+#client-product-grid .ww-kit-pe-action:has(>svg)::after{right:14px}
+@media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{gap:8px}#client-product-grid .ww-kit-pe-header-back,#client-product-grid .ww-kit-pe-close{flex-basis:40px}}

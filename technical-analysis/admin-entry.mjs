@@ -1,0 +1,20 @@
+import {mountSingleQuoteDemo} from './single-quote-demo.mjs';
+import {shareRequest} from './share-client.mjs';
+const BASE='https://drutoqwkjzdsirqthdux.supabase.co',KEY="sb_publishable_9X4K-1nYZkz0AZVDmwZ4hQ_jepPtYNL";
+const form=document.getElementById('technical-login'),email=document.getElementById('technical-email'),password=document.getElementById('technical-password'),status=document.getElementById('technical-status'),root=document.getElementById('technical-demo-root'),logout=document.getElementById('technical-logout'),submit=document.getElementById('technical-submit');
+let accessToken=null,expires=0,timer=null;
+const clear=()=>{accessToken=null;expires=0;clearTimeout(timer);root.replaceChildren();root.hidden=true;logout.hidden=true;form.hidden=false;password.value='';};
+const getAccessToken=async()=>{if(!accessToken||Date.now()>=expires){clear();throw Error('Sessão expirada. Entre novamente.');}return accessToken;};
+form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;status.textContent='Validando autorização…';try{
+ const r=await fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email.value.trim(),password:password.value}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'});
+ password.value='';if(!r.ok)throw Error('Não foi possível entrar. Confira suas credenciais.');
+ const session=await r.json();if(typeof session.access_token!=='string'||!Number.isFinite(session.expires_in)||session.expires_in<=0)throw Error('Sessão inválida.');
+ accessToken=session.access_token;expires=Date.now()+Math.min(session.expires_in,3600)*1000;
+ status.textContent='Validando autorização técnica…';const auth=await shareRequest(getAccessToken,{action:'session'});if(auth.authorized!==true)throw Error('Acesso não autorizado.');
+ status.textContent='Consultando kits cadastrados…';const result=await shareRequest(getAccessToken,{action:'kits'});if(!Array.isArray(result.kits))throw Error('Catálogo indisponível.');
+ timer=setTimeout(()=>{clear();status.textContent='Sessão expirada. Entre novamente.';},Math.max(0,expires-Date.now()));
+ form.hidden=true;logout.hidden=false;root.hidden=false;status.textContent=auth.pilot?'Acesso autorizado · Propostas comerciais nas cidades atendidas.':'Acesso autorizado · '+result.kits.length+' kits ativos e aprovados. Homologação: não use dados de clientes.';
+ mountSingleQuoteDemo(root,{authenticatedCatalog:true,getAccessToken,loadKits:async()=>result.kits,pilot:auth.pilot,sellerMode:auth.role==='seller',canViewHistory:auth.role==='admin'&&auth.isSuperAdmin===true});
+ }catch(err){clear();status.textContent=err.message||'Acesso indisponível.';}finally{submit.disabled=false;}});
+logout.addEventListener('click',async()=>{const token=accessToken;clear();status.textContent='Sessão encerrada.';if(token)try{await fetch(BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},credentials:'omit',cache:'no-store',redirect:'error'});}catch{}});
+window.addEventListener('pagehide',clear);
