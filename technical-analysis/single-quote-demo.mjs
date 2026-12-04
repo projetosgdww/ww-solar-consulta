@@ -66,6 +66,7 @@ function equipmentIcon(kind){const s=svg('svg',{viewBox:'0 0 160 105',role:'img'
 
 function proposalOverview({project,generation,quote},detailed=false){
  const proposal=el('article',undefined,'ta-proposal');
+ const referenceMonthlyKwh=project.dcKwp*128;
  const cover=el('header',undefined,'ta-proposal-cover');
  const heading=el('div');
  heading.append(el('p','Proposta de energia solar','ta-proposal-kicker'),el('h2',project.customerName),
@@ -78,7 +79,7 @@ function proposalOverview({project,generation,quote},detailed=false){
  const specs=el(detailed?'div':'dl',undefined,'ta-proposal-specs');
  for(const [label,value,target,icon] of [
   ['Potência do sistema',fmt(project.dcKwp,2)+' kWp','ta-equipment','module'],
-  ['Geração média estimada',fmt(generation.averageMonthlyKwh)+' kWh/mês','ta-energy','sun']
+  ['Geração média de referência',fmt(referenceMonthlyKwh)+' kWh/mês','ta-energy','sun']
  ]){
   if(!detailed){const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);continue;}
   const item=el('a',undefined,'ta-proposal-stat');item.href='#'+target;

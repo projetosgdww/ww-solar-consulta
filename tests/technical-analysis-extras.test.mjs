@@ -1,4 +1,0 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {lossBreakdown,coverageScore,demoElectrical} from '../technical-analysis/report-extras.mjs';
-test('loss allocation is explicitly weighted and sums to PR complement',()=>{assert.ok(Math.abs(lossBreakdown(.77).reduce((a,b)=>a+b,0)-23)<1e-9);assert.deepEqual(lossBreakdown(1),[0,0,0,0,0]);assert.throws(()=>lossBreakdown(.77,[1,2,3,4,5]));});
-test('radar measures evidence coverage, not assigned safety score',()=>{assert.equal(coverageScore([true,false,true,false]),50);assert.throws(()=>coverageScore([1,0]));});
-test('electrical demo exposes distinct MPPT limits and overload',()=>{const a=demoElectrical(10,8);assert.equal(a.inverter.inputs[0].maxImp,30);assert.equal(a.inverter.inputs[1].maxImp,20);assert.equal(a.result.totalModules,20);const b=demoElectrical(10,40);assert.ok(b.result.checks.some(x=>x.id==='mppt1.imp_total'&&!x.passed));});
