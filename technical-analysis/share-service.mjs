@@ -91,11 +91,16 @@ async function validatedDraft(d,actor,fetcher,pilot){
  }
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
-  const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
-  const r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});
+  let r;
+  if(actor.role==='seller'){
+   r=await fetcher(BASE+'/rest/v1/rpc/wwsolar_seller_catalog_kits',{method:'POST',headers:{...actor.headers,'Content-Type':'application/json'},body:JSON.stringify({p_kit_id:d.sourceKitId}),redirect:'manual'});
+  }else{
+   const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
+   r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});
+  }
   if(r.status>=300&&r.status<400)throw new HttpError(503,'Consulta do kit redirecionada [CATALOG_REDIRECT].');
   if(!r.ok)throw new HttpError(400,'Consulta do kit indisponível.');
-  const rows=await r.json();if(rows.length!==1)throw new HttpError(400,'Kit não disponível.');
+  const rows=await r.json();if(!Array.isArray(rows)||rows.length!==1)throw new HttpError(400,'Kit não disponível.');
   const k=reviewImportedKit(rows[0]);if(!k.priceCents&&!k.quoteOnly)throw new HttpError(400,'Kit sem preço de venda.');
   for(const key of CATALOG_FIXED_FIELDS){const v=k.suggestions[key];if(v!==''&&v!==null&&v!==undefined&&d[key]!==v)throw new HttpError(400,'Composição alterada: utilize kit personalizado.');}
   engineering=k.engineering;
@@ -218,22 +223,32 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    return response(200,{equipment:{id:equipment.id,manufacturer:equipment.manufacturer,model:equipment.model,status:'candidato_nao_validado'},sources:origins,specifications:observations,approvedForCalculation:false});
   }
   if(data.action==='kits'){
-   const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
-   url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','id.asc');url.searchParams.set('limit','200');
-   // Read-only pagination with a hard bound: never silently omit newer registered kits.
-   const rows=[];let complete=false;
-   for(let page=0;page<20;page++){
-    url.searchParams.set('offset',String(page*200));
-    let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
+   const rows=[];
+   if(actor.role==='seller'){
+    let r;try{r=await fetcher(BASE+'/rest/v1/rpc/wwsolar_seller_catalog_kits',{method:'POST',headers:{...actor.headers,'Content-Type':'application/json'},body:'{}',redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
     if(r.status>=300&&r.status<400)throw new HttpError(503,'Catálogo redirecionado [KITS_REDIRECT].');
     if(!r.ok)throw new HttpError(503,'Catálogo indisponível [KITS_UPSTREAM].');
     let chunk;try{chunk=await r.json();}catch{throw new HttpError(503,'Catálogo indisponível [KITS_JSON].');}
     if(!Array.isArray(chunk))throw new HttpError(503,'Catálogo indisponível.');
     rows.push(...chunk);
-    if(chunk.length<200){complete=true;break;}
+   }else{
+    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');
+    url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');url.searchParams.set('order','id.asc');url.searchParams.set('limit','200');
+    // Read-only pagination with a hard bound: never silently omit newer registered kits.
+    let complete=false;
+    for(let page=0;page<20;page++){
+     url.searchParams.set('offset',String(page*200));
+     let r;try{r=await fetcher(url.toString(),{headers:actor.headers,redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
+     if(r.status>=300&&r.status<400)throw new HttpError(503,'Catálogo redirecionado [KITS_REDIRECT].');
+     if(!r.ok)throw new HttpError(503,'Catálogo indisponível [KITS_UPSTREAM].');
+     let chunk;try{chunk=await r.json();}catch{throw new HttpError(503,'Catálogo indisponível [KITS_JSON].');}
+     if(!Array.isArray(chunk))throw new HttpError(503,'Catálogo indisponível.');
+     rows.push(...chunk);
+     if(chunk.length<200){complete=true;break;}
+    }
+    if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    }
-   if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
-   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;

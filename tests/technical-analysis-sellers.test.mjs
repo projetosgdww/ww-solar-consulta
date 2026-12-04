@@ -98,7 +98,7 @@ function makeEnv({sellerActive=true,passwordChangeRequired=false,role='seller',u
   }
  };
 
- const fetcher=async(url)=>{
+ const fetcher=async(url,opts={})=>{
   if(url.includes('/auth/v1/user')){
    return Response.json({
     id:state.uid,
@@ -108,7 +108,15 @@ function makeEnv({sellerActive=true,passwordChangeRequired=false,role='seller',u
   if(url.includes('/rest/v1/wwsolar_sellers')){
    return Response.json(state.sellerActive?[{user_id:state.uid,full_name:'Maria Vendedora',active:true}]:[]);
   }
+  if(url.includes('/rest/v1/rpc/wwsolar_seller_catalog_kits')){
+   assert.equal(state.role,'seller','RPC de vendedor só deve ser chamada para vendedor');
+   const body=opts.body?JSON.parse(opts.body):{};
+   let rows=catalog.filter(k=>k.kind==='kit'&&k.active===true&&k.approved===true);
+   if(body.p_kit_id)rows=rows.filter(k=>k.id===body.p_kit_id);
+   return Response.json(rows);
+  }
   if(url.includes('/rest/v1/wwsolar_catalog')){
+   assert.notEqual(state.role,'seller','Vendedor não deve consultar wwsolar_catalog diretamente');
    const parsed=new URL(url);
    const idFilter=parsed.searchParams.get('id');
    let rows=catalog.filter(k=>k.kind==='kit'&&k.active===true&&k.approved===true);

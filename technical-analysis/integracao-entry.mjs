@@ -3,7 +3,7 @@ import {shareRequest} from './share-client.mjs';
 
 const officialCatalogOrigin='https://catalogo.wwplatform.com.br';
 const previewCatalogOrigin='https://feat-vendedores-propostas-pa.ww-solar.pages.dev';
-const isPreviewHost=location.hostname.endsWith('.ww-solar-propostas.pages.dev');
+const isPreviewHost=location.hostname==='ww-solar-propostas-preview.pages.dev'||location.hostname.endsWith('.ww-solar-propostas-preview.pages.dev')||location.hostname.endsWith('.ww-solar-propostas.pages.dev');
 function resolveCatalogOrigin(){
  if(!isPreviewHost)return officialCatalogOrigin;
  try{
