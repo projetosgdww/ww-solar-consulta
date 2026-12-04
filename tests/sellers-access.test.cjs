@@ -8,16 +8,24 @@ const adminJs=fs.readFileSync('admin-dev.js','utf8');
 const migration=fs.readFileSync('supabase/migrations/20261203213000_wwsolar_sellers.sql','utf8');
 const fn=fs.readFileSync('supabase/functions/wwsolar-sellers/index.ts','utf8');
 
-test('migração de vendedores isola tabela própria com RLS e libera apenas kits ativos/aprovados',()=>{
+test('migração de vendedores isola tabela própria com RLS e entrega kits somente via RPC allowlisted',()=>{
  assert.match(migration,/create table if not exists public\.wwsolar_sellers/i);
  assert.match(migration,/alter table public\.wwsolar_sellers enable row level security/i);
  assert.match(migration,/revoke all on public\.wwsolar_sellers from anon, authenticated/i);
  assert.match(migration,/create policy "wwsolar_sellers_read_own"/i);
- assert.match(migration,/create policy "wwsolar_catalog_active_sellers"/i);
- assert.match(migration,/kind = 'kit'/i);
- assert.match(migration,/active = true/i);
- assert.match(migration,/approved = true/i);
- assert.match(migration,/'wwsolar_role'\)\s*=\s*'seller'/i);
+ assert.match(migration,/drop policy if exists "wwsolar_catalog_active_sellers" on public\.wwsolar_catalog/i);
+ assert.doesNotMatch(migration,/create policy "wwsolar_catalog_active_sellers"/i);
+ assert.match(migration,/create or replace function public\.wwsolar_seller_catalog_kits/i);
+ assert.match(migration,/security definer/i);
+ assert.match(migration,/set search_path = ''/i);
+ assert.match(migration,/revoke all on function public\.wwsolar_seller_catalog_kits\(text\) from PUBLIC, anon/i);
+ assert.match(migration,/grant execute on function public\.wwsolar_seller_catalog_kits\(text\) to authenticated/i);
+ const rpcBody=migration.slice(migration.indexOf('create or replace function public.wwsolar_seller_catalog_kits'));
+ assert.match(rpcBody,/c\.kind = 'kit'/i);
+ assert.match(rpcBody,/c\.active is true/i);
+ assert.match(rpcBody,/c\.approved is true/i);
+ assert.match(rpcBody,/'wwsolar_role'\)\s*=\s*'seller'/i);
+ assert.doesNotMatch(rpcBody,/fornecedor|observacaoComercial|estoque|origemKit|validacaoTecnica/);
 });
 
 test('Edge Function wwsolar-sellers separa superadmin e troca obrigatória do vendedor',()=>{
