@@ -1,3 +1,5 @@
+Total output lines: 588
+
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {CEARA_MUNICIPALITIES,findCearaMunicipality} from './ceara-municipios.mjs';
 import {DEMO_HSP,DEMO_SOURCE,municipalIrradiance,COMMERCIAL_MUNICIPALITY_IDS} from './municipal-irradiance.mjs';
@@ -66,7 +68,7 @@ function equipmentIcon(kind){const s=svg('svg',{viewBox:'0 0 160 105',role:'img'
 
 function proposalOverview({project,generation,quote},detailed=false){
  const proposal=el('article',undefined,'ta-proposal');
- const referenceMonthlyKwh=project.dcKwp*128;
+ const referenceMonthlyKwh=detailed?project.dcKwp*128:generation.averageMonthlyKwh;
  const cover=el('header',undefined,'ta-proposal-cover');
  const heading=el('div');
  heading.append(el('p','Proposta de energia solar','ta-proposal-kicker'),el('h2',project.customerName),
@@ -79,7 +81,7 @@ function proposalOverview({project,generation,quote},detailed=false){
  const specs=el(detailed?'div':'dl',undefined,'ta-proposal-specs');
  for(const [label,value,target,icon] of [
   ['Potência do sistema',fmt(project.dcKwp,2)+' kWp','ta-equipment','module'],
-  ['Geração média de referência',fmt(referenceMonthlyKwh)+' kWh/mês','ta-energy','sun']
+  [detailed?'Geração média de referência':'Geração média estimada',fmt(referenceMonthlyKwh)+' kWh/mês','ta-energy','sun']
  ]){
   if(!detailed){const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);continue;}
   const item=el('a',undefined,'ta-proposal-stat');item.href='#'+target;
@@ -194,188 +196,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   irradianceDetails.push(el('p','Estimativa com médias climatológicas da sede municipal. A projeção do imóvel depende da inclinação, orientação e sombras do local.'));
   if(typeof g.sourceUrl==='string'&&g.sourceUrl.startsWith('https://power.larc.nasa.gov/')){
    const link=el('a','Consultar série da NASA POWER');
-   link.href=g.sourceUrl;
-   link.target='_blank';link.rel='noopener noreferrer';
-   irradianceDetails.push(link);
-  }
- }
- const analysisCards=el('div',undefined,'ta-analysis-cards');
- analysisCards.append(analysisCard('Irradiação e perdas','Fonte dos dados e desempenho estimado','Dados do estudo',...irradianceDetails,el('p','PR: '+fmt(g.pr*100,1)+'% · perdas globais estimadas: '+fmt((1-g.pr)*100,1)+'%.')),
-  analysisCard('Premissas de cálculo','Como estimamos geração e retenção','Metodologia',el('p','Geração mensal = potência CC × irradiação média diária (HSP) × dias do mês × fator de desempenho (PR).'),
-   el('p','Projeção ilustrativa com 99% de retenção no primeiro ano e redução de 0,4 ponto percentual por ano depois disso. Retenção estimada no ano 30: '+fmt(insights.lastYear.fraction*100,1)+'%.')));
- technical.append(analysisCards);
- wrap.append(technicalPanel(s,synthetic,electrical),structurePanel(s,structure));
- if(named&&s.connectionKit&&globalThis.WWSolarPadraoEntrada){
-  const connection=section('Referência de conexão e cabo de saída','Consulta preliminar da rede aérea Enel Ceará. O simulador trata o alimentador após o disjuntor geral, não o circuito exclusivo do inversor.');
-  connection.className+=' ta-connection-panel';
-  connection.append(globalThis.WWSolarPadraoEntrada.renderKit(document,s.connectionKit));
-  wrap.append(connection);
- }
- wrap.append(securityPanel(),technical);
- const conclusion=section('Condições da proposta',s.publication==='official_pilot'?null:s.disclaimer);
- conclusion.id='ta-conclusion';
- if(s.publication==='official_pilot'){
-  conclusion.className+=' ta-conditions-official';
-  const grid=el('div',undefined,'ta-conditions-grid');
-  for(const [title,description,contact] of [
-   ['Equipamentos','Valor para os itens listados. Substituições serão informadas antes da contratação.'],
-   ['Validade','Proposta e preço válidos até a data e hora indicadas no topo.'],
-   ['Estoque e cotação','Sem reserva de estoque. Confirme a disponibilidade e peça uma cotação atualizada pelo ',true],
-   ['Serviços e geração','Frete, instalação e projeto à parte. Geração estimada para a cidade, sujeita às condições do imóvel.']
-  ]){
-   const card=el('div',undefined,'ta-condition-item'),descriptionNode=el('p',description);
-   if(contact){const link=el('a','WhatsApp (85) 99272-3637');link.href='https://wa.me/5585992723637?text='+encodeURIComponent(availabilityMessage(s));link.target='_blank';link.rel='noopener noreferrer';descriptionNode.append(link);}
-   card.append(el('strong',title),descriptionNode);grid.append(card);
-  }
-  conclusion.append(grid);
-  const footer=el('div',undefined,'ta-conditions-footer'),supplier=el('p',undefined,'ta-supplier');
-  supplier.append(el('strong','WW Solar'),el('span','70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE'));
-  const links=el('div',undefined,'ta-conditions-links');
-  for(const [label,url] of [
-   ['Falar com WW Solar','https://wa.me/5585992723637'],
-   ['Termos','https://catalogo.wwplatform.com.br/termos.html'],
-   ['Privacidade','https://catalogo.wwplatform.com.br/privacidade.html']
-  ]){
-   const link=el('a',label);link.href=url;link.rel='noreferrer noopener';link.target='_blank';links.append(link);
-  }
-  footer.append(supplier,links);conclusion.append(footer);
- }else conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));
- wrap.append(conclusion);root.replaceChildren(wrap);activateReportNav(root,nav);
-}
-export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null,sellerMode=false,canViewHistory=true}={}){
- if(root.querySelector('.ta-single-root'))return;
- const outer=el('div',undefined,'ta-single-root ta-demo'),primary=el('div',undefined,'ta-primary-actions'),toolbar=el('div',undefined,'ta-filter'),newProposal=el('button','Nova proposta'),historyButton=el('button','Histórico'),edit=el('button','Editar detalhes'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
- newProposal.type=historyButton.type=edit.type=view.type=tech.type=online.type='button';newProposal.disabled=historyButton.disabled=!!pilot;primary.hidden=!pilot;online.hidden=true;historyButton.hidden=!pilot||!canViewHistory||!!sellerMode;historyButton.setAttribute('aria-expanded','false');primary.append(newProposal,historyButton);toolbar.append(edit,view,tech,online);outer.append(primary,toolbar);
- const panel=el('section',undefined,'ta-card'),customer=el('div');outer.append(panel,customer);root.replaceChildren(outer);
- panel.append(el('h3','Criar orçamento'),el('p',pilot?'Selecione o kit, o cliente e a cidade para preparar a proposta.':'Homologação. Use um nome fictício.'));
- const origin=el('div',undefined,'ta-origin');const modes=el('div',undefined,'ta-two'),catalogMode=el('button',undefined,'ta-origin-option'),customMode=el('button',undefined,'ta-origin-option');catalogMode.type=customMode.type='button';catalogMode.append(el('strong','Kit cadastrado'));customMode.append(el('strong','Kit personalizado'));modes.append(catalogMode,customMode);origin.append(modes);panel.append(origin);
- let quoteMode='custom',selectedReview=null;
- if(pilot)origin.hidden=true;
- const kitPanel=el('div',undefined,'ta-card ta-kit-import'),kitLabel=el('label','Selecionar kit cadastrado'),kitSelect=el('select'),kitStatus=el('p','Carregando kits…','ta-status'),kitDetail=el('details');kitDetail.append(el('summary','Composição original e referências técnicas'));const kitInfo=el('div');kitDetail.append(kitInfo);kitSelect.setAttribute('aria-label','Kit cadastrado');kitSelect.disabled=true;kitLabel.append(kitSelect);kitPanel.append(kitLabel,kitStatus,kitDetail);
- const auditBox=el('details',undefined,'ta-audit-box'),auditSummary=el('summary','Auditoria técnica de todos os kits — carregando…'),auditInfo=el('p'),auditList=el('div',undefined,'ta-scroll');
- auditBox.append(auditSummary,auditInfo,auditList);kitPanel.append(auditBox);
- if(authenticatedCatalog&&getAccessToken&&!pilot){
-  const knowledge=el('details',undefined,'ta-kb-panel'),summary=el('summary','Base Técnica WW — pesquisar equipamentos e fontes candidatas');
-  const note=el('p','Pesquisa exclusiva do Super Admin. Os registros da biblioteca ainda não estão aprovados para cálculos elétricos.');
-  const searchForm=el('form',undefined,'ta-kb-search'),input=el('input'),go=el('button','Pesquisar'),status=el('p','Digite fabricante ou modelo (mínimo 2 caracteres).','ta-kb-status'),results=el('div',undefined,'ta-kb-results');
-  input.type='search';input.maxLength=80;input.required=true;input.minLength=2;input.placeholder='Ex.: PU600DNM101, Deye, Solplanet';input.setAttribute('aria-label','Pesquisar base técnica');go.type='submit';searchForm.append(input,go);
-  searchForm.addEventListener('submit',async event=>{
-   event.preventDefault();const query=input.value.trim();if(query.length<2)return;
-   go.disabled=true;status.textContent='Consultando o índice privado…';results.replaceChildren();
-   try{
-    const data=await shareRequest(getAccessToken,{action:'knowledge',query});
-    status.textContent=data.candidates.length+' candidato(s) exibidos; '+data.total+' no índice DEV. Fontes sincronizadas: '+(data.coverage?.sources??0)+'; especificações sincronizadas: '+(data.coverage?.specifications??0)+(data.coverage?.complete?' · índice completo.':' · índice documental parcial.')+' Nenhuma ficha está aprovada para dimensionamento.';
-    for(const item of data.candidates){
-     const card=el('div',undefined,'ta-kb-result'),head=el('strong',item.manufacturer+' · '+item.model),info=el('small','Candidato não validado'),details=el('button','Consultar fontes');
-     details.type='button';
-     details.addEventListener('click',async()=>{
-      details.disabled=true;
-      try{
-       const data=await shareRequest(getAccessToken,{action:'knowledge_detail',id:item.id});
-       const panel=el('div',undefined,'ta-kb-detail');
-       panel.append(el('p',data.sources.length+' fonte(s) sincronizada(s); '+data.specifications.length+' parâmetro(s) disponíveis no DEV. A ausência de fontes pode decorrer de sincronização parcial, não da inexistência de datasheet. Candidatos, não aprovados.'))
-       for(const s of data.sources)panel.append(el('p',(s.source_type||'Fonte')+' · SHA '+s.source_sha+(s.source_page?' · página '+s.source_page:'')));
-       if(data.specifications.length){
-        const table=el('table'),thead=el('thead'),tr=el('tr');
-        for(const h of ['Parâmetro','Valor original','Fonte'])tr.append(el('th',h));thead.append(tr);table.append(thead);
-        const tbody=el('tbody');for(const val of data.specifications){
-         const tr=el('tr');for(const value of [val.parameter,val.value_raw,(val.source_sha||'')+(val.source_page?' · p. '+val.source_page:'')])tr.append(el('td',String(value??'')));tbody.append(tr);
-        }table.append(tbody);const scroll=el('div',undefined,'ta-scroll');scroll.append(table);panel.append(scroll);
-       }
-       card.append(panel);
-      }catch(e){card.append(el('p',e.message||'Consulta indisponível.'));}
-      finally{details.disabled=false;details.hidden=true;}
-     });
-     card.append(head,info,details);results.append(card);
-    }
-   }catch(e){status.textContent=e.message||'Consulta indisponível.';}
-   finally{go.disabled=false;}
-  });
-  knowledge.append(summary,note,searchForm,status,results);kitPanel.append(knowledge);
- }
- panel.append(kitPanel);
- const form=el('form',undefined,'ta-form'),fields={};form.addEventListener('submit',e=>e.preventDefault());panel.append(form);const compositionLabel=el('label','Composição pública do kit (uma descrição por linha, revise antes da prévia)');const compositionInput=el('textarea');compositionInput.rows=6;compositionInput.maxLength=12000;compositionLabel.append(compositionInput);const compositionBox=el('details',undefined,'ta-customer-details');compositionBox.append(el('summary','Revisar lista completa de componentes'),compositionLabel);panel.append(compositionBox);
- function field(key,title,value,type='text',min,max,step){const l=el('label',title),i=el('input');i.type=type;i.value=String(value);i.required=true;if(min!==undefined)i.min=String(min);if(max!==undefined)i.max=String(max);if(step!==undefined)i.step=String(step);l.append(i);form.append(l);fields[key]=i;return i;}
- const n=(k,t,v,min,max,step)=>field(k,t,v,'number',min,max,step);
- const name=field('customerName','Nome do cliente',authenticatedCatalog?'':'Cliente Exemplo');
- name.maxLength=120;name.required=false;name.placeholder='Ex.: Cliente Exemplo';
- field('title','Título do kit','Kit fotovoltaico');
- const originalMunicipality=field('municipality','Município',''),municipalityField=el('select');
- municipalityField.required=true;municipalityField.setAttribute('aria-label','Município do Ceará');
- const placeholder=el('option','Selecione um município do Ceará');placeholder.value='';placeholder.disabled=true;
- municipalityField.append(placeholder);
- for(const {id,name} of CEARA_MUNICIPALITIES){if(pilot&&!COMMERCIAL_MUNICIPALITY_IDS.includes(id))continue;const option=el('option',name);option.value=name;option.dataset.ibge=id;municipalityField.append(option);}
- municipalityField.value=pilot||!authenticatedCatalog?'Canindé':'';originalMunicipality.replaceWith(municipalityField);fields.municipality=municipalityField;municipalityField.parentElement.classList.add('ta-municipality-field');
- const uf=field('state','UF','CE');uf.readOnly=true;uf.maxLength=2;uf.title='Estado fixo: Ceará';uf.parentElement.classList.add('ta-uf-field');
- n('year','Ano de referência',2027,1900,2200,1);
- n('moduleCount','Quantidade de módulos',20,1,100000,1);n('moduleWp','Potência por módulo (W)',500,1,2000,1);field('moduleManufacturer','Fabricante do módulo','Fabricante exemplo');field('moduleModel','Modelo do módulo','M500');
- const modelInfo=el('small',undefined,'ta-model-provenance');modelInfo.setAttribute('aria-live','polite');fields.moduleModel.parentElement.append(modelInfo);
- n('inverterCount','Quantidade de inversores',1,1,1000,1);n('inverterKw','Potência CA unitária (kW)',8,.01,100000,.01);field('inverterManufacturer','Fabricante do inversor','Fabricante exemplo');field('inverterModel','Modelo do inversor','I8');
- field('structureManufacturer','Fabricante da estrutura','Fabricante exemplo');field('structureModel','Modelo da estrutura','Solo');n('structureCount','Quantidade de estruturas',3,1,100000,1);n('protectionCount','Quantidade de proteções CC',1,0,100000,1);field('protectionManufacturer','Fabricante da proteção','Fabricante exemplo');field('protectionModel','Modelo da proteção','P1');
- const cost=n('costReais','Custo do kit personalizado (R$)',10000,.01,10000000,.01);const priceInfo=el('p',undefined,'ta-price-info');panel.append(priceInfo);n('pr','PR (%)',77,1,100,.1);field('source','Fonte da irradiação',DEMO_SOURCE);
- const hs=el('details',undefined,'ta-monthly');hs.append(el('summary','Irradiação média diária dos 12 meses (HSP)'));const hgrid=el('div',undefined,'ta-month-grid');const inputs=DEMO_HSP.map((v,i)=>{const l=el('label',months[i]),a=el('input');a.type='number';a.min='0';a.max='24';a.step='.0001';a.value=String(v);a.required=true;l.append(a);hgrid.append(l);return a;});hs.append(hgrid);
- if(authenticatedCatalog){
-  const refreshIrradiance=()=>{
-   const series=municipalIrradiance(municipalityField.value);
-   fields.source.value=series.source;
-   inputs.forEach((input,i)=>{input.value=String(series.monthlyHsp[i]);});
-  };
-  fields.source.readOnly=true;
-  inputs.forEach(input=>{input.readOnly=true;});
-  municipalityField.addEventListener('change',refreshIrradiance);
-  if(pilot)refreshIrradiance();
- }
- const advanced=el('details',undefined,'ta-customer-details ta-proposal-advanced');
- advanced.append(el('summary','Equipamentos e parâmetros técnicos'));
- const group=(target,title,keys,extra=null)=>{
-  const set=el('fieldset',undefined,'ta-form-group'),legend=el('legend',title),grid=el('div',undefined,'ta-field-grid');
-  for(const key of keys){const input=fields[key];const label=input.parentElement;label.dataset.field=key;if(['customerName','title','moduleModel','inverterModel','structureModel','source'].includes(key))label.classList.add('ta-field-wide');grid.append(label);}
-  if(extra)grid.append(extra);set.append(legend,grid);target.append(set);
- };
- group(form,'Dados da proposta',['customerName','municipality']);
- form.append(priceInfo,advanced);
- group(advanced,'Identificação e custo',['title','state','year','costReais']);
- group(advanced,'Módulos fotovoltaicos',['moduleCount','moduleWp','moduleManufacturer','moduleModel']);
- group(advanced,'Inversor ou microinversor',['inverterCount','inverterKw','inverterManufacturer','inverterModel']);
- group(advanced,'Estrutura e fixação',['structureCount','structureManufacturer','structureModel']);
- group(advanced,'Proteções CC',['protectionCount','protectionManufacturer','protectionModel']);
- group(advanced,'Geração',['pr','source'],hs);
- fields.structureCount.required=false;fields.structureCount.min='0';
- fields.structureManufacturer.required=false;fields.structureModel.required=false;
- const status=el('p',undefined,'ta-status');status.setAttribute('role','status');const action=el('button','Visualizar proposta','button');action.type='button';panel.append(status,action);
- function show(which){panel.hidden=which!=='edit';customer.hidden=which==='edit';toolbar.hidden=!!pilot&&which==='start';sharePanel.hidden=online.hidden=which!=='view'||!getAccessToken;edit.setAttribute('aria-pressed',String(which==='edit'));view.setAttribute('aria-pressed',String(which==='view'));tech.setAttribute('aria-pressed',String(which==='technical'));}
- const sharePanel=el('section',undefined,'ta-card ta-share-panel');sharePanel.hidden=true;outer.append(sharePanel);
- sharePanel.tabIndex=-1;
- const historyPanel=el('section',undefined,'ta-card ta-history-panel');historyPanel.hidden=true;
- let refreshHistory=()=>{},closeQuick=()=>{},historyOpen=false;
- if(pilot&&getAccessToken&&canViewHistory&&!sellerMode){
-  const heading=el('h3','Histórico de propostas'),hint=el('p','Acesso exclusivo do superadmin. Links anteriores a esta atualização podem não ter nome ou endereço recuperável.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
-  refresh.type=more.type='button';more.hidden=true;
-  let nextOffset=null,loading=false;
-  const date=value=>new Date(value).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',dateStyle:'short',timeStyle:'short'});
-  const load=async(append=false)=>{
-   if(loading)return;
-   loading=true;refresh.disabled=more.disabled=true;
-   try{
-    const data=await shareRequest(getAccessToken,{action:'history',offset:append?nextOffset:0});
-    if(!append)list.replaceChildren();
-    for(const item of data.items){
-     const entry=el('div',undefined,'ta-history-entry'),name=el('strong',item.customerName||'Nome indisponível (link anterior)'),kit=el('p',(item.kitTitle||'Kit não identificado')+(item.kitId?' · '+item.kitId:'')),dates=el('p','Gerado: '+date(item.createdAt)+' · Expira: '+date(item.expiresAt)+(item.revokedAt?' · Revogado: '+date(item.revokedAt):'')),state=el('span',item.status==='ativo'?'Ativo':item.status==='revogado'?'Revogado':'Expirado','ta-history-state');
-     entry.append(name,state,kit,dates);
-     if(item.sellerName)entry.append(el('p','Vendedor: '+item.sellerName+(item.ownerId?' ('+item.ownerId.slice(0,8)+')':'')));
-     else if(item.ownerId)entry.append(el('p','Autor: '+item.ownerId.slice(0,8)));
-     if(item.token&&item.status==='ativo'){
-      const link=el('a','Abrir proposta','ta-history-link');link.href=reportUrl(location.origin,item.token);link.target='_blank';link.rel='noopener noreferrer';entry.append(link);
-     }else if(item.status==='ativo')entry.append(el('small','Link antigo indisponível no histórico.'));
-     list.append(entry);
-    }
-    nextOffset=data.nextOffset;more.hidden=nextOffset===null;
-    info.textContent=list.childElementCount?list.childElementCount+' proposta(s) exibida(s).':'Nenhuma proposta gerada até agora.';
-    historyButton.disabled=false;historyPanel.hidden=!historyOpen;
-   }catch(e){if(/histórico restrito|acesso não autorizado/i.test(e.message)){historyPanel.hidden=true;historyButton.hidden=true;}else{historyButton.disabled=false;historyPanel.hidden=!historyOpen;info.textContent=e.message;}}
-   finally{loading=false;refresh.disabled=more.disabled=false;}
-  };
-  refresh.addEventListener('click',()=>void load());more.addEventListener('click',()=>void load(true));
+   link.href=…4725 tokens truncated…ue));
   historyPanel.append(heading,hint,refresh,info,list,more);outer.insertBefore(historyPanel,toolbar);
   historyButton.addEventListener('click',()=>{historyOpen=!historyOpen;historyPanel.hidden=!historyOpen;historyButton.setAttribute('aria-expanded',String(historyOpen));if(historyOpen){closeQuick();historyPanel.scrollIntoView({block:'nearest'});}});
   refreshHistory=()=>void load();void load();

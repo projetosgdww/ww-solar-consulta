@@ -72,7 +72,7 @@ test('previously issued summary links still show their original proposal data',t
  const proposal={project:{customerName:'Érica Exemplo',title:'Kit fotovoltaico',municipality:'Canindé',state:'CE',dcKwp:3.6},
   generation:{averageMonthlyKwh:420},quote:{priceStatus:'fixed',salePriceCents:400000,equipment:[m,i]}};
  renderProposal(root,proposal);
- assert.match(visibleText(root),/Érica Exemplo.*Canindé.*R\$\s*4\.000,00.*3,60 kWp.*461 kWh\/mês.*Equipamentos incluídos/);
+ assert.match(visibleText(root),/Érica Exemplo.*Canindé.*R\$\s*4\.000,00.*3,60 kWp.*420 kWh\/mês.*Equipamentos incluídos/);
  assert.doesNotMatch(visibleText(root),/HSP|Voc|Isc|MPPT|Relação CC\/CA/);
  renderProposal(root,{
   project:{...proposal.project,title:'Kit solar 700 kWh/mês · 5,625 kWp',dcKwp:5.625},
@@ -83,7 +83,7 @@ test('previously issued summary links still show their original proposal data',t
   ]}
  });
  const text=visibleText(root);
- assert.match(text,/Sob consulta.*5,63 kWp.*720 kWh\/mês.*DMEGC 9 un\..*SAJ 1 un\..*Conjuntos de fixação 3 un\./);
+ assert.match(text,/Sob consulta.*5,63 kWp.*706 kWh\/mês.*DMEGC 9 un\..*SAJ 1 un\..*Conjuntos de fixação 3 un\./);
  assert.doesNotMatch(text,/R\$|700 kWh\/mês|5,625 kWp/);
  assert.equal(text.match(/kWh\/mês/g).length,1);
 });
