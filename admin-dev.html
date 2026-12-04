@@ -5,24 +5,67 @@
 <h1 class="admin-main-title">Seu painel <em>comercial.</em></h1>
 <p class="admin-main-intro">Registre vendas concluídas e monte composições internas. O catálogo permanece aberto aos visitantes, sem cadastro.</p>
 <section id="admin-signin" class="client-login admin-clients-panel" hidden aria-labelledby="admin-signin-title">
-  <h2 id="admin-signin-title">Acesso exclusivo do administrador</h2>
-  <p>Entre com sua conta administrativa WW Solar. O catálogo público não exige login.</p>
+  <h2 id="admin-signin-title">Acesso ao painel comercial</h2>
+  <p>Entre com sua conta administrativa ou de vendedor autorizado WW Solar. O catálogo público não exige login.</p>
   <form id="admin-signin-form" class="client-form" autocomplete="on">
-    <label for="admin-signin-email">E-mail</label><input id="admin-signin-email" type="email" autocomplete="username" required maxlength="254" placeholder="Seu e-mail administrativo">
+    <label for="admin-signin-email">E-mail</label><input id="admin-signin-email" type="email" autocomplete="username" required maxlength="254" placeholder="Seu e-mail de acesso">
     <label for="admin-signin-password">Senha</label><input id="admin-signin-password" type="password" autocomplete="current-password" required placeholder="Sua senha">
     <button id="admin-signin-submit" class="button button-accent" type="submit">Entrar no painel ↗</button>
   </form>
   <p id="admin-signin-status" class="client-status" role="status" aria-live="polite"></p>
 </section>
-<div id="admin-session-actions" hidden><button id="admin-session-logout" class="button button-outline" type="button">Sair da administração</button></div>
+<section id="seller-password-setup" class="client-login admin-clients-panel" hidden aria-labelledby="seller-password-setup-title">
+  <h2 id="seller-password-setup-title">Crie sua senha pessoal</h2>
+  <p id="seller-password-setup-description">No primeiro acesso, substitua a senha provisória por uma senha pessoal antes de emitir propostas. Você pode usar uma frase simples de memorizar (mínimo de 12 caracteres).</p>
+  <form id="seller-password-setup-form" class="client-form" autocomplete="on">
+    <label for="seller-new-password">Nova senha pessoal</label><input id="seller-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Mínimo de 12 caracteres">
+    <label for="seller-confirm-password">Confirmar senha</label><input id="seller-confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Digite a senha novamente">
+    <button id="seller-save-password" class="button button-accent" type="submit">Salvar minha senha e continuar ↗</button>
+  </form>
+  <p id="seller-password-setup-status" class="client-status" role="status" aria-live="polite"></p>
+  <button id="seller-password-cancel" class="client-password-link" type="button">Sair desta conta</button>
+</section>
+<div id="admin-session-actions" class="admin-session-bar" hidden><span id="admin-session-identity" class="client-muted" hidden></span><button id="admin-session-logout" class="button button-outline" type="button">Sair da administração</button></div>
 <div id="admin-tabs" class="admin-tabs" role="group" aria-label="Seções do painel" hidden>
   <button id="admin-tab-sales" class="active" type="button" aria-pressed="true" data-admin-panel="sales"><span aria-hidden="true">▣</span><strong>Vendas</strong><small>Registrar venda fechada</small></button>
   <button id="admin-tab-composer" type="button" aria-pressed="false" data-admin-panel="composer"><span aria-hidden="true">▤</span><strong>Composição</strong><small>Montar kits com custos privados</small></button>
   <button id="admin-tab-tariffs" type="button" aria-pressed="false" data-admin-panel="tariffs"><span aria-hidden="true">⚡</span><strong>Tarifas</strong><small>Economia Solar</small></button>
   <button id="admin-tab-proposals" type="button" aria-pressed="false" data-admin-panel="proposals"><span aria-hidden="true">▧</span><strong>Propostas</strong><small>Emitir orçamentos online</small></button>
+  <button id="admin-tab-sellers" type="button" aria-pressed="false" data-admin-panel="sellers" hidden><span aria-hidden="true">◎</span><strong>Vendedores</strong><small>Cadastrar e gerenciar acesso</small></button>
 </div>
 <section id="admin-proposals-panel" class="admin-orders-panel" hidden aria-label="Propostas comerciais">
  <iframe id="admin-proposals-frame" class="admin-proposals-frame" title="Emissão de propostas WW Solar" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+</section>
+<section id="admin-sellers-panel" class="admin-orders-panel" hidden aria-label="Vendedores autorizados">
+ <div class="admin-section-row">
+  <div><div class="section-label">WW SOLAR / SUPERADMIN</div><h2>Gestão de <em>vendedores</em></h2>
+   <p>Cadastre vendedores para emitir propostas online com kits liberados. A senha provisória é exibida uma única vez e exige troca no primeiro acesso.</p></div>
+  <button id="seller-refresh" type="button" class="button button-outline">Atualizar lista</button>
+ </div>
+ <form id="admin-seller-form" class="admin-sale-form" autocomplete="off">
+  <label>Nome completo <input id="seller-full-name" name="full_name" type="text" minlength="2" maxlength="120" required placeholder="Nome completo do vendedor"></label>
+  <label>E-mail <input id="seller-email" name="email" type="email" maxlength="254" required placeholder="vendedor@exemplo.com"></label>
+  <div class="admin-sale-wide admin-sale-submit"><button id="seller-submit" type="submit" class="button button-accent">Cadastrar vendedor</button><small>O vendedor terá acesso somente à emissão de propostas, sem histórico geral nem áreas administrativas.</small></div>
+ </form>
+ <p id="admin-seller-status" class="client-status" role="status" aria-live="polite"></p>
+ <div id="admin-seller-credential" class="admin-seller-credential" hidden role="status" aria-live="polite">
+  <h3>Acesso provisório gerado (exibição única)</h3>
+  <p>Copie e envie os dados abaixo ao vendedor. Por segurança, esta senha não poderá ser visualizada novamente depois de fechada.</p>
+  <dl class="admin-seller-credential-grid">
+   <div><dt>Vendedor</dt><dd id="seller-cred-name"></dd></div>
+   <div><dt>E-mail</dt><dd id="seller-cred-email"></dd></div>
+   <div><dt>Endereço de acesso</dt><dd id="seller-cred-url"></dd></div>
+   <div><dt>Senha provisória</dt><dd><code id="seller-cred-password"></code></dd></div>
+  </dl>
+  <div class="admin-seller-credential-actions">
+   <button id="seller-cred-copy" type="button" class="button button-accent">Copiar dados de acesso</button>
+   <button id="seller-cred-hide" type="button" class="button button-outline">Ocultar senha</button>
+  </div>
+ </div>
+ <div class="admin-client-directory">
+  <div class="admin-section-row"><div><h3>Vendedores cadastrados</h3><p>Desativar bloqueia imediatamente novas emissões e preserva as propostas no histórico geral.</p></div></div>
+  <div id="admin-sellers-list"></div>
+ </div>
 </section>
 <section id="admin-sales-panel" class="admin-orders-panel" hidden>
  <div class="admin-section-row"><div><h2>Registrar <em>venda</em></h2><p>Preencha apenas quando a negociação estiver concluída. Cotação pelo WhatsApp não é venda.</p></div></div>

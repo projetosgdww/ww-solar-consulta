@@ -1,9 +1,14 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
-const proposalOrigin='https://propostas.wwplatform.com.br';
-let db=null,ready=false,saleKits=[];
+const proposalOrigin=location.hostname==='feat-vendedores-propostas-painel.ww-solar.pages.dev'
+ ?'https://feat-vendedores-propostas-servico.ww-solar-propostas.pages.dev'
+ :'https://propostas.wwplatform.com.br';
+let db=null,ready=false,sellerReady=false,superAdmin=false,pendingSellerUser=null,saleKits=[];
+let sellersList=[],sellersBusy=false,visibleCredential=null;
 const status=m=>{$('admin-sale-status').textContent=m;};
+const sellerStatus=m=>{if($('admin-seller-status'))$('admin-seller-status').textContent=m;};
+const sellerSetupStatus=m=>{if($('seller-password-setup-status'))$('seller-password-setup-status').textContent=m;};
 const element=(tag,content,cls)=>{
  const e=document.createElement(tag);
  if(content!==undefined)e.textContent=String(content);
@@ -18,17 +23,37 @@ const date=iso=>{
  const n=Date.parse(String(iso||''));return Number.isFinite(n)?
  new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(n)):'—';
 };
+function clearSellerCredential(){
+ visibleCredential=null;
+ if($('admin-seller-credential'))$('admin-seller-credential').hidden=true;
+ for(const id of ['seller-cred-name','seller-cred-email','seller-cred-url','seller-cred-password'])
+  if($(id))$(id).textContent='';
+}
+function showSellerCredential(seller,password,accessUrl){
+ visibleCredential={name:seller.full_name,email:seller.email,url:accessUrl,password};
+ $('seller-cred-name').textContent=seller.full_name;
+ $('seller-cred-email').textContent=seller.email;
+ $('seller-cred-url').textContent=accessUrl;
+ $('seller-cred-password').textContent=password;
+ $('admin-seller-credential').hidden=false;
+}
 function showPanel(which){
  if(!ready)return;
- for(const name of ['sales','composer','tariffs','proposals']){
-  $('admin-'+name+'-panel').hidden=which!==name;
-  $('admin-tab-'+name).classList.toggle('active',which===name);
-  $('admin-tab-'+name).setAttribute('aria-pressed',String(which===name));
+ if(which==='sellers'&&!superAdmin)return;
+ if(which!=='sellers')clearSellerCredential();
+ for(const name of ['sales','composer','tariffs','proposals','sellers']){
+  const panel=$('admin-'+name+'-panel'),tab=$('admin-tab-'+name);
+  if(panel)panel.hidden=which!==name;
+  if(tab){
+   tab.classList.toggle('active',which===name);
+   tab.setAttribute('aria-pressed',String(which===name));
+  }
  }
  if(which==='sales')void loadSales();
  if(which==='composer')void loadCompositionCatalog();
  if(which==='tariffs'){renderTariffs();renderOfficialTariffs();void loadCentralTariffs();void loadEcr();}
  if(which==='proposals'&&!$('admin-proposals-frame').hasAttribute('src'))$('admin-proposals-frame').src=proposalOrigin+'/integracao';
+ if(which==='sellers')void loadSellers();
 }
 async function init(){
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl||'')||
@@ -40,20 +65,84 @@ async function init(){
  db=window.supabase.createClient(cfg.supabaseUrl,cfg.publishableKey);
  const {data,error}=await db.auth.getUser();
  if(error||data?.user?.app_metadata?.wwsolar_role!=='admin'){
+  if(!error&&data?.user?.app_metadata?.wwsolar_role==='seller'){
+   await enterSeller(data.user);
+   return;
+  }
+  $('admin-signin').hidden=false;
+  return;
+ }
+ if(String(data.user.app_metadata?.wwsolar_password_change_required)==='true'){
+  await db.auth.signOut();
   $('admin-signin').hidden=false;
   return;
  }
  enableAdmin();
 }
 function enableAdmin(){
- ready=true;
+ ready=true;sellerReady=false;pendingSellerUser=null;
  $('admin-signin').hidden=true;
+ $('seller-password-setup').hidden=true;
  $('admin-signin-password').value='';
  $('admin-session-actions').hidden=false;
+ $('admin-session-identity').hidden=true;
+ $('admin-session-identity').textContent='';
+ $('admin-session-logout').textContent='Sair da administração';
  $('admin-tabs').hidden=false;
+ $('admin-tab-sellers').hidden=true;
  $('sale-date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
  showPanel('sales');
  void loadSaleKits();
+ void probeSuperAdminSellers();
+}
+async function enterSeller(user){
+ try{
+  const {data:seller,error}=await db.from('wwsolar_sellers')
+   .select('full_name,active').eq('user_id',user.id).maybeSingle();
+  if(error||!seller||seller.active!==true){
+   await db.auth.signOut();
+   ready=false;sellerReady=false;pendingSellerUser=null;
+   $('admin-signin').hidden=false;
+   $('admin-signin-status').textContent='Acesso de vendedor desativado ou não autorizado.';
+   return;
+  }
+  if(user.app_metadata?.wwsolar_password_change_required===true){
+   ready=false;sellerReady=false;pendingSellerUser=user;
+   $('admin-signin').hidden=true;
+   $('admin-tabs').hidden=true;
+   $('admin-session-actions').hidden=true;
+   $('admin-proposals-panel').hidden=true;
+   $('admin-proposals-frame').removeAttribute('src');
+   $('seller-password-setup').hidden=false;
+   $('seller-new-password').value='';
+   $('seller-confirm-password').value='';
+   sellerSetupStatus('');
+   $('seller-new-password').focus();
+   return;
+  }
+  enableSeller(seller);
+ }catch{
+  await db.auth.signOut();
+  ready=false;sellerReady=false;pendingSellerUser=null;
+  $('admin-signin').hidden=false;
+  $('admin-signin-status').textContent='Não foi possível validar o acesso do vendedor.';
+ }
+}
+function enableSeller(seller){
+ ready=false;sellerReady=true;superAdmin=false;pendingSellerUser=null;
+ clearSellerCredential();
+ $('admin-signin').hidden=true;
+ $('seller-password-setup').hidden=true;
+ $('admin-signin-password').value='';
+ $('admin-tabs').hidden=true;
+ for(const name of ['sales','composer','tariffs','sellers'])
+  if($('admin-'+name+'-panel'))$('admin-'+name+'-panel').hidden=true;
+ $('admin-session-actions').hidden=false;
+ $('admin-session-identity').textContent='Vendedor: '+seller.full_name;
+ $('admin-session-identity').hidden=false;
+ $('admin-session-logout').textContent='Sair';
+ $('admin-proposals-panel').hidden=false;
+ if(!$('admin-proposals-frame').hasAttribute('src'))$('admin-proposals-frame').src=proposalOrigin+'/integracao';
 }
 async function signInAdmin(event){
  event.preventDefault();
@@ -63,9 +152,17 @@ async function signInAdmin(event){
   const email=$('admin-signin-email').value.trim().toLowerCase();
   const password=$('admin-signin-password').value;
   const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error||!data?.user||data.user.app_metadata?.wwsolar_role!=='admin'){
-   if(data?.user)await db.auth.signOut();
-   throw Error('E-mail ou senha inválidos, ou usuário sem permissão administrativa.');
+  if(error||!data?.user)throw Error('E-mail ou senha inválidos, ou usuário sem permissão.');
+  const role=data.user.app_metadata?.wwsolar_role;
+  if(role==='seller'){
+   $('admin-signin-password').value='';
+   $('admin-signin-status').textContent='';
+   await enterSeller(data.user);
+   return;
+  }
+  if(role!=='admin'||String(data.user.app_metadata?.wwsolar_password_change_required)==='true'){
+   await db.auth.signOut();
+   throw Error('E-mail ou senha inválidos, ou usuário sem permissão.');
   }
   $('admin-signin-status').textContent='';
   enableAdmin();
@@ -75,15 +172,22 @@ async function signInAdmin(event){
  }finally{submit.disabled=false;}
 }
 async function signOutAdmin(){
- ready=false;
+ ready=false;sellerReady=false;superAdmin=false;pendingSellerUser=null;sellersList=[];
+ clearSellerCredential();
  $('admin-proposals-panel').hidden=true;
  $('admin-proposals-frame').removeAttribute('src');
  if(db)await db.auth.signOut();
  $('admin-tabs').hidden=true;
+ $('admin-tab-sellers').hidden=true;
  $('admin-session-actions').hidden=true;
+ $('admin-session-identity').hidden=true;
+ $('admin-session-identity').textContent='';
+ $('admin-session-logout').textContent='Sair da administração';
+ $('seller-password-setup').hidden=true;
  $('admin-sales-panel').hidden=true;
  $('admin-composer-panel').hidden=true;
  $('admin-tariffs-panel').hidden=true;centralState=null;$('admin-tariff-central-list').replaceChildren();
+ $('admin-sellers-panel').hidden=true;$('admin-sellers-list').replaceChildren();
  $('admin-signin').hidden=false;
  $('admin-signin-password').value='';
  $('admin-signin-status').textContent='Sessão encerrada.';
@@ -168,6 +272,7 @@ $('admin-session-logout').addEventListener('click',()=>void signOutAdmin());
 $('admin-tab-sales').addEventListener('click',()=>showPanel('sales'));
 $('admin-tab-composer').addEventListener('click',()=>showPanel('composer'));
 $('admin-tab-proposals').addEventListener('click',()=>showPanel('proposals'));
+$('admin-tab-sellers')?.addEventListener('click',()=>showPanel('sellers'));
 window.addEventListener('message',async event=>{
  const frame=$('admin-proposals-frame');
  if(event.origin!==proposalOrigin||event.source!==frame.contentWindow)return;
@@ -181,9 +286,9 @@ window.addEventListener('message',async event=>{
  const port=event.ports[0];
  let accessToken=null;
  try{
-  if(ready&&db&&frame.hasAttribute('src')){
+  if((ready||sellerReady)&&!pendingSellerUser&&db&&frame.hasAttribute('src')){
    const {data,error}=await db.auth.getSession();
-   if(ready&&frame.hasAttribute('src')&&!error)accessToken=data?.session?.access_token||null;
+   if((ready||sellerReady)&&!pendingSellerUser&&frame.hasAttribute('src')&&!error)accessToken=data?.session?.access_token||null;
   }
  }catch{}
  port.postMessage({accessToken});
@@ -644,6 +749,179 @@ $('admin-ecr-draft')?.addEventListener('submit',ev=>{
  ecrAction('save',null,draft);}catch(e){ecrStatus(e.message);}
 });
 
+
+// Gestão de vendedores (somente superadmin) e troca obrigatória de senha (vendedor).
+const SELLER_ERRORS={
+ invalid_full_name:'Informe o nome completo do vendedor (2 a 120 caracteres).',
+ invalid_email:'Informe um e-mail válido.',
+ invalid_new_password:'Use uma senha pessoal com 12 a 128 caracteres, diferente da senha provisória.',
+ cannot_create_seller:'Não foi possível cadastrar. Confira se este e-mail já possui conta.',
+ seller_not_found:'Vendedor não encontrado.',
+ seller_inactive:'Este vendedor está desativado.',
+ superadmin_required:'Área restrita ao superadmin.',
+ not_authorized:'Acesso não autorizado.',
+ not_allowed:'Operação não permitida para esta conta.',
+ superadmin_check_unavailable:'Verificação de superadmin temporariamente indisponível.'
+};
+async function sellersRequest(body){
+ const {data,error}=await db.functions.invoke('wwsolar-sellers',{body});
+ if(error){
+  let code='';
+  try{const ctx=await error.context?.json?.();code=ctx?.error||'';}catch{}
+  const err=new Error(SELLER_ERRORS[code]||'Não foi possível concluir a operação.');
+  err.code=code;
+  throw err;
+ }
+ if(data?.error){
+  const err=new Error(SELLER_ERRORS[data.error]||'Não foi possível concluir a operação.');
+  err.code=data.error;
+  throw err;
+ }
+ return data;
+}
+async function probeSuperAdminSellers(){
+ if(!ready||!db)return;
+ try{
+  const result=await sellersRequest({action:'list'});
+  if(!ready)return;
+  superAdmin=true;
+  sellersList=Array.isArray(result.sellers)?result.sellers:[];
+  $('admin-tab-sellers').hidden=false;
+  renderSellers();
+ }catch{
+  superAdmin=false;
+  $('admin-tab-sellers').hidden=true;
+ }
+}
+async function loadSellers(keepStatus=false){
+ if(!ready||!superAdmin||!db||sellersBusy)return;
+ sellersBusy=true;
+ if(!keepStatus)sellerStatus('Consultando vendedores...');
+ try{
+  const result=await sellersRequest({action:'list'});
+  sellersList=Array.isArray(result.sellers)?result.sellers:[];
+  renderSellers();
+  if(!keepStatus)sellerStatus(sellersList.length+' vendedor(es) cadastrado(s).');
+ }catch(e){
+  sellerStatus(e.message||'Não foi possível consultar os vendedores.');
+ }finally{sellersBusy=false;}
+}
+function renderSellers(){
+ const out=$('admin-sellers-list');if(!out)return;out.replaceChildren();
+ if(!sellersList.length){out.append(element('p','Nenhum vendedor cadastrado até o momento.','client-muted'));return;}
+ for(const s of sellersList){
+  const row=element('div',undefined,'admin-client-row');
+  const info=element('div');
+  info.append(element('strong',s.full_name));
+  const pwdNote=s.password_change_required?'Aguardando troca de senha':'Senha pessoal definida';
+  info.append(element('small',s.email+' · '+pwdNote+' · Cadastro: '+date(s.created_at)));
+  const pill=element('span',s.active?'Ativo':'Desativado','admin-pill'+(s.active?' admin-pill-green':''));
+  const actions=element('div',undefined,'admin-seller-row-actions');
+  if(s.active){
+   actions.append(button('Redefinir senha',()=>void resetSellerPassword(s)));
+   actions.append(button('Desativar acesso',()=>void setSellerActive(s,false)));
+  }else{
+   actions.append(button('Reativar acesso',()=>void setSellerActive(s,true)));
+  }
+  row.append(info,pill,actions);
+  out.append(row);
+ }
+}
+async function createSeller(event){
+ event.preventDefault();
+ if(!ready||!superAdmin||!db||sellersBusy)return;
+ const fullName=$('seller-full-name').value.trim().replace(/\s+/g,' ');
+ const email=$('seller-email').value.trim().toLowerCase();
+ if(fullName.length<2||fullName.length>120){sellerStatus(SELLER_ERRORS.invalid_full_name);return;}
+ if(!email){sellerStatus(SELLER_ERRORS.invalid_email);return;}
+ const submit=$('seller-submit');submit.disabled=true;sellersBusy=true;
+ clearSellerCredential();
+ sellerStatus('Cadastrando vendedor e gerando senha provisória...');
+ try{
+  const result=await sellersRequest({action:'create',full_name:fullName,email});
+  $('admin-seller-form').reset();
+  showSellerCredential(result.seller,result.password,result.access_url||new URL('./admin.html',location.href).href);
+  sellerStatus('Vendedor cadastrado. Envie a senha provisória agora — ela é exibida uma única vez.');
+  sellersBusy=false;
+  await loadSellers(true);
+ }catch(e){
+  sellerStatus(e.message||'Não foi possível cadastrar o vendedor.');
+ }finally{sellersBusy=false;submit.disabled=false;}
+}
+async function setSellerActive(seller,active){
+ if(!ready||!superAdmin||!db||sellersBusy)return;
+ const msg=active
+  ?'Reativar o acesso de '+seller.full_name+' ('+seller.email+') às propostas?'
+  :'Desativar o acesso de '+seller.full_name+' ('+seller.email+')? Novas emissões serão bloqueadas imediatamente e as propostas já emitidas permanecem no histórico.';
+ if(!window.confirm(msg))return;
+ sellersBusy=true;clearSellerCredential();
+ sellerStatus(active?'Reativando vendedor...':'Desativando vendedor...');
+ try{
+  await sellersRequest({action:'set_active',user_id:seller.user_id,active});
+  sellerStatus(active?'Acesso reativado.':'Acesso desativado imediatamente. Histórico preservado.');
+  sellersBusy=false;
+  await loadSellers(true);
+ }catch(e){
+  sellerStatus(e.message||'Não foi possível atualizar o acesso.');
+ }finally{sellersBusy=false;}
+}
+async function resetSellerPassword(seller){
+ if(!ready||!superAdmin||!db||sellersBusy)return;
+ if(!window.confirm('Gerar nova senha provisória para '+seller.full_name+' ('+seller.email+')? O vendedor precisará definir uma nova senha pessoal no próximo acesso.'))return;
+ sellersBusy=true;clearSellerCredential();
+ sellerStatus('Gerando nova senha provisória...');
+ try{
+  const result=await sellersRequest({action:'reset_password',user_id:seller.user_id});
+  showSellerCredential(result.seller,result.password,result.access_url||new URL('./admin.html',location.href).href);
+  sellerStatus('Nova senha provisória gerada (exibição única).');
+  sellersBusy=false;
+  await loadSellers(true);
+ }catch(e){
+  sellerStatus(e.message||'Não foi possível redefinir a senha.');
+ }finally{sellersBusy=false;}
+}
+async function saveSellerPassword(event){
+ event.preventDefault();
+ if(!db||!pendingSellerUser)return;
+ const first=$('seller-new-password').value,second=$('seller-confirm-password').value;
+ if(first.length<12||first.length>128||first.trim().length<12){sellerSetupStatus('Use uma senha pessoal com 12 a 128 caracteres. Uma frase simples de memorizar é aceita.');return;}
+ if(/^GDWW-/i.test(first)){sellerSetupStatus('Escolha uma senha pessoal diferente da senha provisória.');return;}
+ if(first!==second){sellerSetupStatus('As duas senhas não coincidem.');return;}
+ const submit=$('seller-save-password');submit.disabled=true;
+ sellerSetupStatus('Salvando sua senha pessoal...');
+ try{
+  const result=await sellersRequest({action:'complete_setup',new_password:first});
+  if(result?.completed!==true)throw Error('Não foi possível concluir a troca de senha.');
+  const email=pendingSellerUser.email;
+  $('seller-new-password').value='';$('seller-confirm-password').value='';
+  // Inicia sessão nova com a senha pessoal em vez de reaproveitar token anterior.
+  const {data:session,error:signInError}=await db.auth.signInWithPassword({email,password:first});
+  if(signInError||!session?.user){
+   pendingSellerUser=null;
+   $('seller-password-setup').hidden=true;
+   $('admin-signin').hidden=false;
+   $('admin-signin-status').textContent='Senha pessoal salva. Entre novamente com seu e-mail e a nova senha.';
+   return;
+  }
+  if(session.user.app_metadata?.wwsolar_password_change_required===true)
+   throw Error('A liberação do acesso ainda está pendente.');
+  pendingSellerUser=null;
+  await enterSeller(session.user);
+ }catch(e){
+  sellerSetupStatus(e.message||'Não foi possível salvar a senha pessoal.');
+ }finally{submit.disabled=false;}
+}
+$('admin-seller-form')?.addEventListener('submit',createSeller);
+$('seller-refresh')?.addEventListener('click',()=>void loadSellers());
+$('seller-cred-hide')?.addEventListener('click',clearSellerCredential);
+$('seller-cred-copy')?.addEventListener('click',async()=>{
+ if(!visibleCredential)return;
+ const text='Acesso às propostas WW Solar\nVendedor: '+visibleCredential.name+'\nEndereço: '+visibleCredential.url+'\nE-mail: '+visibleCredential.email+'\nSenha provisória: '+visibleCredential.password+'\nNo primeiro acesso será solicitada a criação de uma senha pessoal.';
+ try{await navigator.clipboard.writeText(text);sellerStatus('Dados de acesso copiados.');}
+ catch{sellerStatus('Não foi possível copiar automaticamente. Copie os campos exibidos acima.');}
+});
+$('seller-password-setup-form')?.addEventListener('submit',saveSellerPassword);
+$('seller-password-cancel')?.addEventListener('click',()=>void signOutAdmin());
 
 void init();
 })();
