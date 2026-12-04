@@ -1,4 +1,4 @@
-import {prepareQuote,prepareProposal} from './quote-core.mjs';
+import {prepareQuote,prepareProposal,estimateKitArea} from './quote-core.mjs';
 import {CEARA_MUNICIPALITIES,findCearaMunicipality} from './ceara-municipios.mjs';
 import {DEMO_HSP,DEMO_SOURCE,municipalIrradiance,COMMERCIAL_MUNICIPALITY_IDS} from './municipal-irradiance.mjs';
 import {shareRequest,reportUrl} from './share-client.mjs';
@@ -95,6 +95,17 @@ function proposalOverview({project,generation,quote},detailed=false){
  return proposal;
 }
 
+function areaEstimateBlock(moduleCount,contextLabel){
+ const area=estimateKitArea(moduleCount);
+ if(!area){
+  console.warn('WW Solar: quantidade de módulos ausente ou inválida para estimativa de área (revisar proposta):',contextLabel||'');
+  return null;
+ }
+ const box=el('div',undefined,'ta-area-estimate');
+ box.append(el('strong',area.label),el('p',area.disclaimer));
+ return box;
+}
+
 export function renderProposal(root,snapshot,synthetic=false){
  if(snapshot.schemaVersion===4){renderCustomer(root,snapshot,synthetic);return;}
  // Previously issued summary links have no historical technical data.
@@ -109,9 +120,13 @@ export function renderProposal(root,snapshot,synthetic=false){
   row.append(name,el('span',fmt(item.quantity)+' un.','ta-proposal-quantity'));list.append(row);
  }
  equipment.append(el('h3','Equipamentos incluídos'),list);
+ const mod=snapshot.quote.equipment.find(e=>e.kind==='Módulo');
+ const areaBox=areaEstimateBlock(mod?.quantity,snapshot.project?.title);
  const conditions=el('footer',undefined,'ta-proposal-conditions');
  conditions.append(el('p','Frete e instalação a combinar.'),el('p','Proposta de teste com geração ilustrativa e sem validade comercial.'));
- proposal.append(equipment,conditions);root.replaceChildren(proposal);
+ proposal.append(equipment);
+ if(areaBox)proposal.append(areaBox);
+ proposal.append(conditions);root.replaceChildren(proposal);
 }
 
 export function renderCustomer(root,s,synthetic=false,engineering=null,structureAnalysis=null){
@@ -140,6 +155,8 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  if(!named)metrics.append(metric('Geração média mensal',fmt(g.averageMonthlyKwh),'kWh/mês'));
  metrics.append(metric('Geração anual',fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
  wrap.append(metrics);
+ const areaBox=areaEstimateBlock(module?.quantity,p.title);
+ if(areaBox)wrap.append(areaBox);
  if(!named){
   const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO EM EQUIPAMENTOS'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete e instalação tratados à parte.':'Orçamento único · valor de homologação · instalação e frete conforme condições específicas.'));wrap.append(price);
  }

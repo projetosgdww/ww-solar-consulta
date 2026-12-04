@@ -2,6 +2,15 @@ import {estimateGeneration,sellingPriceCents} from './core.mjs';
 import {buildPublicSnapshot} from './share-core.mjs';
 import {municipalIrradiance} from './municipal-irradiance.mjs';
 const text=(v)=>typeof v==='string'?v.trim():'';
+export const AREA_PER_MODULE_M2=2.69;
+export const AREA_DISCLAIMER='Estimativa de referência. Não substitui vistoria ou avaliação técnica. A área necessária pode variar conforme as dimensões dos módulos, o layout, o telhado e os afastamentos da instalação.';
+export function estimateKitArea(moduleCount){
+ if(typeof moduleCount!=='number'||!Number.isSafeInteger(moduleCount)||moduleCount<1)return null;
+ const tenths=Math.floor((moduleCount*269+5)/10);
+ const areaM2=tenths/10;
+ const formatted=areaM2.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+ return {moduleCount,areaM2,formatted,label:'Área estimada: aproximadamente '+formatted+' m²',disclaimer:AREA_DISCLAIMER};
+}
 export function importCatalogKit(row){
  if(!row||row.kind!=='kit'||row.active!==true||row.approved!==true||!text(row.id))throw Error('Kit não ativo ou aprovado');
  const p=row.payload||{},n=p.placas,w=p.moduloWp;
