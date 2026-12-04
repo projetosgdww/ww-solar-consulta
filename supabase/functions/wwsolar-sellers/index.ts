@@ -18,7 +18,7 @@ const origins = new Set(
 // Origens exatas permitidas (produção e preview oficial); nunca curinga.
 origins.add("https://catalogo.wwplatform.com.br");
 origins.add("https://ww-solar.pages.dev");
-origins.add("https://feat-vendedores-propostas-painel.ww-solar.pages.dev");
+origins.add("https://feat-vendedores-propostas-pa.ww-solar.pages.dev");
 
 const emailRE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const uuidRE =
