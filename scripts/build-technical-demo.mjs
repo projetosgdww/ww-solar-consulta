@@ -1,0 +1,16 @@
+import {execFileSync} from 'node:child_process';
+import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
+import {patchAdminForTechnicalDemo} from '../technical-analysis/admin-demo-build.mjs';
+const branch=process.env.CF_PAGES_BRANCH;
+if(branch!=='feat/wwsolar-analise-tecnica-dev')throw Error('Build exclusivo da branch de análise técnica DEV');
+execFileSync(process.execPath,['--test','tests/technical-analysis-core.test.mjs','tests/technical-analysis-share.test.mjs','tests/technical-analysis-demo.test.mjs','tests/technical-analysis-extras.test.mjs','tests/technical-analysis-quote.test.mjs','tests/technical-analysis-import.test.mjs','tests/technical-analysis-detailed.test.mjs','tests/technical-analysis-modes.test.mjs','tests/technical-analysis-customer.test.mjs','tests/technical-analysis-diagram.test.mjs','tests/technical-analysis-structures.test.mjs','tests/technical-analysis-readiness.test.mjs','tests/technical-analysis-module-models.test.mjs','tests/technical-analysis-generation-insights.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--check','technical-analysis/admin-demo.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['scripts/build-cliente-dev.mjs'],{stdio:'inherit'});
+const out='dist-cliente-dev';
+const {html,js}=patchAdminForTechnicalDemo(await readFile(out+'/admin.html','utf8'),await readFile(out+'/admin-dev.js','utf8'));
+await mkdir(out+'/technical-analysis',{recursive:true});
+for(const file of ['core.mjs','share-core.mjs','quote-core.mjs','catalog-import.mjs','technical-inventory.mjs','module-identification.mjs','generation-insights.mjs','electrical-profiles.mjs','auto-engineering.mjs','wiring-diagram-model.mjs','wiring-visual.mjs','structure-engineering.mjs','kit-readiness.mjs','customer-technical.mjs','single-quote-demo.mjs','share-client.mjs','admin-demo.css'])await copyFile('technical-analysis/'+file,out+'/technical-analysis/'+file);
+await writeFile(out+'/admin.html',html);
+await writeFile(out+'/admin-dev.js',js);
+await writeFile(out+'/_headers',(await readFile(out+'/_headers','utf8'))+'\n/technical-analysis/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n');
+console.log('Demonstração técnica DEV: dados sintéticos, sem persistência, sem publicação de relatório.');
