@@ -2,7 +2,7 @@ import {mountSingleQuoteDemo} from './single-quote-demo.mjs';
 import {shareRequest} from './share-client.mjs';
 
 const officialCatalogOrigin='https://catalogo.wwplatform.com.br';
-const previewCatalogOrigin='https://feat-vendedores-propostas-painel.ww-solar.pages.dev';
+const previewCatalogOrigin='https://feat-vendedores-propostas-pa.ww-solar.pages.dev';
 const isPreviewHost=location.hostname.endsWith('.ww-solar-propostas.pages.dev');
 function resolveCatalogOrigin(){
  if(!isPreviewHost)return officialCatalogOrigin;
