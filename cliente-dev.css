@@ -780,3 +780,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-pe-action:has(>svg){display:flex;align-items:center;gap:10px}
 #client-product-grid .ww-kit-pe-action:has(>svg)::after{right:14px}
 @media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{gap:8px}#client-product-grid .ww-kit-pe-header-back,#client-product-grid .ww-kit-pe-close{flex-basis:40px}}
+#client-product-grid .ww-kit-area-estimate{margin-top:12px;padding:10px 12px;border:1px solid #dbe6da;border-left:3px solid #81F002;border-radius:8px;background:#f8faf7}
+#client-product-grid .ww-kit-area-value{margin:0;font-size:13px;font-weight:750;color:#0b3242}
+#client-product-grid .ww-kit-area-note{margin:6px 0 0}

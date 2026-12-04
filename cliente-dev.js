@@ -661,6 +661,17 @@
         detailSpecs.append(item);
       }
       detailPanel.append(detailSpecs);
+      const areaEstimate=C.estimatedArea(x.placas);
+      if(areaEstimate){
+        const areaBox=el('div',undefined,'ww-kit-area-estimate');
+        areaBox.append(
+          el('p',areaEstimate.label,'ww-kit-area-value'),
+          el('p',areaEstimate.disclaimer,'ww-kit-detail-note ww-kit-area-note')
+        );
+        detailPanel.append(areaBox);
+      }else{
+        console.warn('WW Solar: quantidade de módulos ausente ou inválida para estimativa de área (revisar kit):',p.id);
+      }
       if(window.WWSolarPadraoEntrada)detailPanel.append(window.WWSolarPadraoEntrada.renderKit(document,p,modalHost));
       if(Array.isArray(x.componentesIncluidos)&&x.componentesIncluidos.length){
         const componentsTitle=el('strong','Componentes incluídos na composição','ww-kit-detail-title');

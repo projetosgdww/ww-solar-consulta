@@ -71,6 +71,15 @@
     const kwp=kitKwp(p);
     return kwp===null?null:Math.round(kwp*GENERATION_FACTOR*100)/100;
   }
+  const AREA_PER_MODULE_M2=2.69;
+  const AREA_DISCLAIMER='Estimativa de referência. Não substitui vistoria ou avaliação técnica. A área necessária pode variar conforme as dimensões dos módulos, o layout, o telhado e os afastamentos da instalação.';
+  function estimatedArea(moduleCount) {
+    if(typeof moduleCount!=='number'||!Number.isSafeInteger(moduleCount)||moduleCount<1)return null;
+    const tenths=Math.floor((moduleCount*269+5)/10);
+    const areaM2=tenths/10;
+    const formatted=areaM2.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+    return {moduleCount,areaM2,formatted,label:'Área estimada: aproximadamente '+formatted+' m²',disclaimer:AREA_DISCLAIMER};
+  }
   function matchingKits(products,target) {
     const t=Number(target);
     if(!Number.isFinite(t)||t<=0)return [];
@@ -250,5 +259,5 @@
     const seconds=Math.max(0,Math.ceil(Number(remainingMs||0)/1000));
     return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   }
-  return Object.freeze({quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
