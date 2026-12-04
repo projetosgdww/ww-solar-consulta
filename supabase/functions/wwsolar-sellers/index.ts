@@ -8,6 +8,10 @@ const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const proposalsApiUrl =
   Deno.env.get("WWSOLAR_PROPOSALS_API_URL") ||
   "https://propostas.wwplatform.com.br/api/technical-share";
+const previewPanelOrigin =
+  "https://feat-vendedores-propostas-pa.ww-solar.pages.dev";
+const previewProposalsApiUrl =
+  "https://ww-solar-propostas-preview.pages.dev/api/technical-share";
 
 const origins = new Set(
   (Deno.env.get("WWSOLAR_ALLOWED_ORIGINS") || "")
@@ -63,11 +67,14 @@ function accessUrlForOrigin(origin: string): string {
 
 async function verifySuperAdmin(
   token: string,
+  origin: string,
 ): Promise<{ ok: boolean; status: number; error?: string }> {
+  const endpoint =
+    origin === previewPanelOrigin ? previewProposalsApiUrl : proposalsApiUrl;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const res = await fetch(proposalsApiUrl, {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -99,7 +106,7 @@ async function verifySuperAdmin(
     }
     // Compatibilidade com versões do serviço de propostas que ainda não expõem isSuperAdmin em session:
     // consulta o mesmo gate de superadmin (technical_history_admins) no endpoint de histórico.
-    const hist = await fetch(proposalsApiUrl, {
+    const hist = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -246,7 +253,7 @@ Deno.serve(async (req) => {
     return reply(403, { error: "not_authorized" }, origin);
   }
 
-  const superAdmin = await verifySuperAdmin(token);
+  const superAdmin = await verifySuperAdmin(token, origin);
   if (!superAdmin.ok) {
     return reply(
       superAdmin.status,
