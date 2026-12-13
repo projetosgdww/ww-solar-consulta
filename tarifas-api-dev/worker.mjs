@@ -1,6 +1,7 @@
+import {panelResponse} from './panel.mjs';
 // DEV only: public regulatory data, no billing or writes.
 const CNPJ = '07047251000170';
-const META = { api: 'ww-tarifas', version: '1.0.0-dev', environment: 'DEV', billingReady: false };
+const META = { api: 'ww-tarifas', version: '1.1.0-dev', environment: 'DEV', billingReady: false };
 const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 function json(status, body) { return new Response(JSON.stringify({...META,...body}), {status,headers}); }
 class InputError extends Error {}
@@ -65,11 +66,22 @@ export default {async fetch(request,env){
  try {
  const u=new URL(request.url),p=u.searchParams;
  if(request.method!=='GET')return json(405,{ok:false,code:'METHOD_NOT_ALLOWED'});
+ if(['/painel','/painel.css','/painel.js'].includes(u.pathname)){allowed(p,[]);return panelResponse(u.pathname);}
  if(u.search.length>1600)return json(400,{ok:false,code:'INVALID_QUERY'});
  if(!env.TARIFF_DB)return json(503,{ok:false,code:'DB_UNAVAILABLE'});
  const db=env.TARIFF_DB;
  switch(u.pathname){
  case '/': case '/v1/health': allowed(p,[]);await all(db,'SELECT cnpj FROM distributors LIMIT 1');return json(200,{ok:true,endpoints:['/v1/distribuidoras','/v1/tarifas?data=2026-12-13&grupo=B1','/v1/componentes?data=2026-12-13&grupo=B1&componente=TUSD_FioB','/v1/referencia-b1?competencia=2026-12','/v1/competencia?competencia=2026-12']});
+ case '/v1/acervo': {
+ allowed(p,[]);
+ const [sources,acts,imports,flags]=await Promise.all([
+ all(db,'SELECT id,origin,title,url,consulted_on,reference,coverage,status,sha256 FROM tariff_sources ORDER BY id LIMIT 500'),
+ all(db,'SELECT id,title,source_id,status,notes FROM regulatory_acts ORDER BY id LIMIT 500'),
+ all(db,'SELECT id,source_id,dataset,expected_rows,loaded_rows,status,notes FROM import_runs ORDER BY id LIMIT 200'),
+ all(db,'SELECT month,flag,amount_rs_kwh,source_id,evidence FROM tariff_flags ORDER BY month DESC LIMIT 500')
+ ]);
+ return json(200,{ok:true,sources,acts,imports,flags});
+ }
  case '/v1/distribuidoras': allowed(p,[]);return json(200,{ok:true,data:await all(db,'SELECT cnpj,name,uf FROM distributors ORDER BY cnpj LIMIT 200')});
  case '/v1/tarifas': return await catalog(db,p,false);
  case '/v1/componentes': return await catalog(db,p,true);
