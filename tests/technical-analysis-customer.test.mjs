@@ -114,7 +114,14 @@ test('full named proposal shows every technical section with one headline genera
  const inverterMetric=nodes.find(node=>node.className==='ta-metric'&&node.children[0]?.textContent==='Potência dos inversores');
  assert.equal(inverterMetric.children[1].textContent,'8,00\u00a0kW');
  assert.equal(inverterMetric.children[2].textContent,'');
- assert.match(text,/Érica Exemplo.*R\$\s*12\.000,00.*Geração média de referência.*1\.280 kWh\/mês/);
+ assert.match(text,/Érica Exemplo.*R\$\s*12\.000,00.*Geração média estimada/);
+ const avgText=descendants(nodes.find(node=>node.className==='ta-proposal-stat'&&node.href==='#ta-energy')).find(node=>node.tag==='strong').textContent;
+ const annualText=summary.children.find(node=>node.children[0].textContent==='Geração anual').children[1].textContent;
+ const parsePt=value=>Number(value.replace(/[^\d,.]/g,'').replace(/\./g,'').replace(',','.'));
+ assert.equal(avgText,(Math.round(proposal.generation.annualKwh)/12).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' kWh/mês');
+ assert.equal(Math.round(parsePt(avgText)*12),parsePt(annualText));
+ assert.match(text,/Média do total anual ÷ 12 \(arredondada\)/);
+ assert.doesNotMatch(text,/Geração média de referência/);
  const shortcuts=nodes.filter(node=>node.tag==='a'&&node.className==='ta-proposal-stat');
  assert.deepEqual(shortcuts.map(node=>node.href),['#ta-equipment','#ta-energy']);
  assert.ok(shortcuts.every(node=>descendants(node).some(child=>child.tag==='svg'&&child.attrs['aria-hidden']==='true')));

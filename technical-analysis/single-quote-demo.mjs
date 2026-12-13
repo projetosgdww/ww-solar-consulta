@@ -66,7 +66,9 @@ function equipmentIcon(kind){const s=svg('svg',{viewBox:'0 0 160 105',role:'img'
 
 function proposalOverview({project,generation,quote},detailed=false){
  const proposal=el('article',undefined,'ta-proposal');
- const referenceMonthlyKwh=detailed?project.dcKwp*128:generation.averageMonthlyKwh;
+ // A média exibida deriva do mesmo total anual mostrado nos indicadores.
+ // Arredondar apenas na apresentação; os cálculos e o snapshot permanecem intactos.
+ const monthlyKwh=detailed?Math.round(generation.annualKwh)/12:generation.averageMonthlyKwh;
  const cover=el('header',undefined,'ta-proposal-cover');
  const heading=el('div');
  heading.append(el('p','Proposta de energia solar','ta-proposal-kicker'),el('h2',project.customerName),
@@ -79,7 +81,7 @@ function proposalOverview({project,generation,quote},detailed=false){
  const specs=el(detailed?'div':'dl',undefined,'ta-proposal-specs');
  for(const [label,value,target,icon] of [
   ['Potência do sistema',fmt(project.dcKwp,2)+' kWp','ta-equipment','module'],
-  [detailed?'Geração média de referência':'Geração média estimada',fmt(referenceMonthlyKwh)+' kWh/mês','ta-energy','sun']
+  ['Geração média estimada',fmt(monthlyKwh,detailed?2:0)+' kWh/mês','ta-energy','sun']
  ]){
   if(!detailed){const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);continue;}
   const item=el('a',undefined,'ta-proposal-stat');item.href='#'+target;
@@ -89,7 +91,9 @@ function proposalOverview({project,generation,quote},detailed=false){
   }else{
    symbol.append(svg('circle',{cx:16,cy:15,r:6,fill:'none',stroke:'currentColor','stroke-width':2}),svg('path',{d:'M16 2v4m0 18v4M3 15h4m18 0h4M6.8 5.8l2.8 2.8m12.8 12.8 2.8 2.8M25.2 5.8l-2.8 2.8M9.6 21.4l-2.8 2.8',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'}));
   }
-  const text=el('span',undefined,'ta-proposal-stat-text');text.append(el('span',label),el('strong',value));item.append(symbol,text);specs.append(item);
+  const text=el('span',undefined,'ta-proposal-stat-text');text.append(el('span',label),el('strong',value));
+  if(icon==='sun')text.append(el('small','Média do total anual ÷ 12 (arredondada).','ta-monthly-average-note'));
+  item.append(symbol,text);specs.append(item);
  }
  proposal.append(cover,specs);
  return proposal;
