@@ -85,3 +85,5 @@ test('rodapé preserva avisos, estado do acesso e WhatsApp sem duplicar elemento
  assert.match(section,/target="_blank" rel="noopener noreferrer"/);
  assert.match(section,/class="ww-project-contact"/);
 });
+
+test('vitrine compacta preserva quatro seções e controles existentes',()=>{for(const id of ['simulador','catalogo','projetos','consumo','client-target','client-target-slider','client-target-apply','client-result-button','client-search','client-product-grid','ww-consumo-form','ww-consumo-add','ww-consumo-find-kit'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);assert.match(html,/ui=20261213-minimal-v1/);assert.match(css,/#projetos \.client-projects-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:10px/);assert.match(css,/#simulador \.result-stats>div\{border:0/);assert.match(css,/#consumo \.ww-consumo-manual summary:before/);assert.match(css,/@media\(max-width:767px\)\{[\s\S]*?#simulador \.simulator,#consumo \.ww-consumo-card\{grid-template-columns:minmax\(0,1fr\)\}/);});
