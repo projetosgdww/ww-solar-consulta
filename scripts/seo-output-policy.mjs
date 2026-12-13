@@ -19,7 +19,7 @@ export function publicCatalogHtml(source,branch){
 export function seoHeaders(branch){
   const base='/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/*.html\n  Cache-Control: no-store\n\n/sw.js\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n';
   const assets='\n/*.js\n  Cache-Control: no-store\n\n/*.css\n  Cache-Control: no-store\n\n/pwa-release.json\n  Cache-Control: no-store\n';
-  const hidden=['/admin.html','/admin-dev.html','/cliente-dev.html','/404.html']
+  const hidden=['/admin.html','/admin','/admin/propostas','/admin/propostas.html','/admin/propostas/','/admin-dev.html','/cliente-dev.html','/404.html']
     .map(path=>path+'\n  X-Robots-Tag: noindex, nofollow\n').join('\n');
   const preview='https://ww-solar.pages.dev/*\n  X-Robots-Tag: noindex, nofollow\n\nhttps://:version.ww-solar.pages.dev/*\n  X-Robots-Tag: noindex, nofollow\n';
   if(isOfficialSeoRelease(branch))return base+assets+'\n'+preview+'\n'+hidden;
