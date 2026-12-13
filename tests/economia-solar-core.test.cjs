@@ -465,3 +465,5 @@ test('gráficos financeiros têm estado zero sem escala fictícia e rótulos sep
  assert.match(js,/if\(min===0&&max===0\)/);
  assert.match(js,/Sem retorno acumulado neste cenário/);
 });
+
+test('topo compacto alinha título e aviso à grade sem omitir ressalvas',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8');assert.match(html,/<main class="shell eco"><div class="eco-intro"><div class="section-label">WW SOLAR · ECONOMIA SOLAR<\/div><h1>Quanto você pode economizar com energia solar\?<\/h1><p>Compare o custo mensal estimado antes e depois da instalação\.<\/p><div class="notice">Simulação estimativa para residência convencional Enel Ceará, com rateio opcional por autoconsumo remoto\. Não substitui a fatura oficial\. Custo de disponibilidade e tributos são estimados; não inclui Tarifa Social, saldo anterior, multas ou outros serviços\.<\/div><\/div><div class="eco-grid">/);assert.match(html,/\.eco>\.eco-intro>\.notice\{[^}]*padding:7px 10px;font-size:12px/);assert.match(html,/\.eco>\.eco-grid\{margin-top:10px\}/);});
