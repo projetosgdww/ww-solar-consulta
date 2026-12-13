@@ -434,11 +434,11 @@ test('botao de kits abre recomendacoes no proprio simulador e painel acompanha r
   const tab={focus(o){focused=o.preventScroll;},closest(s){assert.equal(s,'.dash-results');return panel;},scrollIntoView(){scrolled=true;}};
   const ctx={kitLink:{hidden:false},lastDashboard:{v:{geracao:600,invest:8000}},openTab(t){opened=t;},byId(id){assert.equal(id,'eco-tab-kits');return tab;},window:{matchMedia(){return {matches:mobile};}},event:{preventDefault(){prevented=true;}}};
   vm.runInNewContext(source+'\nopenKitRecommendations(event)',ctx);
-  assert.equal(opened,'kits');assert.equal(prevented,true);assert.equal(focused,true);assert.equal(panel.scrollTop,0);assert.equal(scrolled,mobile);
+  assert.equal(opened,'kits');assert.equal(prevented,true);assert.equal(focused,true);assert.equal(panel.scrollTop,0);assert.equal(scrolled,true);
  }
  assert.match(js,/kitLink\.addEventListener\('click',openKitRecommendations\)/);
- assert.match(html,/@media\(min-width:821px\) and \(min-height:480px\)/);
- assert.match(html,/\.eco-grid>\.dash-results\{position:sticky;top:96px/);
+ assert.match(html,/@media\(min-width:931px\) and \(min-height:480px\)/);
+ assert.match(html,/\.eco-grid>\.eco-panel\{position:sticky;top:96px/);assert.match(html,/\.eco-grid>\.dash-results\{position:static;max-height:none;overflow:visible/);assert.match(html,/\.shell\.eco,\.eco>\.eco-grid\{overflow:visible\}/);
  assert.match(html,/overflow-y:auto;scrollbar-width:thin/);
 });
 
@@ -466,4 +466,4 @@ test('gráficos financeiros têm estado zero sem escala fictícia e rótulos sep
  assert.match(js,/Sem retorno acumulado neste cenário/);
 });
 
-test('topo exibe apenas o título e ressalvas permanecem no modal',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8');assert.match(html,/<main class="shell eco"><div class="eco-intro"><div class="section-label">WW SOLAR · ECONOMIA SOLAR<\/div><h1>Quanto você pode economizar com energia solar\?<\/h1><\/div><div class="eco-grid">/);assert.doesNotMatch(html,/Compare o custo mensal estimado antes e depois da instalação/);const modal=html.slice(html.indexOf('<dialog id="eco-regulatory-dialog"'));assert.match(modal,/Custo de disponibilidade e tributos são estimados; não inclui multas ou outros serviços\./);assert.match(html,/\.eco>\.eco-grid\{margin-top:10px\}/);});
+test('topo exibe apenas o título e ressalvas permanecem no modal',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8');assert.match(html,/<main class="shell eco"><div class="eco-intro"><div class="section-label">WW SOLAR · ECONOMIA SOLAR<\/div><h1>Quanto você pode economizar com energia solar\?<\/h1><\/div><div class="eco-grid">/);assert.doesNotMatch(html,/Compare o custo mensal estimado antes e depois da instalação/);const modal=html.slice(html.indexOf('<dialog id="eco-regulatory-dialog"'));assert.match(modal,/Custo de disponibilidade e tributos são estimados; não inclui multas ou outros serviços\./);assert.match(html,/\.eco>\.eco-grid\{margin-top:28px\}/);});
