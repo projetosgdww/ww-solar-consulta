@@ -238,3 +238,49 @@
  .admin-content .admin-orders-panel{padding:12px}
  .admin-content .admin-session-bar{gap:6px}
 }
+
+/* Admin: a viewport pertence ao shell; somente o conteúdo da direita rola.
+   O cabeçalho ocupa a sua altura real, inclusive quando quebra no celular. */
+html:has(body.ww-admin-page.admin-session-active){overflow:hidden;scroll-behavior:auto}
+body.ww-admin-page.admin-session-active{
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+  height:100vh;height:100dvh;overflow:hidden;
+}
+.ww-admin-page.admin-session-active>.header{grid-row:1;position:relative;top:auto}
+.ww-admin-page.admin-session-active .admin-main:has(#admin-workspace:not([hidden])){
+  grid-row:2;width:100%;height:100%;min-height:0;max-width:none;padding:0;overflow:hidden;
+}
+.ww-admin-page.admin-session-active .admin-workspace{
+  height:100%;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;
+}
+.admin-workspace>.admin-sidebar{
+  position:relative;top:auto;align-self:stretch;height:100%;min-height:0;
+  display:flex;flex-direction:column;overflow:visible;z-index:10;
+}
+.admin-sidebar-heading{flex:none;min-height:32px;margin-bottom:18px}
+#admin-sidebar-toggle{
+  position:absolute;top:20px;right:-1px;transform:translateX(50%);
+  z-index:2;width:32px;height:32px;box-shadow:0 2px 6px rgba(23,33,35,.12);
+}
+.admin-workspace.is-collapsed #admin-sidebar-toggle{
+  background:#FA4100;border-color:#FA4100;color:#fff;
+}
+.admin-workspace.is-collapsed #admin-sidebar-toggle:hover{
+  background:#da3900;border-color:#da3900;color:#fff;
+}
+.admin-workspace .admin-tabs{min-height:0;overflow-y:auto;overflow-x:hidden}
+.admin-workspace .admin-tabs button{flex:none}
+.ww-admin-page.admin-session-active .admin-workspace>.admin-content{
+  min-width:0;min-height:0;height:100%;overflow:auto;
+  overscroll-behavior-y:contain;scrollbar-gutter:stable;
+  padding-left:clamp(24px,2.4vw,36px);
+}
+.admin-content .admin-session-bar{
+  position:sticky;top:0;z-index:5;background:#f6f8f7;padding:6px 0;
+}
+.admin-content>#admin-footer{margin-top:24px;border-radius:9px}
+.admin-content>#admin-footer .footer-inner{width:calc(100% - 32px);min-height:0;gap:12px}
+@media(max-width:760px){
+  .admin-workspace>.admin-sidebar{top:auto;min-height:0}
+  .ww-admin-page.admin-session-active .admin-workspace>.admin-content{padding-left:8px;scrollbar-gutter:auto}
+}
