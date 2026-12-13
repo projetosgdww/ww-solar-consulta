@@ -323,6 +323,18 @@ test('dashboard principal executa com o motor real, troca escopo e conserva flux
  const document={getElementById:get,createElement:()=>el(),createElementNS:()=>el(),createTextNode:s=>s,querySelectorAll:s=>s==='[data-eco-scope]'?scopes:tabs};
  class FormData{constructor(){} *[Symbol.iterator](){yield*Object.entries(data);}}
  vm.runInNewContext(js,{document,FormData,location:{hostname:'test'},window:{addEventListener(){}},WWSolarEconomia:C,WWSolarECR:E});
+ const regulatory=get('eco-regulatory-dialog');
+ get('eco-regulatory-open').events.click();assert.equal(regulatory.open,true);
+ get('eco-regulatory-close').events.click();assert.equal(regulatory.open,false);
+ get('eco-regulatory-open').events.click();assert.equal(regulatory.open,true);
+ get('eco-regulatory-done').events.click();assert.equal(regulatory.open,false);
+ const memory=get('eco-memory-dialog');
+ get('eco-memory-open').events.click();assert.equal(memory.open,true);
+ assert.ok(get('details').children.length>0);
+ get('eco-regulatory-open').events.click();assert.equal(regulatory.open,false);
+ get('eco-memory-close').events.click();assert.equal(memory.open,false);
+ get('eco-memory-open').events.click();assert.equal(memory.open,true);
+ get('eco-memory-done').events.click();assert.equal(memory.open,false);
  const add=(name,consumo,min,cip,percent)=>{
   get('eco-rateio-add').events.click();
   for(const [key,value] of Object.entries({name,consumo,min,cip,percent}))get('eco-rateio-'+key).value=String(value);
@@ -422,10 +434,36 @@ test('botao de kits abre recomendacoes no proprio simulador e painel acompanha r
   const tab={focus(o){focused=o.preventScroll;},closest(s){assert.equal(s,'.dash-results');return panel;},scrollIntoView(){scrolled=true;}};
   const ctx={kitLink:{hidden:false},lastDashboard:{v:{geracao:600,invest:8000}},openTab(t){opened=t;},byId(id){assert.equal(id,'eco-tab-kits');return tab;},window:{matchMedia(){return {matches:mobile};}},event:{preventDefault(){prevented=true;}}};
   vm.runInNewContext(source+'\nopenKitRecommendations(event)',ctx);
-  assert.equal(opened,'kits');assert.equal(prevented,true);assert.equal(focused,true);assert.equal(panel.scrollTop,0);assert.equal(scrolled,mobile);
+  assert.equal(opened,'kits');assert.equal(prevented,true);assert.equal(focused,true);assert.equal(panel.scrollTop,0);assert.equal(scrolled,true);
  }
  assert.match(js,/kitLink\.addEventListener\('click',openKitRecommendations\)/);
- assert.match(html,/@media\(min-width:821px\) and \(min-height:480px\)/);
- assert.match(html,/\.eco-grid>\.dash-results\{position:sticky;top:96px/);
+ assert.match(html,/@media\(min-width:931px\) and \(min-height:480px\)/);
+ assert.match(html,/\.eco-grid>\.eco-panel\{position:sticky;top:96px/);assert.match(html,/\.eco-grid>\.dash-results\{position:static;max-height:none;overflow:visible/);assert.match(html,/\.shell\.eco,\.eco>\.eco-grid\{overflow:visible\}/);
  assert.match(html,/overflow-y:auto;scrollbar-width:thin/);
 });
+
+test('premissas gerais usam modal acessível e preservam o texto original',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');assert.match(html,/<button type="button" id="eco-regulatory-open"[^>]*aria-haspopup="dialog"[^>]*><svg/);assert.match(html,/<dialog id="eco-regulatory-dialog"[^>]*aria-labelledby="eco-regulatory-title"/);assert.match(html,/Modelo estimativo residencial B1 convencional da Enel Ceará/);assert.match(html,/Não contempla Tarifa Social, geração compartilhada, condomínios, transferência de créditos acumulados, financiamento, manutenção, inflação, CBS\/IBS ou depreciação\./);assert.doesNotMatch(html,/<details class="dash-details dash-reg">/);assert.match(js,/regulatoryDialog\.showModal\(\)/);assert.match(js,/regulatoryTrigger\.focus\(\)/);});
+
+test('memória de cálculo e premissas compartilham estilo, modais e conteúdo original',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');for(const name of ['memory','regulatory']){assert.match(html,new RegExp('id="eco-'+name+'-open" class="dash-details eco-info-trigger" aria-haspopup="dialog" aria-controls="eco-'+name+'-dialog"><svg'));assert.match(html,new RegExp('<dialog id="eco-'+name+'-dialog" class="eco-rateio-dialog eco-info-dialog"'));}assert.equal((html.match(/id="details"/g)||[]).length,1);assert.match(html,/<div class="rateio-dialog-body eco-info-body eco-memory-body"><dl id="details"><\/dl>/);assert.match(js,/memoryDialog\.showModal\(\)/);assert.match(js,/byId\('eco-memory-open'\)\.hidden=tab!=='overview'/);assert.doesNotMatch(html,/<summary>Memória de cálculo completa — geradora<\/summary>/);});
+
+test('configuração compacta reutiliza botões informativos e preserva pré-condição do rateio',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');for(const name of ['source','rateio'])assert.match(html,new RegExp('id="eco-'+name+'-configure" class="dash-details eco-info-trigger" aria-haspopup="dialog"'));assert.match(html,/id="eco-rateio-prerequisite" role="status">Informe consumo e geração para habilitar o rateio\./);assert.match(html,/\.eco \.eco-panel \.eco-rateio \.rateio-prerequisite\{[^}]*border:0;[^}]*background:transparent/);assert.match(html,/id="kit" class="dash-power eco-reference-note"/);assert.match(js,/v\.geracao\/generationFactor/);assert.match(html,/\.eco #eco-calculate\{width:100%;max-width:none;min-height:44px;margin:0/);});
+
+test('gráficos financeiros têm estado zero sem escala fictícia e rótulos separados',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),js=fs.readFileSync('economia-solar.js','utf8');
+ const elements={};
+ const ctx={money:n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),qty:n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),colors:{before:'#aaa',solar:'#196541'},svgChart(id,w,h){return elements[id]={w,h,children:[],append(...nodes){this.children.push(...nodes);}};},svgNode:(tag,attrs,text)=>({tag,attrs,text}),chartText:(svg,x,y,text,attrs)=>svg.append({tag:'text',attrs:{x,y,...attrs},text})};
+ vm.runInNewContext(js.slice(js.indexOf('function verticalBills('),js.indexOf('function estimateEcr('))+'\nthis.draw=verticalBills;',ctx);
+ ctx.draw('zero',[{label:'Geradora',before:0,after:0}]);
+ const zero=elements.zero.children;assert.equal(zero.filter(n=>n.tag==='line').length,0);
+ assert.equal(zero.filter(n=>n.text==='R$\u00a00,00').length,2);
+ assert.ok(zero.some(n=>n.text==='Sem solar'));assert.ok(zero.some(n=>n.text==='Com solar'));
+ const values=zero.filter(n=>n.text==='R$\u00a00,00');assert.ok(values[1].attrs.x-values[0].attrs.x>=100);
+ ctx.draw('positive',[{label:'Geradora',before:1200,after:120}]);
+ const positive=elements.positive.children;assert.equal(positive.filter(n=>n.tag==='line').length,5);
+ const labels=positive.filter(n=>n.tag==='text'&&n.text.startsWith('R$'));assert.ok(labels.every(n=>n.attrs.y>=30&&n.attrs.y<214));
+ assert.ok(positive.some(n=>n.text==='Sem solar'&&n.attrs.y===236));
+ assert.match(js,/if\(min===0&&max===0\)/);
+ assert.match(js,/Sem retorno acumulado neste cenário/);
+});
+
+test('topo exibe apenas o título e ressalvas permanecem no modal',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8');assert.match(html,/<main class="shell eco"><div class="eco-intro"><div class="section-label">WW SOLAR · ECONOMIA SOLAR<\/div><h1>Quanto você pode economizar com energia solar\?<\/h1><\/div><div class="eco-grid">/);assert.doesNotMatch(html,/Compare o custo mensal estimado antes e depois da instalação/);const modal=html.slice(html.indexOf('<dialog id="eco-regulatory-dialog"'));assert.match(modal,/Custo de disponibilidade e tributos são estimados; não inclui multas ou outros serviços\./);assert.match(html,/\.eco>\.eco-grid\{margin-top:28px\}/);});
