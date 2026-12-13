@@ -191,6 +191,15 @@ test('documented arrangement keeps calculated limits and removes repeated namepl
  for(const label of ['Potência instalada','Potência nominal CA','Relação CC/CA','Potência unitária do módulo','Tensão CC máxima','Voc / Vmp do módulo (STC)','Imp / Isc do módulo (STC)'])assert.ok(!electrical.includes(label),label);
  for(const label of ['Total de strings','MPPTs utilizados','Faixa de operação MPPT','Voc corrigida (cenário frio)','Vmp por string (STC)','Corrente de operação','Isc do datasheet por MPPT'])assert.ok(electrical.includes(label),label);
  const safety=nodes(securityPanel());
- assert.equal(safety.filter(x=>x.className==='ta-option').length,6);
- assert.ok(safety.filter(x=>x.className==='ta-option').every(x=>x.children.length===1&&x.children[0].tag==='strong'));
+ assert.equal(safety.filter(x=>x.className==='ta-security-notice').length,1);
+ assert.equal(safety.filter(x=>x.className==='ta-option').length,0);
+ const rows=safety.filter(x=>x.className==='ta-security-row');
+ assert.equal(rows.length,6);
+ assert.deepEqual(rows.map(x=>x.children[1].textContent),['Registro Inmetro','Garantia dos módulos','Proteções do inversor','Proteção CC e CA','Estrutura e corrosão','Documentação técnica']);
+ for(const row of rows){
+  assert.equal(row.tag,'li');assert.equal(row.children.length,3);
+  assert.equal(row.children[0].tag,'svg');assert.equal(row.children[0].attrs['aria-hidden'],'true');
+  assert.equal(row.children[1].tag,'strong');assert.ok(row.children[2].textContent.length>10);
+ }
+ assert.equal(new Set(rows.map(x=>JSON.stringify(x.children[0].children.map(y=>y.attrs.d)))).size,6);
 });

@@ -245,14 +245,31 @@ export function technicalPanel(s,synthetic,engineering=null){
  function render(){const t=Number(temp.a.value),g=Number(gain.a.value);temp.v.textContent=t+' °C';gain.v.textContent=g+'%';const r=evaluateDemo(spec,t,g);if(r.status==='incomplete'){out.textContent=r.reason;limits.replaceChildren();return;}out.replaceChildren(facts([['Voc corrigida máxima',fmt(Math.max(...r.groups.map(x=>x.vocCold)))+' V'],['Vmp nominal por string',fmt(spec.module.vmp*10)+' V'],['Imp máxima por MPPT',fmt(Math.max(...r.groups.map(x=>x.impTotal)))+' A'],['CC/CA',fmt(r.dcAcRatio*100)+'%']]));limits.replaceChildren();for(const check of r.checks.filter(c=>/\.voc$|\.imp_total$|\.isc_total$|^potencia_dc$/.test(c.id))){const row=el('div',undefined,'ta-limit'+(check.passed?'':' ta-over')),ratio=100*check.actual/check.limit,bar=el('progress');bar.max=Math.max(100,ratio);bar.value=ratio;bar.setAttribute('aria-label',check.id);const name=check.id.replace(/^mppt(\d+)\./,'MPPT $1 · ').replace('imp_total','Imp').replace('isc_total','Isc').replace('voc','Voc').replace('potencia_dc','Potência CC');row.append(el('span',name),el('strong',fmt(ratio)+'% · '+fmt(check.actual)+' / '+fmt(check.limit)),bar);limits.append(row);}limits.append(el('p',r.status==='preliminary_pass'?'Limites do exemplo atendidos nas verificações calculadas.':'Há limites não atendidos no exemplo.',r.status==='preliminary_pass'?'ta-good':'ta-warn')); }
  controls.addEventListener('input',render);render();root.append(el('p','Especificações fictícias, fatores ilustrativos. Não transferir este resultado a outros modelos.','ta-tech-note'));return root;
 }
+// Decorative outline icons, rendered locally without an external icon dependency.
+function securityIcon(paths){
+ const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,value);
+ for(const d of paths){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);icon.append(path);}
+ return icon;
+}
+const securityItems=[
+ ['Registro Inmetro','Conferir modelo e registro do equipamento.',['M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z','M9 12l2 2 4-4']],
+ ['Garantia dos módulos','Conferir termos de garantia do produto e da potência.',['M12 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z','M8.2 12.5 6 22l6-3 6 3-2.2-9.5']],
+ ['Proteções do inversor','Confirmar AFCI, DPS e seccionamento.',['M13 2 3 14h8l-1 8 11-12h-9l1-8z']],
+ ['Proteção CC e CA','Validar tensão, corrente e coordenação das proteções.',['M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8z','M12 17v5']],
+ ['Estrutura e corrosão','Conferir fixação, ambiente de instalação e cargas.',['M3 21h18M5 21V10m14 11V10M3 10h18L12 3 3 10z','M5 14h14m-10 7 6-7']],
+ ['Documentação técnica','Associar fichas técnicas e confirmar o dimensionamento.',['M3 4h5a4 4 0 0 1 4 4v13a4 4 0 0 0-4-4H3V4z','M21 4h-5a4 4 0 0 0-4 4v13a4 4 0 0 1 4-4h5V4z']]
+];
 export function securityPanel(){
  const root=el('section',undefined,'ta-card');root.id='ta-security';
- root.append(el('h3','Segurança, garantias e certificações'),
-  el('p','Atenção: os itens abaixo estão pendentes de validação documental. Nenhum registro é considerado confirmado sem evidência vinculada.'),
-  el('p','Conferir modelo e registro Inmetro, termos de garantia, AFCI, DPS e seccionamento; validar a coordenação das proteções CC e CA, a fixação, o ambiente, as cargas e o dimensionamento, vinculando as fichas técnicas correspondentes.'));
- const grid=el('div',undefined,'ta-security');
- for(const title of ['Registro Inmetro','Garantia dos módulos','Proteções do inversor','Proteção CC e CA','Estrutura e corrosão','Documentação técnica']){
-  const card=el('div',undefined,'ta-option');card.append(el('strong',title));grid.append(card);
+ root.append(el('h3','Segurança, garantias e certificações'));
+ const notice=el('p',undefined,'ta-security-notice');
+ notice.append(securityIcon(['M12 3 2 21h20L12 3z','M12 9v5m0 3v.01']),el('span','Atenção: os itens abaixo estão pendentes de validação documental. Nenhum registro é considerado confirmado sem evidência vinculada.'));
+ const list=el('ul',undefined,'ta-security-list');
+ for(const [title,action,paths] of securityItems){
+  const row=el('li',undefined,'ta-security-row');
+  row.append(securityIcon(paths),el('strong',title),el('span',action,'ta-security-action'));
+  list.append(row);
  }
- root.append(grid);return root;
+ root.append(notice,list);return root;
 }
