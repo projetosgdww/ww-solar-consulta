@@ -362,22 +362,37 @@ function barPairs(id,groups,label){
 }
 
 function verticalBills(id,groups,components=null,withRateio=false){
- const max=Math.max(1,...groups.flatMap(g=>[g.before,g.after])),w=480,h=250,base=194,top=22;
- const svg=svgChart(id,w,h,'Faturas antes e depois: '+groups.map(g=>g.label+' antes '+money(g.before)+', depois '+money(g.after)).join('; ')),y=n=>base-Math.max(0,n)/max*(base-top);
+ const maximum=Math.max(0,...groups.flatMap(g=>[g.before,g.after]));
+ const w=480,h=270,base=214,top=42;
+ const svg=svgChart(id,w,h,'Faturas antes e depois: '+groups.map(g=>g.label+' antes '+money(g.before)+', depois '+money(g.after)).join('; '));
+ if(maximum===0){
+  chartText(svg,240,92,'Sem valores de fatura neste cenário.',{'text-anchor':'middle','font-size':13});
+  const slot=440/groups.length;
+  for(const [i,g] of groups.entries()){
+   const center=20+slot*(i+.5);
+   if(groups.length>1)chartText(svg,center,130,g.label,{'text-anchor':'middle','font-size':11,'font-weight':700});
+   chartText(svg,center-slot/4,164,money(g.before),{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#172123'});
+   chartText(svg,center+slot/4,164,money(g.after),{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#172123'});
+   chartText(svg,center-slot/4,185,groups.length===1?'Sem solar':'Antes',{'text-anchor':'middle','font-size':10});
+   chartText(svg,center+slot/4,185,groups.length===1?(withRateio?'Solar + rateio':'Com solar'):'Depois',{'text-anchor':'middle','font-size':10});
+  }
+  return;
+ }
+ const max=maximum*1.12,y=n=>base-Math.max(0,n)/max*(base-top);
  for(let i=0;i<=4;i++){const n=max*i/4,yy=y(n);svg.append(svgNode('line',{x1:65,x2:470,y1:yy,y2:yy,stroke:'#dce5da'}));chartText(svg,60,yy+4,qty(n),{'text-anchor':'end','font-size':10});}
- const slot=390/groups.length,bw=Math.min(66,slot*.34);
+ const slot=390/groups.length,bw=Math.min(66,slot*.28);
  for(const [i,g] of groups.entries()){
-  const center=70+slot*(i+.5),left=center-bw-(groups.length===1?22:4),right=center+(groups.length===1?22:4);
+  const center=70+slot*(i+.5),offset=groups.length===1?slot*.23:slot*.25,left=center-offset-bw/2,right=center+offset-bw/2;
   svg.append(svgNode('rect',{x:left,y:y(g.before),width:bw,height:Math.max(0,base-y(g.before)),rx:4,fill:colors.before}));
   if(components&&groups.length===1&&components.every(p=>p.value>=0)){
    let subtotal=0;for(const p of components){const yy=y(subtotal+p.value);svg.append(svgNode('rect',{x:right,y:yy,width:bw,height:Math.max(0,y(subtotal)-yy),fill:p.color}));subtotal+=p.value;}
   }else svg.append(svgNode('rect',{x:right,y:y(g.after),width:bw,height:Math.max(0,base-y(g.after)),rx:4,fill:colors.solar}));
-  chartText(svg,left+bw/2,Math.max(12,y(g.before)-5),money(g.before),{'text-anchor':'middle','font-size':groups.length===1?11:9,'font-weight':700,fill:'#172123'});
-  chartText(svg,right+bw/2,Math.max(12,y(g.after)-5),money(g.after),{'text-anchor':'middle','font-size':groups.length===1?11:9,'font-weight':700,fill:'#172123'});
-  if(groups.length===1){chartText(svg,left+bw/2,base+17,'Sem solar',{'text-anchor':'middle'});chartText(svg,right+bw/2,base+17,withRateio?'Solar + rateio':'Com solar',{'text-anchor':'middle','font-size':10});}
-  else chartText(svg,center,base+17,g.label,{'text-anchor':'middle','font-size':10,'font-weight':700});
+  chartText(svg,left+bw/2,Math.max(15,y(g.before)-9),money(g.before),{'text-anchor':'middle','font-size':groups.length===1?11:9,'font-weight':700,fill:'#172123'});
+  chartText(svg,right+bw/2,Math.max(15,y(g.after)-9),money(g.after),{'text-anchor':'middle','font-size':groups.length===1?11:9,'font-weight':700,fill:'#172123'});
+  if(groups.length===1){chartText(svg,left+bw/2,base+22,'Sem solar',{'text-anchor':'middle'});chartText(svg,right+bw/2,base+22,withRateio?'Solar + rateio':'Com solar',{'text-anchor':'middle','font-size':10});}
+  else chartText(svg,center,base+22,g.label,{'text-anchor':'middle','font-size':10,'font-weight':700});
  }
- if(groups.length>1){svg.append(svgNode('rect',{x:126,y:230,width:10,height:10,fill:colors.before,rx:2}),svgNode('rect',{x:256,y:230,width:10,height:10,fill:colors.solar,rx:2}));chartText(svg,141,239,'Antes');chartText(svg,271,239,'Depois');}
+ if(groups.length>1){svg.append(svgNode('rect',{x:126,y:252,width:10,height:10,fill:colors.before,rx:2}),svgNode('rect',{x:256,y:252,width:10,height:10,fill:colors.solar,rx:2}));chartText(svg,141,261,'Antes');chartText(svg,271,261,'Depois');}
 }
 function estimateEcr(v,year,compensated){
  const field=byId('eco-ecr-factor'),E=globalThis.WWSolarECR;
@@ -392,8 +407,14 @@ function drawPayback(v,year,r,g){
  if(a)lines.push({name:'Geradora + ECR',saving:E.sensitivity(r,a.ecr,v.invest).saving,color:colors.ecr,dash:true});
  if(g){const e=estimateEcr(v,year,r.compensated+rateioUnits(g).compensated);if(e)lines.push({name:'Rateio + ECR',saving:E.sensitivity(g.totals,e.ecr,v.invest).saving,color:colors.balance,dash:true});}
  const points=lines.flatMap(l=>[0,5].map(a=>-v.invest+l.saving*12*a)),min=Math.min(0,...points),max=Math.max(0,...points),span=Math.max(1,max-min),x=a=>78+a*76,y=a=>178-(a-min)/span*153;
- const svg=svgChart('eco-dash-payback',480,218,'Saldo acumulado estimado, cinco anos; '+lines.map(l=>l.name+' '+paybackLabel(l.saving,v.invest)).join('; '));
- for(let i=0;i<=4;i++){const n=min+span*i/4,yy=y(n);svg.append(svgNode('line',{x1:78,x2:458,y1:yy,y2:yy,stroke:'#dce5da'}));chartText(svg,72,yy+4,qty(n/1000)+' mil',{'text-anchor':'end','font-size':10});}
+ const svg=svgChart('eco-dash-payback',480,240,'Saldo acumulado estimado, cinco anos; '+lines.map(l=>l.name+' '+paybackLabel(l.saving,v.invest)).join('; '));
+ if(min===0&&max===0){
+  chartText(svg,240,104,'Sem retorno acumulado neste cenário.',{'text-anchor':'middle','font-size':13});
+  chartText(svg,240,137,money(0),{'text-anchor':'middle','font-weight':700,'font-size':15,fill:'#172123'});
+  legend('eco-dash-payback-legend',lines.map(l=>({label:l.name+(l.dash?' (provisório)':'')+': '+paybackLabel(l.saving,v.invest),color:l.color})));
+  return;
+ }
+ for(let i=0;i<=4;i++){const n=min+span*i/4,yy=y(n);svg.append(svgNode('line',{x1:78,x2:458,y1:yy,y2:yy,stroke:'#dce5da'}));chartText(svg,72,yy+4,Math.max(Math.abs(min),Math.abs(max))>=1000?qty(n/1000)+' mil':qty(n),{'text-anchor':'end','font-size':10});}
  svg.append(svgNode('line',{x1:78,x2:458,y1:y(0),y2:y(0),stroke:'#52635f','stroke-dasharray':'4 4'}));
  for(let a=0;a<=5;a++)chartText(svg,x(a),198,'Ano '+a,{'text-anchor':'middle','font-size':10});
  for(const l of lines){const vals=Array.from({length:6},(_,a)=>[x(a),y(-v.invest+l.saving*12*a)]);svg.append(svgNode('polyline',{points:vals.map(p=>p.join(',')).join(' '),fill:'none',stroke:l.color,'stroke-width':2.8,'stroke-dasharray':l.dash?'6 4':'none'}));for(const [cx,cy] of vals)svg.append(svgNode('circle',{cx,cy,r:2.7,fill:l.color}));}
