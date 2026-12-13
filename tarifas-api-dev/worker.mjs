@@ -25,12 +25,13 @@ const fields = {grupo:'subgroup',modalidade:'modality',classe:'class',subclasse:
 const sourceJoin=' JOIN tariff_sources s ON s.id=r.source_id LEFT JOIN import_runs i ON i.source_id=r.source_id ';
 async function catalog(db,p,components){
  const names=['cnpj','data','base','limite','offset',...Object.keys(fields),...(components?['componente']:[])];allowed(p,names);
- const c=distributor(p),date=isoDate(param(p,'data',true));if(!await exists(db,c))return json(404,{ok:false,code:'DISTRIBUIDORA_NAO_ENCONTRADA'});
+ const c=distributor(p),date=isoDate(param(p,'data',true));
  const basis=param(p,'base')??'Tarifa de Aplicação';if(!['Tarifa de Aplicação','Base Econômica'].includes(basis))fail('Base invalida');
  const args=[c,date,date,basis,param(p,'grupo',true)];let where='r.distributor=? AND r.starts_on<=? AND r.ends_on>=? AND r.basis=? AND r.subgroup=?';
  for(const [key,col] of Object.entries(fields)){if(key==='grupo')continue;const v=param(p,key);if(v!==null){where+=' AND r.'+col+'=?';args.push(v);}}
  if(components){const v=param(p,'componente');if(v!==null){where+=' AND r.component=?';args.push(v);}}
  const limit=integer(p,'limite',100,200),offset=integer(p,'offset',0,10000);if(limit<1)fail('Limite deve ser positivo');
+ if(!await exists(db,c))return json(404,{ok:false,code:'DISTRIBUIDORA_NAO_ENCONTRADA'});
  const table=components?'tariff_components':'tariff_rates';
  const rows=await all(db,'SELECT r.*,s.url AS source_url,i.status AS validation FROM '+table+' r'+sourceJoin+' WHERE '+where+' ORDER BY r.source_id,r.source_row LIMIT ? OFFSET ?',[...args,limit+1,offset]);
  const more=rows.length>limit;const data=rows.slice(0,limit).map(r=>{
