@@ -328,6 +328,13 @@ test('dashboard principal executa com o motor real, troca escopo e conserva flux
  get('eco-regulatory-close').events.click();assert.equal(regulatory.open,false);
  get('eco-regulatory-open').events.click();assert.equal(regulatory.open,true);
  get('eco-regulatory-done').events.click();assert.equal(regulatory.open,false);
+ const memory=get('eco-memory-dialog');
+ get('eco-memory-open').events.click();assert.equal(memory.open,true);
+ assert.ok(get('details').children.length>0);
+ get('eco-regulatory-open').events.click();assert.equal(regulatory.open,false);
+ get('eco-memory-close').events.click();assert.equal(memory.open,false);
+ get('eco-memory-open').events.click();assert.equal(memory.open,true);
+ get('eco-memory-done').events.click();assert.equal(memory.open,false);
  const add=(name,consumo,min,cip,percent)=>{
   get('eco-rateio-add').events.click();
   for(const [key,value] of Object.entries({name,consumo,min,cip,percent}))get('eco-rateio-'+key).value=String(value);
@@ -436,3 +443,5 @@ test('botao de kits abre recomendacoes no proprio simulador e painel acompanha r
 });
 
 test('premissas gerais usam modal acessível e preservam o texto original',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');assert.match(html,/<button type="button" id="eco-regulatory-open"[^>]*aria-haspopup="dialog"[^>]*><svg/);assert.match(html,/<dialog id="eco-regulatory-dialog"[^>]*aria-labelledby="eco-regulatory-title"/);assert.match(html,/Modelo estimativo residencial B1 convencional da Enel Ceará/);assert.match(html,/Não contempla Tarifa Social, geração compartilhada, condomínios, transferência de créditos acumulados, financiamento, manutenção, inflação, CBS\/IBS ou depreciação\./);assert.doesNotMatch(html,/<details class="dash-details dash-reg">/);assert.match(js,/regulatoryDialog\.showModal\(\)/);assert.match(js,/regulatoryTrigger\.focus\(\)/);});
+
+test('memória de cálculo e premissas compartilham estilo, modais e conteúdo original',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');for(const name of ['memory','regulatory']){assert.match(html,new RegExp('id="eco-'+name+'-open" class="dash-details eco-info-trigger" aria-haspopup="dialog" aria-controls="eco-'+name+'-dialog"><svg'));assert.match(html,new RegExp('<dialog id="eco-'+name+'-dialog" class="eco-rateio-dialog eco-info-dialog"'));}assert.equal((html.match(/id="details"/g)||[]).length,1);assert.match(html,/<div class="rateio-dialog-body eco-info-body eco-memory-body"><dl id="details"><\/dl>/);assert.match(js,/memoryDialog\.showModal\(\)/);assert.match(js,/byId\('eco-memory-open'\)\.hidden=tab!=='overview'/);assert.doesNotMatch(html,/<summary>Memória de cálculo completa — geradora<\/summary>/);});
