@@ -151,7 +151,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const module=q.equipment.find(e=>e.kind==='Módulo');
  const weighted=g.months.reduce((a,m)=>a+m.hsp*m.days,0)/g.months.reduce((a,m)=>a+m.days,0);
  if(!named)metrics.append(metric('Potência instalada',fmt(p.dcKwp,2),'kWp'));
- metrics.append(metric('Potência dos inversores',fmt(p.acKw,2),'kW CA'),metric('Quantidade de módulos',fmt(module.quantity),'unidades'),metric('Relação CC/CA',fmt(p.dcKwp/p.acKw*100,1)+'%',''),metric('Fator de desempenho',fmt(g.pr*100,1)+'%','PR estimado'));
+ metrics.append(metric('Potência dos inversores',fmt(p.acKw,2)+'\u00a0kW',''),metric('Quantidade de módulos',fmt(module.quantity),'unidades'),metric('Relação CC/CA',fmt(p.dcKwp/p.acKw*100,1)+'%',''),metric('Fator de desempenho',fmt(g.pr*100,1)+'%','PR estimado'));
  if(!named)metrics.append(metric('Geração média mensal',fmt(g.averageMonthlyKwh),'kWh/mês'));
  metrics.append(metric('Geração anual',fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
  wrap.append(metrics);
