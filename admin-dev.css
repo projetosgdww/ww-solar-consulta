@@ -200,3 +200,87 @@
 .admin-seller-credential-actions{display:flex;gap:10px;flex-wrap:wrap}
 .admin-seller-row-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:650px){.admin-seller-credential-grid{grid-template-columns:1fr}.admin-seller-row-actions{justify-content:flex-start}}
+
+/* Admin: sidebar clara, compacta e independente dos cards legados. */
+.ww-admin-page .admin-main:has(#admin-workspace:not([hidden])){width:100%;max-width:none;padding:0;min-height:calc(100vh - 82px)}
+.admin-workspace{--admin-sidebar-width:236px;display:grid;grid-template-columns:var(--admin-sidebar-width) minmax(0,1fr);align-items:start;min-height:calc(100vh - 82px);background:#f6f8f7}
+.admin-workspace.is-collapsed{--admin-sidebar-width:72px}
+.admin-sidebar{position:sticky;top:82px;align-self:start;min-height:calc(100vh - 82px);background:#fff;border-right:1px solid #e0e6e3;padding:20px 12px;min-width:0}
+.admin-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 18px;min-height:32px}
+.admin-sidebar-caption{font-size:10px;font-weight:800;letter-spacing:.08em;color:#65746d;white-space:nowrap}
+#admin-sidebar-toggle{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #f7c7b5;border-radius:50%;background:#fff;color:#da3900;cursor:pointer;padding:0}
+#admin-sidebar-toggle:hover{background:#fff1e9}
+.admin-workspace.is-collapsed #admin-sidebar-toggle svg{transform:rotate(180deg)}
+.admin-workspace.is-collapsed .admin-sidebar-heading{justify-content:center}
+.admin-workspace.is-collapsed .admin-sidebar-caption,.admin-workspace.is-collapsed .admin-tabs strong{display:none}
+.admin-workspace .admin-tabs{display:flex;flex-direction:column;gap:5px;margin:0}
+.admin-workspace .admin-tabs button{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid transparent;border-left:3px solid transparent;border-radius:7px;background:transparent;color:#34423e;box-shadow:none;text-align:left}
+.admin-workspace .admin-tabs button strong{font-size:13px;font-weight:650;white-space:nowrap}
+.admin-workspace .admin-tabs button svg{flex:none;color:#60746a}
+.admin-workspace .admin-tabs button.active{background:#edf1ef;color:#172123;border-color:transparent;border-left-color:#FA4100;box-shadow:none}
+.admin-workspace .admin-tabs button.active svg{color:#da3900}
+.admin-workspace .admin-tabs button:not(.active):hover{background:#f4f6f5;border-color:transparent;box-shadow:none}
+.admin-workspace.is-collapsed .admin-tabs button{justify-content:center;padding:10px 4px}
+.admin-content{min-width:0;padding:20px clamp(16px,2vw,32px) 36px}
+.admin-content .admin-session-bar{justify-content:flex-end;margin:0 0 14px}
+.admin-content .admin-session-bar button{min-height:36px;padding:8px 12px;font-size:12px;line-height:1.3}
+.admin-content .admin-orders-panel{min-width:0;margin:0;padding:clamp(16px,2vw,28px)}
+.admin-proposals-title{font-size:22px;margin:0 0 12px}
+#admin-proposals-panel{padding:12px;overflow:hidden}
+.admin-workspace button:focus-visible{outline:2px solid #FA4100;outline-offset:2px}
+@media(max-width:760px){
+ .admin-workspace,.admin-workspace.is-collapsed{--admin-sidebar-width:62px;min-height:calc(100vh - 70px)}
+ .admin-sidebar{top:70px;min-height:calc(100vh - 70px);padding:12px 6px}
+ .admin-sidebar-heading{justify-content:center}
+ .admin-sidebar-caption,.admin-workspace .admin-tabs strong,#admin-sidebar-toggle{display:none}
+ .admin-workspace .admin-tabs button{justify-content:center;padding:9px 3px}
+ .admin-content{padding:12px 8px 24px}
+ .admin-content .admin-orders-panel{padding:12px}
+ .admin-content .admin-session-bar{gap:6px}
+}
+
+/* Admin: a viewport pertence ao shell; somente o conteúdo da direita rola.
+   O cabeçalho ocupa a sua altura real, inclusive quando quebra no celular. */
+html:has(body.ww-admin-page.admin-session-active){overflow:hidden;scroll-behavior:auto}
+body.ww-admin-page.admin-session-active{
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+  height:100vh;height:100dvh;overflow:hidden;
+}
+.ww-admin-page.admin-session-active>.header{grid-row:1;position:relative;top:auto}
+.ww-admin-page.admin-session-active .admin-main:has(#admin-workspace:not([hidden])){
+  grid-row:2;width:100%;height:100%;min-height:0;max-width:none;padding:0;overflow:hidden;
+}
+.ww-admin-page.admin-session-active .admin-workspace{
+  height:100%;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;
+}
+.admin-workspace>.admin-sidebar{
+  position:relative;top:auto;align-self:stretch;height:100%;min-height:0;
+  display:flex;flex-direction:column;overflow:visible;z-index:10;
+}
+.admin-sidebar-heading{flex:none;min-height:32px;margin-bottom:18px}
+#admin-sidebar-toggle{
+  position:absolute;top:20px;right:-1px;transform:translateX(50%);
+  z-index:2;width:32px;height:32px;box-shadow:0 2px 6px rgba(23,33,35,.12);
+}
+.admin-workspace.is-collapsed #admin-sidebar-toggle{
+  background:#FA4100;border-color:#FA4100;color:#fff;
+}
+.admin-workspace.is-collapsed #admin-sidebar-toggle:hover{
+  background:#da3900;border-color:#da3900;color:#fff;
+}
+.admin-workspace .admin-tabs{min-height:0;overflow-y:auto;overflow-x:hidden}
+.admin-workspace .admin-tabs button{flex:none}
+.ww-admin-page.admin-session-active .admin-workspace>.admin-content{
+  min-width:0;min-height:0;height:100%;overflow:auto;
+  overscroll-behavior-y:contain;scrollbar-gutter:stable;
+  padding-left:clamp(24px,2.4vw,36px);
+}
+.admin-content .admin-session-bar{
+  position:sticky;top:0;z-index:5;background:#f6f8f7;padding:6px 0;
+}
+.admin-content>#admin-footer{margin-top:24px;border-radius:9px}
+.admin-content>#admin-footer .footer-inner{width:calc(100% - 32px);min-height:0;gap:12px}
+@media(max-width:760px){
+  .admin-workspace>.admin-sidebar{top:auto;min-height:0}
+  .ww-admin-page.admin-session-active .admin-workspace>.admin-content{padding-left:8px;scrollbar-gutter:auto}
+}
