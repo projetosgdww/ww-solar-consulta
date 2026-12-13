@@ -86,7 +86,7 @@ function proposalOverview({project,generation,quote},detailed=false){
  const specs=el(detailed?'div':'dl',undefined,'ta-proposal-specs');
  for(const [label,value,target,icon] of [
   ['Potência do sistema',fmt(project.dcKwp,2)+' kWp','ta-equipment','module'],
-  [detailed?'Geração média de referência':'Geração média estimada',(detailed?fmtCommercialKwh(monthlyKwh):fmt(monthlyKwh))+' kWh/mês','ta-energy','sun']
+  [detailed?'Geração média mensal estimada':'Geração média estimada',(detailed?fmtCommercialKwh(monthlyKwh):fmt(monthlyKwh))+' kWh/mês','ta-energy','sun']
  ]){
   if(!detailed){const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);continue;}
   const item=el('a',undefined,'ta-proposal-stat');item.href='#'+target;
@@ -97,7 +97,7 @@ function proposalOverview({project,generation,quote},detailed=false){
    symbol.append(svg('circle',{cx:16,cy:15,r:6,fill:'none',stroke:'currentColor','stroke-width':2}),svg('path',{d:'M16 2v4m0 18v4M3 15h4m18 0h4M6.8 5.8l2.8 2.8m12.8 12.8 2.8 2.8M25.2 5.8l-2.8 2.8M9.6 21.4l-2.8 2.8',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'}));
   }
   const text=el('span',undefined,'ta-proposal-stat-text');text.append(el('span',label),el('strong',value));
-  if(icon==='sun')text.append(el('small','Referência do catálogo. Gráficos: estimativa pela irradiação local.','ta-monthly-average-note'));
+  if(icon==='sun')text.append(el('small','Estimativa comercial. A geração pode variar conforme as condições climáticas e de instalação.','ta-monthly-average-note'));
   item.append(symbol,text);specs.append(item);
  }
  proposal.append(cover,specs);
@@ -163,14 +163,14 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  if(!named)metrics.append(metric('Potência instalada',fmt(p.dcKwp,2),'kWp'));
  metrics.append(metric('Potência dos inversores',fmt(p.acKw,2)+'\u00a0kW',''),metric('Quantidade de módulos',fmt(module.quantity),'unidades'),metric('Relação CC/CA',fmt(p.dcKwp/p.acKw*100,1)+'%',''),metric('Fator de desempenho',fmt(g.pr*100,1)+'%','PR estimado'));
  if(!named)metrics.append(metric('Geração média mensal',fmt(g.averageMonthlyKwh),'kWh/mês'));
- metrics.append(metric(named?'Geração anual de referência':'Geração anual',named?fmtCommercialKwh(commercialGeneration(p.dcKwp).annualKwh):fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
+ metrics.append(metric(named?'Geração anual estimada':'Geração anual',named?fmtCommercialKwh(commercialGeneration(p.dcKwp).annualKwh):fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
  wrap.append(metrics);
  const areaBox=areaEstimateBlock(module?.quantity,p.title);
  if(areaBox)wrap.append(areaBox);
  if(!named){
   const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO EM EQUIPAMENTOS'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete e instalação tratados à parte.':'Orçamento único · valor de homologação · instalação e frete conforme condições específicas.'));wrap.append(price);
  }
- const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
+ const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);if(named)energy.append(el('p','As projeções técnicas consideram a irradiação solar local e as variações sazonais, podendo diferir da estimativa comercial.','ta-detail'));energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
  const equipments=section('Equipamentos incluídos'),grid=el('div',undefined,'ta-equipment-grid');
  for(const e of q.equipment){
   const c=el('div',undefined,'ta-option'),pic=el('div',undefined,'ta-illustration');
