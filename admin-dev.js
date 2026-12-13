@@ -39,7 +39,19 @@ function showSellerCredential(seller,password,accessUrl){
 }
 const proposalsPath='/admin/propostas';
 const onProposalsPage=()=>/^\/admin\/propostas(?:\.html)?\/?$/.test(location.pathname);
-function openProposals(){location.assign(proposalsPath);}
+const adminSections=['sales','composer','tariffs','sellers'];
+function requestedPanel(){const hash=location.hash.slice(1);return onProposalsPage()?'proposals':adminSections.includes(hash)?hash:'sales';}
+function syncPanelUrl(which,replace=false){
+ const next=which==='proposals'?proposalsPath:which==='sales'?'/admin':'/admin#'+which;
+ if(location.pathname+location.search+location.hash===next)return;
+ history[replace?'replaceState':'pushState'](null,'',next);
+}
+function restorePanelFromUrl(){
+ if(sellerReady){syncPanelUrl('proposals',true);return;}
+ if(!ready)return;
+ const requested=requestedPanel();
+ showPanel(requested==='sellers'&&!superAdmin?'sales':requested,false);
+}
 function setWorkspaceVisible(visible){
  const workspace=$('admin-workspace'),footer=$('admin-footer'),main=document.querySelector('.admin-main');
  workspace.hidden=!visible;
@@ -49,11 +61,11 @@ function setWorkspaceVisible(visible){
  if(visible)workspace.querySelector('.admin-content').append(footer);
  else main.after(footer);
 }
-function showPanel(which){
+function showPanel(which,updateUrl=true){
  if(!ready)return;
  if(which==='sellers'&&!superAdmin)return;
- if(which==='proposals'&&!onProposalsPage()){openProposals();return;}
- if(which!=='proposals'&&onProposalsPage()){location.assign('/admin#'+which);return;}
+ if(!['proposals',...adminSections].includes(which))return;
+ if(updateUrl)syncPanelUrl(which);
  if(which!=='sellers')clearSellerCredential();
  for(const name of ['sales','composer','tariffs','proposals','sellers']){
   const panel=$('admin-'+name+'-panel'),tab=$('admin-tab-'+name);
@@ -108,8 +120,7 @@ function enableAdmin(){
  $('admin-tab-sellers').hidden=true;
  for(const name of ['sales','composer','tariffs'])$('admin-tab-'+name).hidden=false;
  $('sale-date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
- const requested=location.hash.slice(1);
- showPanel(onProposalsPage()?'proposals':['sales','composer','tariffs'].includes(requested)?requested:'sales');
+ restorePanelFromUrl();
  void loadSaleKits();
  void probeSuperAdminSellers();
 }
@@ -152,7 +163,7 @@ function enableSeller(seller){
  $('admin-signin').hidden=true;
  $('seller-password-setup').hidden=true;
  $('admin-signin-password').value='';
- if(!onProposalsPage()){openProposals();return;}
+ syncPanelUrl('proposals',true);
  setWorkspaceVisible(true);
  $('admin-tabs').hidden=false;
  for(const name of ['sales','composer','tariffs','sellers'])$('admin-tab-'+name).hidden=true;
@@ -293,6 +304,7 @@ async function loadSales(keepStatus=false){
 }
 $('admin-signin-form').addEventListener('submit',signInAdmin);
 $('admin-session-logout').addEventListener('click',()=>void signOutAdmin());
+window.addEventListener('popstate',restorePanelFromUrl);
 $('admin-tab-sales').addEventListener('click',()=>showPanel('sales'));
 $('admin-tab-composer').addEventListener('click',()=>showPanel('composer'));
 $('admin-tab-proposals').addEventListener('click',()=>{if(sellerReady)return;showPanel('proposals');});
@@ -815,7 +827,7 @@ async function probeSuperAdminSellers(){
   sellersList=Array.isArray(result.sellers)?result.sellers:[];
   $('admin-tab-sellers').hidden=false;
   renderSellers();
-  if(!onProposalsPage()&&location.hash==='#sellers')showPanel('sellers');
+  if(requestedPanel()==='sellers')showPanel('sellers',false);
  }catch{
   superAdmin=false;
   $('admin-tab-sellers').hidden=true;
