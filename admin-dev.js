@@ -37,9 +37,15 @@ function showSellerCredential(seller,password,accessUrl){
  $('seller-cred-password').textContent=password;
  $('admin-seller-credential').hidden=false;
 }
+const proposalsPath='/admin/propostas';
+const onProposalsPage=()=>/^\/admin\/propostas(?:\.html)?\/?$/.test(location.pathname);
+function openProposals(){location.assign(proposalsPath);}
+function setWorkspaceVisible(visible){$('admin-workspace').hidden=!visible;$('admin-intro').hidden=visible;}
 function showPanel(which){
  if(!ready)return;
  if(which==='sellers'&&!superAdmin)return;
+ if(which==='proposals'&&!onProposalsPage()){openProposals();return;}
+ if(which!=='proposals'&&onProposalsPage()){location.assign('/admin#'+which);return;}
  if(which!=='sellers')clearSellerCredential();
  for(const name of ['sales','composer','tariffs','proposals','sellers']){
   const panel=$('admin-'+name+'-panel'),tab=$('admin-tab-'+name);
@@ -88,10 +94,13 @@ function enableAdmin(){
  $('admin-session-identity').hidden=true;
  $('admin-session-identity').textContent='';
  $('admin-session-logout').textContent='Sair da administração';
+ setWorkspaceVisible(true);
  $('admin-tabs').hidden=false;
  $('admin-tab-sellers').hidden=true;
+ for(const name of ['sales','composer','tariffs'])$('admin-tab-'+name).hidden=false;
  $('sale-date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
- showPanel('sales');
+ const requested=location.hash.slice(1);
+ showPanel(onProposalsPage()?'proposals':['sales','composer','tariffs'].includes(requested)?requested:'sales');
  void loadSaleKits();
  void probeSuperAdminSellers();
 }
@@ -134,7 +143,12 @@ function enableSeller(seller){
  $('admin-signin').hidden=true;
  $('seller-password-setup').hidden=true;
  $('admin-signin-password').value='';
- $('admin-tabs').hidden=true;
+ if(!onProposalsPage()){openProposals();return;}
+ setWorkspaceVisible(true);
+ $('admin-tabs').hidden=false;
+ for(const name of ['sales','composer','tariffs','sellers'])$('admin-tab-'+name).hidden=true;
+ $('admin-tab-proposals').classList.add('active');
+ $('admin-tab-proposals').setAttribute('aria-pressed','true');
  for(const name of ['sales','composer','tariffs','sellers'])
   if($('admin-'+name+'-panel'))$('admin-'+name+'-panel').hidden=true;
  $('admin-session-actions').hidden=false;
@@ -174,6 +188,7 @@ async function signInAdmin(event){
 async function signOutAdmin(){
  ready=false;sellerReady=false;superAdmin=false;pendingSellerUser=null;sellersList=[];
  clearSellerCredential();
+ setWorkspaceVisible(false);
  $('admin-proposals-panel').hidden=true;
  $('admin-proposals-frame').removeAttribute('src');
  if(db)await db.auth.signOut();
@@ -271,7 +286,10 @@ $('admin-signin-form').addEventListener('submit',signInAdmin);
 $('admin-session-logout').addEventListener('click',()=>void signOutAdmin());
 $('admin-tab-sales').addEventListener('click',()=>showPanel('sales'));
 $('admin-tab-composer').addEventListener('click',()=>showPanel('composer'));
-$('admin-tab-proposals').addEventListener('click',()=>showPanel('proposals'));
+$('admin-tab-proposals').addEventListener('click',()=>{if(sellerReady)return;showPanel('proposals');});
+function setSidebarCollapsed(collapsed){const root=$('admin-workspace'),toggle=$('admin-sidebar-toggle');root.classList.toggle('is-collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Expandir menu':'Recolher menu');toggle.title=collapsed?'Expandir menu':'Recolher menu';}
+try{setSidebarCollapsed(localStorage.getItem('wwsolar.admin.sidebar')==='collapsed');}catch{}
+$('admin-sidebar-toggle').addEventListener('click',()=>{const next=!$('admin-workspace').classList.contains('is-collapsed');setSidebarCollapsed(next);try{localStorage.setItem('wwsolar.admin.sidebar',next?'collapsed':'expanded');}catch{}});
 $('admin-tab-sellers')?.addEventListener('click',()=>showPanel('sellers'));
 window.addEventListener('message',async event=>{
  const frame=$('admin-proposals-frame');
@@ -788,6 +806,7 @@ async function probeSuperAdminSellers(){
   sellersList=Array.isArray(result.sellers)?result.sellers:[];
   $('admin-tab-sellers').hidden=false;
   renderSellers();
+  if(!onProposalsPage()&&location.hash==='#sellers')showPanel('sellers');
  }catch{
   superAdmin=false;
   $('admin-tab-sellers').hidden=true;
@@ -840,7 +859,7 @@ async function createSeller(event){
  try{
   const result=await sellersRequest({action:'create',full_name:fullName,email});
   $('admin-seller-form').reset();
-  showSellerCredential(result.seller,result.password,result.access_url||new URL('./admin.html',location.href).href);
+  showSellerCredential(result.seller,result.password,result.access_url||new URL('/admin',location.origin).href);
   sellerStatus('Vendedor cadastrado. Envie a senha provisória agora — ela é exibida uma única vez.');
   sellersBusy=false;
   await loadSellers(true);
@@ -872,7 +891,7 @@ async function resetSellerPassword(seller){
  sellerStatus('Gerando nova senha provisória...');
  try{
   const result=await sellersRequest({action:'reset_password',user_id:seller.user_id});
-  showSellerCredential(result.seller,result.password,result.access_url||new URL('./admin.html',location.href).href);
+  showSellerCredential(result.seller,result.password,result.access_url||new URL('/admin',location.origin).href);
   sellerStatus('Nova senha provisória gerada (exibição única).');
   sellersBusy=false;
   await loadSellers(true);
