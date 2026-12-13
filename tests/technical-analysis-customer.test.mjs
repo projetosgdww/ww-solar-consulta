@@ -31,7 +31,7 @@ test('equipment cards use the same known data as structural and electrical sizin
  assert.equal(single['Limites da referência'],'1.040 Vcc · 40 A por entrada');
 });
 
-import {technicalPanel} from '../technical-analysis/customer-technical.mjs';
+import {technicalPanel,securityPanel} from '../technical-analysis/customer-technical.mjs';
 import {renderProposal,activateReportNav,availabilityMessage} from '../technical-analysis/single-quote-demo.mjs';
 import {prepareProposal,prepareQuote} from '../technical-analysis/quote-core.mjs';
 
@@ -120,6 +120,11 @@ test('full named proposal shows every technical section with one headline genera
  assert.ok(nodes.filter(node=>node.tag==='button'&&node.className==='ta-modal-trigger').every(node=>node.attrs['aria-haspopup']==='dialog'));
  assert.doesNotMatch(text,/1\.200 kWh\/mês/);
  assert.equal(text.match(/kWh\/mês/g).length,1);
+ assert.doesNotMatch(text,/Total de janeiro a dezembro|Geração ilustrativa — ano 1/);
+ assert.match(text,/Maior geração mensal/);
+ assert.match(text,/Total estimado nos 30 anos/);
+ assert.equal((text.match(/pendentes de validação documental/g)||[]).length,1);
+ assert.doesNotMatch(text,/Pendente de validação|Verificar fixação, ambiente e cargas|Vincular fichas e validar dimensionamento/);
  for(const name of ['Geração e irradiação mensal','Desempenho e perdas globais',
   'Energia acumulada de janeiro a cada mês, em MWh','Geração anual individual ao longo de 30 anos, cenário hipotético']){
   assert.ok(nodes.some(node=>node.tag==='svg'&&node.attrs['aria-label']===name),name);
@@ -168,4 +173,24 @@ test('report navigation follows the visible section and reaches conditions at th
  assert.deepEqual(links.map(link=>link.attrs['aria-current']),[undefined,'location',undefined]);
  page.scrollTop=1600;events.scroll();
  assert.deepEqual(links.map(link=>link.attrs['aria-current']),[undefined,undefined,'location']);
+});
+
+test('documented arrangement keeps calculated limits and removes repeated nameplate facts',t=>{
+ const element=tag=>({tag,children:[],attrs:{},style:{},append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},replaceChildren(...nodes){this.children=nodes;},get childElementCount(){return this.children.length;}});
+ const old=globalThis.document;globalThis.document={createElement:element,createElementNS:(_,tag)=>element(tag)};t.after(()=>{globalThis.document=old;});
+ const nodes=n=>[n,...n.children.flatMap(nodes)];
+ const labels=n=>nodes(n).filter(x=>x.tag==='dt').map(x=>x.textContent);
+ const module={wp:500,voc:50,vmp:40,imp:12.5,isc:13,model:'M500'};
+ const inverter={model:'I8',maxDcV:550,maxDcW:12000,mpptMinV:40,mpptMaxV:520,startupV:40,mpptMaxImp:[18]};
+ const engineering={module,inverter,layout:{status:'preliminary',strings:1,totalModules:20,mppts:[{mppt:1,strings:1,modulesPerString:20,modules:20,vocCold:520,vmpStc:400,impTotal:15,iscTotal:16,maxImp:18,maxIsc:22,utilizationImpPercent:83.3,utilizationIscPercent:72.7}],minCellC:10,alerts:[]},documentSources:[]};
+ const nominal=Object.fromEntries(equipmentFacts(m,s,false,engineering));
+ assert.equal(nominal['Potência unitária'],'500 W');
+ assert.ok(nominal['Voc / Vmp (STC)']);assert.ok(nominal['Imp / Isc (STC)']);
+ assert.equal(Object.fromEntries(equipmentFacts(i,s,false,engineering))['Tensão CC máxima'],'550 V');
+ const electrical=labels(technicalPanel(s,false,engineering));
+ for(const label of ['Potência instalada','Potência nominal CA','Relação CC/CA','Potência unitária do módulo','Tensão CC máxima','Voc / Vmp do módulo (STC)','Imp / Isc do módulo (STC)'])assert.ok(!electrical.includes(label),label);
+ for(const label of ['Total de strings','MPPTs utilizados','Faixa de operação MPPT','Voc corrigida (cenário frio)','Vmp por string (STC)','Corrente de operação','Isc do datasheet por MPPT'])assert.ok(electrical.includes(label),label);
+ const safety=nodes(securityPanel());
+ assert.equal(safety.filter(x=>x.className==='ta-option').length,6);
+ assert.ok(safety.filter(x=>x.className==='ta-option').every(x=>x.children.length===1&&x.children[0].tag==='strong'));
 });

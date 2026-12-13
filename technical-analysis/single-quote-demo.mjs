@@ -184,8 +184,8 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   const tbody=el('tbody');for(const cells of lines){const tr=el('tr');for(const v of cells)tr.append(el('td',String(v)));tbody.append(tr);}table.append(tbody);
   scroll.append(table);return reportModal(summary,scroll);
  };
- const accCard=section('Geração acumulada no ano','Soma da geração de janeiro até cada mês.');
- addHighlights(accCard,[['Total de janeiro a dezembro',fmt(insights.annualKwh,0)+' kWh'],['Maior geração mensal',months[insights.peakMonth.month-1]+' · '+fmt(insights.peakMonth.kwh,1)+' kWh']]);
+ const accCard=section('Geração acumulada no ano','Evolução acumulada mês a mês.');
+ addHighlights(accCard,[['Maior geração mensal',months[insights.peakMonth.month-1]+' · '+fmt(insights.peakMonth.kwh,1)+' kWh']]);
  const accSelection=el('p',undefined,'ta-generation-selection');accSelection.setAttribute('role','status');accSelection.setAttribute('aria-live','polite');
  const accSelect=i=>{const m=insights.months[i];accSelection.textContent=months[i]+' · '+fmt(m.kwh,1)+' kWh no mês · '+fmt(m.cumulativeKwh/1000,2)+' MWh acumulados';};
  const acc=chart(insights.months.map((m,i)=>({label:months[i],value:m.cumulativeKwh/1000})),{line:true,unit:'MWh',name:'Energia acumulada de janeiro a cada mês, em MWh',onSelect:accSelect});
@@ -193,8 +193,8 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   ['Mês','Geração do mês (kWh)','Acumulado desde janeiro (kWh)','Participação no ano'],
   insights.months.map((m,i)=>[months[i],fmt(m.kwh,1),fmt(m.cumulativeKwh,1),fmt(m.percentageOfYear,1)+'%'])));
  accSelect(11);
- const longCard=section('Geração anual projetada por 30 anos','Estimativa da geração de cada ano.');
- addHighlights(longCard,[['Geração ilustrativa — ano 1',fmt(insights.firstYear.kwh/1000,2)+' MWh'],['Total estimado nos 30 anos',fmt(insights.total30Kwh/1000,1)+' MWh']]);
+ const longCard=section('Geração anual projetada por 30 anos','Projeção ilustrativa com redução gradual do desempenho.');
+ addHighlights(longCard,[['Total estimado nos 30 anos',fmt(insights.total30Kwh/1000,1)+' MWh']]);
  const yearSelection=el('p',undefined,'ta-generation-selection');yearSelection.setAttribute('role','status');yearSelection.setAttribute('aria-live','polite');
  const yearSelect=i=>{const y=insights.projection[i];yearSelection.textContent='Ano '+y.year+' · '+fmt(y.kwh/1000,2)+' MWh gerados · '+fmt(y.fraction*100,1)+'% de retenção';};
  const long=chart(insights.projection.map(y=>({label:String(y.year),value:y.kwh/1000})),{line:true,unit:'MWh',name:'Geração anual individual ao longo de 30 anos, cenário hipotético',onSelect:yearSelect});
