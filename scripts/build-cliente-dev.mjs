@@ -55,7 +55,10 @@ const adminJs=(await readFile(join(out,'admin-dev.js'),'utf8'))
 const home=customer
   .replace('<div class="shell client-welcome" id="client-welcome">','<div class="shell client-welcome" id="client-welcome" style="display:none!important" inert hidden>')
   .replace('href="#simulador">Simular meu sistema','href="./simular">Simular meu sistema')
-  .replace(/<section\b[^>]*\bid="(?:simulador|consumo|projetos|informacoes)"[^>]*>/g,tag=>tag.slice(0,-1)+' style="display:none!important" inert hidden>');
+  .replace(/<section\b[^>]*\bid="(?:simulador|consumo|projetos)"[^>]*>/g,tag=>tag.slice(0,-1)+' style="display:none!important" inert hidden>');
+// A seção comercial aprovada deve permanecer visível antes do rodapé.
+const infoTag=home.match(/<section\b[^>]*\bid="informacoes"[^>]*>/)?.[0];
+if(!infoTag||/\b(?:hidden|inert)\b|display\s*:\s*none/i.test(infoTag)||home.indexOf(infoTag)>home.indexOf('<footer class="footer">'))throw Error('Home: condições comerciais ausentes ou ocultas');
 await writeFile(join(out,'index.html'),home);
 await writeFile(join(out,'cliente.html'),home);
 for(const route of Object.keys(routes))await writeFile(join(out,route+'.html'),standalonePage(customer,route));
