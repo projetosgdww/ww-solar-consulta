@@ -336,6 +336,7 @@ function showBudgetKits(){
 function openTab(tab,focus=false){
  if(!byId('eco-tab-'+tab)||byId('eco-tab-'+tab).hidden)tab='overview';
  dashTab=tab;
+ byId('eco-memory-open').hidden=tab!=='overview';
  for(const key of ['overview','flow','rateio','ecr','kits']){
   const b=byId('eco-tab-'+key),active=key===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;byId('eco-panel-'+key).hidden=!active;
  }
@@ -485,8 +486,16 @@ byId('eco-source-configure').addEventListener('click',openSourceDialog);
 for(const id of ['eco-source-back','eco-source-close'])byId(id).addEventListener('click',closeSourceDialog);
 sourceDialog.addEventListener('close',()=>{if(sourceDialog.open)return;if(sourceOpener?.isConnected&&!sourceOpener.disabled)sourceOpener.focus();sourceOpener=null;});
 const regulatoryDialog=byId('eco-regulatory-dialog'),regulatoryTrigger=byId('eco-regulatory-open');
+const memoryDialog=byId('eco-memory-dialog'),memoryTrigger=byId('eco-memory-open');
+memoryTrigger.addEventListener('click',()=>{
+ if(memoryTrigger.hidden||memoryDialog.open||regulatoryDialog.open||sourceDialog.open||rateioDialog.open)return;
+ memoryDialog.showModal();
+ byId('eco-memory-title').focus();
+});
+for(const id of ['eco-memory-close','eco-memory-done'])byId(id).addEventListener('click',()=>{if(memoryDialog.open)memoryDialog.close();});
+memoryDialog.addEventListener('close',()=>{if(!memoryDialog.open&&!memoryTrigger.hidden)memoryTrigger.focus();});
 regulatoryTrigger.addEventListener('click',()=>{
- if(regulatoryDialog.open||sourceDialog.open||rateioDialog.open)return;
+ if(regulatoryDialog.open||memoryDialog.open||sourceDialog.open||rateioDialog.open)return;
  regulatoryDialog.showModal();
  byId('eco-regulatory-title').focus();
 });
