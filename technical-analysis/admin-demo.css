@@ -167,3 +167,15 @@
 .ta-area-estimate strong{font-size:1rem;color:#172123}
 .ta-area-estimate p{margin:0;font-size:.82rem;color:#536962;line-height:1.5}
 .ta-proposal>.ta-area-estimate{margin:0 clamp(18px,5vw,40px) 18px}
+
+/* Proposta: validação documental em lista única, sem cards repetidos. */
+#ta-security .ta-security-notice{display:flex;align-items:flex-start;gap:9px;margin:8px 0 12px;padding:10px 12px;background:#fff5eb;border:1px solid #f2d2ad;border-left:3px solid #FA4100;border-radius:8px;color:#74400d;font-size:.83rem;line-height:1.5}
+#ta-security .ta-security-notice svg,#ta-security .ta-security-row svg{display:block;width:20px;height:20px;min-width:20px;flex:none;color:#c34a16}
+#ta-security .ta-security-notice svg{margin-top:1px}
+#ta-security .ta-security-list{list-style:none;margin:0;padding:0}
+#ta-security .ta-security-row{display:grid;grid-template-columns:20px minmax(150px, .9fr) minmax(0,1.6fr);gap:8px 12px;align-items:center;padding:10px 2px;border-bottom:1px solid #e3e9e3;font-size:.86rem;line-height:1.45;break-inside:avoid}
+#ta-security .ta-security-row:last-child{border-bottom:0}
+#ta-security .ta-security-row strong{font-weight:700;color:#172123;overflow-wrap:anywhere}
+#ta-security .ta-security-action{color:#536962;overflow-wrap:anywhere}
+@media(max-width:540px){#ta-security .ta-security-row{grid-template-columns:20px minmax(0,1fr);gap:3px 10px;align-items:start}#ta-security .ta-security-row svg{grid-row:1 / span 2}#ta-security .ta-security-action{grid-column:2}}
+@media print{#ta-security .ta-security-notice{break-inside:avoid}#ta-security .ta-security-row{break-inside:avoid;page-break-inside:avoid}}

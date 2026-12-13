@@ -118,9 +118,7 @@ function documentedMicroPanel(s, engineering) {
  schematic.append(el('h4','Diagrama elétrico — entradas individuais'),viewport,
   el('p','As portas numeradas representam posições do estudo. Conferir a disposição física, o agrupamento e o ramal CA na instalação.','ta-schematic-caption'));
  section.append(schematic,facts([
-  ['Módulos do kit',String(layout.totalModules)],['Entradas por microinversor',String(micro.inputs)],
-  ['MPPTs por microinversor',micro.mppts?String(micro.mppts):'A confirmar'],
-  ['Entradas livres',String(layout.freeInputs)],['Tensão CC máxima por entrada',fmt(micro.maxDcV,0)+' V'],
+  ['Entradas livres',String(layout.freeInputs)],
   [micro.mppts===null?'Faixa MPPT de pico':'Faixa MPPT',fmt(micro.mpptMinV,0)+' a '+fmt(micro.mpptMaxV,0)+' V'],
   ['Corrente de operação máxima por entrada',fmt(micro.maxImp,1)+' A'],
   ['Corrente máxima de curto por entrada',micro.maxIsc===null?'A confirmar':fmt(micro.maxIsc,1)+' A']
@@ -129,9 +127,8 @@ function documentedMicroPanel(s, engineering) {
   const r=layout.ranges;
   section.append(facts([
    ['Voc no cenário frio',interval(r.vocCold,r.vocCold[1],1)+' V'],
-   ['Vmp por entrada em STC',interval(r.vmpStc,r.vmpStc[1],1)+' V'],
-   ['Imp do datasheet por entrada',interval(r.imp,r.imp[1],2)+' A'],
-   ['Isc do datasheet por entrada',interval(r.isc,r.isc[1],2)+' A']
+   ['Imp no cenário avaliado por entrada',interval(r.imp,r.imp[1],2)+' A'],
+   ['Isc no cenário avaliado por entrada',interval(r.isc,r.isc[1],2)+' A']
   ]));
  }
  for(const message of [...layout.alerts,...layout.pending])section.append(el('p',message,'ta-tech-note'));
@@ -149,7 +146,6 @@ function documentedMpptPanel(s,engineering) {
  const restricted=layout.status==='constraint_exceeded';
  const modules=engineering.moduleCandidates||[engineering.module];
  const v=engineering.inverter,active=layout.mppts.filter(x=>x.strings>0);
- const moduleValue=(key)=>interval([Math.min(...modules.map(m=>m[key])),Math.max(...modules.map(m=>m[key]))],modules[0][key],2);
  panel.append(el('h3','Dimensionamento elétrico'),el('p',restricted
   ?'A distribuição desenhada para o kit completo excedeu pelo menos um limite no cenário avaliado.'
   :v.currentScopeNote?'Arranjo preliminar, com limites de corrente por MPPT a confirmar.'
@@ -158,14 +154,13 @@ function documentedMpptPanel(s,engineering) {
  const inputVoltage=v.startupV
   ?[['Tensão de partida',fmt(v.startupV,0)+' V']]
   :v.minInputV?[['Tensão CC mínima informada',fmt(v.minInputV,0)+' V']]:[];
- panel.append(facts([['Potência instalada',fmt(s.project.dcKwp,2)+' kWp'],['Potência nominal CA',fmt(s.project.acKw,2)+' kW'],
-  ['Relação CC/CA',fmt(s.project.dcKwp/s.project.acKw*100,1)+'%'],['Total de strings',String(layout.strings)],
-  ['MPPTs utilizados',active.length+' de '+layout.mppts.length],['Potência unitária do módulo',fmt(modules[0].wp,0)+' W'],
-  [modules.length>1?'Fichas candidatas':'Módulo associado',modules.map(m=>m.model+(m.frame?' · '+m.frame:'')).join(' | ')],
-  ['Inversor associado',v.model],['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
-  ...inputVoltage,['Tensão CC máxima',fmt(v.maxDcV,0)+' V'],['Potência CC máxima da ficha',fmt(v.maxDcW/1000,2)+' kWp'],
-  ['Voc / Vmp do módulo (STC)',moduleValue('voc')+' / '+moduleValue('vmp')+' V'],
-  ['Imp / Isc do módulo (STC)',moduleValue('imp')+' / '+moduleValue('isc')+' A']]));
+ // Dados nominais dos equipamentos ficam nos respectivos cards; aqui, somente
+ // a associação documental e os parâmetros necessários para interpretar o arranjo.
+ panel.append(facts([['Total de strings',String(layout.strings)],
+  ['MPPTs utilizados',active.length+' de '+layout.mppts.length],
+  [modules.length>1?'Fichas candidatas':'Ficha associada ao estudo',modules.map(m=>m.model+(m.frame?' · '+m.frame:'')).join(' | ')],
+  ['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
+  ...inputVoltage,['Potência CC máxima da ficha',fmt(v.maxDcW/1000,2)+' kWp']]));
  const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
  panel.append(buildSchematic(s,layout,v,title));
  const grid=el('div',undefined,'ta-mppt-grid');
@@ -235,8 +230,7 @@ export function technicalPanel(s,synthetic,engineering=null){
  root.append(el('h3','Dimensionamento elétrico'),el('p','Arranjo dos módulos, tensões, correntes e limites do inversor. Pré-cálculo, não projeto executivo.'));
  const spec=demoSpec(s,synthetic);
  if(!spec){
-  root.append(facts([['Potência CC',fmt(s.project.dcKwp,2)+' kWp'],['Potência CA',fmt(s.project.acKw,2)+' kW'],
-   ['CC/CA',fmt(s.project.dcKwp/s.project.acKw*100)+'%'],['Distribuição elétrica','A confirmar']]));
+  root.append(facts([['Distribuição elétrica','A confirmar']]));
   root.append(buildSchematic(s,null,engineering?.inverter,'Diagrama elétrico — configuração a definir'));
   if(engineering?.reason)root.append(el('p',engineering.reason,'ta-tech-note'));
   return root;
@@ -251,4 +245,31 @@ export function technicalPanel(s,synthetic,engineering=null){
  function render(){const t=Number(temp.a.value),g=Number(gain.a.value);temp.v.textContent=t+' °C';gain.v.textContent=g+'%';const r=evaluateDemo(spec,t,g);if(r.status==='incomplete'){out.textContent=r.reason;limits.replaceChildren();return;}out.replaceChildren(facts([['Voc corrigida máxima',fmt(Math.max(...r.groups.map(x=>x.vocCold)))+' V'],['Vmp nominal por string',fmt(spec.module.vmp*10)+' V'],['Imp máxima por MPPT',fmt(Math.max(...r.groups.map(x=>x.impTotal)))+' A'],['CC/CA',fmt(r.dcAcRatio*100)+'%']]));limits.replaceChildren();for(const check of r.checks.filter(c=>/\.voc$|\.imp_total$|\.isc_total$|^potencia_dc$/.test(c.id))){const row=el('div',undefined,'ta-limit'+(check.passed?'':' ta-over')),ratio=100*check.actual/check.limit,bar=el('progress');bar.max=Math.max(100,ratio);bar.value=ratio;bar.setAttribute('aria-label',check.id);const name=check.id.replace(/^mppt(\d+)\./,'MPPT $1 · ').replace('imp_total','Imp').replace('isc_total','Isc').replace('voc','Voc').replace('potencia_dc','Potência CC');row.append(el('span',name),el('strong',fmt(ratio)+'% · '+fmt(check.actual)+' / '+fmt(check.limit)),bar);limits.append(row);}limits.append(el('p',r.status==='preliminary_pass'?'Limites do exemplo atendidos nas verificações calculadas.':'Há limites não atendidos no exemplo.',r.status==='preliminary_pass'?'ta-good':'ta-warn')); }
  controls.addEventListener('input',render);render();root.append(el('p','Especificações fictícias, fatores ilustrativos. Não transferir este resultado a outros modelos.','ta-tech-note'));return root;
 }
-export function securityPanel(){const root=el('section',undefined,'ta-card');root.id='ta-security';root.append(el('h3','Segurança, garantias e certificações'),el('p','Situação documental do kit. Nenhum registro é considerado confirmado sem evidência vinculada.'));const grid=el('div',undefined,'ta-security');for(const [t,p] of [['Registro Inmetro','Conferir modelo e registro'],['Garantia dos módulos','Conferir termo de produto e potência'],['Proteções do inversor','Confirmar AFCI, DPS e seccionamento'],['Proteção CC e CA','Validar tensão, corrente e coordenação'],['Estrutura e corrosão','Verificar fixação, ambiente e cargas'],['Documentação técnica','Vincular fichas e validar dimensionamento']]){const card=el('div',undefined,'ta-option');card.append(el('small','Pendente de validação','ta-state'),el('strong',t),el('p',p));grid.append(card);}root.append(grid);return root;}
+// Decorative outline icons, rendered locally without an external icon dependency.
+function securityIcon(paths){
+ const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,value);
+ for(const d of paths){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);icon.append(path);}
+ return icon;
+}
+const securityItems=[
+ ['Registro Inmetro','Conferir modelo e registro do equipamento.',['M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z','M9 12l2 2 4-4']],
+ ['Garantia dos módulos','Conferir termos de garantia do produto e da potência.',['M12 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z','M8.2 12.5 6 22l6-3 6 3-2.2-9.5']],
+ ['Proteções do inversor','Confirmar AFCI, DPS e seccionamento.',['M13 2 3 14h8l-1 8 11-12h-9l1-8z']],
+ ['Proteção CC e CA','Validar tensão, corrente e coordenação das proteções.',['M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8z','M12 17v5']],
+ ['Estrutura e corrosão','Conferir fixação, ambiente de instalação e cargas.',['M3 21h18M5 21V10m14 11V10M3 10h18L12 3 3 10z','M5 14h14m-10 7 6-7']],
+ ['Documentação técnica','Associar fichas técnicas e confirmar o dimensionamento.',['M3 4h5a4 4 0 0 1 4 4v13a4 4 0 0 0-4-4H3V4z','M21 4h-5a4 4 0 0 0-4 4v13a4 4 0 0 1 4-4h5V4z']]
+];
+export function securityPanel(){
+ const root=el('section',undefined,'ta-card');root.id='ta-security';
+ root.append(el('h3','Segurança, garantias e certificações'));
+ const notice=el('p',undefined,'ta-security-notice');
+ notice.append(securityIcon(['M12 3 2 21h20L12 3z','M12 9v5m0 3v.01']),el('span','Atenção: os itens abaixo estão pendentes de validação documental. Nenhum registro é considerado confirmado sem evidência vinculada.'));
+ const list=el('ul',undefined,'ta-security-list');
+ for(const [title,action,paths] of securityItems){
+  const row=el('li',undefined,'ta-security-row');
+  row.append(securityIcon(paths),el('strong',title),el('span',action,'ta-security-action'));
+  list.append(row);
+ }
+ root.append(notice,list);return root;
+}
