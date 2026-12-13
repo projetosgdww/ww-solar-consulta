@@ -40,7 +40,15 @@ function showSellerCredential(seller,password,accessUrl){
 const proposalsPath='/admin/propostas';
 const onProposalsPage=()=>/^\/admin\/propostas(?:\.html)?\/?$/.test(location.pathname);
 function openProposals(){location.assign(proposalsPath);}
-function setWorkspaceVisible(visible){$('admin-workspace').hidden=!visible;$('admin-intro').hidden=visible;}
+function setWorkspaceVisible(visible){
+ const workspace=$('admin-workspace'),footer=$('admin-footer'),main=document.querySelector('.admin-main');
+ workspace.hidden=!visible;
+ $('admin-intro').hidden=visible;
+ document.body.classList.toggle('admin-session-active',visible);
+ // Preserva os links legais sem criar uma segunda área de rolagem.
+ if(visible)workspace.querySelector('.admin-content').append(footer);
+ else main.after(footer);
+}
 function showPanel(which){
  if(!ready)return;
  if(which==='sellers'&&!superAdmin)return;
@@ -55,6 +63,7 @@ function showPanel(which){
    tab.setAttribute('aria-pressed',String(which===name));
   }
  }
+ $('admin-workspace').querySelector('.admin-content').scrollTop=0;
  if(which==='sales')void loadSales();
  if(which==='composer')void loadCompositionCatalog();
  if(which==='tariffs'){renderTariffs();renderOfficialTariffs();void loadCentralTariffs();void loadEcr();}
