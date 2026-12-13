@@ -107,6 +107,9 @@ test('full named proposal shows every technical section with one headline genera
  renderProposal(root,proposal,true);
  const descendants=node=>[node,...node.children.flatMap(descendants)];
  const nodes=descendants(root),text=nodes.map(node=>node.textContent||'').join(' ');
+ const inverterMetric=nodes.find(node=>node.className==='ta-metric'&&node.children[0]?.textContent==='Potência dos inversores');
+ assert.equal(inverterMetric.children[1].textContent,'8,00\u00a0kW');
+ assert.equal(inverterMetric.children[2].textContent,'');
  assert.match(text,/Érica Exemplo.*R\$\s*12\.000,00.*Geração média de referência.*1\.280 kWh\/mês/);
  const shortcuts=nodes.filter(node=>node.tag==='a'&&node.className==='ta-proposal-stat');
  assert.deepEqual(shortcuts.map(node=>node.href),['#ta-equipment','#ta-energy']);
