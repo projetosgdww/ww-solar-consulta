@@ -447,3 +447,21 @@ test('premissas gerais usam modal acessível e preservam o texto original',()=>{
 test('memória de cálculo e premissas compartilham estilo, modais e conteúdo original',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');for(const name of ['memory','regulatory']){assert.match(html,new RegExp('id="eco-'+name+'-open" class="dash-details eco-info-trigger" aria-haspopup="dialog" aria-controls="eco-'+name+'-dialog"><svg'));assert.match(html,new RegExp('<dialog id="eco-'+name+'-dialog" class="eco-rateio-dialog eco-info-dialog"'));}assert.equal((html.match(/id="details"/g)||[]).length,1);assert.match(html,/<div class="rateio-dialog-body eco-info-body eco-memory-body"><dl id="details"><\/dl>/);assert.match(js,/memoryDialog\.showModal\(\)/);assert.match(js,/byId\('eco-memory-open'\)\.hidden=tab!=='overview'/);assert.doesNotMatch(html,/<summary>Memória de cálculo completa — geradora<\/summary>/);});
 
 test('configuração compacta reutiliza botões informativos e preserva pré-condição do rateio',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');for(const name of ['source','rateio'])assert.match(html,new RegExp('id="eco-'+name+'-configure" class="dash-details eco-info-trigger" aria-haspopup="dialog"'));assert.match(html,/id="eco-rateio-prerequisite" role="status">Informe consumo e geração para habilitar o rateio\./);assert.match(html,/\.eco \.eco-panel \.eco-rateio \.rateio-prerequisite\{[^}]*border:0;[^}]*background:transparent/);assert.match(html,/id="kit" class="dash-power eco-reference-note"/);assert.match(js,/v\.geracao\/generationFactor/);assert.match(html,/\.eco #eco-calculate\{width:100%;max-width:none;min-height:44px;margin:0/);});
+
+test('gráficos financeiros têm estado zero sem escala fictícia e rótulos separados',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),js=fs.readFileSync('economia-solar.js','utf8');
+ const elements={};
+ const ctx={money:n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),qty:n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),colors:{before:'#aaa',solar:'#196541'},svgChart(id,w,h){return elements[id]={w,h,children:[],append(...nodes){this.children.push(...nodes);}};},svgNode:(tag,attrs,text)=>({tag,attrs,text}),chartText:(svg,x,y,text,attrs)=>svg.append({tag:'text',attrs:{x,y,...attrs},text})};
+ vm.runInNewContext(js.slice(js.indexOf('function verticalBills('),js.indexOf('function estimateEcr('))+'\nthis.draw=verticalBills;',ctx);
+ ctx.draw('zero',[{label:'Geradora',before:0,after:0}]);
+ const zero=elements.zero.children;assert.equal(zero.filter(n=>n.tag==='line').length,0);
+ assert.equal(zero.filter(n=>n.text==='R$\u00a00,00').length,2);
+ assert.ok(zero.some(n=>n.text==='Sem solar'));assert.ok(zero.some(n=>n.text==='Com solar'));
+ const values=zero.filter(n=>n.text==='R$\u00a00,00');assert.ok(values[1].attrs.x-values[0].attrs.x>=100);
+ ctx.draw('positive',[{label:'Geradora',before:1200,after:120}]);
+ const positive=elements.positive.children;assert.equal(positive.filter(n=>n.tag==='line').length,5);
+ const labels=positive.filter(n=>n.tag==='text'&&n.text.startsWith('R$'));assert.ok(labels.every(n=>n.attrs.y>=30&&n.attrs.y<214));
+ assert.ok(positive.some(n=>n.text==='Sem solar'&&n.attrs.y===236));
+ assert.match(js,/if\(min===0&&max===0\)/);
+ assert.match(js,/Sem retorno acumulado neste cenário/);
+});
