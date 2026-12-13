@@ -453,7 +453,7 @@ function render(){
  dashboard(v,year,r,g);
  byId('eco-dash-content').hidden=false;byId('eco-dash-invalid').hidden=true;
  updateKitLink(v.geracao);
- document.getElementById('kit').textContent='Potência de referência: '+qty(v.geracao/generationFactor)+' kWp (produtividade estimada do catálogo: '+qty(generationFactor)+' kWh/kWp/mês).';
+ document.getElementById('kit').textContent='Potência de referência: '+qty(v.geracao/generationFactor)+' kWp · Referência do catálogo: '+qty(generationFactor)+' kWh/kWp/mês.';
 }
 async function refreshReference(){
  if(!isCommercial)return;
