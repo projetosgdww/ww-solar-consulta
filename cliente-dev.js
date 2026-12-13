@@ -5,6 +5,13 @@
   const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',target:300,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname);
+  const dedicatedRoute=document.body.dataset.clientRoute||'';
+  function openCatalogForTarget(target,sku){
+    const url=new URL('./',window.location.href);
+    url.searchParams.set('economia_kwh',String(Math.round(target)));
+    if(sku)url.searchParams.set('economia_sku',sku);
+    url.hash='catalogo';window.location.assign(url.href);
+  }
   const GUEST_CART_KEY='wwsolar:guest-quote:v1';
   function loadGuestCart(){
     try{
@@ -1281,6 +1288,7 @@
     if(!/^[A-Za-z0-9-]{1,100}$/.test(id)||!Number.isFinite(kwh)||kwh<=0)return;
     const item=available().find(p=>p.id===id&&p.kind==='kit');
     if(!item||C.estimatedGeneration(item)<kwh)return;
+    if(dedicatedRoute==='consumo'){openCatalogForTarget(kwh,id);return;}
     // Reutiliza os filtros de kits existentes, sem selecionar automaticamente compras.
     S.query='';$('client-search').value='';
     setTarget(Math.round(kwh),true);
@@ -1308,6 +1316,7 @@
   $('client-target-apply').addEventListener('click',()=>{
     setTarget($('client-target').value);
     if(C.recommendedKit(available(),S.target)){
+      if(dedicatedRoute==='simular'){openCatalogForTarget(S.target);return;}
       setKind('kit');
       document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});
     }else{
