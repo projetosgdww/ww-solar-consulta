@@ -95,7 +95,10 @@ test('Economia Solar reutiliza identidade do catalogo e conserva a memoria de ca
  const brand=home.match(/<a class="brand"[^>]*>[\s\S]*?<\/a>/)[0];
  assert.ok(html.includes(brand));assert.match(html,/href="\.\/cliente-dev.css"/);
  for(const id of ['details','before','after','saving','eco-ecr-impact','eco-kit-link','eco-dash-bill-label','eco-panel-flow','eco-panel-rateio'])assert.match(html,new RegExp('id="'+id+'"'));
- for(const hash of ['simulador','catalogo','projetos','consumo'])assert.ok(html.includes('./index.html#'+hash));
+ const nav=html.match(/<nav[^>]*id="client-nav"[^>]*>[\s\S]*?<\/nav>/)[0];
+ for(const route of ['simular','economia-solar','auditoria-fatura','projetos','consumo'])assert.ok(nav.includes('href="./'+route+'"'),route);
+ assert.ok(nav.includes('href="./index.html#catalogo"'));
+ for(const hash of ['simulador','projetos','consumo'])assert.ok(!nav.includes('./index.html#'+hash));
  assert.match(html,/aria-current="page"/);assert.ok(html.includes('href="./#client-cart-trigger"'));
  const start=js.indexOf(" const dl=document.getElementById('details');dl.replaceChildren();"),end=js.indexOf(' const g=renderRateio(v,year);',start);
  assert.ok(start>=0&&end>start);
