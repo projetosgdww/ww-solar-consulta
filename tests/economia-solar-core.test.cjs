@@ -323,6 +323,11 @@ test('dashboard principal executa com o motor real, troca escopo e conserva flux
  const document={getElementById:get,createElement:()=>el(),createElementNS:()=>el(),createTextNode:s=>s,querySelectorAll:s=>s==='[data-eco-scope]'?scopes:tabs};
  class FormData{constructor(){} *[Symbol.iterator](){yield*Object.entries(data);}}
  vm.runInNewContext(js,{document,FormData,location:{hostname:'test'},window:{addEventListener(){}},WWSolarEconomia:C,WWSolarECR:E});
+ const regulatory=get('eco-regulatory-dialog');
+ get('eco-regulatory-open').events.click();assert.equal(regulatory.open,true);
+ get('eco-regulatory-close').events.click();assert.equal(regulatory.open,false);
+ get('eco-regulatory-open').events.click();assert.equal(regulatory.open,true);
+ get('eco-regulatory-done').events.click();assert.equal(regulatory.open,false);
  const add=(name,consumo,min,cip,percent)=>{
   get('eco-rateio-add').events.click();
   for(const [key,value] of Object.entries({name,consumo,min,cip,percent}))get('eco-rateio-'+key).value=String(value);
@@ -429,3 +434,5 @@ test('botao de kits abre recomendacoes no proprio simulador e painel acompanha r
  assert.match(html,/\.eco-grid>\.dash-results\{position:sticky;top:96px/);
  assert.match(html,/overflow-y:auto;scrollbar-width:thin/);
 });
+
+test('premissas gerais usam modal acessível e preservam o texto original',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8'),js=fs.readFileSync('economia-solar.js','utf8');assert.match(html,/<button type="button" id="eco-regulatory-open"[^>]*aria-haspopup="dialog"[^>]*><svg/);assert.match(html,/<dialog id="eco-regulatory-dialog"[^>]*aria-labelledby="eco-regulatory-title"/);assert.match(html,/Modelo estimativo residencial B1 convencional da Enel Ceará/);assert.match(html,/Não contempla Tarifa Social, geração compartilhada, condomínios, transferência de créditos acumulados, financiamento, manutenção, inflação, CBS\/IBS ou depreciação\./);assert.doesNotMatch(html,/<details class="dash-details dash-reg">/);assert.match(js,/regulatoryDialog\.showModal\(\)/);assert.match(js,/regulatoryTrigger\.focus\(\)/);});

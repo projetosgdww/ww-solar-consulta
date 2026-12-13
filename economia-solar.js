@@ -484,6 +484,14 @@ byId('eco-rateio-dialog-form').addEventListener('submit',saveBeneficiary);
 byId('eco-source-configure').addEventListener('click',openSourceDialog);
 for(const id of ['eco-source-back','eco-source-close'])byId(id).addEventListener('click',closeSourceDialog);
 sourceDialog.addEventListener('close',()=>{if(sourceDialog.open)return;if(sourceOpener?.isConnected&&!sourceOpener.disabled)sourceOpener.focus();sourceOpener=null;});
+const regulatoryDialog=byId('eco-regulatory-dialog'),regulatoryTrigger=byId('eco-regulatory-open');
+regulatoryTrigger.addEventListener('click',()=>{
+ if(regulatoryDialog.open||sourceDialog.open||rateioDialog.open)return;
+ regulatoryDialog.showModal();
+ byId('eco-regulatory-title').focus();
+});
+for(const id of ['eco-regulatory-close','eco-regulatory-done'])byId(id).addEventListener('click',()=>{if(regulatoryDialog.open)regulatoryDialog.close();});
+regulatoryDialog.addEventListener('close',()=>{if(!regulatoryDialog.open)regulatoryTrigger.focus();});
 byId('eco-calculate').addEventListener('click',e=>{if(!form.checkValidity()){e.preventDefault();openSourceDialog();form.reportValidity();}});
 byId('eco-reset').addEventListener('click',()=>{closeSourceDialog();if(rateioDialog.open)rateioDialog.close();form.reset();beneficiaries=[];editingBeneficiary=-1;byId('eco-year').selectedIndex=0;byId('eco-ecr-factor').value=String(Number(((centralEcr?.factor??globalThis.WWSolarECR.reference.factor)*100).toFixed(12)));dashScope='source';dashTab='overview';render();});
 form.addEventListener('submit',e=>{e.preventDefault();render();closeSourceDialog();void refreshReference();});form.addEventListener('input',render);document.getElementById('eco-year').addEventListener('change',render);render();void refreshReference();void refreshEcr();window.addEventListener('pageshow',e=>{if(e.persisted){void refreshReference();void refreshEcr();}});
