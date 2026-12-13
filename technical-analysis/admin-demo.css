@@ -179,3 +179,44 @@
 #ta-security .ta-security-action{color:#536962;overflow-wrap:anywhere}
 @media(max-width:540px){#ta-security .ta-security-row{grid-template-columns:20px minmax(0,1fr);gap:3px 10px;align-items:start}#ta-security .ta-security-row svg{grid-row:1 / span 2}#ta-security .ta-security-action{grid-column:2}}
 @media print{#ta-security .ta-security-notice{break-inside:avoid}#ta-security .ta-security-row{break-inside:avoid;page-break-inside:avoid}}
+
+/* Resumo comercial: faixa única com seis indicadores e divisórias finas.
+   Em telas estreitas a mesma caixa adapta a grade, sem rolagem horizontal. */
+.ta-customer .ta-metrics.ta-metrics-summary{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
+ width:100%;box-sizing:border-box;background:#fff;border:1px solid #dbe6da;
+ border-top:3px solid var(--ta-orange);border-radius:12px;
+ break-inside:avoid;
+}
+.ta-customer .ta-metrics-summary>.ta-metric{
+ box-sizing:border-box;min-width:0;display:grid;
+ grid-template-rows:minmax(2.8em,auto) auto minmax(1.4em,auto);
+ align-content:center;align-items:center;justify-items:center;
+ text-align:center;gap:3px;padding:10px 7px;
+ background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+.ta-customer .ta-metrics-summary>.ta-metric+.ta-metric{border-left:1px solid #e3e9e3}
+.ta-customer .ta-metrics-summary>.ta-metric>small{font-size:.75rem;line-height:1.35;overflow-wrap:normal}
+.ta-customer .ta-metrics-summary>.ta-metric>strong{font-size:clamp(.95rem,1.55vw,1.3rem);line-height:1.2;white-space:normal;overflow-wrap:normal;word-break:normal}
+.ta-customer .ta-metrics-summary>.ta-metric>span{font-size:.72rem;line-height:1.25}
+@media screen and (max-width:800px){
+ .ta-customer .ta-metrics.ta-metrics-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ta-customer .ta-metrics-summary>.ta-metric:nth-child(3n+1){border-left:0}
+ .ta-customer .ta-metrics-summary>.ta-metric:nth-child(n+4){border-top:1px solid #e3e9e3}
+}
+@media screen and (max-width:420px){
+ .ta-customer .ta-metrics.ta-metrics-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ta-customer .ta-metrics-summary>.ta-metric:nth-child(n){border-left:0;border-top:0}
+ .ta-customer .ta-metrics-summary>.ta-metric:nth-child(even){border-left:1px solid #e3e9e3}
+ .ta-customer .ta-metrics-summary>.ta-metric:nth-child(n+3){border-top:1px solid #e3e9e3}
+}
+@media print{
+ .ta-customer .ta-metrics.ta-metrics-summary{grid-template-columns:repeat(6,minmax(0,1fr));break-inside:avoid;page-break-inside:avoid}
+ .ta-customer .ta-metrics-summary>.ta-metric{padding:7px 4px;gap:2px}
+ .ta-customer .ta-metrics-summary>.ta-metric>small{font-size:8pt}
+ .ta-customer .ta-metrics-summary>.ta-metric>strong{font-size:11pt}
+ .ta-customer .ta-metrics-summary>.ta-metric>span{font-size:7.5pt}
+}
+
+/* Nota de referência comercial restrita ao resumo de geração. */
+.ta-proposal-stat-text .ta-monthly-average-note{font-size:.72rem;line-height:1.4;color:#536962;font-weight:400}

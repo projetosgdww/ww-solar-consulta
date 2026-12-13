@@ -64,9 +64,16 @@ export function activateReportNav(root,nav){
 function globalLossChart(pr){const s=svg('svg',{viewBox:'0 0 220 190',role:'img','aria-label':'Desempenho e perdas globais'}),circ=2*Math.PI*60;for(const [v,color,offset] of [[1,'#e3e9e3',0],[pr,'#26463e',0],[1-pr,'#FA4100',pr*circ]])if(v>0){const e=svg('circle',{cx:110,cy:90,r:60,fill:'none',stroke:color,'stroke-width':22,'stroke-dasharray':v*circ+' '+(circ-v*circ),'stroke-dashoffset':-offset,transform:'rotate(-90 110 90)'});s.append(e);}label(s,110,86,fmt(pr*100,1)+'%',{'text-anchor':'middle','font-size':25,'font-weight':800,fill:'#172123'});label(s,110,105,'desempenho',{'text-anchor':'middle'});return s;}
 function equipmentIcon(kind){const s=svg('svg',{viewBox:'0 0 160 105',role:'img','aria-label':'Ilustração genérica: '+kind});const rect=(x,y,w,h,fill,rx=3)=>s.append(svg('rect',{x,y,width:w,height:h,fill,rx,stroke:'#65776e','stroke-width':1}));const line=(x1,y1,x2,y2)=>s.append(svg('line',{x1,y1,x2,y2,stroke:'#a5b7ac','stroke-width':1}));if(kind==='Módulo'){rect(52,5,56,94,'#172123');for(let i=1;i<5;i++)line(52+i*11.2,5,52+i*11.2,99);for(let i=1;i<8;i++)line(52,5+i*11.75,108,5+i*11.75);}else if(kind==='Estrutura'){s.append(svg('polygon',{points:'20,45 130,19 139,29 29,55',fill:'#172123',stroke:'#FA4100','stroke-width':2}),svg('path',{d:'M45 51V94M115 35V94M30 95H137M45 80L115 56',stroke:'#65776e','stroke-width':5,fill:'none'}));}else{rect(35,12,90,77,kind==='Inversor'?'#fff':'#172123',7);rect(46,22,68,17,'#172123');s.append(svg('circle',{cx:55,cy:30,r:3,fill:'#81F002'}));for(let i=0;i<4;i++)rect(46+i*20,89,8,9,i%2?'#FA4100':'#65776e');}return s;}
 
+// Mesma regra comercial do catálogo (cliente-core.js).
+// A referência não substitui as séries técnicas de irradiação e geração.
+function commercialGeneration(dcKwp){
+ const monthlyKwh=Math.round(dcKwp*128*100)/100;
+ return {monthlyKwh,annualKwh:Math.round(monthlyKwh*12*100)/100};
+}
+const fmtCommercialKwh=value=>value.toLocaleString('pt-BR',{maximumFractionDigits:2});
 function proposalOverview({project,generation,quote},detailed=false){
  const proposal=el('article',undefined,'ta-proposal');
- const referenceMonthlyKwh=detailed?project.dcKwp*128:generation.averageMonthlyKwh;
+ const monthlyKwh=detailed?commercialGeneration(project.dcKwp).monthlyKwh:generation.averageMonthlyKwh;
  const cover=el('header',undefined,'ta-proposal-cover');
  const heading=el('div');
  heading.append(el('p','Proposta de energia solar','ta-proposal-kicker'),el('h2',project.customerName),
@@ -79,7 +86,7 @@ function proposalOverview({project,generation,quote},detailed=false){
  const specs=el(detailed?'div':'dl',undefined,'ta-proposal-specs');
  for(const [label,value,target,icon] of [
   ['Potência do sistema',fmt(project.dcKwp,2)+' kWp','ta-equipment','module'],
-  [detailed?'Geração média de referência':'Geração média estimada',fmt(referenceMonthlyKwh)+' kWh/mês','ta-energy','sun']
+  [detailed?'Geração média de referência':'Geração média estimada',(detailed?fmtCommercialKwh(monthlyKwh):fmt(monthlyKwh))+' kWh/mês','ta-energy','sun']
  ]){
   if(!detailed){const item=el('div');item.append(el('dt',label),el('dd',value));specs.append(item);continue;}
   const item=el('a',undefined,'ta-proposal-stat');item.href='#'+target;
@@ -89,7 +96,9 @@ function proposalOverview({project,generation,quote},detailed=false){
   }else{
    symbol.append(svg('circle',{cx:16,cy:15,r:6,fill:'none',stroke:'currentColor','stroke-width':2}),svg('path',{d:'M16 2v4m0 18v4M3 15h4m18 0h4M6.8 5.8l2.8 2.8m12.8 12.8 2.8 2.8M25.2 5.8l-2.8 2.8M9.6 21.4l-2.8 2.8',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'}));
   }
-  const text=el('span',undefined,'ta-proposal-stat-text');text.append(el('span',label),el('strong',value));item.append(symbol,text);specs.append(item);
+  const text=el('span',undefined,'ta-proposal-stat-text');text.append(el('span',label),el('strong',value));
+  if(icon==='sun')text.append(el('small','Referência do catálogo. Gráficos: estimativa pela irradiação local.','ta-monthly-average-note'));
+  item.append(symbol,text);specs.append(item);
  }
  proposal.append(cover,specs);
  return proposal;
@@ -147,13 +156,14 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
     :'Arranjo de strings preliminar; o projeto executivo pode ajustar as ligações.';
   wrap.append(el('p',note,'ta-generation-alert'));
  }
- const metrics=el('div',undefined,'ta-metrics');
+ const metrics=el('div',undefined,named?'ta-metrics ta-metrics-summary':'ta-metrics');
+ if(named){metrics.setAttribute('role','group');metrics.setAttribute('aria-label','Indicadores do sistema fotovoltaico');}
  const module=q.equipment.find(e=>e.kind==='Módulo');
  const weighted=g.months.reduce((a,m)=>a+m.hsp*m.days,0)/g.months.reduce((a,m)=>a+m.days,0);
  if(!named)metrics.append(metric('Potência instalada',fmt(p.dcKwp,2),'kWp'));
  metrics.append(metric('Potência dos inversores',fmt(p.acKw,2)+'\u00a0kW',''),metric('Quantidade de módulos',fmt(module.quantity),'unidades'),metric('Relação CC/CA',fmt(p.dcKwp/p.acKw*100,1)+'%',''),metric('Fator de desempenho',fmt(g.pr*100,1)+'%','PR estimado'));
  if(!named)metrics.append(metric('Geração média mensal',fmt(g.averageMonthlyKwh),'kWh/mês'));
- metrics.append(metric('Geração anual',fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
+ metrics.append(metric(named?'Geração anual de referência':'Geração anual',named?fmtCommercialKwh(commercialGeneration(p.dcKwp).annualKwh):fmt(g.annualKwh),'kWh/ano'),metric('Irradiação média',fmt(weighted,3),'kWh/m²/dia'));
  wrap.append(metrics);
  const areaBox=areaEstimateBlock(module?.quantity,p.title);
  if(areaBox)wrap.append(areaBox);
