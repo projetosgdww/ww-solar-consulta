@@ -88,7 +88,7 @@ function openKitRecommendations(event){
  tab.focus({preventScroll:true});
  const panel=tab.closest('.dash-results');
  if(panel&&panel.scrollHeight>panel.clientHeight)panel.scrollTop=0;
- if(window.matchMedia('(max-width:820px), (max-height:479px)').matches)tab.scrollIntoView({block:'start',behavior:'auto'});
+ tab.scrollIntoView({block:'start',behavior:'auto'});
 }
 kitLink.addEventListener('click',openKitRecommendations);
 const rateioEnabled=document.getElementById('eco-rateio-enabled');
