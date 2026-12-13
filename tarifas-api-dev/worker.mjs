@@ -1,7 +1,8 @@
+import {auditResponse} from './audit.mjs';
 import {panelResponse} from './panel.mjs';
 // DEV only: public regulatory data, no billing or writes.
 const CNPJ = '07047251000170';
-const META = { api: 'ww-tarifas', version: '1.1.0-dev', environment: 'DEV', billingReady: false };
+const META = { api: 'ww-tarifas', version: '1.2.0-dev', environment: 'DEV', billingReady: false };
 const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 function json(status, body) { return new Response(JSON.stringify({...META,...body}), {status,headers}); }
 class InputError extends Error {}
@@ -19,7 +20,17 @@ function integer(p,k,def,max){const v=param(p,k);if(v===null)return def;if(!/^\d
 async function all(db,sql,args=[]){const result=await db.prepare(sql).bind(...args).all();if(!result.success)throw Error('query_failed');return result.results;}
 async function exists(db,c){return (await all(db,'SELECT cnpj FROM distributors WHERE cnpj=?',[c])).length===1;}
 // Keep raw decimal strings; exact conversion of BR decimal MWh to kWh.
-export function perKwh(raw){if(typeof raw!=='string'||! /^-?\d+(?:,\d+)?$/.test(raw))throw Error('invalid_decimal');const negative=raw[0]==='-';const [whole,frac='']=(negative?raw.slice(1):raw).split(',');const digits=whole.padStart(4,'0');const left=digits.slice(0,-3).replace(/^0+(?=\d)/,'');const right=(digits.slice(-3)+frac).replace(/0+$/,'');return (negative&&/[1-9]/.test(digits+frac)?'-':'')+left+(right?'.'+right:'');}
+export function perKwh(raw){
+ if(typeof raw!=='string'||raw.length>150)throw Error('invalid_decimal');
+ const m=/^([+-]?)(\d+)(?:,(\d+))?(?:[Ee]([+-]?\d+))?$/.exec(raw);
+ if(!m)throw Error('invalid_decimal');
+ const [,sign,whole,fraction='',exp='0']=m,e=Number(exp);
+ if(!Number.isSafeInteger(e)||Math.abs(e)>100)throw Error('invalid_decimal');
+ const digits=whole+fraction,point=whole.length+e-3;
+ const left=(point<=0?'0':digits.slice(0,point).padEnd(point,'0')).replace(/^0+(?=\d)/,'');
+ const right=(point<=0?'0'.repeat(-point)+digits:digits.slice(point)).replace(/0+$/,'');
+ return (sign==='-'&&/[1-9]/.test(digits)?'-':'')+left+(right?'.'+right:'');
+}
 function source(row){return {id:row.source_id,row:row.source_row,url:row.source_url,validation:row.validation??'not_recorded'};}
 const fields = {grupo:'subgroup',modalidade:'modality',classe:'class',subclasse:'subclass',detalhe:'detail',posto:'time_slot',unidade:'unit',acessante:'access_agent'};
 const sourceJoin=' JOIN tariff_sources s ON s.id=r.source_id LEFT JOIN import_runs i ON i.source_id=r.source_id ';
@@ -67,6 +78,7 @@ export default {async fetch(request,env){
  try {
  const u=new URL(request.url),p=u.searchParams;
  if(request.method!=='GET')return json(405,{ok:false,code:'METHOD_NOT_ALLOWED'});
+ if(['/auditoria-fatura','/auditoria.css','/auditoria.js'].includes(u.pathname)){allowed(p,[]);return auditResponse(u.pathname);}
  if(['/painel','/painel.css','/painel.js'].includes(u.pathname)){allowed(p,[]);return panelResponse(u.pathname);}
  if(u.search.length>1600)return json(400,{ok:false,code:'INVALID_QUERY'});
  if(!env.TARIFF_DB)return json(503,{ok:false,code:'DB_UNAVAILABLE'});
