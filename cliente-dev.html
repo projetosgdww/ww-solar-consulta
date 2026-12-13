@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WW Solar">
-<link rel="stylesheet" href="./styles.css?v=20261114-legal-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261201-kit-rda-modal-v9&amp;rda=12"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261117-cta-escuro-v2">
+<link rel="stylesheet" href="./styles.css?v=20261114-legal-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261201-kit-rda-modal-v9&amp;rda=12&amp;ui=20261213-minimal-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261117-cta-escuro-v2">
 </head>
 <body>
 <a class="skip-link" href="#client-main">Ir para o conteúdo</a>
@@ -94,12 +94,12 @@
       <div class="hero-edge"></div>
     </section>
 <section class="main-section shell" id="simulador" aria-labelledby="simulador-title">
-      <div class="section-title"><div><div class="section-label">01 / SIMULAÇÃO INTERATIVA</div><h2 id="simulador-title">Encontre um kit para a sua necessidade.</h2><p>Informe a geração desejada e consulte os kits sugeridos pela WW Solar. A confirmação depende de avaliação técnica do local.</p></div></div>
+      <div class="section-title"><div><div class="section-label">01 / SIMULAÇÃO INTERATIVA</div><h2 id="simulador-title">Encontre um kit para a sua necessidade.</h2><p>Encontre um kit pela geração mensal desejada. Sujeito à avaliação técnica.</p></div></div>
       <div class="simulator">
         <div class="simulator-controls">
-          <div class="segmented" role="group" aria-label="Modo de consulta"><span class="segment active" style="display:inline-block">Geração desejada</span></div>
-          <div class="sim-intro"><label for="client-target" id="target-label">Quanto você deseja gerar por mês?</label><p id="target-description">Selecione a geração mensal que procura.</p></div>
-          <div class="client-target-entry"><label for="client-target">Digite a geração desejada ou ajuste a barra:</label><div class="client-target-input-row"><div class="target-input-wrap"><input id="client-target" type="number" min="300" max="2200" step="1" value="750" inputmode="numeric" aria-label="Energia mensal em quilowatt-hora"><span>kWh/mês</span></div><button type="button" id="client-target-apply" class="button button-dark">Encontrar kit ↗</button></div></div>
+          
+          <div class="sim-intro"><label for="client-target" id="target-label">Quanto você deseja gerar por mês?</label><p id="target-description">Digite a geração desejada ou ajuste a barra.</p></div>
+          <div class="client-target-entry"><div class="client-target-input-row"><div class="target-input-wrap"><input id="client-target" type="number" min="300" max="2200" step="1" value="750" inputmode="numeric" aria-label="Energia mensal em quilowatt-hora"><span>kWh/mês</span></div><button type="button" id="client-target-apply" class="button button-dark">Encontrar kit ↗</button></div></div>
           <input id="client-target-slider" type="range" min="300" max="2200" step="1" value="750" aria-label="Ajustar energia mensal desejada">
           <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">2.200 kWh</span></div>
           <div class="sim-info"><span class="info-mark">i</span><span>A geração real varia com a localidade, as condições de instalação e as condições climáticas mês a mês.</span></div>
@@ -122,7 +122,7 @@
 <section class="main-section shell ww-consumo-section" id="consumo" aria-labelledby="ww-consumo-title">
  <div class="section-title"><div><div class="section-label">SIMULAÇÃO / CONSUMO DE ENERGIA</div>
  <h2 id="ww-consumo-title">Quanto seus equipamentos consomem?</h2>
- <p>Escolha o aparelho e diga quanto tempo usa. Quando há um modelo de referência identificado, o valor é preenchido automaticamente.</p></div></div>
+ <p>Escolha o aparelho e o tempo de uso. A referência é preenchida automaticamente quando identificada.</p></div></div>
  <div class="ww-consumo-card">
   <form id="ww-consumo-form" class="ww-consumo-form">
    <label class="ww-consumo-field ww-consumo-full">Qual equipamento você utiliza?
@@ -191,7 +191,7 @@
 </section>
 <section class="catalogue-section" id="catalogo" aria-labelledby="catalogo-title">
       <div class="shell">
-        <div class="section-title catalogue-heading"><div><div class="section-label">02 / KITS GERADORES SOLARES</div><h2 id="catalogo-title">Escolha seu kit gerador.</h2><p>Catálogo dedicado aos kits geradores fotovoltaicos. A composição e o dimensionamento definitivo dependem das condições da instalação.</p></div><div class="catalogue-counter"><strong id="client-available-count">—</strong><small>kits geradores para cotação</small></div></div>
+        <div class="section-title catalogue-heading"><div><div class="section-label">02 / KITS GERADORES SOLARES</div><h2 id="catalogo-title">Escolha seu kit gerador.</h2><p>Compare os kits disponíveis. Dimensionamento definitivo sujeito à avaliação técnica.</p></div><div class="catalogue-counter"><strong id="client-available-count">—</strong><small>kits geradores para cotação</small></div></div>
 <div class="client-category-tabs" id="client-category-tabs" role="group" aria-label="Categorias de peças" hidden></div>
 <div class="filterbar"><label class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span class="sr-only">Pesquisar kits solares</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência ou fabricante..." autocomplete="off"></label><span class="reset-filters" id="client-filter-label">CD Fortaleza • Cotação a confirmar</span></div>
 <div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
@@ -201,7 +201,7 @@
 <section class="main-section shell client-projects" id="projetos" aria-labelledby="client-projects-title">
  <div class="section-title"><div><div class="section-label">03 / PROJETO ELÉTRICO FOTOVOLTAICO</div>
  <h2 id="client-projects-title">Precisa também do projeto?</h2>
- <p>Você pode solicitar somente o projeto elétrico fotovoltaico, sem comprar um kit, ou incluí-lo na cotação dos equipamentos. Escolha a faixa de potência instalada.</p></div></div>
+ <p>Solicite um projeto avulso ou inclua-o na cotação do kit. Escolha a potência instalada.</p></div></div>
  <div class="client-projects-card">
   <div class="client-projects-head"><div><strong>Valores de projetos · Grupo B</strong><small>Até 60 kW de potência fotovoltaica instalada</small></div><span>Serviço opcional</span></div>
   <div class="client-projects-grid" id="client-projects-grid">
