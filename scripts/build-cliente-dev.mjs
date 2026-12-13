@@ -51,8 +51,13 @@ const admin=(await readFile(join(out,'admin-dev.html'),'utf8'))
   .replace('<head>','<head><base href="/">');
 const adminJs=(await readFile(join(out,'admin-dev.js'),'utf8'))
   .replaceAll("new URL('./cliente-dev.html',window.location.href)","new URL('./cliente.html',window.location.href)");
-await writeFile(join(out,'index.html'),customer);
-await writeFile(join(out,'cliente.html'),customer);
+// Home comercial: manter DOM legado inerte para os controladores compartilhados.
+const home=customer
+  .replace('<div class="shell client-welcome" id="client-welcome">','<div class="shell client-welcome" id="client-welcome" style="display:none!important" inert hidden>')
+  .replace('href="#simulador">Simular meu sistema','href="./simular">Simular meu sistema')
+  .replace(/<section\b[^>]*\bid="(?:simulador|consumo|projetos|informacoes)"[^>]*>/g,tag=>tag.slice(0,-1)+' style="display:none!important" inert hidden>');
+await writeFile(join(out,'index.html'),home);
+await writeFile(join(out,'cliente.html'),home);
 for(const route of Object.keys(routes))await writeFile(join(out,route+'.html'),standalonePage(customer,route));
 await writeFile(join(out,'admin.html'),admin);
 await mkdir(join(out,'admin'),{recursive:true});
