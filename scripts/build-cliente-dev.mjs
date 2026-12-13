@@ -46,7 +46,8 @@ const sourceCustomer=(await readFile(join(out,'cliente-dev.html'),'utf8'))
 const customer=publicCatalogHtml(sourceCustomer,branch);
 const admin=(await readFile(join(out,'admin-dev.html'),'utf8'))
   .replaceAll('./cliente-dev.html','./cliente.html')
-  .replace('Acesso restrito · DEV','Acesso restrito');
+  .replace('Acesso restrito · DEV','Acesso restrito')
+  .replace('<head>','<head><base href="/">');
 const adminJs=(await readFile(join(out,'admin-dev.js'),'utf8'))
   .replaceAll("new URL('./cliente-dev.html',window.location.href)","new URL('./cliente.html',window.location.href)");
 await writeFile(join(out,'index.html'),customer);
@@ -54,7 +55,7 @@ await writeFile(join(out,'cliente.html'),customer);
 await writeFile(join(out,'admin.html'),admin);
 await mkdir(join(out,'admin'),{recursive:true});
 // Caminho dedicado, mesmo shell e autenticação; recursos relativos resolvem na raiz.
-await writeFile(join(out,'admin','propostas.html'),admin.replace('<head>','<head><base href="/">').replace('<title>WW Solar | Clientes e Pedidos</title>','<title>WW Solar | Propostas</title>'));
+await writeFile(join(out,'admin','propostas.html'),admin.replace('<title>WW Solar | Clientes e Pedidos</title>','<title>WW Solar | Propostas</title>'));
 await writeFile(join(out,'admin-dev.js'),adminJs);
 const redirect=to=>'<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url='+to+'"><title>WW Solar</title></head><body><p><a href="'+to+'">Continuar para o WW Solar</a></p></body></html>\\n';
 await writeFile(join(out,'cliente-dev.html'),redirect('./cliente.html'));
