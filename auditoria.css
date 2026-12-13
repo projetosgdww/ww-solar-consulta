@@ -1,0 +1,27 @@
+
+/* Auditoria: layout do formulário, isolado do cabeçalho compartilhado. */
+.audit-page{background:#f8faf7;color:#192323}
+.audit-page #audit-main{max-width:760px;margin:auto;padding:32px 20px 44px}
+.audit-page .intro{margin-bottom:24px}
+.audit-page .tag{font-size:12px;letter-spacing:1px;color:#c33700;font-weight:750}
+.audit-page h1{font-size:clamp(28px,5vw,36px);line-height:1.2;margin:8px 0}
+.audit-page h2{font-size:22px;margin:0 0 8px}
+.audit-page h3{font-size:16px}
+.audit-page main p{line-height:1.6;color:#52635f}
+.audit-page .card{background:white;border:1px solid #e0e8dc;border-radius:14px;padding:24px;margin-bottom:18px}
+.audit-page .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.audit-page main label{display:grid;gap:8px;font-size:14px;font-weight:650}
+.audit-page main input,.audit-page main select,.audit-page main button{font:inherit}
+.audit-page main input:not([type=checkbox]),.audit-page main select{width:100%;min-width:0;padding:12px;border:1px solid #cad6d2;border-radius:8px;background:white;color:#192323}
+.audit-page .options{border-top:1px solid #e3e9e3;margin:20px 0;padding-top:2px}
+.audit-page main .check{display:flex;align-items:start;gap:9px;margin:16px 0;line-height:1.5;font-weight:500}
+.audit-page main .check input{width:16px;height:16px;margin-top:4px;flex-shrink:0;accent-color:#416f0c}
+.audit-page #submit{border:0;background:#FA4100;color:#191919;font-weight:750;border-radius:8px;padding:14px;width:100%;min-height:44px;cursor:pointer}
+.audit-page #submit:hover{background:#ed3d00}.audit-page #submit:disabled{opacity:.55}
+.audit-page main :is(input,select,button):focus-visible{outline:3px solid #FA4100;outline-offset:2px}
+.audit-page .privacy,.audit-page .foot{font-size:12px;margin-bottom:0}
+.audit-page main .notice{padding:12px;background:#fff4e7;border-radius:8px;color:#754919}
+.audit-page .entry{border-top:1px solid #e3e9e3;padding:15px 0}.audit-page .entry strong{display:block;font-size:23px;margin:6px 0}.audit-page .entry p{font-size:13px;margin:0}
+.audit-page main ul{padding-left:20px;color:#52635f;font-size:14px;line-height:1.6}.audit-page main li{margin-bottom:7px}
+.audit-page main [hidden]{display:none!important}
+@media(max-width:530px){.audit-page #audit-main{padding:22px 14px}.audit-page .card{padding:18px}.audit-page .grid{grid-template-columns:1fr}.audit-page main input:not([type=checkbox]),.audit-page main select{font-size:16px}}

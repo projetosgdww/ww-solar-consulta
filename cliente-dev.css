@@ -915,3 +915,9 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
  #simulador .result-stats>div:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #e3e9e3;padding-left:0;margin-top:5px}
  #simulador #client-result-button{width:100%}
 }
+
+/* Seis destinos no catálogo: a auditoria usa o mesmo cabeçalho. */
+.header #client-nav.audit-nav a{white-space:nowrap}
+.header #client-nav.audit-nav a[aria-current="page"]{color:#81F002}
+@media(min-width:931px){.header #client-nav.audit-nav:not([hidden]){gap:clamp(8px,1.15vw,18px)}.header #client-nav.audit-nav a{font-size:clamp(11px,1.05vw,13px)}}
+@media(max-width:930px){.header #client-nav.audit-nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}.header #client-nav.audit-nav a{white-space:normal;line-height:1.2;min-height:40px}}
