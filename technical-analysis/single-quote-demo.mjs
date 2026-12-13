@@ -147,7 +147,8 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
     :'Arranjo de strings preliminar; o projeto executivo pode ajustar as ligações.';
   wrap.append(el('p',note,'ta-generation-alert'));
  }
- const metrics=el('div',undefined,'ta-metrics');
+ const metrics=el('div',undefined,named?'ta-metrics ta-metrics-summary':'ta-metrics');
+ if(named){metrics.setAttribute('role','group');metrics.setAttribute('aria-label','Indicadores do sistema fotovoltaico');}
  const module=q.equipment.find(e=>e.kind==='Módulo');
  const weighted=g.months.reduce((a,m)=>a+m.hsp*m.days,0)/g.months.reduce((a,m)=>a+m.days,0);
  if(!named)metrics.append(metric('Potência instalada',fmt(p.dcKwp,2),'kWp'));

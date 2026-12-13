@@ -107,6 +107,10 @@ test('full named proposal shows every technical section with one headline genera
  renderProposal(root,proposal,true);
  const descendants=node=>[node,...node.children.flatMap(descendants)];
  const nodes=descendants(root),text=nodes.map(node=>node.textContent||'').join(' ');
+ const summary=nodes.find(node=>node.className==='ta-metrics ta-metrics-summary');
+ assert.ok(summary);assert.equal(summary.attrs['aria-label'],'Indicadores do sistema fotovoltaico');
+ assert.equal(summary.children.length,6);
+ assert.deepEqual(summary.children.map(node=>node.children[0].textContent),['Potência dos inversores','Quantidade de módulos','Relação CC/CA','Fator de desempenho','Geração anual','Irradiação média']);
  const inverterMetric=nodes.find(node=>node.className==='ta-metric'&&node.children[0]?.textContent==='Potência dos inversores');
  assert.equal(inverterMetric.children[1].textContent,'8,00\u00a0kW');
  assert.equal(inverterMetric.children[2].textContent,'');
