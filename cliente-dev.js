@@ -46,7 +46,8 @@
   // As peças avulsas permanecem no banco para o montador interno, jamais no checkout.
   const quotableProduct=p=>p?.kind==='kit' ||
     (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id));
-  function available(){return S.catalog.filter(p=>p.active===true&&p.approved===true&&Number(p.price)>0&&quotableProduct(p));}
+  function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
+  function available(){return S.catalog.filter(p=>p.active===true&&(p.approved===true||isFotusCandidate(p))&&Number(p.price)>0&&quotableProduct(p));}
   // O mesmo título/geração pode corresponder a inversores de fabricantes ou potências diferentes.
   // O SKU é a fonte da identidade comercial da composição selecionada.
   // Só o rótulo público muda: ID canônico permanece nos pedidos e na base.
@@ -94,14 +95,15 @@
     'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
   const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-z0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
-  function validatePublicItems(rows,max=200){
+  function validatePublicItems(rows,max=200,allowHomologationCandidates=false){
     if(!Array.isArray(rows)||rows.length===0||rows.length>max)
       throw Error('Resposta pública inválida');
     const ids=new Set(),clean=[];
     for(const item of rows){
       if(!item||typeof item.id!=='string'||!/^[-A-Za-z0-9]+$/.test(item.id)||
          !['kit','piece'].includes(item.kind)||typeof item.title!=='string'||
-         item.title.length>300||item.active!==true||item.approved!==true||
+         item.title.length>300||item.active!==true||
+         (item.approved!==true&&!(allowHomologationCandidates&&item.approved===false&&item.payload?.statusHomologacao==='CANDIDATO_STC'))||
          !Number.isFinite(Number(item.price))||Number(item.price)<=0||
          ids.has(item.id))throw Error('Registro público não autorizado');
       // Compatibilidade durante o corte: ignora peças que possam vir de cache/RPC legado.
@@ -122,7 +124,7 @@
       }else payload.categoria=item.payload.categoria;
       clean.push({
         id:item.id,kind:item.kind,title:item.title,
-        price:Number(item.price),payload,active:true,approved:true
+        price:Number(item.price),payload,active:true,approved:item.approved===true
       });
     }
     return clean;
@@ -183,7 +185,7 @@
     if(!response.ok)throw Error('Base Fotus DEV indisponível');
     const body=await response.json();
     if(body.status!=='HOMOLOGACAO'||!Array.isArray(body.items)||body.items.length!==body.count||body.items.length>3000)throw Error('Base Fotus inválida');
-    return validatePublicItems(body.items,3000);
+    return validatePublicItems(body.items,3000,true);
   }
   async function showPublicCatalog(){
     let publicItems,source='rpc',snapshotDate='';
@@ -774,8 +776,9 @@
     const ok=S.lines.length>0&&!S.cartInvalid&&!expired()&&!S.checkoutPending;
     $('client-checkout').disabled=!ok;
     $('client-drawer-checkout').disabled=!ok;
-    $('client-drawer-checkout').textContent=GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação (sem registrar)':'Enviar pelo WhatsApp ↗';
-    $('client-checkout').textContent=GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação':'Solicitar cotação';
+    const fotusHomologationInCart=S.lines.some(line=>isFotusCandidate(S.catalog.find(p=>p.id===line.id)));
+    $('client-drawer-checkout').textContent=fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação (sem registrar)':'Enviar pelo WhatsApp ↗';
+    $('client-checkout').textContent=fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação':'Solicitar cotação';
     // Sincroniza o botão em todo tick, inclusive após trocas de sessão/cache.
     $('client-drawer-clear').disabled=S.lines.length===0;
     $('client-cart-refresh').textContent=expired()?'Renovar cotação':'Atualizar preços';
