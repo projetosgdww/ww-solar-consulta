@@ -601,14 +601,15 @@
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
       const advertised=Math.floor(Math.max(0,Number(monthly)||0)/50)*50;
+      const cardTitle='Kit Solar '+decimal(kwp)+' kWp';
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
       const card=el('article',undefined,'kit-card ww-kit-card-v2 ww-kit-simplified-card'+(christmasCard?' ww-christmas-card':''));
       card.dataset.productId=p.id;
-      card.setAttribute('aria-label',p.title);
+      card.setAttribute('aria-label',cardTitle);
       const top=el('div',undefined,'kit-top ww-kit-head');
       if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
-      card.append(el('h3','Kit Solar '+decimal(kwp)+' kWp','ww-kit-title'));
+      card.append(el('h3',cardTitle,'ww-kit-title'));
       card.append(el('p','Geração estimada: '+number(advertised)+' kWh/mês','ww-kit-generation'));
 
       const freight=el('div',undefined,'ww-kit-freight');
@@ -726,7 +727,7 @@
         kitDialog.showModal();
         modalTitle.focus();
       },'details-button ww-kit-cta');
-      action.setAttribute('aria-label',S.user||GUEST_QUOTE_MODE?'Ver detalhes de '+p.title:'Entrar para consultar detalhes de '+p.title);
+      action.setAttribute('aria-label',S.user||GUEST_QUOTE_MODE?'Ver detalhes de '+cardTitle:'Entrar para consultar detalhes de '+cardTitle);
       action.setAttribute('aria-haspopup','dialog');
       action.setAttribute('aria-controls',kitDialog.id);
       kitDialog.addEventListener('close',()=>{modalHost.reset?.();if(action.isConnected)action.focus();});
