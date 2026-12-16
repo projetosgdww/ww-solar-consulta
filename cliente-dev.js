@@ -9,7 +9,10 @@
   const DEV_CHRISTMAS_CARD_TEST=(()=>{const now=new Date();return now.getMonth()===11&&now.getDate()>=16&&now.getDate()<=25;})();
   const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
-  const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname);
+  // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
+  // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
+  const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
+  const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && (FOTUS_DEV_PREVIEW_HOST || /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname));
   const dedicatedRoute=document.body.dataset.clientRoute||'';
   function openCatalogForTarget(target,sku){
     const url=new URL('./',window.location.href);
@@ -185,7 +188,7 @@
     return {items:validatePublicItems(snapshot.items),date:snapshot.generatedOn||'16/11/2026'};
   }
   async function readFotusPreview(){
-    if(window.location.hostname!=='feat-auditoria-catalogo-dev.ww-solar.pages.dev')return [];
+    if(!FOTUS_DEV_PREVIEW_HOST)return [];
     const response=await fetch('./dados/fotus-candidatos-dev.json',{cache:'no-store'});
     if(!response.ok)throw Error('Base Fotus DEV indisponível');
     const body=await response.json();
@@ -194,7 +197,7 @@
   }
   async function publicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;
-    if(window.location.hostname==='feat-auditoria-catalogo-dev.ww-solar.pages.dev'){
+    if(FOTUS_DEV_PREVIEW_HOST){
       // No preview DEV, keep other public item types (including project services),
       // hide the 46 legacy catalog kits, and serve only the Fotus preview kits.
       items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPreview()];
