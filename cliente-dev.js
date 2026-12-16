@@ -457,7 +457,7 @@
     slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
     $('client-target-min').textContent=number(min)+' kWh';
     $('client-target-max').textContent=number(max)+' kWh';
-    $('client-target-clear').hidden=S.target===null;
+    const clearButton=$('client-target-clear');if(clearButton)clearButton.hidden=S.target===null;
   }
   function setTarget(v,fromEconomia=false){
     if(String(v).trim()==='')return;
@@ -1317,7 +1317,7 @@
     else {setKind('kit');document.getElementById('client-product-grid')?.scrollIntoView?.({behavior:'smooth',block:'start'});}
   });
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');});
-  $('client-target-clear').addEventListener('click',clearTarget);
+  $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));

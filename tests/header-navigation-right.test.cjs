@@ -24,8 +24,8 @@ test('cliente conserva links e botão Sair, sem alterar fluxo comercial',()=>{
  for(const id of ['client-nav-simulate','client-kits-link','client-projects-link','client-logout','client-cart-top']){
    assert.ok(html.includes('id="'+id+'"'),id);
  }
- assert.match(html,/cliente-dev\.css\?v=20261201-kit-rda-modal-v9/);
- assert.match(html,/cliente-dev\.js\?v=20261201-geracao-dinamica-v1/);
+ assert.match(html,/cliente-dev\.css\?v=20261216-seletor-geracao-v1/);
+ assert.match(html,/cliente-dev\.js\?v=20261216-seletor-geracao-v1/);
 });
 
 test('CTA principal Simular meu sistema usa texto escuro igual a Explorar opções',()=>{
