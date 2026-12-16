@@ -7,10 +7,11 @@ const client=fs.readFileSync('cliente-dev.js','utf8');
 const css=fs.readFileSync('cliente-dev.css','utf8');
 const fotus=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
 
-test('tema natalino DEV só marca o primeiro produto renderizado da lista filtrada',()=>{
-  assert.match(client,/const DEV_CHRISTMAS_CARD_TEST=true/);
+test('tema natalino sazonal DEV marca todos os produtos na janela de Natal',()=>{
+  assert.match(client,/const DEV_CHRISTMAS_CARD_TEST=\(\(\)=>\{/);
+  assert.match(client,/now\.getMonth\(\)===11&&now\.getDate\(\)>=16&&now\.getDate\(\)<=25/);
   assert.match(client,/for\(const \[index,p\] of products\.entries\(\)\)/);
-  assert.match(client,/DEV_CHRISTMAS_CARD_TEST&&index===0/);
+  assert.match(client,/const christmasCard=DEV_CHRISTMAS_CARD_TEST;/);
   assert.match(client,/christmasCard\?' ww-christmas-card':''/);
   assert.match(client,/el\('span','Especial de Natal','ww-christmas-seal'\)/);
   assert.equal(fotus.items.length,2672);
