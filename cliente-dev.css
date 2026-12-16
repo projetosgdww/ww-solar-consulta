@@ -984,6 +984,10 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 }
 #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card>*:not(.ww-christmas-seal){position:relative;z-index:1}
 #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-head{min-height:27px}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-freight{border:0;border-radius:0;background:transparent;box-shadow:none}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-stats{border-top:0}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-stat{border-bottom:0}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-stat:nth-child(even){border-left:1px solid #e3e9e3}
 #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card h3.ww-kit-title{color:var(--xmas-green)}
 #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-generation{color:var(--xmas-green)}
 #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-price-currency,

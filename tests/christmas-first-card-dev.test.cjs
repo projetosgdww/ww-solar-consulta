@@ -26,6 +26,10 @@ test('estilo natalino está isolado, responsivo e não altera dados nem funciona
   assert.match(css,/ww-kit-card-v2\.ww-christmas-card::before\{\s*content:"";position:absolute;z-index:0;inset:0 0 auto;height:54px/);
   assert.match(css,/ww-christmas-seal\{\s*position:absolute;z-index:2;top:16px/);
   assert.match(css,/ww-christmas-seal\{[\s\S]*?border:0;border-radius:0;\s*background:transparent;color:#fff;font-size:12px/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card \.ww-kit-freight\{border:0;border-radius:0;background:transparent;box-shadow:none\}/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card \.ww-kit-stats\{border-top:0\}/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card \.ww-kit-stat\{border-bottom:0\}/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card \.ww-kit-stat:nth-child\(even\)\{border-left:1px solid #e3e9e3\}/);
   assert.match(css,/background-position:left 7px bottom 5px,right 7px bottom 5px/);
   assert.match(css,/data:image\/svg\+xml/);
   assert.match(css,/ww-kit-card-v2\.ww-christmas-card h3\.ww-kit-title/);
