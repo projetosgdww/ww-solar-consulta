@@ -20,7 +20,10 @@
  // Reconhece potência CA explicitamente identificada no SKU ou na composição.
  // Nunca usa kWp dos módulos, nem presume a quantidade para SKUs desconhecidos.
  const normal=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const kw=v=>[...new Set([...v.matchAll(/\b(\d+(?:[.,]\d+)?)\s*kw\b/g)].map(m=>Number(m[1].replace(',','.'))))];
+ // Alguns fabricantes codificam a potência nominal no próprio modelo (ex.: GW5KW).
+ // Aceita o número imediatamente antes de KW mesmo sem espaço, mas exige que não
+ // seja continuação de outro algarismo; não lê potência CC dos módulos.
+ const kw=v=>[...new Set([...v.matchAll(/(?<!\d)(\d+(?:[.,]\d+)?)\s*kw\b/g)].map(m=>Number(m[1].replace(',','.'))))];
  function avaliarKit(kit){
   const x=kit?.payload??{},id=String(kit?.id??'').toUpperCase();
   const fotus=/^FOTUS-\d+-[A-Z0-9]+-(\d+(?:P\d+)?)(?:X(\d+))?$/.exec(id);
