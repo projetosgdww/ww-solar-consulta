@@ -16,7 +16,7 @@ const root=process.cwd();
 const out=resolve(root,'dist-cliente-dev');
 const allowed=[
   'cliente-dev.html','cliente-dev.js','cliente-dev.css','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
-  'cliente-core.js','consumo-core.js','consumo-ui.js','kit-line-commercial-v2.js','kit-line-eight-review.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','admin-composition-core.js','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js','auditoria-fatura.html','auditoria.css','auditoria.js'
+  'cliente-core.js','consumo-core.js','consumo-ui.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','admin-composition-core.js','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js','auditoria-fatura.html','auditoria.css','auditoria.js'
 ];
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
