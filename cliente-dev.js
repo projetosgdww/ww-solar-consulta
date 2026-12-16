@@ -2,8 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const C=window.WWSolarClienteCore, cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
-  // A simplificação do primeiro card é permanente; o tema sazonal permanece em todos os cards na janela aprovada.
-  const DEV_FIRST_CARD_REFRESH=true;
+  // O layout aprovado é permanente em todos os cards; só os adornos são sazonais.
   // Tema temporário: Natal de 16 a 25 de dezembro (horário local do visitante).
   // Desativa automaticamente a decoração em 26/12; o layout permanente continua ativo.
   const DEV_CHRISTMAS_CARD_TEST=(()=>{const now=new Date();return now.getMonth()===11&&now.getDate()>=16&&now.getDate()<=25;})();
@@ -102,7 +101,7 @@
   const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
     'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
-  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-z0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
+  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
   function validatePublicItems(rows,max=200,allowHomologationCandidates=false){
     if(!Array.isArray(rows)||rows.length===0||rows.length>max)
       throw Error('Resposta pública inválida');
@@ -596,44 +595,34 @@
       grid.append(box);return;
     }
 
-    for(const [index,p] of products.entries()){
-      // O SKU e o preço originais seguem intocados; muda somente a apresentação.
+    for(const p of products){
+      // Identificadores e preços originais permanecem nos detalhes; a geração anunciada é visual.
       const x=p.payload||{};
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
-      const band=Number(x.faixaGeracaoKwh);
-      const advertised=Number.isFinite(band)&&band>0?band:Math.round(monthly||0);
-      const firstCard=DEV_FIRST_CARD_REFRESH&&index===0;
+      const advertised=Math.floor(Math.max(0,Number(monthly)||0)/50)*50;
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
-      const card=el('article',undefined,'kit-card ww-kit-card-v2'+(firstCard?' ww-first-card-refresh':'')+(christmasCard?' ww-christmas-card':''));
-      if(christmasCard&&!firstCard)card.append(el('span','Especial de Natal','ww-christmas-seal'));
+      const card=el('article',undefined,'kit-card ww-kit-card-v2 ww-kit-simplified-card'+(christmasCard?' ww-christmas-card':''));
       card.dataset.productId=p.id;
-      card.setAttribute('aria-label',firstCard?p.title:p.title+' · SKU: '+displaySku(p.id));
+      card.setAttribute('aria-label',p.title);
       const top=el('div',undefined,'kit-top ww-kit-head');
-      if(firstCard){
-        if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
-      }else{
-        top.append(el('span',x.statusHomologacao==='CANDIDATO_STC'?'KIT FOTUS · HOMOLOGAÇÃO':'KIT SOLAR','kit-id ww-kit-chip'));
-        top.append(el('span',x.statusHomologacao==='CANDIDATO_STC'?'· Candidato preliminar STC':'· Cotação a confirmar','kit-status ww-kit-quote'));
-      }
+      if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3','Kit Solar '+decimal(kwp)+' kWp','ww-kit-title'));
-      card.append(el('p',firstCard?'Geração estimada: '+number(Math.round(monthly||0))+' kWh/mês':'Kit solar '+number(advertised)+' kWh/mês','ww-kit-generation'));
-      if(!firstCard)card.append(el('p','SKU: '+displaySku(p.id),'ww-kit-sku'));
+      card.append(el('p','Geração estimada: '+number(advertised)+' kWh/mês','ww-kit-generation'));
 
       const freight=el('div',undefined,'ww-kit-freight');
       const freightIcon=el('span',undefined,'ww-kit-freight-icon');
       freightIcon.append(wwKitIcon('truck'));
       const freightText=el('div',undefined,'ww-kit-freight-copy');
       freightText.append(el('strong','Frete sob consulta'));
-      if(!firstCard)freightText.append(el('small','Confirme condições de entrega no atendimento'));
       freight.append(freightIcon,freightText);
       card.append(freight);
 
       const stats=el('div',undefined,'ww-kit-stats');
       for(const stat of [
         {icon:'power',label:'POTÊNCIA INSTALADA',value:decimal(kwp)+' kWp'},
-        {icon:'chart',label:'MÉDIA MENSAL',value:number(Math.round(monthly||0))+' kWh/mês*'}
+        {icon:'chart',label:'MÉDIA MENSAL',value:new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(Number(monthly)||0)+' kWh/mês*'}
       ]){
         const box=el('div',undefined,'ww-kit-stat');
         const label=el('div',undefined,'ww-kit-stat-label');
@@ -670,6 +659,7 @@
       for(const [label,value] of [
         ['Módulos',moduleSpecs+(moduleBrand?' · '+moduleBrand:' · marca a confirmar')],
         ['Inversor',String(x.inversor||'Conferir na cotação')],
+        ['Geração média técnica',new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(Number(monthly)||0)+' kWh/mês'],
         ['Tipo de ligação',String(x.tipoRede||'Conforme avaliação do local')],
         ['Estrutura e cabos',includesDC?'Inclusos no kit':'Confirmar composição'],
         ['Materiais CA','Não inclusos'],
@@ -713,7 +703,7 @@
           'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
-      if(firstCard&&x.statusHomologacao==='CANDIDATO_STC'){
+      if(x.statusHomologacao==='CANDIDATO_STC'){
         detailPanel.append(el('p',
           'Candidato em avaliação técnica e comercial. A aprovação definitiva depende de homologação administrativa e avaliação técnica; este status preliminar não representa homologação final.',
           'ww-kit-detail-note'));
@@ -727,10 +717,6 @@
       price.append(el('span','R$','ww-kit-price-currency'));
       price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
       commercial.append(price);
-      const hint=el('p',undefined,'ww-kit-login-hint');
-      hint.append(wwKitIcon('info'),el('span',GUEST_QUOTE_MODE?
-        'Detalhes e cotação disponíveis sem cadastro.':'Consulte detalhes e condições após entrar.'));
-      if(!firstCard)commercial.append(hint);
       // Ao clicar, mostrar detalhes do kit; o carrinho continua com add(p.id).
       // Sem login, manter a autenticação original antes de permitir cotação.
       const action=btn('Ver Detalhes do Kit →',()=>{

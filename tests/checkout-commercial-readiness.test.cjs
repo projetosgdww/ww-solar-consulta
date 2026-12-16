@@ -75,11 +75,11 @@ test('inversor e SKU distinguem kits da mesma potência sem alterar os preços',
  assert.ok(client.includes("x.qty+' × '+x.title+variant"));
 });
 test('prévia permanece simulação sem gravação; domínio oficial não é tratado como preview',()=>{
- assert.ok(client.includes("^[a-z0-9]{8}\\.ww-solar\\.pages\\.dev$"));
+ assert.ok(client.includes("^[a-f0-9]{8}\\.ww-solar\\.pages\\.dev$"));
  assert.ok(client.includes('Nenhum pedido foi registrado ou enviado ao WhatsApp.'));
  assert.ok(preview.includes('if(payload.action!=="validate")'));
  assert.ok(!preview.includes('.insert('));
- assert.ok(html.includes('cliente-dev.js?v=20261216-seletor-geracao-v1'));
+ assert.ok(html.includes('cliente-dev.js?v=20261216-kits-unificados-v1'));
 });
 
 test('snapshot rejeita vínculo desviado, quantidade adulterada e projeto avulso indevido',()=>{

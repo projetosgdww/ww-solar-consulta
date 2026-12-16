@@ -35,7 +35,7 @@ test('cards de projetos usam paleta visual aprovada',()=>{
  assert.match(section,/SERVIÇO OPCIONAL/);
  assert.match(section,/Valor do projeto/);
  assert.match(section,/TRT não inclusa · paga pelo contratante/);
- assert.match(html,/cliente-dev\.css\?v=20261216-seletor-geracao-v1/);
+ assert.match(html,/cliente-dev\.css\?v=20261216-kits-unificados-v1/);
 });
 test('seleção e preço seguem a integração original do catálogo',()=>{
  assert.match(js,/button\.parentElement\?\.querySelector\('strong'\)/);

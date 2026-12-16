@@ -6,11 +6,14 @@ const config=fs.readFileSync('cliente-dev-config.js','utf8');
 const admin=fs.readFileSync('admin-dev.js','utf8');
 test('publicação controlada: flag explícita e domínios permitidos',()=>{
  assert.match(config,/publicQuoteEnabled:\s*true/);
+ const host=js.split('\n').find(x=>x.includes('const FOTUS_DEV_PREVIEW_HOST='));
  const guest=js.split('\n').find(x=>x.includes('const GUEST_QUOTE_MODE='));
  assert.match(guest,/cfg\.publicQuoteEnabled===true/);
  assert.ok(guest.includes('catalogo'));
  assert.match(guest,/ww-solar-composicao-dev/);
- assert.ok(guest.includes('^feat-auditoria-catalogo-dev\\.ww-solar\\.pages\\.dev$'));
+ assert.ok(guest.includes('FOTUS_DEV_PREVIEW_HOST'));
+ assert.ok(host.includes('feat-auditoria-catalogo-dev'));
+ assert.ok(host.includes('[a-f0-9]{8}'));
  assert.ok(!guest.includes('(^|\\.)ww-solar\\.pages\\.dev'));
 });
 test('catálogo público mínimo e falha fechada',()=>{
