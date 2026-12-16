@@ -37,24 +37,3 @@ test('filtragem DEV não altera serviços nem remove dados do catálogo de orige
   assert.doesNotMatch(helper,/wwsolar_public_catalog_v2\s*\([^)]*\)/i);
   assert.match(client,/async function readPublicCatalog\(\)/);
 });
-);
-  assert.ok(domain.test(host));assert.ok(domain.test(immutableHost));
-  assert.ok(!domain.test('catalogo.wwplatform.com.br'));
-  assert.ok(!domain.test('ww-solar.pages.dev'));
-  assert.match(client,/items=\[\.\.\.items\.filter\(item=>item\.kind!==['"]kit['"]\),\.\.\.await readFotusPreview\(\)\]/);
-  assert.match(client,/async function publicGuestCatalog\(items\)/);
-});
-
-test('carga inicial, atualização de cotação e checkout usam a mesma vitrine DEV filtrada',()=>{
-  assert.match(client,/publicItems=await publicGuestCatalog\(publicItems\)/);
-  assert.match(client,/await publicGuestCatalog\(await readPublicCatalog\(\)\):await getFreshCatalog\(\)/);
-  assert.match(client,/const latest=await publicGuestCatalog\(await readPublicCatalog\(\)\)/);
-});
-
-test('filtragem DEV não altera serviços nem remove dados do catálogo de origem',()=>{
-  const helper=client.slice(client.indexOf('async function publicGuestCatalog'),client.indexOf('async function showPublicCatalog'));
-  assert.match(helper,/items\.filter\(item=>item\.kind!=='kit'\)/);
-  assert.doesNotMatch(helper,/delete\s+from|\.delete\(|\.remove\(|\.update\(/i);
-  assert.doesNotMatch(helper,/wwsolar_public_catalog_v2\s*\([^)]*\)/i);
-  assert.match(client,/async function readPublicCatalog\(\)/);
-});
