@@ -916,6 +916,30 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
  #simulador #client-result-button{width:100%}
 }
 
+/* Seletor de geração integrado à vitrine pública. */
+#client-app #catalogo .catalogue-heading{margin-bottom:14px}
+#catalogo .client-finder{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);align-items:center;gap:10px 22px;margin:0 0 14px;padding:14px 16px;border:1px solid #dfe8dc;border-radius:13px;background:#f8faf7}
+#catalogo .client-finder-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#catalogo .client-finder-copy strong{font-size:14px;color:#172123}
+#catalogo .client-finder-copy label{font-size:14px;font-weight:800;color:#172123}
+#catalogo .client-finder-copy small{font-size:11px;line-height:1.4;color:#52635f}
+#catalogo .client-finder-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+#catalogo .client-finder .target-input-wrap{display:flex;align-items:center;gap:8px;margin:0;padding:0 10px;border:1px solid #d7e1d6;border-radius:8px;background:#fff;min-width:0}
+#catalogo .client-finder .target-input-wrap input{width:100px;min-width:0;min-height:42px;padding:7px 0;border:0;background:transparent;font-size:20px;font-weight:750;color:#172123}
+#catalogo .client-finder .target-input-wrap input:focus{outline:none;box-shadow:none}
+#catalogo .client-finder .target-input-wrap span{font-size:11px;white-space:nowrap;color:#52635f}
+#catalogo .client-finder-controls .button{min-height:42px;padding:9px 13px;border-radius:8px;font-size:12px;white-space:nowrap}
+#catalogo #client-target-slider{grid-column:1/-1;width:100%;margin:0;accent-color:#c5a22b}
+#catalogo .client-finder .slider-endpoints{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:-8px;font-size:10px;color:#667570}
+@media(max-width:640px){
+ #catalogo .client-finder{grid-template-columns:minmax(0,1fr);gap:9px;padding:12px}
+ #catalogo .client-finder-controls{justify-content:stretch;flex-wrap:wrap}
+ #catalogo .client-finder .target-input-wrap{flex:1 1 145px}
+ #catalogo .client-finder .target-input-wrap input{width:100%;flex:1}
+ #catalogo .client-finder-controls .button{flex:1}
+ #catalogo .client-finder .slider-endpoints{margin-top:-5px}
+}
+
 /* Seis destinos no catálogo: a auditoria usa o mesmo cabeçalho. */
 .header #client-nav.audit-nav a{white-space:nowrap}
 .header #client-nav.audit-nav a[aria-current="page"]{color:#81F002}

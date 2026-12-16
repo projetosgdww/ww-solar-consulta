@@ -31,16 +31,16 @@ test('cliente conserva links e botão Sair, sem alterar fluxo comercial',()=>{
 test('CTA principal Simular meu sistema usa texto escuro igual a Explorar opções',()=>{
  const html=read('cliente-dev.html');
  const palette=read('palette-wwsolar.css');
- assert.match(html,/class="button button-accent" href="#simulador">Simular meu sistema/);
+ assert.match(html,/class="button button-accent" href="#catalogo">Encontrar um kit/);
  assert.match(html,/palette-wwsolar\.css\?v=20261117-cta-escuro-v2/);
  assert.match(palette,/\.hero-actions a\.button-accent,\.hero-actions a\.button-accent:hover\{color:#191919\}/);
  assert.match(palette,/\.button-accent,\.client-product \.button-accent\{background:#FA4100;color:#191919\}/);
 });
 test('aviso sobre geração apresenta só as variações de localidade, instalação e clima',()=>{
  const html=read('cliente-dev.html');
- const info=html.match(/<div class="sim-info">([\s\S]*?)<\/div>/)?.[1];
+ const info=html.match(/<div class="client-finder"[\s\S]*?<small>([\s\S]*?)<\/small>/)?.[1];
  assert.ok(info);
- assert.match(info,/A geração real varia com a localidade, as condições de instalação e as condições climáticas mês a mês\./);
+ assert.match(info,/priorizam o kit mais próximo sem ficar abaixo do valor informado/);
  assert.doesNotMatch(info,/kWp|128|kWh\/kWp|consumo e energia compensada|Estimativa mensal/);
  assert.match(read('cliente-dev.js'),/128/); // cálculo preservado
 });

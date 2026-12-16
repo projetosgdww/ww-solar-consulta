@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const C=window.WWSolarClienteCore, cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
-  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:300,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
+  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname);
   const dedicatedRoute=document.body.dataset.clientRoute||'';
@@ -448,76 +448,35 @@
   function syncTargetRange(){
     const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
     const max=Math.max(catalogTargetMax(),importedTarget??TARGET_MIN);
-    S.target=Math.max(min,Math.min(max,S.target));S.page=0;
+    const prior=Number($('client-target-slider').value)||750;
+    if(S.target!==null)S.target=Math.max(min,Math.min(max,S.target));
+    const displayTarget=S.target===null?Math.max(min,Math.min(max,prior)):S.target;
     const field=$('client-target'),slider=$('client-target-slider');
     field.min=slider.min=String(min);field.max=slider.max=String(max);
-    field.value=slider.value=String(S.target);
-    slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(S.target-min)/(max-min)*100)):0)+'%');
+    field.value=S.target===null?'':String(S.target);slider.value=String(displayTarget);
+    slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
     $('client-target-min').textContent=number(min)+' kWh';
     $('client-target-max').textContent=number(max)+' kWh';
+    $('client-target-clear').hidden=S.target===null;
   }
   function setTarget(v,fromEconomia=false){
+    if(String(v).trim()==='')return;
     const n=Number(v);if(!Number.isFinite(n))return;
-    const rounded=Math.round(n),max=catalogTargetMax();
+    const rounded=Math.round(n),max=catalogTargetMax();S.page=0;
     // Mantém pedidos externos fora da faixa para cotação personalizada.
     if(fromEconomia&&Number.isSafeInteger(n)&&n>0&&n<=100000){
       importedTarget=n<TARGET_MIN||n>max?n:null;
       S.target=n;
     }else{
-      const keep=importedTarget!==null&&rounded===S.target;
-      if(!keep)importedTarget=null;
-      S.target=keep?rounded:Math.max(TARGET_MIN,Math.min(max,rounded));
+      importedTarget=null;
+      S.target=Math.max(TARGET_MIN,Math.min(max,rounded));
     }
     syncTargetRange();
-    renderRecommendation();
     if(S.kind==='kit')renderProducts();
   }
-  function renderRecommendation(){
-    const kit=C.recommendedKit(available(),S.target);
-    const hasKits=available().some(p=>p.kind==='kit');
-    $('client-result-button').disabled=!kit;
-
-    const custom=$('client-custom-kit-cta');
-    custom.hidden=Boolean(kit);
-    if(!kit){
-      const phone=String(cfg.whatsapp||'5585992723637');
-      const message='Olá! Não encontrei um kit para a geração de '+number(S.target)+' kWh/mês no catálogo WW Solar. Gostaria de uma cotação personalizada.';
-      $('client-custom-kit-whatsapp').href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
-    }
-    if(!kit){
-      // Explica a faixa atendida pelo catálogo REAL, sem prometer kits inativos.
-      const generations=available().filter(p=>p.kind==='kit')
-        .map(p=>C.estimatedGeneration(p)).filter(n=>Number.isFinite(n)&&n>0);
-      const maxGeneration=generations.length?Math.max(...generations):null;
-      $('result-title').textContent=hasKits?'Nenhum kit atende à geração informada':'Kits em preparação';
-      $('result-description').textContent=hasKits&&maxGeneration!==null
-        ?'Os kits disponíveis atualmente geram até cerca de '+number(maxGeneration)+' kWh/mês. Para '+number(S.target)+' kWh/mês, consulte uma cotação personalizada.'
-        :'Podemos preparar um kit personalizado para sua necessidade.';
-      $('result-status').textContent=hasKits?'SEM KIT NA FAIXA':'AGUARDANDO HOMOLOGAÇÃO';
-      $('result-generation').textContent='—';
-      $('result-power').textContent='—';
-      $('result-panels').textContent='—';
-      $('result-inverter').textContent='—';
-      $('result-price').textContent='Sob consulta';
-      return;
-    }
-    const x=kit.payload||{};
-    const target=C.estimatedGeneration(kit)||0;
-    $('result-status').textContent=target>=S.target?'ATENDE À REFERÊNCIA':'ABAIXO DO SOLICITADO';
-    $('result-title').textContent=kit.title;
-    $('result-description').textContent='Geração média mensal estimada · '+number(x.moduloWp)+' W por módulo · confirmar instalação';
-    $('result-generation').textContent=number(target);
-    $('result-power').textContent=decimal(x.potenciaKwp)+' kWp';
-    $('result-panels').textContent=number(x.placas)+' × '+number(x.moduloWp)+' Wp';
-    $('result-inverter').textContent=String(x.inversor||'A confirmar');
-    $('result-price').textContent=euro(kit.price);
-    $('client-result-button').textContent=S.user||GUEST_QUOTE_MODE?'Adicionar à cotação ↗':'Ver detalhes ↗';
-    if(!S.user&&!GUEST_QUOTE_MODE){
-      $('result-description').textContent='Geração média mensal estimada · detalhes técnicos completos após login';
-      $('result-panels').textContent='Após login';
-      $('result-inverter').textContent='Após login';
-    }
-
+  function clearTarget(){
+    importedTarget=null;S.target=null;S.page=0;$('client-target').value='';
+    $('client-target-slider').value='750';syncTargetRange();renderProducts();
   }
   function setKind(kind){
     S.kind='kit';
@@ -588,21 +547,22 @@
 
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    const filtered=C.matchingKits(available(),S.target,{includeHomologationCandidates:true})
+    const kits=available().filter(p=>p.kind==='kit');
+    const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
+    const filtered=targetResults
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    $('client-result-count').textContent=filtered.length+' '+(filtered.length===1?'equipamento encontrado':'equipamentos encontrados')+(S.kind==='kit'?' · geração média estimada ≥ '+number(S.target)+' kWh/mês':'')+' · preço sujeito a confirmação';
+    $('client-result-count').textContent=filtered.length+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês, priorizados pela menor diferença':'')+' · preço sujeito a confirmação';
     if(!products.length){
       $('client-pagination').replaceChildren();
       const box=el('div',undefined,'empty-state');
       box.append(el('h3',S.kind==='kit'?'Kits em preparação':'Nenhum equipamento encontrado'));
-      box.append(el('p',S.kind==='kit'
-        ?(available().some(p=>p.kind==='kit')?'Nenhum kit atende à geração informada. Escolha outra faixa ou solicite um kit personalizado.':'Os kits geradores estão em preparação. Consulte nossa equipe.')
-        :'Experimente outra potência, fabricante ou nome.'));
-      if(S.kind==='kit')box.append(btn('Solicitar kit sob medida ↗',()=>document.getElementById('client-custom-kit-cta')?.scrollIntoView({behavior:'smooth',block:'nearest'}),'button button-accent'));
+      box.append(el('p',S.target!==null
+        ?'Nenhum kit atende à geração informada. Tente outra faixa ou limpe a seleção para ver todos os kits.'
+        :'Nenhum kit corresponde à pesquisa. Experimente outra potência ou fabricante.'));
       grid.append(box);return;
     }
 
@@ -1073,12 +1033,12 @@
     const kit=exact||C.recommendedKit(available(),S.target);
     const card=kit?Array.from($('client-product-grid').children).find(node=>node.dataset.productId===kit.id):null;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      (card||(kit?$('catalogo'):$('client-custom-kit-cta'))||$('catalogo'))?.scrollIntoView({behavior:'smooth',block:'start'});
+      (card||$('catalogo'))?.scrollIntoView?.({behavior:'smooth',block:'start'});
     }));
   }
   function renderAll(){
     $('client-available-count').textContent=String(available().filter(p=>p.kind==='kit').length);
-    syncTargetRange();renderRecommendation();renderCategories();renderProducts();renderStandaloneProjects();renderCart();applyEconomiaTarget();
+    syncTargetRange();renderCategories();renderProducts();renderStandaloneProjects();renderCart();applyEconomiaTarget();
   }
   async function refreshQuote(){
     if(!S.user&&!GUEST_QUOTE_MODE)return;
@@ -1093,7 +1053,6 @@
       S.catalog=newCatalog;syncTargetRange();
       const invalid=S.lines.filter(line=>!newCatalog.some(p=>p.id===line.id&&quotableProduct(p)));
       renderProducts();
-      renderRecommendation();
       renderCategories();
       if(invalid.length){
         renderCart();
@@ -1345,29 +1304,25 @@
       status('Não foi possível abrir a vitrine. Tente novamente.','client-login-status');
     });
   });
-  // O campo numérico só aplica após confirmar; permite digitar 1200 sem ser forçado a 300 a cada tecla.
-  $('client-target').addEventListener('change',ev=>setTarget(ev.target.value));
-  $('client-target').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();setTarget(ev.target.value);}});
-  $('client-target-apply').addEventListener('click',()=>{
-    setTarget($('client-target').value);
-    if(C.recommendedKit(available(),S.target)){
-      if(dedicatedRoute==='simular'){openCatalogForTarget(S.target);return;}
-      setKind('kit');
-      document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }else{
-      document.querySelector('.result-card')?.scrollIntoView({behavior:'smooth',block:'nearest'});
-    }
+  // A busca só altera a lista após confirmação, permitindo digitar o valor completo sem filtragem intermediária.
+  $('client-target').addEventListener('input',ev=>{
+    const value=Number(ev.target.value),slider=$('client-target-slider');
+    if(Number.isFinite(value)&&value>0){slider.value=String(Math.max(Number(slider.min),Math.min(Number(slider.max),value)));slider.style.setProperty('--range-progress',(Number(slider.max)>Number(slider.min)?Math.max(0,Math.min(100,(Number(slider.value)-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100)):0)+'%');}
   });
-  $('client-target-slider').addEventListener('input',ev=>setTarget(ev.target.value));
+  $('client-target').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('client-target-apply').click();}});
+  $('client-target-apply').addEventListener('click',()=>{
+    if($('client-target').value.trim()===''){clearTarget();return;}
+    setTarget($('client-target').value);
+    if(dedicatedRoute==='simular'&&S.target!==null)openCatalogForTarget(S.target);
+    else {setKind('kit');document.getElementById('client-product-grid')?.scrollIntoView?.({behavior:'smooth',block:'start'});}
+  });
+  $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');});
+  $('client-target-clear').addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));
   // A navegação por peças avulsas foi retirada do catálogo comercial.
-  $('client-result-button').addEventListener('click',()=>{
-    const kit=C.recommendedKit(available(),S.target);
-    if(kit)add(kit.id);
-  });
   for(const button of document.querySelectorAll('[data-project-id]')){
     button.addEventListener('click',()=>{
       if(button.disabled)return;

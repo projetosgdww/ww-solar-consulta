@@ -9,8 +9,11 @@ test('menu superior usa rotas reais, preserva Ver kits e marca',async()=>{
  for(const [route,item] of Object.entries(routes)){
  const h=standalonePage(home,route);assert.match(h,new RegExp('data-client-route="'+route+'"'));assert.match(nav(h),/href="\.\/#catalogo"/);
  assert.ok(nav(h).includes('href="./'+route+'" aria-current="page"'));
- for(const id of ['simulador','projetos','consumo','catalogo','informacoes']){const tag=h.match(new RegExp('<section\\b[^>]*\\bid="'+id+'"[^>]*>'))[0];assert.equal(tag.includes('data-route-inactive inert hidden'),id!==item.section,id);}
+ for(const id of ['projetos','consumo','catalogo','informacoes']){const tag=h.match(new RegExp('<section\\b[^>]*\\bid="'+id+'"[^>]*>'))[0];assert.equal(tag.includes('data-route-inactive inert hidden'),id!==item.section,id);}
+ if(route==='simular')assert.equal(item.section,'catalogo');
  assert.ok(h.includes('class="hero" data-route-inactive inert hidden'));assert.match(h,/<footer class="footer">/);
  }
- const js=fs.readFileSync('cliente-dev.js','utf8');assert.match(js,/if\(dedicatedRoute==='simular'\)\{openCatalogForTarget\(S.target\)/);assert.match(js,/if\(dedicatedRoute==='consumo'\)\{openCatalogForTarget\(kwh,id\)/);
+ const js=fs.readFileSync('cliente-dev.js','utf8');assert.match(js,/if\(dedicatedRoute==='simular'&&S\.target!==null\)openCatalogForTarget\(S\.target\)/);assert.match(js,/if\(dedicatedRoute==='consumo'\)\{openCatalogForTarget\(kwh,id\)/);
+ assert.doesNotMatch(home,/<section\b[^>]*\bid="simulador"/);
+ assert.match(home,/id="client-finder"[\s\S]*?id="client-target-apply"[\s\S]*?id="client-search"/);
 });

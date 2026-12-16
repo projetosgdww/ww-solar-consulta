@@ -4,8 +4,10 @@ const src=fs.readFileSync('cliente-dev.html','utf8');
 const js=fs.readFileSync('cliente-dev.js','utf8');
 const out='dist-cliente-dev';
 test('vitrine preserva estrutura original, mas exige login',()=>{
-  for(const name of ['class="hero"','class="simulator"','class="result-card"','class="catalogue-section"','class="kit-grid client-product-grid"','id="client-checkout"'])
+  for(const name of ['class="hero"','id="client-finder"','class="catalogue-section"','class="kit-grid client-product-grid"','id="client-checkout"'])
     assert(src.includes(name),name);
+  assert(!src.includes('id="simulador"'));
+  assert(!src.includes('class="result-card"'));
   assert(src.includes('id="client-app" hidden'));
   assert(js.includes("kind:'piece',category:'all'"),'peças aprovadas devem aparecer primeiro');
   assert(src.includes('data-kind="piece" class="active" aria-pressed="true"'),'aba de peças deve iniciar ativa');

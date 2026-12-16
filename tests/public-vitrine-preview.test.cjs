@@ -94,14 +94,15 @@ test('migração de privilégio mínimo mantém função sem login e com RLS',()
  assert.ok(!security.includes('grant select on table public.wwsolar_catalog to anon'));
 });
 
-test('simulador esclarece limites do catálogo aprovado sem exibir kits inativos',()=>{
+test('seletor integrado filtra a vitrine sem inserir uma seção de recomendação duplicada',()=>{
  const source=readFileSync('cliente-dev.js','utf8');
- assert.ok(source.includes("Math.max(...generations)"));
- assert.ok(source.includes("Os kits disponíveis atualmente geram até cerca de "));
- assert.ok(source.includes("consulte uma cotação personalizada."));
- const actives=data.items.filter(p=>p.kind==='kit');
- const maxKwh=Math.max(...actives.map(p=>Math.round(Number(p.payload?.potenciaKwp)*128)));
- assert.equal(maxKwh,538);
+ assert.ok(html.includes('id="client-finder"'));
+ assert.ok(html.includes('id="client-target-clear"'));
+ assert.ok(!html.includes('id="simulador"'));
+ assert.ok(!html.includes('class="result-card"'));
+ assert.match(source,/S\.target===null\?kits:C\.matchingKits\(kits,S\.target/);
+ assert.match(source,/function clearTarget\(\)/);
+ assert.match(source,/C\.matchingKits\(kits,S\.target,\{includeHomologationCandidates:true\}\)/);
 });
 test('preço público e navegação não contradizem a vitrine nem escondem títulos',()=>{
  const css=readFileSync('cliente-dev.css','utf8');
