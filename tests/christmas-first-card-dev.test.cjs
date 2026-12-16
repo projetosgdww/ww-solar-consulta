@@ -19,11 +19,18 @@ test('tema natalino DEV só marca o primeiro produto renderizado da lista filtra
 
 test('estilo natalino está isolado, responsivo e não altera dados nem funcionalidades',()=>{
   assert.match(css,/#client-app #client-product-grid \.ww-kit-card-v2\.ww-christmas-card/);
-  assert.match(css,/\.ww-christmas-card::after/);
+  assert.match(css,/--xmas-red:#C62828/);
+  assert.match(css,/--xmas-dark:#991B1B/);
+  assert.match(css,/--xmas-green:#165B33/);
+  assert.match(css,/--xmas-gold:#D4AF37/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card::before\{\s*content:"";position:absolute;z-index:0;inset:0 0 auto;height:54px/);
+  assert.match(css,/ww-christmas-seal\{\s*position:absolute;z-index:2;top:16px/);
+  assert.match(css,/background-position:left 7px bottom 5px,right 7px bottom 5px/);
   assert.match(css,/data:image\/svg\+xml/);
-  assert.match(css,/\.ww-christmas-card h3\.ww-kit-title/);
-  assert.match(css,/\.ww-christmas-card \.ww-kit-price-value/);
-  assert.match(css,/\.ww-christmas-card \.ww-kit-cta/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card h3\.ww-kit-title/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card \.ww-kit-price-value/);
+  assert.match(css,/ww-kit-card-v2\.ww-christmas-card \.ww-kit-cta/);
+  assert.match(css,/@media\(max-width:480px\)[\s\S]*ww-kit-card-v2\.ww-christmas-card\{padding-top:64px/);
   assert.doesNotMatch(css,/canvas|snowfall|@keyframes/i);
   assert.match(client,/action=btn\('Ver Detalhes do Kit/);
   assert.match(client,/card\.dataset\.productId=p\.id/);

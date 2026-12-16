@@ -751,36 +751,7 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-result{font-size:14px}
 @media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{padding:12px 14px 8px}#client-product-grid .ww-kit-pe-modal-header h2{font-size:15px}#client-product-grid .ww-kit-pe-modal-body{padding:12px 14px 16px}#client-product-grid .ww-kit-pe .ww-kit-pe-modal-context{padding:0 14px 10px}}
 
-/* Piloto natalino DEV: somente o primeiro card renderizado. CSS/SVG local e estático. */
-#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card{
-  border:1px solid #c9aa62;
-  box-shadow:0 16px 42px rgba(76,48,15,.10);
-}
-#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card:hover{border-color:#ae8b3d}
-#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::before,
-#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::after{
-  content:"";position:absolute;z-index:0;inset:auto;top:3px;width:25px;height:22px;
-  background-repeat:no-repeat;background-size:contain;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cpath d='M2 2c7 5 10 11 12 20' fill='none' stroke='%232c6245' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='m6 5-4-1c0 3 2 5 6 5m1 1 0-5c3 1 4 4 3 7m0 1-5-1c1 3 3 5 6 5m1-3 1-5c3 2 3 5 1 8m2-1-5 0c1 3 3 4 6 3' fill='none' stroke='%23835f2f' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='4' r='1.4' fill='%23a5312c'/%3E%3Ccircle cx='24' cy='7' r='1.2' fill='%23a5312c'/%3E%3C/svg%3E");
-}
-#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::before{left:4px}
-#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::after{right:4px;transform:scaleX(-1)}
-#client-app #client-product-grid .ww-christmas-seal{
-  position:absolute;z-index:1;top:7px;left:50%;transform:translateX(-50%);
-  padding:3px 9px;border:1px solid #dfc987;border-radius:999px;
-  background:#fbf8ee;color:#285439;font-size:9px;line-height:1.2;
-  font-weight:800;letter-spacing:.035em;white-space:nowrap;
-}
-#client-app #client-product-grid .ww-christmas-card h3.ww-kit-title{color:#17452f}
-#client-app #client-product-grid .ww-christmas-card .ww-kit-price-currency,
-#client-app #client-product-grid .ww-christmas-card .ww-kit-price-value{color:#9d2429}
-#client-app #client-product-grid .ww-christmas-card .ww-kit-cta{
-  border:1px solid #d2b45e;background:#781c23;color:#fff;
-  box-shadow:0 5px 12px rgba(94,25,29,.16);
-}
-#client-app #client-product-grid .ww-christmas-card .ww-kit-cta:hover{background:#5f151c;color:#fff}
-#client-app #client-product-grid .ww-christmas-card .ww-kit-cta:focus-visible{outline-color:#c9aa62}
-@media(prefers-reduced-motion:reduce){#client-app #client-product-grid .ww-christmas-card .ww-kit-cta{transition:none}}
+/* Piloto natalino DEV: classe apenas no primeiro card da lista renderizada. */
 
 /* Indicação visual de abertura dos modais técnicos. */
 #client-product-grid .ww-kit-pe-action{position:relative;padding-right:34px}
@@ -982,3 +953,50 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 .client-route #client-app{min-height:calc(100vh - 210px)}
 
 .client-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px auto;flex-wrap:wrap}.client-pagination:empty{display:none}.client-pagination span{font-size:.9rem;color:var(--muted,#687878)}
+
+/* Tema natalino reformulado: faixa, adornos e paleta restritos ao card sinalizado. */
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card{
+  --xmas-red:#C62828;--xmas-dark:#991B1B;--xmas-green:#165B33;--xmas-gold:#D4AF37;
+  border:1px solid var(--xmas-gold);border-radius:16px;
+  padding-top:66px;padding-bottom:34px;background-color:#fff;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath d='M1 1c13 5 18 13 23 26' fill='none' stroke='%23165B33' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='m7 4-6-2c0 4 3 7 8 8m2 2 1-7c4 2 5 6 3 10m3 1-7-1c2 4 5 6 9 5m1 1 3-7c4 3 4 7 1 11' fill='none' stroke='%23165B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='5' r='2.4' fill='%23D4AF37'/%3E%3Ccircle cx='31' cy='11' r='2' fill='%23FFFFFF' stroke='%23D4AF37'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath d='M1 1c13 5 18 13 23 26' fill='none' stroke='%23165B33' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='m7 4-6-2c0 4 3 7 8 8m2 2 1-7c4 2 5 6 3 10m3 1-7-1c2 4 5 6 9 5m1 1 3-7c4 3 4 7 1 11' fill='none' stroke='%23165B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='5' r='2.4' fill='%23D4AF37'/%3E%3Ccircle cx='31' cy='11' r='2' fill='%23FFFFFF' stroke='%23D4AF37'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:30px 24px,30px 24px;
+  background-position:left 7px bottom 5px,right 7px bottom 5px;
+  box-shadow:0 12px 30px rgba(91,24,24,.09);
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::before{
+  content:"";position:absolute;z-index:0;inset:0 0 auto;height:54px;
+  border-bottom:2px solid var(--xmas-gold);border-radius:15px 15px 0 0;
+  background-color:var(--xmas-red);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 54'%3E%3Cg fill='none' stroke='%23165B33' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M8 2c18 10 26 23 34 49M492 2c-18 10-26 23-34 49'/%3E%3C/g%3E%3Cg fill='%23165B33'%3E%3Cpath d='m18 12-11-5c2 9 7 13 16 15m7 9 1-13c8 5 10 11 8 18m7 5-12-3c4 8 9 11 17 10m422-36 11-5c-2 9-7 13-16 15m-7 9-1-13c-8 5-10 11-8 18m-7 5 12-3c-4 8-9 11-17 10'/%3E%3C/g%3E%3Cg stroke='%23D4AF37' stroke-width='1.5'%3E%3Ccircle cx='42' cy='12' r='4' fill='%23D4AF37'/%3E%3Ccircle cx='458' cy='12' r='4' fill='%23D4AF37'/%3E%3C/g%3E%3Ccircle cx='31' cy='20' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='469' cy='20' r='3' fill='%23FFFFFF'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:100% 54px;
+  pointer-events:none;
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::after{content:none}
+#client-app #client-product-grid .ww-christmas-seal{
+  position:absolute;z-index:2;top:16px;left:50%;transform:translateX(-50%);
+  display:block;max-width:calc(100% - 88px);padding:5px 12px;
+  border:1px solid var(--xmas-gold);border-radius:999px;
+  background:var(--xmas-red);color:#fff;font-size:12px;line-height:1.2;
+  font-weight:900;letter-spacing:.045em;text-align:center;white-space:nowrap;
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card>*:not(.ww-christmas-seal){position:relative;z-index:1}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-head{min-height:27px}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card h3.ww-kit-title{color:var(--xmas-green)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-generation{color:var(--xmas-green)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-price-currency,
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-price-value{color:var(--xmas-red)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-cta{
+  border:1px solid var(--xmas-gold);background:var(--xmas-red);color:#fff;
+  box-shadow:0 4px 10px rgba(153,27,27,.16);
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-cta:hover{background:var(--xmas-dark);color:#fff}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-cta:focus-visible{outline-color:var(--xmas-gold)}
+@media(max-width:480px){
+  #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card{padding-top:64px;padding-bottom:32px;border-radius:14px;background-size:25px 20px,25px 20px;background-position:left 5px bottom 4px,right 5px bottom 4px}
+  #client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::before{height:52px;border-radius:13px 13px 0 0;background-size:100% 52px}
+  #client-app #client-product-grid .ww-christmas-seal{top:14px;max-width:calc(100% - 78px);font-size:11px;padding:5px 9px}
+}
+@media(prefers-reduced-motion:reduce){#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card .ww-kit-cta{transition:none}}
