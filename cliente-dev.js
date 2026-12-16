@@ -2,9 +2,10 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const C=window.WWSolarClienteCore, cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
-  // Piloto visual DEV: desligue esta flag para remover o destaque do primeiro card.
+  // A simplificação do primeiro card é permanente; o tema sazonal permanece em todos os cards na janela aprovada.
+  const DEV_FIRST_CARD_REFRESH=true;
   // Tema temporário: Natal de 16 a 25 de dezembro (horário local do visitante).
-  // Desativa automaticamente fora do período, restaurando os cards originais.
+  // Desativa automaticamente a decoração em 26/12; o layout permanente continua ativo.
   const DEV_CHRISTMAS_CARD_TEST=(()=>{const now=new Date();return now.getMonth()===11&&now.getDate()>=16&&now.getDate()<=25;})();
   const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
@@ -599,25 +600,30 @@
       const monthly=C.estimatedGeneration(p);
       const band=Number(x.faixaGeracaoKwh);
       const advertised=Number.isFinite(band)&&band>0?band:Math.round(monthly||0);
+      const firstCard=DEV_FIRST_CARD_REFRESH&&index===0;
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
-      const card=el('article',undefined,'kit-card ww-kit-card-v2'+(christmasCard?' ww-christmas-card':''));
-      if(christmasCard)card.append(el('span','Especial de Natal','ww-christmas-seal'));
+      const card=el('article',undefined,'kit-card ww-kit-card-v2'+(firstCard?' ww-first-card-refresh':'')+(christmasCard?' ww-christmas-card':''));
+      if(christmasCard&&!firstCard)card.append(el('span','Especial de Natal','ww-christmas-seal'));
       card.dataset.productId=p.id;
-      card.setAttribute('aria-label',p.title+' · SKU: '+displaySku(p.id));
+      card.setAttribute('aria-label',firstCard?p.title:p.title+' · SKU: '+displaySku(p.id));
       const top=el('div',undefined,'kit-top ww-kit-head');
-      top.append(el('span',x.statusHomologacao==='CANDIDATO_STC'?'KIT FOTUS · HOMOLOGAÇÃO':'KIT SOLAR','kit-id ww-kit-chip'));
-      top.append(el('span',x.statusHomologacao==='CANDIDATO_STC'?'· Candidato preliminar STC':'· Cotação a confirmar','kit-status ww-kit-quote'));
-      card.append(top);
+      if(firstCard){
+        if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
+      }else{
+        top.append(el('span',x.statusHomologacao==='CANDIDATO_STC'?'KIT FOTUS · HOMOLOGAÇÃO':'KIT SOLAR','kit-id ww-kit-chip'));
+        top.append(el('span',x.statusHomologacao==='CANDIDATO_STC'?'· Candidato preliminar STC':'· Cotação a confirmar','kit-status ww-kit-quote'));
+      }
+      if(top.childNodes.length)card.append(top);
       card.append(el('h3','Kit Solar '+decimal(kwp)+' kWp','ww-kit-title'));
-      card.append(el('p','Kit solar '+number(advertised)+' kWh/mês','ww-kit-generation'));
-      card.append(el('p','SKU: '+displaySku(p.id),'ww-kit-sku'));
+      card.append(el('p',firstCard?'Geração estimada: '+number(Math.round(monthly||0))+' kWh/mês':'Kit solar '+number(advertised)+' kWh/mês','ww-kit-generation'));
+      if(!firstCard)card.append(el('p','SKU: '+displaySku(p.id),'ww-kit-sku'));
 
       const freight=el('div',undefined,'ww-kit-freight');
       const freightIcon=el('span',undefined,'ww-kit-freight-icon');
       freightIcon.append(wwKitIcon('truck'));
       const freightText=el('div',undefined,'ww-kit-freight-copy');
       freightText.append(el('strong','Frete sob consulta'));
-      freightText.append(el('small','Confirme condições de entrega no atendimento'));
+      if(!firstCard)freightText.append(el('small','Confirme condições de entrega no atendimento'));
       freight.append(freightIcon,freightText);
       card.append(freight);
 
@@ -704,6 +710,11 @@
           'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
+      if(firstCard&&x.statusHomologacao==='CANDIDATO_STC'){
+        detailPanel.append(el('p',
+          'Candidato em avaliação técnica e comercial. A aprovação definitiva depende de homologação administrativa e avaliação técnica; este status preliminar não representa homologação final.',
+          'ww-kit-detail-note'));
+      }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if(S.user||GUEST_QUOTE_MODE)detailPanel.append(addButton);
 
@@ -716,7 +727,7 @@
       const hint=el('p',undefined,'ww-kit-login-hint');
       hint.append(wwKitIcon('info'),el('span',GUEST_QUOTE_MODE?
         'Detalhes e cotação disponíveis sem cadastro.':'Consulte detalhes e condições após entrar.'));
-      commercial.append(hint);
+      if(!firstCard)commercial.append(hint);
       // Ao clicar, mostrar detalhes do kit; o carrinho continua com add(p.id).
       // Sem login, manter a autenticação original antes de permitir cotação.
       const action=btn('Ver Detalhes do Kit →',()=>{
