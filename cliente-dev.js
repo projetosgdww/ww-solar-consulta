@@ -187,6 +187,15 @@
     if(body.status!=='HOMOLOGACAO'||!Array.isArray(body.items)||body.items.length!==body.count||body.items.length>3000)throw Error('Base Fotus inválida');
     return validatePublicItems(body.items,3000,true);
   }
+  async function publicGuestCatalog(items){
+    if(!GUEST_QUOTE_MODE)return items;
+    if(window.location.hostname==='feat-auditoria-catalogo-dev.ww-solar.pages.dev'){
+      // No preview DEV, keep other public item types (including project services),
+      // hide the 46 legacy catalog kits, and serve only the Fotus preview kits.
+      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPreview()];
+    }
+    return enrichDevKitDetails(items);
+  }
   async function showPublicCatalog(){
     let publicItems,source='rpc',snapshotDate='';
     try{publicItems=await readPublicCatalog();}
@@ -197,10 +206,7 @@
       const snapshot=await readPreviewSnapshot();
       publicItems=snapshot.items;source='snapshot';snapshotDate=snapshot.date;
     }
-    if(GUEST_QUOTE_MODE){
-      publicItems=await enrichDevKitDetails(publicItems);
-      if(window.location.hostname==='feat-auditoria-catalogo-dev.ww-solar.pages.dev')publicItems.push(...await readFotusPreview());
-    }
+    publicItems=await publicGuestCatalog(publicItems);
     const guest=GUEST_QUOTE_MODE?loadGuestCart():{lines:[],updatedAt:null};
     S.user=null;S.admin=false;S.catalog=publicItems;
     S.lines=guest.lines;S.cartUpdatedAt=guest.updatedAt;
@@ -1049,7 +1055,7 @@
     try{
       await S.saveQueue;
       const newCatalog=GUEST_QUOTE_MODE?
-        await enrichDevKitDetails(await readPublicCatalog()):await getFreshCatalog();
+        await publicGuestCatalog(await readPublicCatalog()):await getFreshCatalog();
       S.catalog=newCatalog;syncTargetRange();
       const invalid=S.lines.filter(line=>!newCatalog.some(p=>p.id===line.id&&quotableProduct(p)));
       renderProducts();
@@ -1085,8 +1091,7 @@
     S.checkoutPending=true;updateClock();
     status('Conferindo produtos, projetos e preços públicos...');
     try{
-      const latest=await enrichDevKitDetails(await readPublicCatalog());
-      if(window.location.hostname==='feat-auditoria-catalogo-dev.ww-solar.pages.dev')latest.push(...await readFotusPreview());
+      const latest=await publicGuestCatalog(await readPublicCatalog());
       const sum=C.sumCart(S.lines,latest);
       const previous=C.sumCart(S.lines,available());
       const previousUnits=new Map(previous.selected.map(x=>[x.id,x.unit]));

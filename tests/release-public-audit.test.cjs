@@ -21,7 +21,7 @@ test('catálogo público mínimo e falha fechada',()=>{
 });
 test('checkout público confirma cotação sem registrar, com validade e preço reconsultados',()=>{
  const code=js.slice(js.indexOf('async function checkoutGuest'),js.indexOf('async function checkout(){'));
- assert.match(code,/enrichDevKitDetails\(await readPublicCatalog\(\)\)/);
+ assert.match(code,/publicGuestCatalog\(await readPublicCatalog\(\)\)/);
  assert.match(code,/C\.sumCart\(S\.lines,latest\)/);
  assert.match(code,/sum\.cents!==previous\.cents/);
  assert.match(code,/if\(expired\(\)\)throw Error/);
