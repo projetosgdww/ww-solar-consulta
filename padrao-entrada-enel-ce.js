@@ -31,11 +31,22 @@
   const sku=fotus||comercial,tipo=normal(x.tipoRede),inv=normal(x.inversor);
   // Somente linhas de equipamentos, não kits de fixação ou acessórios.
   const equip=/^(?:(\d+)\s*(?:[x×]\s*)?)?(?:micro[- ]?inversor|inversor)(?:es|\(es\))?(?=\s|$)/;
-  const components=Array.isArray(x.componentesIncluidos)?x.componentesIncluidos.map(normal).filter(t=>equip.test(t)):[];
+  const rawComponents=Array.isArray(x.componentesIncluidos)?x.componentesIncluidos.map(normal):[];
+  const explicit=kw(inv);
+  // Em parte do consolidado o campo inversor tem marca/modelo/potência e a
+  // composição repete a mesma marca/potência com quantidade, mas omite a palavra
+  // "inversor". Só usa essa linha quando marca e potência nominal coincidem.
+  const brand=inv.split('|')[0].replace(/^.*?\b(?:micro[- ]?inversor|inversores?)\s+/,'').trim();
+  const brandToken=brand.split(/\s+/).at(-1);
+  const describedBrandLine=rawComponents.filter(t=>{
+   const q=/^(\d+)\s*[x×]\s*/.exec(t),powers=kw(t);
+   return q&&brandToken&&brandToken.length>=3&&t.includes(brandToken)&&explicit.length===1&&powers.length===1&&powers[0]===explicit[0];
+  });
+  const components=rawComponents.filter(t=>equip.test(t)||describedBrandLine.includes(t));
   const combined=[tipo,inv,...components].join(' ');
   const mono=/\bmonofasic[oa]\b|\bmonofase\b/.test(combined),tri=/\btrifasic[oa]\b|\btrifase\b/.test(combined),bi=/\bbifasic[oa]\b/.test(combined);
   const fases=mono&&!tri&&!bi?1:tri&&!mono&&!bi?3:null;
-  const explicit=kw(inv),parts=components.map(t=>({q:Number(equip.exec(t)?.[1]),kw:kw(t)}));
+  const parts=components.map(t=>({q:Number(equip.exec(t)?.[1]??/^\s*(\d+)\s*[x×]\s*/.exec(t)?.[1]),kw:kw(t)}));
   const micro=/\bmicro[- ]?inversor(?:es)?\b/.test(combined)||/\bmlpe\b/.test(inv);
   const skuQ=sku?Number(sku[2]||1):null;
   const invQ=Number((/^\s*(\d+)\s*[x×]\s*/.exec(inv)||[])[1])||null;
