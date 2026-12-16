@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {estimateGeneration,sellingPriceCents,performanceProjection,evaluateElectrical} from '../technical-analysis/core.mjs';
+import {estimateGeneration,performanceProjection,evaluateElectrical} from '../technical-analysis/core.mjs';
 function runChecks(){
  const tests=[];
  const assert=(name,condition)=>{if(!condition)throw new Error(name);tests.push(name)};
@@ -10,7 +10,6 @@ function runChecks(){
  assert("365 days",normal.daysTotal===365&&normal.months[1].days===28);assert("366 days",leap.daysTotal===366&&leap.months[1].days===29);
  assert("energy totals",approx(normal.annualKwh,10*5*365*.77)&&approx(leap.annualKwh-normal.annualKwh,38.5));
  assert("monthly seasonality",estimateGeneration({...common,year:2027,monthlyHsp:[3,...Array(11).fill(6)]}).months[0].kwh<normal.months[0].kwh);
- assert("exact centavos",sellingPriceCents(100000,2500)===133333&&sellingPriceCents(100001,2500)===133335);
  assert("degradation",approx(performanceProjection(100,[.99,.98]).totalKwh,197));
  let rejected=false;try{estimateGeneration({...common,year:2027,monthlyHsp:[5]});}catch{rejected=true}assert("missing months rejected",rejected);
  const input={module:{wp:500,voc:50,vmp:40,imp:12.5,isc:13,vocTempCoefficient:-.0025,vmpTempCoefficient:-.003,maxSystemV:1500},inverter:{acW:10000,maxDcW:15000,maxDcV:1000,mpptMinV:200,mpptMaxV:900,startupV:250,inputs:[{maxStrings:2,maxImp:30,maxIsc:40,maxStringImp:15,maxStringIsc:20,maxDcW:15000}]},mppts:[[10,10]],conditions:{minCellC:5,maxCellC:70,operatingCurrentFactor:1.1,shortCircuitFactor:1.25,voltageFactor:1.02},expectedModules:20};
@@ -23,4 +22,4 @@ function runChecks(){
  assert("external voltage limit",evaluateElectrical({...input,externalProtection:{maxV:500,maxOperatingA:20,maxDesignIscA:20}}).status==="incompatible");
  return tests;
 }
-test('technical calculation cases',()=>assert.equal(runChecks().length,14));
+test('technical calculation cases',()=>assert.equal(runChecks().length,13));

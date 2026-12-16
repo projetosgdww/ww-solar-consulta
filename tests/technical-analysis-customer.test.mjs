@@ -96,7 +96,7 @@ test('full named proposal shows every technical section with one headline genera
  globalThis.document={createElement:element,createElementNS:(_,tag)=>element(tag)};
  t.after(()=>{globalThis.document=old;});
  const draft={customerName:'Érica Exemplo',title:'Kit solar 1.200 kWh/mês',municipality:'Canindé',state:'CE',
-  year:2027,pr:.77,source:'Sintético',monthlyHsp:Array(12).fill(5),costCents:900000,
+  year:2027,pr:.77,source:'Sintético',monthlyHsp:Array(12).fill(5),catalogPriceCents:1200000,sourceKitId:'TEST-KIT',
   moduleCount:20,moduleWp:500,moduleManufacturer:m.manufacturer,moduleModel:m.model,
   inverterCount:1,inverterKw:8,inverterManufacturer:i.manufacturer,inverterModel:i.model,
   structureManufacturer:'CCM',structureModel:'Cobertura',reviewedComposition:['5 × kit estrutura de cobertura para 4 módulos']};

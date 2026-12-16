@@ -109,7 +109,7 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
  const names=['  Érica   Exemplo  ','Empresa de Teste'];
  for(const customerName of names){
   const response=await createProposal({customerName,catalogPriceCents:1,useMunicipalIrradiance:false,
-   email:'private@example.com',costCents:99,internalNotes:'PRIVATE'});
+   email:'private@example.com',internalMarker:99,internalNotes:'PRIVATE'});
   assert.equal(response.status,201);
   const link=await response.json();
   const read=await handleShare(req({action:'read',token:link.token}),env,options);
@@ -127,7 +127,7 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
   assert.equal(snapshot.structureAnalysis.totalCapacity,8);
   assert.equal(snapshot.structureAnalysis.remainingPositions,2);
   assert.deepEqual(snapshot.quote.composition,kit.payload.componentesIncluidos);
-  assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|costCents/);
+  assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|internalMarker/);
  }
  const mislabeledProtection=await createProposal({customerName:'Cliente Exemplo',structureModel:'Estrutura diferente'});
  assert.equal(mislabeledProtection.status,400);
