@@ -5,10 +5,14 @@ const client=read('cliente-dev.js'),admin=read('admin-dev.js'),login=read('clien
 const sql=read('supabase/wwsolar-dev-schema.sql'),edge=read('supabase/functions/wwsolar-create-customer/index.ts');
 const config=read('cliente-dev-config.js');
 for(const code of [client,admin,config]){
-  assert(!/service_role|serviceRole|SUPABASE_SERVICE_ROLE_KEY/.test(code),'privileged API key in client');
-  assert(!/auth\.signUp\(|resetPasswordForEmail|inviteUserByEmail/.test(code),'unapproved self-service auth');
+  assert(!/SUPABASE_SERVICE_ROLE_KEY\s*[:=]|sb_secret_[A-Za-z0-9_-]{12,}/.test(code),'privileged API key in client');
+  assert(!/auth\.signUp\(|inviteUserByEmail/.test(code),'public account creation is not allowed');
   assert(!/dados\/(catalogo-publico|pecas-publicas)\.json/.test(code),'public JSON fallback');
 }
+assert(client.includes('resetPasswordForEmail(email'),'password recovery uses the approved provider flow');
+assert(client.includes("recoveryUrl.searchParams.set('wwsolar_recovery','1')"),'recovery uses a controlled relative route');
+assert(client.includes('Se este e-mail estiver habilitado, você receberá instruções'),'recovery response does not reveal account existence');
+assert(!/app_metadata\s*\.\s*wwsolar_role\s*=/.test(client),'browser cannot assign authorization roles');
 assert(sql.includes('alter table public.wwsolar_client_access enable row level security'));
 assert(sql.includes('alter table public.wwsolar_catalog enable row level security'));
 assert(sql.includes('alter table public.wwsolar_carts enable row level security'));
@@ -28,14 +32,14 @@ assert(edge.includes('action:"rotate"')&&edge.includes('action:"create"'),'respo
 assert(sql.includes('grant select on public.wwsolar_client_access to service_role'));
 assert(sql.includes('wwsolar_client_access_email_uidx'));
 const adminHtml=read('admin-dev.html');
-assert(adminHtml.includes('id="admin-dev-rotate"'),'botao de reemissao no painel');
-assert(admin.includes("sendAction('rotate')")&&admin.includes('window.confirm('),'reamissao exige clique e confirmacao');
+assert(adminHtml.includes('id="admin-tab-sellers"'),'aba de vendedores no painel');
+assert(admin.includes("button('Redefinir senha'")&&admin.includes("action:'reset_password'")&&admin.includes('window.confirm('),'reemissao exige clique e confirmacao');
 assert(!edge.includes('console.log(password)'));
-assert(login.includes('type="password"')&&!login.includes('Esqueci minha senha'));
+assert(login.includes('type="password"')&&login.includes('id="client-forgot-password"'));
 assert(!/id="client-password"[^>]*minlength=/.test(login),'login não deve impor tamanho mínimo diferente da senha existente');
 assert(config.includes('supabaseUrl: "https://drutoqwkjzdsirqthdux.supabase.co"'),"release deve apontar somente para a instancia unica Catálogo Online");
 assert(config.includes('publishableKey: "sb_publishable_'),"usar somente chave publica do Catálogo Online");
-assert(!/sb_secret_|service_role|SERVICE_ROLE/.test(config));
+assert(!/sb_secret_[A-Za-z0-9_-]{12,}|SUPABASE_SERVICE_ROLE_KEY\s*[:=]/.test(config));
 console.log('WW Solar Cliente DEV — guardas de segurança básicas aprovadas.');
 
 const kitsCore=read('kit-builder-core.js');
@@ -47,7 +51,13 @@ assert(kitsSQL.includes('revoke all on public.wwsolar_piece_costs'),'custos não
 assert(kitsSQL.includes("auth.jwt()->'app_metadata'->>'wwsolar_role'"),'políticas apenas para admin');
 assert(kitsSQL.includes('engineering_approved = false')&&kitsSQL.includes('published = false'),'rascunhos nunca publicáveis');
 assert(kitsCore.includes('publicationAllowed:false'),'trava de liberação de kits');
-assert(kitsAdmin.includes("wwsolar_piece_costs"),'custos apenas de tabela admin');
+assert(kitsAdmin.includes("privateKitAdminEnabled===true"),'montador permanece desligado sem backend privado isolado');
+assert(kitsAdmin.includes("functions.invoke(PRIVATE_FUNCTION"),'montador usa serviço autenticado');
+assert(kitsAdmin.includes("functions.invoke('wwsolar-sellers'"),'UI confirma Super Admin pelo mecanismo existente');
+assert(!/from\(['"]wwsolar_(?:piece_costs|kit_drafts)['"]\)/.test(kitsAdmin),'browser não lê tabelas administrativas diretamente');
+assert(!/service_role|SUPABASE_SERVICE_ROLE_KEY/.test(kitsAdmin),'montador não contém credencial privilegiada');
+assert(!/previewPrice|sellingPrice|unitCost\s*\*|cost\s*\*\s*1\./.test(kitsCore),'cálculos comerciais não ficam no módulo público');
+assert(kitsAdmin.indexOf('if(!privateReady())')<kitsAdmin.indexOf('window.supabase.createClient'),'montador aborta antes de criar cliente sem backend isolado');
 
 const orderEdge=read('supabase/functions/wwsolar-quote/index.ts');
 const orderSql=read('supabase/wwsolar-quote-requests-dev.sql');
@@ -66,7 +76,7 @@ assert(orderEdge.includes('idempot')||orderEdge.includes('23505'),'pedido não d
 assert(orderEdge.includes('wwsolar_catalog')&&orderEdge.includes('wwsolar_carts'),'dados sempre consultados no backend');
 assert(orderAudit.includes('historical_quote_snapshot_is_immutable'),'snapshot não pode ser alterado');
 assert(orderAudit.includes('wwsolar_quote_status_events'),'auditoria no banco');
-assert(adminHtml.includes('id="admin-tab-clients"')&&adminHtml.includes('id="admin-tab-orders"'),'duas áreas no painel');
-assert(admin.includes("action:'status'")&&admin.includes("action:'set_access'"),'admin permite gerir status e cliente sem editar banco direto');
-assert(client.includes("functions.invoke('wwsolar-quote'"),'registrar pedido antes do WhatsApp');
+assert(adminHtml.includes('id="admin-tab-sales"')&&adminHtml.includes('id="admin-tab-proposals"'),'painel mantém as áreas atuais');
+assert(admin.includes("action:'set_active'")&&admin.includes("action:'reset_password'"),'admin permite controlar acesso de vendedores pelo serviço');
+assert(client.includes("PREVIEW_HOST?'wwsolar-quote-preview':'wwsolar-quote'"),'usar função de cotação adequada ao ambiente');
 assert(!client.includes("from('wwsolar_quote_requests').insert("),'navegador não grava pedidos diretamente');

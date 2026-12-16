@@ -38,6 +38,7 @@ test('checkout público confirma cotação sem registrar, com validade e preço 
 test('admin permanece restrito com vendas fechadas e composição privada',()=>{
  assert.match(admin,/app_metadata\?\.wwsolar_role!=='admin'/);
  assert.match(admin,/wwsolar_manual_sales_dev/);
- assert.match(admin,/wwsolar_builder_costs/);
+ assert.match(admin,/functions\.invoke\('wwsolar-admin-kit-pricing'/);
+ assert.doesNotMatch(admin,/db\.from\('wwsolar_builder_costs'\)/);
  assert.doesNotMatch(admin,/wwsolar-create-customer/);
 });
