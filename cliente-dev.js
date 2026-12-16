@@ -4,7 +4,7 @@
   const C=window.WWSolarClienteCore, cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
   const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',target:300,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
-  const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname);
+  const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname);
   const dedicatedRoute=document.body.dataset.clientRoute||'';
   function openCatalogForTarget(target,sku){
     const url=new URL('./',window.location.href);
@@ -93,7 +93,7 @@
   const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
     'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
-  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-z0-9]{8}\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
+  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-z0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
   function validatePublicItems(rows){
     if(!Array.isArray(rows)||rows.length===0||rows.length>200)
       throw Error('Resposta pública inválida');
