@@ -925,3 +925,5 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 /* Páginas independentes: DOM legado inerte mantém o controlador e carrinho compatíveis. */
 .client-route [data-route-inactive]{display:none!important}
 .client-route #client-app{min-height:calc(100vh - 210px)}
+
+.client-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px auto;flex-wrap:wrap}.client-pagination:empty{display:none}.client-pagination span{font-size:.9rem;color:var(--muted,#687878)}
