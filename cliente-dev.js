@@ -451,7 +451,7 @@
       .map(p=>C.estimatedGeneration(p)).filter(n=>Number.isFinite(n)&&n>0);
     return generations.length?Math.max(TARGET_MIN,Math.ceil(Math.max(...generations)/100)*100):TARGET_FALLBACK_MAX;
   }
-  function syncTargetRange(){
+  function syncTargetRange({preserveField=false}={}){
     const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
     const max=Math.max(catalogTargetMax(),importedTarget??TARGET_MIN);
     const prior=Number($('client-target-slider').value)||750;
@@ -459,13 +459,14 @@
     const displayTarget=S.target===null?Math.max(min,Math.min(max,prior)):S.target;
     const field=$('client-target'),slider=$('client-target-slider');
     field.min=slider.min=String(min);field.max=slider.max=String(max);
-    field.value=S.target===null?'':String(S.target);slider.value=String(displayTarget);
+    if(!preserveField)field.value=S.target===null?'':String(S.target);
+    slider.value=String(displayTarget);
     slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
     $('client-target-min').textContent=number(min)+' kWh';
     $('client-target-max').textContent=number(max)+' kWh';
     const clearButton=$('client-target-clear');if(clearButton)clearButton.hidden=S.target===null;
   }
-  function setTarget(v,fromEconomia=false){
+  function setTarget(v,fromEconomia=false,{preserveField=false}={}){
     if(String(v).trim()==='')return;
     const n=Number(v);if(!Number.isFinite(n))return;
     const rounded=Math.round(n),max=catalogTargetMax();S.page=0;
@@ -477,10 +478,25 @@
       importedTarget=null;
       S.target=Math.max(TARGET_MIN,Math.min(max,rounded));
     }
-    syncTargetRange();
+    syncTargetRange({preserveField});
     if(S.kind==='kit')renderProducts();
   }
+  let targetFilterTimer=null;
+  function cancelTargetFilter(){
+    if(targetFilterTimer!==null){clearTimeout(targetFilterTimer);targetFilterTimer=null;}
+  }
+  function queueTargetFilter(value,{preserveField=false}={}){
+    cancelTargetFilter();
+    const raw=String(value??'').trim(),desired=Number(raw);
+    // Empty and below-minimum values can be temporary while the customer types.
+    if(!raw||!Number.isFinite(desired)||desired<TARGET_MIN)return;
+    targetFilterTimer=setTimeout(()=>{
+      targetFilterTimer=null;
+      setTarget(desired,false,{preserveField});
+    },300);
+  }
   function clearTarget(){
+    cancelTargetFilter();
     importedTarget=null;S.target=null;S.page=0;$('client-target').value='';
     $('client-target-slider').value='750';syncTargetRange();renderProducts();
   }
@@ -1309,19 +1325,21 @@
       status('Não foi possível abrir a vitrine. Tente novamente.','client-login-status');
     });
   });
-  // A busca só altera a lista após confirmação, permitindo digitar o valor completo sem filtragem intermediária.
+  // Digitação e arraste usam o catálogo já carregado e aplicam um debounce curto.
   $('client-target').addEventListener('input',ev=>{
     const value=Number(ev.target.value),slider=$('client-target-slider');
-    if(Number.isFinite(value)&&value>0){slider.value=String(Math.max(Number(slider.min),Math.min(Number(slider.max),value)));slider.style.setProperty('--range-progress',(Number(slider.max)>Number(slider.min)?Math.max(0,Math.min(100,(Number(slider.value)-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100)):0)+'%');}
+    if(ev.target.value.trim()!==''&&Number.isFinite(value)&&value>0){slider.value=String(Math.max(Number(slider.min),Math.min(Number(slider.max),value)));slider.style.setProperty('--range-progress',(Number(slider.max)>Number(slider.min)?Math.max(0,Math.min(100,(Number(slider.value)-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100)):0)+'%');}
+    queueTargetFilter(ev.target.value,{preserveField:true});
   });
   $('client-target').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('client-target-apply').click();}});
   $('client-target-apply').addEventListener('click',()=>{
+    cancelTargetFilter();
     if($('client-target').value.trim()===''){clearTarget();return;}
     setTarget($('client-target').value);
     if(dedicatedRoute==='simular'&&S.target!==null)openCatalogForTarget(S.target);
     else {setKind('kit');document.getElementById('client-product-grid')?.scrollIntoView?.({behavior:'smooth',block:'start'});}
   });
-  $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');});
+  $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
   for(const tab of document.querySelectorAll('[data-kind]'))

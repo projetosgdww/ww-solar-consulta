@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('cliente-dev.html','utf8'),js=fs.readFileSync('cliente-dev.js','utf8');
 const C=require('../cliente-core.js');
 
@@ -29,4 +29,26 @@ test('limpar remove filtro de geração e mantém lista pesquisável',()=>{
  assert.match(js,/const targetResults=S\.target===null\?kits:C\.matchingKits\(kits,S\.target/);
  assert.match(js,/\.filter\(p=>!q\|\|\[p\.id,p\.title,p\.payload\?\.inversor/);
  assert.match(js,/S\.target!==null\?' · geração estimada ≥ '/);
+});
+
+test('campo e controle deslizante atualizam resultados localmente após debounce',()=>{
+ assert.match(js,/function queueTargetFilter\(value,\{preserveField=false\}=\{\}\)/);
+ assert.match(js,/\},300\);/);
+ assert.match(js,/\$\('client-target'\)\.addEventListener\('input',[\s\S]*?queueTargetFilter\(ev\.target\.value,\{preserveField:true\}\)/);
+ assert.match(js,/\$\('client-target-slider'\)\.addEventListener\('input',[\s\S]*?queueTargetFilter\(ev\.target\.value\)/);
+ assert.match(js,/\$\('client-target-apply'\)\.addEventListener\('click',\(\)=>\{\s*cancelTargetFilter\(\)/);
+ const start=js.indexOf('  const TARGET_MIN='),end=js.indexOf('  function clearTarget(){',start);
+ const timers=[],elements=new Map(),S={target:null,kind:'kit'};let renders=0;
+ const $=id=>{if(!elements.has(id))elements.set(id,{value:id==='client-target-slider'?'750':'',min:'',max:'',textContent:'',style:{setProperty(){}}});return elements.get(id);};
+ const rows=[{kind:'kit',active:true,approved:false,price:1,payload:{potenciaKwp:6.25,statusHomologacao:'CANDIDATO_STC'}}];
+ const ctx={S,C,$,available:()=>rows,number:n=>String(n),renderProducts:()=>renders++,
+  setTimeout:(fn,delay)=>{const timer={fn,delay,cancelled:false};timers.push(timer);return timer;},
+  clearTimeout:timer=>{timer.cancelled=true;}};
+ vm.runInNewContext(js.slice(start,end)+'\nthis.queueTargetFilter=queueTargetFilter;this.cancelTargetFilter=cancelTargetFilter;',ctx);
+ $('client-target').value='900';ctx.queueTargetFilter('900',{preserveField:true});
+ $('client-target').value='700';ctx.queueTargetFilter('700',{preserveField:true});
+ assert.equal(timers[0].cancelled,true);assert.equal(timers[1].delay,300);assert.equal(renders,0);
+ timers[1].fn();assert.equal(S.target,700);assert.equal(renders,1);
+ assert.equal($('client-target').value,'700');assert.equal($('client-target-slider').value,'700');
+ ctx.queueTargetFilter('',{preserveField:true});assert.equal(timers.length,2);
 });
