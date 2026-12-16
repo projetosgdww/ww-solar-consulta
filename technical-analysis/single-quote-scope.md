@@ -1,0 +1,1 @@
+Cada relatório contém um kit. O cliente recebe potência, geração, gráficos e composição autorizada. O preço exibido vem do catálogo aprovado. A formação de preço personalizado fica desativada até que exista um backend privado isolado.
