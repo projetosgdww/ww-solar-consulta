@@ -15,7 +15,11 @@ test('vitrine pública DEV mostra somente os 2.672 kits Fotus e preserva outros 
   assert.equal(new Set(fotus.items.map(item=>item.id)).size,2672);
   assert.ok(fotus.items.every(item=>item.kind==='kit'&&item.id.startsWith('FOTUS-')));
   assert.match(client,/const FOTUS_DEV_PREVIEW_HOST=\/\^\(\?:feat-auditoria-catalogo-dev\|\[a-f0-9\]\{8\}\)/);
-  const domain=new RegExp('^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\\.ww-solar\\.pages\\.dev
+  const previewHost = value => /^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(value);
+  assert.equal(previewHost(host),true);
+  assert.equal(previewHost(immutableHost),true);
+  assert.equal(previewHost('catalogo.wwplatform.com.br'),false);
+  assert.equal(previewHost('ww-solar.pages.dev'),false);
   assert.match(client,/items=\[\.\.\.items\.filter\(item=>item\.kind!==['"]kit['"]\),\.\.\.await readFotusPreview\(\)\]/);
   assert.match(client,/async function publicGuestCatalog\(items\)/);
 });
