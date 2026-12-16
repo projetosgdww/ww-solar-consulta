@@ -2,6 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const C=window.WWSolarClienteCore, cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
+  // Piloto visual DEV: desligue esta flag para remover o destaque do primeiro card.
+  const DEV_CHRISTMAS_CARD_TEST=true;
   const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname);
@@ -588,14 +590,16 @@
       grid.append(box);return;
     }
 
-    for(const p of products){
+    for(const [index,p] of products.entries()){
       // O SKU e o preço originais seguem intocados; muda somente a apresentação.
       const x=p.payload||{};
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
       const band=Number(x.faixaGeracaoKwh);
       const advertised=Number.isFinite(band)&&band>0?band:Math.round(monthly||0);
-      const card=el('article',undefined,'kit-card ww-kit-card-v2');
+      const christmasCard=DEV_CHRISTMAS_CARD_TEST&&index===0;
+      const card=el('article',undefined,'kit-card ww-kit-card-v2'+(christmasCard?' ww-christmas-card':''));
+      if(christmasCard)card.append(el('span','Especial de Natal','ww-christmas-seal'));
       card.dataset.productId=p.id;
       card.setAttribute('aria-label',p.title+' · SKU: '+displaySku(p.id));
       const top=el('div',undefined,'kit-top ww-kit-head');

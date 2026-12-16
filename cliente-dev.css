@@ -751,6 +751,37 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-result{font-size:14px}
 @media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{padding:12px 14px 8px}#client-product-grid .ww-kit-pe-modal-header h2{font-size:15px}#client-product-grid .ww-kit-pe-modal-body{padding:12px 14px 16px}#client-product-grid .ww-kit-pe .ww-kit-pe-modal-context{padding:0 14px 10px}}
 
+/* Piloto natalino DEV: somente o primeiro card renderizado. CSS/SVG local e estático. */
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card{
+  border:1px solid #c9aa62;
+  box-shadow:0 16px 42px rgba(76,48,15,.10);
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card:hover{border-color:#ae8b3d}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::before,
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::after{
+  content:"";position:absolute;z-index:0;inset:auto;top:3px;width:25px;height:22px;
+  background-repeat:no-repeat;background-size:contain;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cpath d='M2 2c7 5 10 11 12 20' fill='none' stroke='%232c6245' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='m6 5-4-1c0 3 2 5 6 5m1 1 0-5c3 1 4 4 3 7m0 1-5-1c1 3 3 5 6 5m1-3 1-5c3 2 3 5 1 8m2-1-5 0c1 3 3 4 6 3' fill='none' stroke='%23835f2f' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='4' r='1.4' fill='%23a5312c'/%3E%3Ccircle cx='24' cy='7' r='1.2' fill='%23a5312c'/%3E%3C/svg%3E");
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::before{left:4px}
+#client-app #client-product-grid .ww-kit-card-v2.ww-christmas-card::after{right:4px;transform:scaleX(-1)}
+#client-app #client-product-grid .ww-christmas-seal{
+  position:absolute;z-index:1;top:7px;left:50%;transform:translateX(-50%);
+  padding:3px 9px;border:1px solid #dfc987;border-radius:999px;
+  background:#fbf8ee;color:#285439;font-size:9px;line-height:1.2;
+  font-weight:800;letter-spacing:.035em;white-space:nowrap;
+}
+#client-app #client-product-grid .ww-christmas-card h3.ww-kit-title{color:#17452f}
+#client-app #client-product-grid .ww-christmas-card .ww-kit-price-currency,
+#client-app #client-product-grid .ww-christmas-card .ww-kit-price-value{color:#9d2429}
+#client-app #client-product-grid .ww-christmas-card .ww-kit-cta{
+  border:1px solid #d2b45e;background:#781c23;color:#fff;
+  box-shadow:0 5px 12px rgba(94,25,29,.16);
+}
+#client-app #client-product-grid .ww-christmas-card .ww-kit-cta:hover{background:#5f151c;color:#fff}
+#client-app #client-product-grid .ww-christmas-card .ww-kit-cta:focus-visible{outline-color:#c9aa62}
+@media(prefers-reduced-motion:reduce){#client-app #client-product-grid .ww-christmas-card .ww-kit-cta{transition:none}}
+
 /* Indicação visual de abertura dos modais técnicos. */
 #client-product-grid .ww-kit-pe-action{position:relative;padding-right:34px}
 #client-product-grid .ww-kit-pe-action::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg);pointer-events:none}
