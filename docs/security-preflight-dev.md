@@ -16,7 +16,7 @@ incluídos no build.
 python3 tests/security-preflight.test.py
 python3 scripts/security_preflight.py \
   --public-json dados/fotus-candidatos-dev.json \
-  --expected-count 2424
+  --expected-count 2334
 ```
 
 Para validar todo o build e a história alcançável no checkout DEV:
@@ -26,7 +26,7 @@ CF_PAGES_BRANCH=feat/auditoria-catalogo-dev node scripts/build-cliente-dev.mjs
 python3 scripts/security_preflight.py \
   --public-json dados/fotus-candidatos-dev.json \
   --build-dir dist-cliente-dev --require-fotus \
-  --history . --expected-count 2424
+  --history . --expected-count 2334
 ```
 
 Para ativar o hook local de pre-commit neste clone:

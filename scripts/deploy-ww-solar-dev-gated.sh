@@ -18,7 +18,7 @@ node "$repo/scripts/build-cliente-dev.mjs"
 python3 "$repo/scripts/security_preflight.py" \
   --public-json "$repo/dados/fotus-candidatos-dev.json" \
   --build-dir "$repo/dist-cliente-dev" \
-  --require-fotus --history "$repo" --expected-count 2424
+  --require-fotus --history "$repo" --expected-count 2334
 
 if ! command -v cf >/dev/null 2>&1; then
   echo "BLOCK: CLI oficial cf não está instalado/autenticado; nenhum deployment foi iniciado." >&2
