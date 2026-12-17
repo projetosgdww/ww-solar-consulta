@@ -1,0 +1,45 @@
+name: WW Solar DEV security preflight
+
+on:
+  push:
+    branches: [feat/auditoria-catalogo-dev]
+  pull_request:
+    branches: [feat/auditoria-catalogo-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-preflight:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/feat/auditoria-catalogo-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Testes públicos
+        env:
+          CF_PAGES_BRANCH: feat/auditoria-catalogo-dev
+        run: node --test tests/*.test.cjs
+      - name: Testes do controle de segurança
+        run: python3 tests/security-preflight.test.py
+      - name: Build DEV com snapshot Fotus
+        env:
+          CF_PAGES_BRANCH: feat/auditoria-catalogo-dev
+        run: node scripts/build-cliente-dev.mjs
+      - name: Allowlist, conteúdo, histórico e artefatos
+        run: >-
+          python3 scripts/security_preflight.py
+          --public-json dados/fotus-candidatos-dev.json
+          --build-dir dist-cliente-dev
+          --require-fotus
+          --history .
+          --expected-count 2672

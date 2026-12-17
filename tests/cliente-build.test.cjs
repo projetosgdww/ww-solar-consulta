@@ -21,7 +21,15 @@ test('build público só contém arquivos permitidos',()=>{
     'economia-solar-core.js','economia-solar-ecr.js','economia-solar-tarifas.js','economia-solar.html','economia-solar.js','favicon.svg',
     'icons','index.html','legal.css','manifest.webmanifest','padrao-entrada-enel-ce.js','palette-wwsolar.css','privacidade.html',
     'projetos.html','pwa-release.json','simular.html','styles.css','sw.js','termos.html'];
-  if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev')expected.push('dados');
+  if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
+    expected.push('dados');
+    const dataDir=path.join(out,'dados');
+    assert.deepEqual(fs.readdirSync(dataDir),['fotus-candidatos-dev.json'],
+      'o build DEV inclui somente o snapshot Fotus explicitamente autorizado');
+    const snapshot=JSON.parse(fs.readFileSync(path.join(dataDir,'fotus-candidatos-dev.json'),'utf8'));
+    assert.equal(snapshot.count,2672);
+    assert.equal(snapshot.items.length,2672);
+  }
   expected.sort();
   assert.deepEqual(files,expected);
   for(const p of ['dados/catalogo-publico.json','dados/pecas-publicas.json','app.js','pecas.html','kit-builder-core.js',
