@@ -246,11 +246,11 @@ test('Economia Solar transmite geração e abre o kit compatível, sem adicionar
  for(const [query,expected,match] of [['?economia_kwh=600',600,true],['?economia_kwh=2500',2500,false],['?economia_kwh=0',null,false],['?economia_kwh=1e3',null,false]]){
   let target=null,scrolled='',kind=null;const S={query:'old',target:300};
   const card={dataset:{productId:'kit1'},scrollIntoView(){scrolled='kit';}};
-  const custom={scrollIntoView(){scrolled='custom';}};
-  const els={'client-search':{value:'old'},'client-product-grid':{children:[card]},'client-custom-kit-cta':custom,'catalogo':{}};
+  const catalog={scrollIntoView(){scrolled='catalog';}};
+  const els={'client-search':{value:'old'},'client-product-grid':{children:[card]},'catalogo':catalog};
   const ctx={S,window:{location:{search:query}},URLSearchParams,$:id=>els[id],setTarget(v,exact){assert.equal(exact,true);target=v;S.target=v;},setKind(v){kind=v;},available:()=>[],C:{recommendedKit(){return match?{id:'kit1'}:null;}},requestAnimationFrame:fn=>fn()};
   vm.runInNewContext(src+'\napplyEconomiaTarget();applyEconomiaTarget();',ctx);
-  assert.equal(target,expected);assert.equal(scrolled,expected===null?'':match?'kit':'custom');
+  assert.equal(target,expected);assert.equal(scrolled,expected===null?'':match?'kit':'catalog');
   if(expected!==null){assert.equal(kind,'kit');assert.equal(S.query,'');}
  }
  assert.match(client,/if\(fromEconomia&&Number\.isSafeInteger\(n\)&&n>0&&n<=100000\)\{[\s\S]*?S\.target=n;/);

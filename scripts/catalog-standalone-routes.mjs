@@ -1,6 +1,6 @@
 // Produce independent HTML documents. Retain inert hidden legacy DOM because
 // the shared catalog controller binds all section IDs at startup.
-export const routes={simular:{section:'simulador',title:'Simular'},projetos:{section:'projetos',title:'Projetos'},consumo:{section:'consumo',title:'Consumo'}};
+export const routes={simular:{section:'catalogo',title:'Encontrar kit'},projetos:{section:'projetos',title:'Projetos'},consumo:{section:'consumo',title:'Consumo'}};
 export function standalonePage(home,route){
  const item=routes[route];if(!item)throw Error('Rota desconhecida');
  let html=home.replace(/<body(?: class="([^"]*)")?>/,(_,classes='')=>'<body class="'+(classes?classes+' ':'')+'client-route" data-client-route="'+route+'">')

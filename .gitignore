@@ -9,5 +9,8 @@
 backups/
 Backups/
 backup-privado/
+dist-cliente-dev/
+__pycache__/
+*.py[cod]
 *.pem
 *.key

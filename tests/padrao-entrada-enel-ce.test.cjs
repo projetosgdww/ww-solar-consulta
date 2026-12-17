@@ -77,6 +77,37 @@ test('Rockcore e outros microinversores: quantidade real, não quantidade de MLP
  assert.match(flat(P.renderKit(doc,two)),/mesma fase de 220 V/);
 });
 
+test('Fotus: lê potência nominal embutida no modelo GoodWe e não confunde kWp',()=>{
+ const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
+ const gw=d.items.find(k=>k.payload.inversor.includes('GW5KW'));
+ assert.ok(gw);
+ const r=P.avaliarKit(gw);
+ assert.equal(r.ca,5);
+ assert.equal(r.fases,1);
+ assert.equal(r.status,'referencia');
+ assert.equal(r.categoria.categoria,'A2');
+ assert.equal(gw.payload.potenciaKwp,3.72);
+});
+
+test('Fotus: confirma quantidade pela linha de composição com marca e potência coincidentes',()=>{
+ const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
+ const one=d.items.find(k=>k.payload.inversor.startsWith('TSUNESS | 2.25KW'));
+ const two=d.items.find(k=>k.id==='FOTUS-DEV-C331C8D60A484C27');
+ assert.equal(P.avaliarKit(one).status,'referencia');
+ assert.equal(P.avaliarKit(one).q,1); // 4 MLPE não vira quantidade de microinversores.
+ assert.equal(P.avaliarKit(two).q,2);
+ assert.equal(P.avaliarKit(two).ca,4.5);
+ assert.equal(P.avaliarKit(two).categoria.categoria,'A2');
+});
+
+test('contabiliza os 2.672 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
+ const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
+ assert.equal(d.items.length,2672);
+ const counts={};
+ for(const kit of d.items){const status=P.avaliarKit(kit).status;counts[status]=(counts[status]||0)+1;}
+ assert.deepEqual(counts,{referencia:2013,insuficiente:659});
+});
+
 test('três trechos com responsabilidades e materiais separados em todas as categorias suportadas',()=>{
  const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
  const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');

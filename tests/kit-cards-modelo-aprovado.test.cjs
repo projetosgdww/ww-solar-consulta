@@ -9,31 +9,31 @@ const core=require('../cliente-core.js');
 
 const card=js.slice(js.indexOf('function renderProducts(){'),js.indexOf('function showToast('));
 test('cards de kits usam somente dados reais e identidade por SKU',()=>{
- assert.match(card,/C\.matchingKits\(available\(\),S\.target\)/);
+ assert.match(card,/C\.matchingKits\(kits,S\.target,\{includeHomologationCandidates:true\}\)/);
  assert.match(card,/const x=p\.payload\|\|\{\}/);
  assert.match(card,/const kwp=C\.kitKwp\(p\)/);
  assert.match(card,/const monthly=C\.estimatedGeneration\(p\)/);
- assert.match(card,/const band=Number\(x\.faixaGeracaoKwh\)/);
+ assert.match(card,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
  assert.match(card,/card\.dataset\.productId=p\.id/);
  assert.match(card,/SKU: '\+displaySku\(p\.id\)/);
  assert.match(card,/Kit Solar '\+decimal\(kwp\)\+' kWp'/);
- assert.match(card,/Kit solar '\+number\(advertised\)\+' kWh\/mês'/);
+ assert.match(card,/Geração estimada: '\+number\(advertised\)\+' kWh\/mês'/);
+ assert.match(card,/MÉDIA MENSAL',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
  assert.doesNotMatch(card,/Geração média de '\+number\(advertised\)/);
- assert.match(card,/label:'MÉDIA MENSAL',value:number\(Math\.round\(monthly\|\|0\)\)\+' kWh\/mês\*'/);
- assert.match(card,/Math\.round\(monthly\|\|0\)/);
+ assert.match(card,/label:'MÉDIA MENSAL',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
 });
 test('modelo aprovado tem faixas visualmente separadas e ícones vetoriais',()=>{
  for(const name of [
-  'ww-kit-card-v2','ww-kit-chip','ww-kit-quote','ww-kit-freight','ww-kit-stats',
+  'ww-kit-card-v2','ww-kit-quote','ww-kit-freight','ww-kit-stats',
   'ww-kit-stat','ww-kit-price','ww-kit-cta','ww-kit-disclaimer'
  ])assert.ok(card.includes(name),name);
- for(const name of ['truck','power','chart','info'])
+ for(const name of ['truck','power','chart'])
    assert.ok(js.includes("wwKitIcon('"+name+"')")||js.includes("icon:'"+name+"'"),name);
  assert.match(card,/Frete sob consulta/);
- assert.match(card,/Confirme condições de entrega no atendimento/);
+ assert.doesNotMatch(card,/Confirme condições de entrega no atendimento/);
  assert.match(card,/POTÊNCIA INSTALADA/);
  assert.match(card,/MÉDIA MENSAL/);
- assert.match(card,/Consulte detalhes e condições após entrar\./);
+ assert.doesNotMatch(card,/Detalhes e cotação disponíveis sem cadastro/);
  assert.match(card,/Venda exclusiva dos equipamentos fotovoltaicos\. Projeto elétrico e instalação não inclusos/);
  assert.match(card,/condições climáticas de cada mês\./);
 });
@@ -65,20 +65,20 @@ test('média e preço do kit de referência sem modificar cálculos originais',(
 });
 test('estilos seguem o card aprovado e permanecem isolados do restante do site',()=>{
  assert.match(css,/#client-app #client-product-grid \.ww-kit-card-v2/);
- assert.match(css,/\.ww-kit-card-v2:before\{[\s\S]*?linear-gradient\(90deg,#D73700 0%,#FA4100 55%,#FF8A4D 100%\)/);
+ assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card\{[\s\S]*?min-height:0;height:auto/);
  assert.match(css,/#client-app #client-product-grid \.ww-kit-quote/);
  assert.match(css,/background:#81F002;color:#183400/);
- assert.match(css,/background:#FFFFFF;border:1px solid #e4e9dc/);
- assert.match(css,/background:#f3ffe8/);
- assert.match(css,/background:#ff6631;color:#17241a/);
+ assert.match(css,/padding:20px 16px 14px;border:1px solid #e3e9e3;border-radius:16px/);
+ assert.match(css,/background:transparent;[\s\S]*?color:var\(--first-green\)/);
+ assert.match(css,/background:#ff6631;color:#172123/);
  assert.match(css,/color:#FA4100;font-size:14px/);
  assert.match(css,/#client-product-grid \.ww-kit-stats/);
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(css,/#client-product-grid \.ww-kit-price/);
  assert.match(css,/#client-app #client-product-grid \.ww-kit-cta/);
- assert.match(css,/background:#FA4100;color:#17241a/);
+ assert.match(css,/background:var\(--first-orange\);color:#172123;box-shadow:none/);
  assert.match(css,/@media\(max-width:360px\)/);
  assert.match(css, /prefers-reduced-motion:reduce/);
- assert.match(html,/cliente-dev\.css\?v=20261201-kit-rda-modal-v9/);
- assert.match(html,/cliente-dev\.js\?v=20261201-geracao-dinamica-v1/);
+ assert.match(html,/cliente-dev\.css\?v=20261216-kits-unificados-v1/);
+ assert.match(html,/cliente-dev\.js\?v=20261216-kits-unificados-v1/);
 });

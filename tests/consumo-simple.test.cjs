@@ -97,7 +97,7 @@ test('sugestão utiliza catálogo real com geração igual ou superior, sem inve
 
 test('limite de geração acompanha kits ativos e aprovados, preserva sincronismo e pedido externo',()=>{
  const vm=require('node:vm'),app=fs.readFileSync('cliente-dev.js','utf8'),html=fs.readFileSync('cliente-dev.html','utf8'),C=require('../cliente-core.js');
- const start=app.indexOf('  const TARGET_MIN='),end=app.indexOf('  function renderRecommendation(){',start);
+ const start=app.indexOf('  const TARGET_MIN='),end=app.indexOf('  function clearTarget(){',start);
  assert.ok(start>=0&&end>start);assert.match(html,/id="client-target-slider"[^>]*step="1"/);assert.match(html,/id="client-target-max"/);
  const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{style:{setProperty(k,v){this[k]=v}}});return elements.get(id);};
  const S={target:300,kind:'kit'},kit=(kwp,active=true,approved=true)=>({kind:'kit',active,approved,price:1,payload:{potenciaKwp:kwp}});
