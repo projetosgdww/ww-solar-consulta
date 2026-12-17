@@ -21,7 +21,7 @@ test('build público só contém arquivos permitidos',()=>{
     'economia-solar-core.js','economia-solar-ecr.js','economia-solar-tarifas.js','economia-solar.html','economia-solar.js','favicon.svg',
     'icons','index.html','legal.css','manifest.webmanifest','padrao-entrada-enel-ce.js','palette-wwsolar.css','privacidade.html',
     'projetos.html','pwa-release.json','simular.html','styles.css','sw.js','termos.html'];
-  if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
+  if(['feat/auditoria-catalogo-dev','release/wwsolar-pecas-v1'].includes(process.env.CF_PAGES_BRANCH)){
     expected.push('dados');
     const dataDir=path.join(out,'dados');
     assert.deepEqual(fs.readdirSync(dataDir),['fotus-candidatos-dev.json'],
@@ -30,6 +30,7 @@ test('build público só contém arquivos permitidos',()=>{
     assert.equal(snapshot.count,2672);
     assert.equal(snapshot.items.length,2672);
   }
+  if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
   expected.sort();
   assert.deepEqual(files,expected);
   for(const p of ['dados/catalogo-publico.json','dados/pecas-publicas.json','app.js','pecas.html','kit-builder-core.js',

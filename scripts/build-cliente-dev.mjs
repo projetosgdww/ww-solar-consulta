@@ -25,14 +25,18 @@ for(const file of allowed){
   if(!info.isFile())throw Error('Arquivo esperado não encontrado: '+file);
   await cp(source,join(out,file));
 }
-// Snapshot estático de homologação: nunca publicar em produção sem feed seguro dinâmico.
-// Apenas a branch de homologação recebe o snapshot estático.
-// Falha fechada quando CF_PAGES_BRANCH estiver ausente, em release ou em outra branch.
+// Snapshot público saneado: só é incluído nos dois destinos autorizados.
+// O projeto Pages ww-solar vincula a branch oficial ao domínio catalogo.wwplatform.com.br;
+// o cliente exige hostname exato para carregar o snapshot. Qualquer outra branch falha fechada.
 if(process.env.CF_PAGES_BRANCH==='feat/vitrine-publica-controlada-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/vitrine-preview.json'),join(out,'dados/vitrine-preview.json'));
 }
 if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
+  await mkdir(join(out,'dados'),{recursive:true});
+  await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
+}
+if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
@@ -58,7 +62,10 @@ const adminJs=(await readFile(join(out,'admin-dev.js'),'utf8'))
 const home=customer
   .replace('<div class="shell client-welcome" id="client-welcome">','<div class="shell client-welcome" id="client-welcome" style="display:none!important" inert hidden>')
   .replace('href="#simulador">Simular meu sistema','href="./simular">Simular meu sistema')
-  .replace(/<section\b[^>]*\bid="(?:simulador|consumo|projetos|informacoes)"[^>]*>/g,tag=>tag.slice(0,-1)+' style="display:none!important" inert hidden>');
+  .replace(/<section\b[^>]*\bid="(?:simulador|consumo|projetos)"[^>]*>/g,tag=>tag.slice(0,-1)+' style="display:none!important" inert hidden>');
+// A seção comercial aprovada deve permanecer visível antes do rodapé.
+const infoTag=home.match(/<section\b[^>]*\bid="informacoes"[^>]*>/)?.[0];
+if(!infoTag||/\b(?:hidden|inert)\b|display\s*:\s*none/i.test(infoTag)||home.indexOf(infoTag)>home.indexOf('<footer class="footer">'))throw Error('Home: condições comerciais ausentes ou ocultas');
 await writeFile(join(out,'index.html'),home);
 await writeFile(join(out,'cliente.html'),home);
 for(const route of Object.keys(routes))await writeFile(join(out,route+'.html'),standalonePage(customer,route));

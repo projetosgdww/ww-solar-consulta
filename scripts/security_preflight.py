@@ -185,11 +185,22 @@ def check_staged(repo: Path, expected_count: int) -> int:
         print("PASS: nenhum arquivo staged.")
         return 0
     errors: list[tuple[str, list[str]]] = []
+    deletions = 0
     for name in names:
         if SENSITIVE_PATH.search(name):
             errors.append((name, ["caminho privado/original proibido"]))
             continue
-        result = subprocess.run(["git", "-C", str(repo), "show", f":{name}"], check=True, capture_output=True)
+        result = subprocess.run(["git", "-C", str(repo), "show", f":{name}"], capture_output=True)
+        if result.returncode:
+            deleted = subprocess.run(
+                ["git", "-C", str(repo), "diff", "--cached", "--diff-filter=D", "--name-only", "-z", "--", name],
+                check=True, capture_output=True,
+            ).stdout.decode().split("\0")
+            if name in deleted:
+                deletions += 1
+                continue
+            errors.append((name, ["conteúdo staged ilegível ou conflito de índice"]))
+            continue
         content = result.stdout.decode("utf-8", errors="replace")
         hits = scan_text(content) if Path(name).suffix.lower() in SCAN_SUFFIXES else []
         if Path(name).suffix.lower() == ".json":
@@ -207,7 +218,7 @@ def check_staged(repo: Path, expected_count: int) -> int:
         for name, hits in errors:
             print(f"BLOCK: {name}: {', '.join(sorted(set(hits)))}", file=sys.stderr)
         raise SystemExit(1)
-    print(f"PASS: {len(names)} arquivos staged; sem conteúdo ou caminhos privados detectados.")
+    print(f"PASS: {len(names) - deletions} arquivos staged analisados; {deletions} exclusões confirmadas; sem conteúdo ou caminhos privados detectados.")
     return len(names)
 
 

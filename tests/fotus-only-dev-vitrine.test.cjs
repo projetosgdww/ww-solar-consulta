@@ -15,12 +15,13 @@ test('vitrine pública DEV mostra somente os 2.672 kits Fotus e preserva outros 
   assert.equal(new Set(fotus.items.map(item=>item.id)).size,2672);
   assert.ok(fotus.items.every(item=>item.kind==='kit'&&item.id.startsWith('FOTUS-')));
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST='));
+  assert.ok(client.includes("const FOTUS_PRODUCTION_HOST=window.location.hostname==='catalogo.wwplatform.com.br'"));
   const previewHost = value => /^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(value);
   assert.equal(previewHost(host),true);
   assert.equal(previewHost(immutableHost),true);
   assert.equal(previewHost('catalogo.wwplatform.com.br'),false);
   assert.equal(previewHost('ww-solar.pages.dev'),false);
-  assert.match(client,/items=\[\.\.\.items\.filter\(item=>item\.kind!==['"]kit['"]\),\.\.\.await readFotusPreview\(\)\]/);
+  assert.match(client,/items=\[\.\.\.items\.filter\(item=>item\.kind!==['"]kit['"]\),\.\.\.await readFotusPublicSnapshot\(\)\]/);
   assert.match(client,/async function publicGuestCatalog\(items\)/);
 });
 
@@ -33,6 +34,7 @@ test('carga inicial, atualização de cotação e checkout usam a mesma vitrine 
 test('filtragem DEV não altera serviços nem remove dados do catálogo de origem',()=>{
   const helper=client.slice(client.indexOf('async function publicGuestCatalog'),client.indexOf('async function showPublicCatalog'));
   assert.match(helper,/items\.filter\(item=>item\.kind!=='kit'\)/);
+  assert.match(helper,/if\(FOTUS_PUBLIC_CATALOG_HOST\)/);
   assert.doesNotMatch(helper,/delete\s+from|\.delete\(|\.remove\(|\.update\(/i);
   assert.doesNotMatch(helper,/wwsolar_public_catalog_v2\s*\([^)]*\)/i);
   assert.match(client,/async function readPublicCatalog\(\)/);

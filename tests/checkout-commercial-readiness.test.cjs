@@ -138,7 +138,7 @@ test('build comercial usa RPC ao vivo e não copia snapshot DEV para release',()
  const build=fs.readFileSync('scripts/build-cliente-dev.mjs','utf8');
  assert.ok(build.includes("if(process.env.CF_PAGES_BRANCH==='feat/vitrine-publica-controlada-v1')"));
  assert.ok(build.includes('dados/vitrine-preview.json'));
- assert.ok(!build.includes("CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'"));
+ assert.ok(build.includes("CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'"));
  assert.ok(client.includes('wwsolar_public_catalog'));
  assert.ok(client.includes('const PREVIEW_HOST='));
 });

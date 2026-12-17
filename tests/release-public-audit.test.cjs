@@ -12,6 +12,7 @@ test('publicação controlada: flag explícita e domínios permitidos',()=>{
  assert.ok(guest.includes('catalogo'));
  assert.match(guest,/ww-solar-composicao-dev/);
  assert.ok(guest.includes('FOTUS_DEV_PREVIEW_HOST'));
+ assert.ok(js.includes("const FOTUS_PRODUCTION_HOST=window.location.hostname==='catalogo.wwplatform.com.br'"));
  assert.ok(host.includes('feat-auditoria-catalogo-dev'));
  assert.ok(host.includes('[a-f0-9]{8}'));
  assert.ok(!guest.includes('(^|\\.)ww-solar\\.pages\\.dev'));

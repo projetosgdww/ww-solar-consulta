@@ -11,6 +11,8 @@
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
   const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
+  const FOTUS_PRODUCTION_HOST=window.location.hostname==='catalogo.wwplatform.com.br';
+  const FOTUS_PUBLIC_CATALOG_HOST=FOTUS_DEV_PREVIEW_HOST||FOTUS_PRODUCTION_HOST;
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && (FOTUS_DEV_PREVIEW_HOST || /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname));
   const dedicatedRoute=document.body.dataset.clientRoute||'';
   function openCatalogForTarget(target,sku){
@@ -54,6 +56,7 @@
   const quotableProduct=p=>p?.kind==='kit' ||
     (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
+  function isProductionFotusCandidate(p){return FOTUS_PRODUCTION_HOST&&isFotusCandidate(p);}
   function available(){return S.catalog.filter(p=>p.active===true&&(p.approved===true||isFotusCandidate(p))&&Number(p.price)>0&&quotableProduct(p));}
   // O mesmo título/geração pode corresponder a inversores de fabricantes ou potências diferentes.
   // O SKU é a fonte da identidade comercial da composição selecionada.
@@ -186,20 +189,20 @@
     if(snapshot.previewOnly!==true)throw Error('Snapshot não autorizado');
     return {items:validatePublicItems(snapshot.items),date:snapshot.generatedOn||'16/11/2026'};
   }
-  async function readFotusPreview(){
-    if(!FOTUS_DEV_PREVIEW_HOST)return [];
+  async function readFotusPublicSnapshot(){
+    if(!FOTUS_PUBLIC_CATALOG_HOST)return [];
     const response=await fetch('./dados/fotus-candidatos-dev.json',{cache:'no-store'});
-    if(!response.ok)throw Error('Base Fotus DEV indisponível');
+    if(!response.ok)throw Error('Snapshot público Fotus indisponível');
     const body=await response.json();
     if(body.status!=='HOMOLOGACAO'||!Array.isArray(body.items)||body.items.length!==body.count||body.items.length>3000)throw Error('Base Fotus inválida');
     return validatePublicItems(body.items,3000,true);
   }
   async function publicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;
-    if(FOTUS_DEV_PREVIEW_HOST){
-      // No preview DEV, keep other public item types (including project services),
-      // hide the 46 legacy catalog kits, and serve only the Fotus preview kits.
-      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPreview()];
+    if(FOTUS_PUBLIC_CATALOG_HOST){
+      // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
+      // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
+      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot()];
     }
     return enrichDevKitDetails(items);
   }
@@ -486,6 +489,8 @@
       S.target=Math.max(TARGET_MIN,Math.min(max,rounded));
     }
     syncTargetRange({preserveField});
+    // Quando a digitação ultrapassa a faixa disponível, alinhar o campo ao limite aplicado.
+    if(preserveField&&S.target!==null&&rounded!==S.target)$('client-target').value=String(S.target);
     if(S.kind==='kit')renderProducts();
   }
   let targetFilterTimer=null;
@@ -710,7 +715,10 @@
           'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if(S.user||GUEST_QUOTE_MODE)detailPanel.append(addButton);
+      if((S.user||GUEST_QUOTE_MODE)&&!isProductionFotusCandidate(p))detailPanel.append(addButton);
+      else if(isProductionFotusCandidate(p))detailPanel.append(el('p',
+        'Em homologação técnica e comercial; indisponível para cotação até aprovação administrativa.',
+        'ww-kit-detail-note'));
 
       const commercial=el('div',undefined,'ww-kit-commercial');
       commercial.append(el('span','Valor dos equipamentos','ww-kit-price-label'));
@@ -847,7 +855,9 @@
   }
   function add(id){
     if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(id);return;}
-    if(!available().some(p=>p.id===id)){status('Este produto não está disponível.');return;}
+    const product=available().find(p=>p.id===id);
+    if(!product){status('Este produto não está disponível.');return;}
+    if(isProductionFotusCandidate(product)){status('Este kit ainda está em homologação e não foi liberado para cotação comercial.');return;}
     const next=S.lines.map(x=>({...x}));
     const row=next.find(x=>x.id===id);
     if(row){if(row.qty>=99){status('Limite por produto: 99 unidades.');return;}row.qty++;}
@@ -1134,6 +1144,11 @@
       }
       const candidateLines=sum.selected.filter(x=>latest.find(p=>p.id===x.id)?.payload?.statusHomologacao==='CANDIDATO_STC');
       if(candidateLines.length){
+        if(FOTUS_PRODUCTION_HOST){
+          clearGuestWhatsApp();
+          status('Este kit permanece em homologação e não está liberado para cotação comercial.');
+          return;
+        }
         const details=$('client-quote-preview');details.hidden=false;
         $('client-quote-preview-text').textContent=[
           'SIMULAÇÃO DE HOMOLOGAÇÃO · não é oferta comercial nem pedido.',

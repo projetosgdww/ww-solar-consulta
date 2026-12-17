@@ -2,6 +2,8 @@
 import json
 import sys
 import unittest
+import subprocess
+import tempfile
 from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
@@ -52,6 +54,19 @@ class SecurityPreflightTests(unittest.TestCase):
     def test_detects_private_value_marker(self):
         text = "supplier" + "_cost=42"
         self.assertIn("valor comercial privado incorporado", gate.scan_text(text))
+
+    def test_staged_deletion_is_audited_without_missing_blob_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.com"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            (repo / "safe.txt").write_text("ordinary docs", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "safe.txt"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-qm", "fixture"], check=True)
+            (repo / "safe.txt").unlink()
+            subprocess.run(["git", "-C", str(repo), "add", "-u"], check=True)
+            self.assertEqual(gate.check_staged(repo, 1), 1)
 
 
 if __name__ == "__main__":
