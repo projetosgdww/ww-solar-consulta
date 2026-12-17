@@ -21,12 +21,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WW Solar">
-<link rel="stylesheet" href="./styles.css?v=20261114-legal-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261216-kits-unificados-v1&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261117-cta-escuro-v2">
+<link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
 </head>
 <body>
 <a class="skip-link" href="#client-main">Ir para o conteúdo</a>
 <header class="header"><div class="shell header-inner">
 <a class="brand" href="./index.html" aria-label="WW Solar, início"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="12" stroke="currentColor" stroke-width="4"/><path d="M22 2v7M22 35v7M2 22h7M35 22h7M8 8l5 5M31 31l5 5M36 8l-5 5M13 31l-5 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></span><span class="brand-copy"><strong>WW<span>SOLAR</span></strong><small>CATÁLOGO FOTOVOLTAICO</small></span></a>
+<button id="client-mobile-nav-trigger" class="client-mobile-nav-trigger" type="button" aria-expanded="false" aria-controls="client-nav" aria-label="Abrir navegação do catálogo" hidden><span class="client-mobile-nav-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
 <nav class="nav audit-nav" id="client-nav" aria-label="Navegação do catálogo" hidden><a href="./simular" id="client-nav-simulate">Simular</a><a href="./economia-solar">Economia Solar</a><a href="./auditoria-fatura">Auditoria de Fatura</a><a href="#catalogo" id="client-kits-link">Ver kits</a><a href="./projetos" id="client-projects-link">Projetos</a><a href="./consumo" id="client-consumo-link">Consumo</a></nav>
 <div class="client-header-actions"><button id="client-login-open" class="client-account-link client-signin" type="button" hidden>Entrar ↗</button><a id="client-admin-link" class="client-account-link" href="./admin-dev.html" hidden>Admin</a><button id="client-logout" class="client-account-link client-exit" type="button" hidden aria-label="Sair da conta">Sair ↗</button></div>
 <div id="client-cart-top" class="client-cart-top" hidden>
@@ -92,6 +93,21 @@
         </div>
       </div>
       <div class="hero-edge"></div>
+    </section>
+<section class="catalogue-section" id="catalogo" aria-labelledby="catalogo-title">
+      <div class="shell">
+        <div class="section-title catalogue-heading"><div><div class="section-label">02 / KITS GERADORES SOLARES</div><h2 id="catalogo-title">Escolha seu kit gerador.</h2><p>Compare os kits disponíveis. Dimensionamento definitivo sujeito à avaliação técnica.</p></div><div class="catalogue-counter"><strong id="client-available-count">—</strong><small>kits geradores para cotação</small></div></div>
+<div class="client-category-tabs" id="client-category-tabs" role="group" aria-label="Categorias de peças" hidden></div>
+<div class="client-finder" id="client-finder">
+  <div class="client-finder-copy"><strong>Encontre um kit para sua necessidade</strong><label for="client-target">Geração mensal desejada</label><small>Os resultados priorizam o kit mais próximo sem ficar abaixo do valor informado.</small></div>
+  <div class="client-finder-controls"><div class="target-input-wrap"><input id="client-target" type="number" min="300" max="2200" step="1" inputmode="numeric" placeholder="Ex.: 750" aria-label="Geração mensal desejada em quilowatt-hora"><span>kWh/mês</span></div><button type="button" id="client-target-apply" class="button button-dark">Encontrar kit</button><button type="button" id="client-target-clear" class="button button-outline" hidden>Limpar</button></div>
+  <input id="client-target-slider" type="range" min="300" max="2200" step="1" value="750" aria-label="Ajustar geração mensal desejada">
+  <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">2.200 kWh</span></div>
+</div>
+<div class="filterbar"><label class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span class="sr-only">Pesquisar kits solares</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência ou fabricante..." autocomplete="off"></label><span class="reset-filters" id="client-filter-label">CD Fortaleza • Cotação a confirmar</span></div>
+<div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
+<div class="kit-grid client-product-grid" id="client-product-grid"></div><nav id="client-pagination" class="client-pagination" aria-label="Paginação dos kits"></nav>
+      </div>
     </section>
 <section class="main-section shell ww-consumo-section" id="consumo" aria-labelledby="ww-consumo-title">
  <div class="section-title"><div><div class="section-label">SIMULAÇÃO / CONSUMO DE ENERGIA</div>
@@ -163,21 +179,6 @@
  </div>
  <p class="ww-consumo-note">Os valores iniciais vêm de modelos reais identificados nas fichas dos fabricantes. Não são a potência exata de todos os aparelhos. Se a potência ou o consumo não estiverem verificados, informe os dados do seu equipamento. Refrigeradores, freezers e lavadoras utilizam consumo mensal ou por ciclo. Consulte também o <a href="https://pbe.inmetro.gov.br/" target="_blank" rel="noopener noreferrer">PBE do Inmetro</a>. Resultados orientativos, sujeitos às condições de uso.</p>
 </section>
-<section class="catalogue-section" id="catalogo" aria-labelledby="catalogo-title">
-      <div class="shell">
-        <div class="section-title catalogue-heading"><div><div class="section-label">02 / KITS GERADORES SOLARES</div><h2 id="catalogo-title">Escolha seu kit gerador.</h2><p>Compare os kits disponíveis. Dimensionamento definitivo sujeito à avaliação técnica.</p></div><div class="catalogue-counter"><strong id="client-available-count">—</strong><small>kits geradores para cotação</small></div></div>
-<div class="client-category-tabs" id="client-category-tabs" role="group" aria-label="Categorias de peças" hidden></div>
-<div class="client-finder" id="client-finder">
-  <div class="client-finder-copy"><strong>Encontre um kit para sua necessidade</strong><label for="client-target">Geração mensal desejada</label><small>Os resultados priorizam o kit mais próximo sem ficar abaixo do valor informado.</small></div>
-  <div class="client-finder-controls"><div class="target-input-wrap"><input id="client-target" type="number" min="300" max="2200" step="1" inputmode="numeric" placeholder="Ex.: 750" aria-label="Geração mensal desejada em quilowatt-hora"><span>kWh/mês</span></div><button type="button" id="client-target-apply" class="button button-dark">Encontrar kit</button><button type="button" id="client-target-clear" class="button button-outline" hidden>Limpar</button></div>
-  <input id="client-target-slider" type="range" min="300" max="2200" step="1" value="750" aria-label="Ajustar geração mensal desejada">
-  <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">2.200 kWh</span></div>
-</div>
-<div class="filterbar"><label class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span class="sr-only">Pesquisar kits solares</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência ou fabricante..." autocomplete="off"></label><span class="reset-filters" id="client-filter-label">CD Fortaleza • Cotação a confirmar</span></div>
-<div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
-<div class="kit-grid client-product-grid" id="client-product-grid"></div><nav id="client-pagination" class="client-pagination" aria-label="Paginação dos kits"></nav>
-      </div>
-    </section>
 <section class="main-section shell client-projects" id="projetos" aria-labelledby="client-projects-title">
  <div class="section-title"><div><div class="section-label">03 / PROJETO ELÉTRICO FOTOVOLTAICO</div>
  <h2 id="client-projects-title">Precisa também do projeto?</h2>
@@ -288,9 +289,9 @@
 <footer class="footer"><div class="shell footer-inner"><span><strong>WW</strong>SOLAR</span><span>Ambiente de clientes · Solicitação de cotação</span><span>Atendimento comercial (85) 99272-3637 · Canindé/CE</span><nav class="legal-footer-links" aria-label="Documentos legais"><a href="./privacidade.html">Política de Privacidade</a><a href="./termos.html">Termos de Uso</a></nav></div></footer>
 <script src="./cliente-dev-config.js?v=20261114-password-setup-v2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
-<script src="./cliente-core.js?v=20261116-quote-snapshot-v4" defer></script>
+<script src="./cliente-core.js?v=20261217-ux-v1" defer></script>
 <script src="./padrao-entrada-enel-ce.js?v=20261216-kit-rda-modal-v13" defer></script>
-<script src="./cliente-dev.js?v=20261216-kits-unificados-v1" defer></script>
+<script src="./cliente-dev.js?v=20261217-ux-v1" defer></script>
 <script src="./consumo-core.js?v=20261117-consumo-v3" defer></script>
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>

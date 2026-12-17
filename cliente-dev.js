@@ -38,6 +38,21 @@
   }
   const status=(m,id='client-action-status')=>{$(id).textContent=m;};
   const show=(id,visible)=>{$(id).hidden=!visible;};
+  function setMobileNavigation(open,returnFocus=false){
+    const toggle=$('client-mobile-nav-trigger'),nav=$('client-nav');
+    if(!toggle||!nav)return;
+    const isMobile=window.matchMedia?.('(max-width: 700px)').matches===true;
+    const expanded=Boolean(open&&isMobile&&!nav.hidden);
+    nav.classList.toggle('ww-mobile-nav-open',expanded);
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.setAttribute('aria-label',expanded?'Fechar navegação do catálogo':'Abrir navegação do catálogo');
+    if(returnFocus)toggle.focus();
+  }
+  function showPrimaryNavigation(visible){
+    show('client-nav',visible);
+    show('client-mobile-nav-trigger',visible);
+    if(!visible)setMobileNavigation(false);
+  }
   const euro = v => C.money(v);
   function el(tag,text,cls){
     const node=document.createElement(tag);
@@ -82,7 +97,7 @@
   }
   function showPasswordSetup(mode){
     show('client-entry',true);show('client-login',false);show('client-password-setup',true);
-    show('client-app',false);show('client-nav',false);show('client-cart-top',false);
+    show('client-app',false);showPrimaryNavigation(false);show('client-cart-top',false);
     show('client-logout',false);show('client-login-open',false);show('client-preview-disclaimer',false);
     S.recoveryMode=mode==='recovery';
     $('client-password-setup-title').textContent=S.recoveryMode?'Defina uma nova senha':'Crie sua senha pessoal';
@@ -94,7 +109,7 @@
   }
   function showLogin(){
     show('client-entry',true);show('client-login',true);show('client-password-setup',false);
-    show('client-app',false);show('client-nav',false);show('client-cart-top',false);
+    show('client-app',false);showPrimaryNavigation(false);show('client-cart-top',false);
     show('client-logout',false);show('client-login-open',false);show('client-preview-disclaimer',false);
     show('client-back-to-catalog',!S.user&&S.catalog.length>0);
   }
@@ -220,7 +235,7 @@
     const guest=GUEST_QUOTE_MODE?loadGuestCart():{lines:[],updatedAt:null};
     S.user=null;S.admin=false;S.catalog=publicItems;
     S.lines=guest.lines;S.cartUpdatedAt=guest.updatedAt;
-    show('client-entry',false);show('client-app',true);show('client-nav',true);
+    show('client-entry',false);show('client-app',true);showPrimaryNavigation(true);
     show('client-cart-top',GUEST_QUOTE_MODE);show('client-admin-link',false);
     show('client-logout',false);show('client-login-open',!GUEST_QUOTE_MODE);
     show('client-preview-disclaimer',PREVIEW_HOST);
@@ -268,7 +283,7 @@
       if(cartError)throw cartError;
       S.user=user;S.admin=user.app_metadata?.wwsolar_role==='admin';
       S.catalog=data||[];S.lines=C.cleanLines(cart?.lines||[]);S.cartUpdatedAt=cart?.updated_at||null;
-      show('client-entry',false);show('client-app',true);show('client-nav',true);show('client-cart-top',true);
+      show('client-entry',false);show('client-app',true);showPrimaryNavigation(true);show('client-cart-top',true);
       show('client-admin-link',S.admin);
       show('client-logout',true);show('client-login-open',false);show('client-preview-disclaimer',false);
       $('client-identity').textContent=user.email||'Conta autorizada';
@@ -315,7 +330,7 @@
       catch(_){
         show('client-entry',false);
         show('client-app',false);
-        show('client-nav',false);
+        showPrimaryNavigation(false);
         show('client-cart-top',false);
         // Nunca mostrar autenticação do cliente quando a vitrine pública está indisponível.
         const error=$('client-startup-error');
@@ -603,6 +618,7 @@
     for(const p of products){
       // Identificadores e preços originais permanecem nos detalhes; a geração anunciada é visual.
       const x=p.payload||{};
+      const identity=C.kitCardIdentity(p);
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
       const advertised=Math.floor(Math.max(0,Number(monthly)||0)/50)*50;
@@ -610,12 +626,19 @@
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
       const card=el('article',undefined,'kit-card ww-kit-card-v2 ww-kit-simplified-card'+(christmasCard?' ww-christmas-card':''));
       card.dataset.productId=p.id;
-      card.setAttribute('aria-label',cardTitle);
+      card.setAttribute('aria-label',cardTitle+'. Módulos: '+identity.modules+'. Inversor: '+identity.inverter);
       const top=el('div',undefined,'kit-top ww-kit-head');
       if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3',cardTitle,'ww-kit-title'));
-      card.append(el('p','Geração estimada: '+number(advertised)+' kWh/mês','ww-kit-generation'));
+      const generationLine=el('p','Geração estimada: '+number(advertised)+' kWh/mês','ww-kit-generation');
+      generationLine.setAttribute('aria-label','Geração estimada para comparação: '+number(advertised)+' kWh por mês. A média técnica real está indicada abaixo.');
+      card.append(generationLine);
+
+      const identityBlock=el('div',undefined,'ww-kit-identification');
+      identityBlock.append(el('p','Inversor: '+identity.inverter,'ww-kit-inverter-summary'));
+      if(identity.structure)identityBlock.append(el('p','Estrutura: '+identity.structure,'ww-kit-structure-summary'));
+      card.append(identityBlock);
 
       const freight=el('div',undefined,'ww-kit-freight');
       const freightIcon=el('span',undefined,'ww-kit-freight-icon');
@@ -627,8 +650,8 @@
 
       const stats=el('div',undefined,'ww-kit-stats');
       for(const stat of [
-        {icon:'power',label:'POTÊNCIA INSTALADA',value:decimal(kwp)+' kWp'},
-        {icon:'chart',label:'MÉDIA MENSAL',value:new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(Number(monthly)||0)+' kWh/mês*'}
+        {icon:'power',label:'MÓDULOS',value:identity.modules},
+        {icon:'chart',label:'MÉDIA TÉCNICA',value:new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(Number(monthly)||0)+' kWh/mês'}
       ]){
         const box=el('div',undefined,'ww-kit-stat');
         const label=el('div',undefined,'ww-kit-stat-label');
@@ -742,7 +765,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Venda exclusiva dos equipamentos fotovoltaicos. Projeto elétrico e instalação não inclusos. Preços, disponibilidade e frete sujeitos à cotação e confirmação comercial. A geração real varia conforme a localidade, as condições de instalação e as condições climáticas de cada mês.',
+        'Somente equipamentos; projeto elétrico e instalação não inclusos. Preços, disponibilidade e frete sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }
@@ -770,6 +793,9 @@
     const text=S.lines.length?C.quoteClock(remaining()):'25:00';
     for(const id of ['client-top-clock','client-cart-timer','client-drawer-timer'])
       $(id).textContent=text;
+    const hasActiveQuote=S.lines.length>0&&Boolean(S.cartUpdatedAt);
+    $('client-top-clock').hidden=!hasActiveQuote;
+    $('client-drawer-timer').parentElement.hidden=!hasActiveQuote;
     const ok=S.lines.length>0&&!S.cartInvalid&&!expired()&&!S.checkoutPending;
     $('client-checkout').disabled=!ok;
     $('client-drawer-checkout').disabled=!ok;
@@ -1390,10 +1416,27 @@
     if(!window.confirm('Limpar todos os itens do carrinho? Os pedidos já registrados permanecerão no histórico.'))return;
     void save([],'Carrinho limpo.');
   });
+  const mobileNavToggle=$('client-mobile-nav-trigger');
+  const primaryNav=$('client-nav');
+  mobileNavToggle.addEventListener('click',()=>{
+    setMobileNavigation(mobileNavToggle.getAttribute('aria-expanded')!=='true');
+  });
+  primaryNav.addEventListener('click',event=>{
+    if(event.target?.closest?.('a'))setMobileNavigation(false);
+  });
+  document.addEventListener('click',event=>{
+    if(!primaryNav.contains(event.target)&&!mobileNavToggle.contains(event.target))setMobileNavigation(false);
+  });
+  window.matchMedia?.('(max-width: 700px)').addEventListener?.('change',event=>{
+    if(!event.matches)setMobileNavigation(false);
+  });
   $('client-cart-trigger').addEventListener('click',openDrawer);
   $('client-cart-close').addEventListener('click',closeDrawer);
   $('client-cart-shade').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape'&&primaryNav.classList.contains('ww-mobile-nav-open')){
+      setMobileNavigation(false,true);ev.preventDefault();return;
+    }
     if(ev.key==='Escape'&&S.drawerOpen)closeDrawer();
   });
   init();

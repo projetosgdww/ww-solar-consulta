@@ -11,6 +11,7 @@ const card=js.slice(js.indexOf('function renderProducts(){'),js.indexOf('functio
 test('cards de kits usam somente dados reais e identidade por SKU',()=>{
  assert.match(card,/C\.matchingKits\(kits,S\.target,\{includeHomologationCandidates:true\}\)/);
  assert.match(card,/const x=p\.payload\|\|\{\}/);
+ assert.match(card,/const identity=C\.kitCardIdentity\(p\)/);
  assert.match(card,/const kwp=C\.kitKwp\(p\)/);
  assert.match(card,/const monthly=C\.estimatedGeneration\(p\)/);
  assert.match(card,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
@@ -18,9 +19,13 @@ test('cards de kits usam somente dados reais e identidade por SKU',()=>{
  assert.match(card,/SKU: '\+displaySku\(p\.id\)/);
  assert.match(card,/Kit Solar '\+decimal\(kwp\)\+' kWp'/);
  assert.match(card,/Geração estimada: '\+number\(advertised\)\+' kWh\/mês'/);
- assert.match(card,/MÉDIA MENSAL',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
+ assert.match(card,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
  assert.doesNotMatch(card,/Geração média de '\+number\(advertised\)/);
- assert.match(card,/label:'MÉDIA MENSAL',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
+ assert.match(card,/label:'MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
+ assert.match(card,/label:'MÓDULOS',value:identity\.modules/);
+ assert.match(card,/Inversor: '\+identity\.inverter/);
+ assert.match(card,/Estrutura: '\+identity\.structure/);
+ assert.doesNotMatch(card,/POTÊNCIA INSTALADA/);
 });
 test('modelo aprovado tem faixas visualmente separadas e ícones vetoriais',()=>{
  for(const name of [
@@ -31,11 +36,11 @@ test('modelo aprovado tem faixas visualmente separadas e ícones vetoriais',()=>
    assert.ok(js.includes("wwKitIcon('"+name+"')")||js.includes("icon:'"+name+"'"),name);
  assert.match(card,/Frete sob consulta/);
  assert.doesNotMatch(card,/Confirme condições de entrega no atendimento/);
- assert.match(card,/POTÊNCIA INSTALADA/);
- assert.match(card,/MÉDIA MENSAL/);
+ assert.match(card,/MÓDULOS/);
+ assert.match(card,/MÉDIA TÉCNICA/);
  assert.doesNotMatch(card,/Detalhes e cotação disponíveis sem cadastro/);
- assert.match(card,/Venda exclusiva dos equipamentos fotovoltaicos\. Projeto elétrico e instalação não inclusos/);
- assert.match(card,/condições climáticas de cada mês\./);
+ assert.match(card,/Somente equipamentos; projeto elétrico e instalação não inclusos/);
+ assert.match(card,/Geração estimada; varia conforme local, instalação e clima/);
 });
 test('preço e ações originais de login e carrinho são preservados',()=>{
  assert.match(card,/euro\(p\.price\)/);
@@ -79,6 +84,7 @@ test('estilos seguem o card aprovado e permanecem isolados do restante do site',
  assert.match(css,/background:var\(--first-orange\);color:#172123;box-shadow:none/);
  assert.match(css,/@media\(max-width:360px\)/);
  assert.match(css, /prefers-reduced-motion:reduce/);
- assert.match(html,/cliente-dev\.css\?v=20261216-kits-unificados-v1/);
- assert.match(html,/cliente-dev\.js\?v=20261216-kits-unificados-v1/);
+ assert.match(css,/ww-kit-identification/);
+ assert.match(html,/cliente-dev\.css\?v=20261217-ux-v1/);
+ assert.match(html,/cliente-dev\.js\?v=20261217-ux-v1/);
 });

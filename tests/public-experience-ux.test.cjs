@@ -1,0 +1,47 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('cliente-dev.html','utf8');
+const js=fs.readFileSync('cliente-dev.js','utf8');
+const css=fs.readFileSync('cliente-dev.css','utf8');
+const palette=fs.readFileSync('palette-wwsolar.css','utf8');
+
+test('navegação compacta preserva destinos e estados acessíveis em mobile',()=>{
+ assert.match(html,/id="client-mobile-nav-trigger"[^>]*aria-expanded="false"[^>]*aria-controls="client-nav"/);
+ for(const id of ['client-nav-simulate','client-kits-link','client-projects-link','client-consumo-link'])
+   assert.ok(html.includes(`id="${id}"`),id);
+ assert.match(css,/@media\(max-width:700px\)[\s\S]*?client-mobile-nav-trigger[\s\S]*?min-height:44px/);
+ assert.match(css,/\.ww-mobile-nav-open:not\(\[hidden\]\)/);
+ assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(js,/function setMobileNavigation\(open,returnFocus=false\)/);
+ assert.match(js,/aria-expanded',String\(expanded\)/);
+ assert.match(js,/if\(event\.target\?\.closest\?\.\('a'\)\)setMobileNavigation\(false\)/);
+ assert.match(js,/if\(ev\.key==='Escape'&&primaryNav\.classList\.contains\('ww-mobile-nav-open'\)\)/);
+ assert.match(js,/if\(!primaryNav\.contains\(event\.target\)&&!mobileNavToggle\.contains\(event\.target\)\)/);
+});
+
+test('vitrine precede o simulador secundário sem mudar a seção de projetos',()=>{
+ const hero=html.indexOf('<section class="hero">');
+ const catalog=html.indexOf('<section class="catalogue-section"');
+ const consumption=html.indexOf('id="consumo"');
+ const projects=html.indexOf('class="main-section shell client-projects"');
+ assert.ok(hero<catalog&&catalog<consumption&&consumption<projects);
+});
+
+test('cronômetro só é exibido quando há cotação ativa',()=>{
+ const update=js.slice(js.indexOf('function updateClock(){'),js.indexOf('function',js.indexOf('function updateClock(){')+16));
+ assert.match(update,/const hasActiveQuote=S\.lines\.length>0&&Boolean\(S\.cartUpdatedAt\)/);
+ assert.match(update,/\$\('client-top-clock'\)\.hidden=!hasActiveQuote/);
+ assert.match(update,/\$\('client-drawer-timer'\)\.parentElement\.hidden=!hasActiveQuote/);
+ assert.match(css,/\.client-cart-top-info #client-top-clock\[hidden\],\.client-drawer-clock\[hidden\]/);
+});
+
+test('foco da vitrine tem contraste e geração distingue referência de média técnica',()=>{
+ assert.match(css,/#catalogo \.client-finder \.target-input-wrap:focus-within\{outline:3px solid #c33700/);
+ assert.match(css,/\.header #client-nav\.audit-nav a:focus-visible\{outline:3px solid #ffcd4d/);
+ assert.match(palette,/\.client-cart-trigger:focus-visible\{outline:3px solid #ffcd4d/);
+ assert.match(palette,/\.button:focus-visible\{outline:3px solid #c33700/);
+ assert.match(js,/label:'MÉDIA TÉCNICA'/);
+ assert.match(js,/Geração estimada para comparação:/);
+});

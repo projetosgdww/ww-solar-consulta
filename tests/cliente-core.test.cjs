@@ -26,6 +26,20 @@ test('candidato Fotus pode ser simulado no carrinho mas não recomendado comerci
  assert.deepEqual(C.matchingKits([candidate],300,{includeHomologationCandidates:true}).map(p=>p.id),[candidate.id]);
  assert.equal(C.recommendedKit([candidate],300),null);
 });
+test('identificação compacta do card usa composição pública sem presumir potência CA',()=>{
+ const kit={kind:'kit',payload:{placas:4,moduloWp:620,moduloFabricante:'Solar N Plus',
+   inversor:'TSUNESS | 2.25KW | TSOL-MX2250 | MONOFÁSICO 220V | (4 MLPE)',fixacao:'Sem estrutura',
+   componentesIncluidos:['4 × SOLAR N PLUS | 620W','1 × TSUNESS | 2.25KW | TSOL-MX2250 | MONOFÁSICO 220V']}};
+ assert.deepEqual(C.kitCardIdentity(kit),{
+   modules:'4 × 620 Wp · Solar N Plus',
+   inverter:'TSUNESS · TSOL-MX2250 · 1 unidade · potência informada 2,25 kW',
+   structure:'Sem estrutura'
+ });
+ assert.doesNotMatch(C.kitCardIdentity(kit).inverter,/potência CA|nominal CA/i);
+ assert.deepEqual(C.kitCardIdentity({kind:'kit',payload:{}}),{
+   modules:'Composição dos módulos a confirmar',inverter:'Dados do inversor a confirmar',structure:''
+ });
+});
 test('mensagem do WhatsApp usa itens e confirma cotação',()=>{
  const {selected,cents}=C.sumCart([{id:'KIT-008',qty:1}],products);
  const message=C.buildMessage('cliente@exemplo.com',selected,cents);

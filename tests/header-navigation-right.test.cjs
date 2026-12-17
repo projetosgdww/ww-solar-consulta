@@ -24,15 +24,15 @@ test('cliente conserva links e botão Sair, sem alterar fluxo comercial',()=>{
  for(const id of ['client-nav-simulate','client-kits-link','client-projects-link','client-logout','client-cart-top']){
    assert.ok(html.includes('id="'+id+'"'),id);
  }
- assert.match(html,/cliente-dev\.css\?v=20261216-kits-unificados-v1/);
- assert.match(html,/cliente-dev\.js\?v=20261216-kits-unificados-v1/);
+ assert.match(html,/cliente-dev\.css\?v=20261217-ux-v1/);
+ assert.match(html,/cliente-dev\.js\?v=20261217-ux-v1/);
 });
 
 test('CTA principal Simular meu sistema usa texto escuro igual a Explorar opções',()=>{
  const html=read('cliente-dev.html');
  const palette=read('palette-wwsolar.css');
  assert.match(html,/class="button button-accent" href="#catalogo">Encontrar um kit/);
- assert.match(html,/palette-wwsolar\.css\?v=20261117-cta-escuro-v2/);
+ assert.match(html,/palette-wwsolar\.css\?v=20261217-ux-v1/);
  assert.match(palette,/\.hero-actions a\.button-accent,\.hero-actions a\.button-accent:hover\{color:#191919\}/);
  assert.match(palette,/\.button-accent,\.client-product \.button-accent\{background:#FA4100;color:#191919\}/);
 });

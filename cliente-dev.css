@@ -1011,3 +1011,48 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
   #client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card.ww-christmas-card::after{background-size:30px 18px,30px 18px;background-position:left 4px top 3px,right 4px top 3px}
 }
 @media(prefers-reduced-motion:reduce){#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card{transition:none}}
+
+/* Identidade pública: comparação compacta sem repetir potência instalada. */
+#client-app #client-product-grid .ww-kit-identification{display:grid;gap:3px;margin-top:5px;min-width:0;color:#263b34}
+#client-app #client-product-grid .ww-kit-identification p{margin:0;overflow-wrap:anywhere;font-size:12px;line-height:1.4}
+#client-app #client-product-grid .ww-kit-inverter-summary{font-weight:700}
+#client-app #client-product-grid .ww-kit-structure-summary{color:#52635f}
+#client-app #client-product-grid .ww-kit-stat-value{font-variant-numeric:tabular-nums}
+#client-app #client-product-grid .ww-kit-disclaimer{font-size:11px;line-height:1.45;color:#52635f}
+
+/* Estados de foco com contraste no seletor, carrinho e notas do cliente. */
+#catalogo .client-finder .target-input-wrap:focus-within{outline:3px solid #c33700;outline-offset:2px}
+#catalogo .client-finder .target-input-wrap input:focus-visible{outline:none;box-shadow:none}
+#catalogo #client-target-slider:focus-visible{outline:3px solid #c33700;outline-offset:4px}
+#catalogo #client-search::placeholder{color:#52635f;opacity:1}
+#client-app .client-cart-clear:focus-visible,
+#client-app .client-custom-kit-cta a:focus-visible,
+#client-app .client-drawer-action:focus-visible,
+#client-app .client-target-input-row .target-input-wrap input:focus-visible,
+#client-app #consumo .ww-consumo-field :is(input,select):focus-visible{outline-color:#c33700}
+.header #client-nav.audit-nav a:focus-visible{outline:3px solid #ffcd4d;outline-offset:2px}
+.client-cart-top-info #client-top-clock[hidden],.client-drawer-clock[hidden]{display:none!important}
+
+/* Navegação mobile expansível: um controle, todos os destinos e alvos de 44 px. */
+.client-mobile-nav-trigger{display:none}
+.client-mobile-nav-trigger[hidden]{display:none!important}
+.client-mobile-nav-icon{width:18px;display:grid;gap:4px}
+.client-mobile-nav-icon i{display:block;height:2px;border-radius:2px;background:currentColor}
+@media(max-width:700px){
+  .header .header-inner{position:relative;min-height:70px;align-items:center}
+  .header .brand{order:1;flex:1 1 auto}
+  .header .client-mobile-nav-trigger:not([hidden]){order:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:66px;min-height:44px;padding:7px 9px;border:1px solid #49615c;border-radius:9px;background:#24312d;color:#fff;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+  .header .client-mobile-nav-trigger:focus-visible{outline:3px solid #ffcd4d;outline-offset:2px}
+  .header .client-header-actions{order:3}
+  .header #client-cart-top{order:4}
+  .header #client-nav.audit-nav:not([hidden]){position:absolute;top:calc(100% + 2px);left:16px;right:16px;z-index:95;display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0;padding:10px;border:1px solid #3c5751;border-radius:0 0 12px 12px;background:#172123;box-shadow:0 14px 30px #09171a40}
+  .header #client-nav.audit-nav.ww-mobile-nav-open:not([hidden]){display:grid!important}
+  .header #client-nav.audit-nav a{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:44px;padding:9px 10px;border-radius:8px;color:#f3f8f4;font-size:13px;line-height:1.3;white-space:normal}
+  .header #client-nav.audit-nav a:hover{background:#263a35;color:#fff}
+  .header #client-nav.audit-nav a:focus-visible{outline:3px solid #ffcd4d;outline-offset:1px}
+}
+@media(min-width:701px){.header .client-mobile-nav-trigger{display:none!important}}
+@media(max-width:360px){
+  .header .client-mobile-nav-trigger:not([hidden]){min-width:58px;padding-inline:7px;font-size:11px}
+  .header .client-mobile-nav-icon{width:16px}
+}

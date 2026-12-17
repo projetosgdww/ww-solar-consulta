@@ -20,13 +20,13 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.match(client,/ww-kit-simplified-card/);
   assert.match(client,/christmasCard\?' ww-christmas-card':''/);
   assert.match(client,/const cardTitle='Kit Solar '\+decimal\(kwp\)\+' kWp'/);
-  assert.match(client,/card\.setAttribute\('aria-label',cardTitle\)/);
+  assert.match(client,/card\.setAttribute\('aria-label',cardTitle\+'\. Módulos: '\+identity\.modules\+'\. Inversor: '\+identity\.inverter\)/);
   assert.match(client,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
   assert.match(client,/Geração estimada: '\+number\(advertised\)\+' kWh\/mês'/);
   assert.match(client,/if\(p\.approved===true\)top\.append\(el\('span','Disponível para cotação'/);
   assert.doesNotMatch(client,/KIT FOTUS · HOMOLOGAÇÃO/);
   assert.doesNotMatch(client,/Detalhes e cotação disponíveis sem cadastro/);
-  assert.match(client,/MÉDIA MENSAL',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
+  assert.match(client,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
   assert.match(client,/Geração média técnica',new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
   assert.match(client,/modalContext=el\('p','Kit Solar '\+decimal\(kwp\)\+' kWp · SKU: '\+displaySku\(p\.id\)/);
   assert.match(client,/Candidato em avaliação técnica e comercial[\s\S]*não representa homologação final/);
@@ -42,7 +42,7 @@ test('geração anunciada é arredondada para baixo sem tocar na geração técn
   assert.match(client,/C\.matchingKits\(kits,S\.target,\{includeHomologationCandidates:true\}\)/);
   assert.match(client,/const monthly=C\.estimatedGeneration\(p\)/);
   assert.match(client,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
-  assert.match(client,/MÉDIA MENSAL',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
+  assert.match(client,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
 });
 
 test('tema natalino geral desativa automaticamente em 26 de dezembro',()=>{

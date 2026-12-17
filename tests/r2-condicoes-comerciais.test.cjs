@@ -17,10 +17,10 @@ test('R2: frete somente sob consulta em todos os canais, inclusive Canindé',()=
  assert.match(preview,/frete sob consulta para todas as cidades, inclusive Canindé\/CE/);
 });
 test('R2: card apresenta limites da venda sem mudar a tipografia',()=>{
- assert.match(js,/Venda exclusiva dos equipamentos fotovoltaicos\. Projeto elétrico e instalação não inclusos\./);
- assert.match(js,/Preços, disponibilidade e frete sujeitos à cotação e confirmação comercial/);
+ assert.match(js,/Somente equipamentos; projeto elétrico e instalação não inclusos/);
+ assert.match(js,/Preços, disponibilidade e frete sujeitos à cotação e confirmação/);
  assert.match(js,/'ww-kit-disclaimer'/);
- assert.match(js,/A geração real varia conforme a localidade/);
+ assert.match(js,/Geração estimada; varia conforme local, instalação e clima/);
  assert.match(html,/Projetos são opcionais e cobrados separadamente/);
  assert.match(quote,/Projetos opcionais, quando selecionados, são cobrados separadamente/);
  assert.match(quote,/Total de referência/);

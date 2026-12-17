@@ -27,7 +27,8 @@
 input[type=range]{accent-color:#FA4100}
 .result-generation strong,.result-count strong,.client-cart-bottom>strong{color:#172123}
 .client-quote-footer,.client-cart-bottom{border-color:#dbe7d8}
-.client-cart-trigger:focus-visible,.button:focus-visible{outline:3px solid #81F002;outline-offset:3px}
+.client-cart-trigger:focus-visible{outline:3px solid #ffcd4d;outline-offset:3px}
+.button:focus-visible{outline:3px solid #c33700;outline-offset:3px}
 .client-product .kit-status,.kit-status{background:#efffdc;color:#315b00}
 .client-drawer-clock{background:#172123}
 .client-drawer-clock strong{color:#a8f757}

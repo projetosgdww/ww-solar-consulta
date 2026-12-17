@@ -81,6 +81,39 @@
     const formatted=areaM2.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
     return {moduleCount,areaM2,formatted,label:'Área estimada: aproximadamente '+formatted+' m²',disclaimer:AREA_DISCLAIMER};
   }
+  // Rótulos públicos de comparação extraídos somente dos campos técnicos allowlisted.
+  // Nenhuma conclusão de compatibilidade, potência CA ou condição comercial é inferida.
+  function kitCardIdentity(kit) {
+    const payload=kit&&kit.payload&&typeof kit.payload==='object'?kit.payload:{};
+    const moduleCount=Number(payload.placas),moduleWp=Number(payload.moduloWp);
+    const moduleBrand=typeof payload.moduloFabricante==='string'?payload.moduloFabricante.trim():'';
+    const modules=Number.isFinite(moduleCount)&&Number.isInteger(moduleCount)&&moduleCount>0&&
+      Number.isFinite(moduleWp)&&moduleWp>0
+      ?`${moduleCount} × ${moduleWp} Wp${moduleBrand?' · '+moduleBrand:''}`
+      :'Composição dos módulos a confirmar';
+    const inverterText=typeof payload.inversor==='string'?payload.inversor.trim():'';
+    const parts=inverterText.split(/\s*\|\s*/).filter(Boolean);
+    const manufacturer=parts[0]||'';
+    const model=parts.slice(1).find(part=>/[A-Za-z]/.test(part)&&/\d/.test(part)&&
+      !/^\d+(?:[.,]\d+)?\s*KW$/i.test(part)&&
+      !/^(?:MONOF[AÁ]SICO|BIF[AÁ]SICO|TRIF[AÁ]SICO)\b/i.test(part))||'';
+    const powerMatch=inverterText.match(/\b(\d+(?:[.,]\d+)?)\s*KW\b/i);
+    const components=Array.isArray(payload.componentesIncluidos)?payload.componentesIncluidos:[];
+    const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .toLowerCase().replace(/[^a-z0-9]+/g,'');
+    const makerKey=normalize(manufacturer),modelKey=normalize(model);
+    const matchingLines=components.filter(line=>typeof line==='string'&&makerKey&&
+      normalize(line).includes(makerKey)&&(!modelKey||normalize(line).includes(modelKey)));
+    const inverterCount=matchingLines.reduce((total,line)=>{
+      const quantity=String(line).match(/^\s*(\d+)\s*[×x]\s*/i);
+      return total+(quantity?Number(quantity[1]):0);
+    },0);
+    const inverter=[manufacturer,model,inverterCount?`${inverterCount} ${inverterCount===1?'unidade':'unidades'}`:'',
+      powerMatch?`potência informada ${powerMatch[1].replace('.',',')} kW`:''
+    ].filter(Boolean).join(' · ');
+    const structure=typeof payload.fixacao==='string'?payload.fixacao.trim():'';
+    return Object.freeze({modules,inverter:inverter||'Dados do inversor a confirmar',structure});
+  }
   function matchingKits(products,target,options={}) {
     const t=Number(target);
     if(!Number.isFinite(t)||t<=0)return [];
@@ -262,5 +295,5 @@
     const seconds=Math.max(0,Math.ceil(Number(remainingMs||0)/1000));
     return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   }
-  return Object.freeze({quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
