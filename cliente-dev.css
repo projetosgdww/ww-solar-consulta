@@ -733,7 +733,7 @@ body .header{position:sticky;top:0;z-index:80}
 #client-product-grid .ww-kit-pe-action{display:block;width:100%;box-sizing:border-box;border:1px solid #c5d9c6;border-radius:7px;background:#fff;color:#196541;font:inherit;font-size:12px;font-weight:750;line-height:1.45;padding:10px;text-align:left;cursor:pointer}
 #client-product-grid .ww-kit-pe-action:hover{background:#edf4e8}
 #client-product-grid .ww-kit-pe-action:focus-visible,#client-product-grid .ww-kit-pe-close:focus-visible{outline:2px solid #fa4100;outline-offset:2px}
-#client-product-grid .ww-kit-pe-dialog{position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid #c5d9c6;border-radius:14px;background:#fff;color:#193b45;box-sizing:border-box;overflow:hidden;box-shadow:0 16px 60px #17212340}
+#client-product-grid .ww-kit-pe-dialog{position:fixed!important;inset:0;margin:auto;width:min(680px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid #c5d9c6;border-radius:14px;background:#fff;color:#193b45;box-sizing:border-box;overflow:hidden;box-shadow:0 16px 60px #17212340}
 #client-product-grid .ww-kit-pe-dialog:not([open]){display:none}
 #client-product-grid .ww-kit-pe-dialog[open]{display:flex;flex-direction:column}
 #client-product-grid .ww-kit-pe-dialog::backdrop{background:rgba(23,33,35,.65)}
