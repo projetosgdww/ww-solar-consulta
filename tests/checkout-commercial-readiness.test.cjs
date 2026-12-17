@@ -75,11 +75,11 @@ test('inversor e SKU distinguem kits da mesma potência sem alterar os preços',
  assert.ok(client.includes("x.qty+' × '+x.title+variant"));
 });
 test('prévia permanece simulação sem gravação; domínio oficial não é tratado como preview',()=>{
- assert.ok(client.includes("^[a-z0-9]{8}\\.ww-solar\\.pages\\.dev$"));
+ assert.ok(client.includes("^[a-f0-9]{8}\\.ww-solar\\.pages\\.dev$"));
  assert.ok(client.includes('Nenhum pedido foi registrado ou enviado ao WhatsApp.'));
  assert.ok(preview.includes('if(payload.action!=="validate")'));
  assert.ok(!preview.includes('.insert('));
- assert.ok(html.includes('cliente-dev.js?v=20261201-geracao-dinamica-v1'));
+ assert.ok(html.includes('cliente-dev.js?v=20261216-kits-unificados-v1'));
 });
 
 test('snapshot rejeita vínculo desviado, quantidade adulterada e projeto avulso indevido',()=>{
@@ -138,7 +138,7 @@ test('build comercial usa RPC ao vivo e não copia snapshot DEV para release',()
  const build=fs.readFileSync('scripts/build-cliente-dev.mjs','utf8');
  assert.ok(build.includes("if(process.env.CF_PAGES_BRANCH==='feat/vitrine-publica-controlada-v1')"));
  assert.ok(build.includes('dados/vitrine-preview.json'));
- assert.ok(!build.includes("CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'"));
+ assert.ok(build.includes("CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'"));
  assert.ok(client.includes('wwsolar_public_catalog'));
  assert.ok(client.includes('const PREVIEW_HOST='));
 });

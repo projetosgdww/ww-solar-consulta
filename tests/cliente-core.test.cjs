@@ -19,6 +19,13 @@ test('recusa quantidade fracionária ou maior que 99',()=>{
 });
 test('recusa item duplicado no carrinho',()=>assert.throws(()=>C.cleanLines([{id:'KIT-008',qty:1},{id:'KIT-008',qty:1}])));
 test('não permite preço de item inativo ou não aprovado',()=>assert.throws(()=>C.sumCart([{id:'PAV-036',qty:1}],products.map(p=>({...p,approved:false})))));
+test('candidato Fotus pode ser simulado no carrinho mas não recomendado comercialmente',()=>{
+ const candidate={id:'FOTUS-DEV-1',kind:'kit',title:'Kit Fotus em homologação',price:1000,active:true,approved:false,payload:{potenciaKwp:2.48,statusHomologacao:'CANDIDATO_STC'}};
+ assert.equal(C.sumCart([{id:candidate.id,qty:1}],[candidate]).cents,100000);
+ assert.equal(C.matchingKits([candidate],300).length,0);
+ assert.deepEqual(C.matchingKits([candidate],300,{includeHomologationCandidates:true}).map(p=>p.id),[candidate.id]);
+ assert.equal(C.recommendedKit([candidate],300),null);
+});
 test('mensagem do WhatsApp usa itens e confirma cotação',()=>{
  const {selected,cents}=C.sumCart([{id:'KIT-008',qty:1}],products);
  const message=C.buildMessage('cliente@exemplo.com',selected,cents);
@@ -54,6 +61,7 @@ test('faixa de geração lista somente kits aprovados acima da demanda',()=>{
   ];
   assert.deepEqual(C.matchingKits(kits,470).map(p=>p.id),['D6','D8']);
   assert.deepEqual(C.matchingKits(kits,1000),[]);
+  assert.deepEqual(C.matchingKits(kits,470,{includeHomologationCandidates:true}).map(p=>p.id),['D6','D8']);
   assert.equal(C.recommendedKit(kits,470).id,'D6');
   assert.equal(C.recommendedKit(kits,1000),null);
 });

@@ -94,14 +94,15 @@ test('migração de privilégio mínimo mantém função sem login e com RLS',()
  assert.ok(!security.includes('grant select on table public.wwsolar_catalog to anon'));
 });
 
-test('simulador esclarece limites do catálogo aprovado sem exibir kits inativos',()=>{
+test('seletor integrado filtra a vitrine sem inserir uma seção de recomendação duplicada',()=>{
  const source=readFileSync('cliente-dev.js','utf8');
- assert.ok(source.includes("Math.max(...generations)"));
- assert.ok(source.includes("Os kits disponíveis atualmente geram até cerca de "));
- assert.ok(source.includes("consulte uma cotação personalizada."));
- const actives=data.items.filter(p=>p.kind==='kit');
- const maxKwh=Math.max(...actives.map(p=>Math.round(Number(p.payload?.potenciaKwp)*128)));
- assert.equal(maxKwh,538);
+ assert.ok(html.includes('id="client-finder"'));
+ assert.ok(html.includes('id="client-target-clear"'));
+ assert.ok(!html.includes('id="simulador"'));
+ assert.ok(!html.includes('class="result-card"'));
+ assert.match(source,/S\.target===null\?kits:C\.matchingKits\(kits,S\.target/);
+ assert.match(source,/function clearTarget\(\)/);
+ assert.match(source,/C\.matchingKits\(kits,S\.target,\{includeHomologationCandidates:true\}\)/);
 });
 test('preço público e navegação não contradizem a vitrine nem escondem títulos',()=>{
  const css=readFileSync('cliente-dev.css','utf8');
@@ -112,10 +113,11 @@ test('preço público e navegação não contradizem a vitrine nem escondem tít
 });
 
 test('domínio DEV de economia abre vitrine sem login, mantendo hosts restritos',()=>{
+ const hostLine=js.split('\n').find(row=>row.trim().startsWith('const FOTUS_DEV_PREVIEW_HOST='));
  const line=js.split('\n').find(row=>row.trim().startsWith('const GUEST_QUOTE_MODE='));
- const check=Function('cfg','window',line+';return GUEST_QUOTE_MODE;');
- for(const hostname of ['713f85d7.ww-solar-economia-dev.pages.dev','feat-economia-padrao-entrada-dev.ww-solar-economia-dev.pages.dev','catalogo.wwplatform.com.br'])assert.equal(check({publicQuoteEnabled:true},{location:{hostname}}),true);
- for(const hostname of ['ww-solar-economia-dev.pages.dev.evil.example','example.com','ww-solar.pages.dev'])assert.equal(check({publicQuoteEnabled:true},{location:{hostname}}),false);
+ const check=Function('cfg','window',hostLine+line+';return GUEST_QUOTE_MODE;');
+ for(const hostname of ['feat-auditoria-catalogo-dev.ww-solar.pages.dev','5dc45365.ww-solar.pages.dev','713f85d7.ww-solar-economia-dev.pages.dev','feat-economia-padrao-entrada-dev.ww-solar-economia-dev.pages.dev','catalogo.wwplatform.com.br'])assert.equal(check({publicQuoteEnabled:true},{location:{hostname}}),true);
+ for(const hostname of ['ww-solar-economia-dev.pages.dev.evil.example','example.com','ww-solar.pages.dev','feat-auditoria-catalogo-dev.ww-solar.pages.dev.evil.example'])assert.equal(check({publicQuoteEnabled:true},{location:{hostname}}),false);
  assert.equal(check({publicQuoteEnabled:false},{location:{hostname:'713f85d7.ww-solar-economia-dev.pages.dev'}}),false);
  assert.match(js,/if\(GUEST_QUOTE_MODE\)\{\s*try\{await showPublicCatalog\(\);\}/);
 });

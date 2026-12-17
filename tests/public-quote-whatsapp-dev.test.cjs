@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const js=fs.readFileSync('cliente-dev.js','utf8'),html=fs.readFileSync('cliente-dev.html','utf8');
 const guest=js.slice(js.indexOf('async function checkoutGuest()'),js.indexOf('async function checkout(){'));
 test('cotação pública usa preço comercial atualizado e mantém associações de projetos',()=>{
- assert.match(guest,/await enrichDevKitDetails\(await readPublicCatalog\(\)\)/);
+ assert.match(guest,/await publicGuestCatalog\(await readPublicCatalog\(\)\)/);
  assert.match(guest,/C\.sumCart\(S\.lines,latest\)/);
  assert.match(guest,/C\.linkedProjectNote\(S\.lines,latest\)/);
  assert.match(guest,/sum\.cents!==previous\.cents/);

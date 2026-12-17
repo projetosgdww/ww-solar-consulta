@@ -16,7 +16,8 @@
     return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
   }
   function sumCart(lines,catalog) {
-    const byId=new Map(catalog.filter(p=>p&&p.active===true&&p.approved===true)
+    const byId=new Map(catalog.filter(p=>p&&p.active===true&&
+      (p.approved===true||p.payload?.statusHomologacao==='CANDIDATO_STC'))
       .map(p=>[String(p.id),p]));
     const selected=[];
     let cents=0;
@@ -80,11 +81,13 @@
     const formatted=areaM2.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
     return {moduleCount,areaM2,formatted,label:'Área estimada: aproximadamente '+formatted+' m²',disclaimer:AREA_DISCLAIMER};
   }
-  function matchingKits(products,target) {
+  function matchingKits(products,target,options={}) {
     const t=Number(target);
     if(!Number.isFinite(t)||t<=0)return [];
     return (Array.isArray(products)?products:[])
-      .filter(p=>p?.kind==='kit'&&p.active===true&&p.approved===true&&Number(p.price)>0)
+      .filter(p=>p?.kind==='kit'&&p.active===true&&
+        (p.approved===true||(options.includeHomologationCandidates===true&&p.payload?.statusHomologacao==='CANDIDATO_STC'))&&
+        Number(p.price)>0)
       .map(p=>({product:p,generation:estimatedGeneration(p)}))
       .filter(x=>x.generation!==null&&x.generation>=t)
       .sort((a,b)=>a.generation-b.generation||Number(a.product.price)-Number(b.product.price)||String(a.product.id).localeCompare(String(b.product.id)))

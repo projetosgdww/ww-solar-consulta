@@ -751,6 +751,8 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #client-product-grid .ww-kit-pe-dialog .ww-kit-cabo-result{font-size:14px}
 @media(max-width:480px){#client-product-grid .ww-kit-pe-modal-header{padding:12px 14px 8px}#client-product-grid .ww-kit-pe-modal-header h2{font-size:15px}#client-product-grid .ww-kit-pe-modal-body{padding:12px 14px 16px}#client-product-grid .ww-kit-pe .ww-kit-pe-modal-context{padding:0 14px 10px}}
 
+/* Piloto natalino DEV: classe apenas no primeiro card da lista renderizada. */
+
 /* Indicação visual de abertura dos modais técnicos. */
 #client-product-grid .ww-kit-pe-action{position:relative;padding-right:34px}
 #client-product-grid .ww-kit-pe-action::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg);pointer-events:none}
@@ -916,6 +918,30 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
  #simulador #client-result-button{width:100%}
 }
 
+/* Seletor de geração integrado à vitrine pública. */
+#client-app #catalogo .catalogue-heading{margin-bottom:14px}
+#catalogo .client-finder{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);align-items:center;gap:10px 22px;margin:0 0 14px;padding:14px 16px;border:1px solid #dfe8dc;border-radius:13px;background:#f8faf7}
+#catalogo .client-finder-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#catalogo .client-finder-copy strong{font-size:14px;color:#172123}
+#catalogo .client-finder-copy label{font-size:14px;font-weight:800;color:#172123}
+#catalogo .client-finder-copy small{font-size:11px;line-height:1.4;color:#52635f}
+#catalogo .client-finder-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+#catalogo .client-finder .target-input-wrap{display:flex;align-items:center;gap:8px;margin:0;padding:0 10px;border:1px solid #d7e1d6;border-radius:8px;background:#fff;min-width:0}
+#catalogo .client-finder .target-input-wrap input{width:100px;min-width:0;min-height:42px;padding:7px 0;border:0;background:transparent;font-size:20px;font-weight:750;color:#172123}
+#catalogo .client-finder .target-input-wrap input:focus{outline:none;box-shadow:none}
+#catalogo .client-finder .target-input-wrap span{font-size:11px;white-space:nowrap;color:#52635f}
+#catalogo .client-finder-controls .button{min-height:42px;padding:9px 13px;border-radius:8px;font-size:12px;white-space:nowrap}
+#catalogo #client-target-slider{grid-column:1/-1;width:100%;margin:0;accent-color:#c5a22b}
+#catalogo .client-finder .slider-endpoints{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:-8px;font-size:10px;color:#667570}
+@media(max-width:640px){
+ #catalogo .client-finder{grid-template-columns:minmax(0,1fr);gap:9px;padding:12px}
+ #catalogo .client-finder-controls{justify-content:stretch;flex-wrap:wrap}
+ #catalogo .client-finder .target-input-wrap{flex:1 1 145px}
+ #catalogo .client-finder .target-input-wrap input{width:100%;flex:1}
+ #catalogo .client-finder-controls .button{flex:1}
+ #catalogo .client-finder .slider-endpoints{margin-top:-5px}
+}
+
 /* Seis destinos no catálogo: a auditoria usa o mesmo cabeçalho. */
 .header #client-nav.audit-nav a{white-space:nowrap}
 .header #client-nav.audit-nav a[aria-current="page"]{color:#81F002}
@@ -925,3 +951,63 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 /* Páginas independentes: DOM legado inerte mantém o controlador e carrinho compatíveis. */
 .client-route [data-route-inactive]{display:none!important}
 .client-route #client-app{min-height:calc(100vh - 210px)}
+
+.client-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px auto;flex-wrap:wrap}.client-pagination:empty{display:none}.client-pagination span{font-size:.9rem;color:var(--muted,#687878)}
+
+/* Layout simplificado aprovado: aplicado de forma uniforme a todos os kits. */
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card{
+  --first-green:#165B33;--first-lime:#81F002;--first-orange:#FA4100;--first-gold:#D4AF37;
+  position:relative;isolation:isolate;overflow:hidden;align-self:stretch;min-height:0;height:auto;
+  padding:20px 16px 14px;border:1px solid #e3e9e3;border-radius:16px;
+  background:#fff;background-image:none;box-shadow:0 3px 12px #17212308;color:#172123;
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card::before{content:none}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card>*{position:relative;z-index:1}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-head{min-height:0;margin:0 0 4px;justify-content:center}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-quote{padding:5px 9px;border:1px solid #63bc00;border-radius:20px;background:#81F002;color:#183400}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card h3.ww-kit-title{margin:8px 0 4px;color:var(--first-green)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-generation{color:var(--first-green)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-freight{
+  gap:8px;margin-top:10px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--first-green)
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-freight-icon{
+  width:22px;height:22px;border-radius:0;background:transparent;color:var(--first-lime)
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-freight-copy{display:block}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-freight-copy strong{color:var(--first-green)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-freight-copy small{display:none}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-stats{gap:0;margin:10px 0 0;border:0}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-stat{
+  min-height:0;padding:8px 6px;background:transparent;border:0;border-radius:0;gap:5px;justify-content:flex-start
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-stat:nth-child(even){padding-left:10px;border-left:1px solid #e3e9e3}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-stat-label{color:#52635f}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-stat-label svg{color:var(--first-lime)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-commercial{margin-top:14px;padding-top:9px;border-top:0}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-price{margin-top:6px}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-price-currency,
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-price-value{color:var(--first-orange)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-login-hint{display:none}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-cta{
+  margin-top:12px;border:0;background:var(--first-orange);color:#172123;box-shadow:none
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-cta:hover{background:#ff6631;color:#172123}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-cta:focus-visible{outline-color:var(--first-orange)}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card .ww-kit-disclaimer{margin-top:12px;padding-top:10px}
+
+/* Ornamentação de Natal leve e independente; a classe sazonal termina em 25/12. */
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card.ww-christmas-card::before{
+  content:"";position:absolute;z-index:0;inset:0 0 auto;height:1px;background:var(--first-gold);pointer-events:none
+}
+#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card.ww-christmas-card::after{
+  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M2 1c11 4 17 11 22 22M7 5 1 3m11 7 1-7m4 12-7-1m10 5 4-6' fill='none' stroke='%23165B33' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='5' r='2' fill='%23D4AF37'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M38 1C27 5 21 12 16 23m11-18 6-2m-12 7-1-7m-4 12 7-1m-10 6-4-6' fill='none' stroke='%23165B33' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='5' r='2' fill='%23D4AF37'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:34px 20px,34px 20px;background-position:left 5px top 4px,right 5px top 4px
+}
+@media(max-width:480px){
+  #client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card{padding:18px 14px 14px;border-radius:14px}
+  #client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card.ww-christmas-card::after{background-size:30px 18px,30px 18px;background-position:left 4px top 3px,right 4px top 3px}
+}
+@media(prefers-reduced-motion:reduce){#client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card{transition:none}}
