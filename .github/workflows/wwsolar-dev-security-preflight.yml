@@ -25,16 +25,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Build DEV com snapshot Fotus
+        env:
+          CF_PAGES_BRANCH: feat/auditoria-catalogo-dev
+        run: node scripts/build-cliente-dev.mjs
       - name: Testes públicos
         env:
           CF_PAGES_BRANCH: feat/auditoria-catalogo-dev
         run: node --test tests/*.test.cjs
       - name: Testes do controle de segurança
         run: python3 tests/security-preflight.test.py
-      - name: Build DEV com snapshot Fotus
-        env:
-          CF_PAGES_BRANCH: feat/auditoria-catalogo-dev
-        run: node scripts/build-cliente-dev.mjs
       - name: Allowlist, conteúdo, histórico e artefatos
         run: >-
           python3 scripts/security_preflight.py
