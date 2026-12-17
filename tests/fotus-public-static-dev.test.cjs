@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const js=fs.readFileSync('cliente-dev.js','utf8');
 const build=fs.readFileSync('scripts/build-cliente-dev.mjs','utf8');
+const workflow=fs.readFileSync('.github/workflows/wwsolar-dev-security-preflight.yml','utf8');
 const source=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
 test('snapshot Fotus DEV tem allowlist explícita sem campos privados',()=>{
  assert.equal(source.status,'HOMOLOGACAO');
@@ -36,6 +37,10 @@ test('build copia snapshot somente nas branches DEV e release autorizadas',()=>{
  assert.match(build,/CF_PAGES_BRANCH==='feat\/auditoria-catalogo-dev'/);
  assert.match(build,/CF_PAGES_BRANCH==='release\/wwsolar-pecas-v1'/);
  assert.match(build,/dados\/fotus-candidatos-dev\.json/);
+});
+test('CI valida o snapshot DEV autorizado de 2.606 kits',()=>{
+ assert.match(workflow,/--expected-count 2606/);
+ assert.doesNotMatch(workflow,/--expected-count 2672/);
 });
 test('hostname oficial exibe candidatos mas impede cotação comercial',()=>{
  const productionLine=js.split('\n').find(line=>line.trim().startsWith('const FOTUS_PRODUCTION_HOST='));
