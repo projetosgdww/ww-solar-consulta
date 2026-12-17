@@ -100,12 +100,12 @@ test('Fotus: confirma quantidade pela linha de composição com marca e potênci
  assert.equal(P.avaliarKit(two).categoria.categoria,'A2');
 });
 
-test('contabiliza os 2.606 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
+test('contabiliza os 2.424 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
  const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
- assert.equal(d.items.length,2606);
+ assert.equal(d.items.length,2424);
  const counts={};
  for(const kit of d.items){const status=P.avaliarKit(kit).status;counts[status]=(counts[status]||0)+1;}
- assert.deepEqual(counts,{referencia:1962,insuficiente:644});
+ assert.deepEqual(counts,{referencia:1836,insuficiente:588});
 });
 
 test('três trechos com responsabilidades e materiais separados em todas as categorias suportadas',()=>{

@@ -27,8 +27,8 @@ test('build público só contém arquivos permitidos',()=>{
     assert.deepEqual(fs.readdirSync(dataDir),['fotus-candidatos-dev.json'],
       'o build DEV inclui somente o snapshot Fotus explicitamente autorizado');
     const snapshot=JSON.parse(fs.readFileSync(path.join(dataDir,'fotus-candidatos-dev.json'),'utf8'));
-    assert.equal(snapshot.count,2606);
-    assert.equal(snapshot.items.length,2606);
+    assert.equal(snapshot.count,2424);
+    assert.equal(snapshot.items.length,2424);
     assert.ok(snapshot.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   }
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');

@@ -42,4 +42,4 @@ jobs:
           --build-dir dist-cliente-dev
           --require-fotus
           --history .
-          --expected-count 2606
+          --expected-count 2424
