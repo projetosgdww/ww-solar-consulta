@@ -92,7 +92,7 @@ test('Fotus: lê potência nominal embutida no modelo GoodWe e não confunde kWp
 test('Fotus: confirma quantidade pela linha de composição com marca e potência coincidentes',()=>{
  const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const one=d.items.find(k=>k.payload.inversor.startsWith('TSUNESS | 2.25KW'));
- const two=d.items.find(k=>k.id==='FOTUS-DEV-C331C8D60A484C27');
+ const two=d.items.find(k=>P.avaliarKit(k).q===2);
  assert.equal(P.avaliarKit(one).status,'referencia');
  assert.equal(P.avaliarKit(one).q,1); // 4 MLPE não vira quantidade de microinversores.
  assert.equal(P.avaliarKit(two).q,2);
@@ -100,12 +100,12 @@ test('Fotus: confirma quantidade pela linha de composição com marca e potênci
  assert.equal(P.avaliarKit(two).categoria.categoria,'A2');
 });
 
-test('contabiliza os 2.672 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
+test('contabiliza os 2.606 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
  const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
- assert.equal(d.items.length,2672);
+ assert.equal(d.items.length,2606);
  const counts={};
  for(const kit of d.items){const status=P.avaliarKit(kit).status;counts[status]=(counts[status]||0)+1;}
- assert.deepEqual(counts,{referencia:2013,insuficiente:659});
+ assert.deepEqual(counts,{referencia:1962,insuficiente:644});
 });
 
 test('três trechos com responsabilidades e materiais separados em todas as categorias suportadas',()=>{

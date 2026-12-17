@@ -754,14 +754,31 @@
       const action=btn('Ver Detalhes do Kit →',()=>{
         if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(p.id);return;}
         if(kitDialog.open)return;
+        if(restoreScrollFrame)window.cancelAnimationFrame(restoreScrollFrame);
+        modalScrollPosition={left:window.scrollX,top:window.scrollY};
         modalHost.reset?.();
         kitDialog.showModal();
-        modalTitle.focus();
+        modalTitle.focus({preventScroll:true});
+        restorePageScroll();
       },'details-button ww-kit-cta');
       action.setAttribute('aria-label',S.user||GUEST_QUOTE_MODE?'Ver detalhes de '+cardTitle:'Entrar para consultar detalhes de '+cardTitle);
       action.setAttribute('aria-haspopup','dialog');
       action.setAttribute('aria-controls',kitDialog.id);
-      kitDialog.addEventListener('close',()=>{modalHost.reset?.();if(action.isConnected)action.focus();});
+      let modalScrollPosition=null,restoreScrollFrame=0;
+      const restorePageScroll=()=>{
+        if(!modalScrollPosition)return;
+        const position={...modalScrollPosition};
+        if(restoreScrollFrame)window.cancelAnimationFrame(restoreScrollFrame);
+        restoreScrollFrame=window.requestAnimationFrame(()=>{
+          const root=document.documentElement,previous=root.style.scrollBehavior;
+          root.style.scrollBehavior='auto';
+          window.scrollTo(position.left,position.top);
+          root.style.scrollBehavior=previous;
+          if(!kitDialog.open)modalScrollPosition=null;
+          restoreScrollFrame=0;
+        });
+      };
+      kitDialog.addEventListener('close',()=>{modalHost.reset?.();if(action.isConnected)action.focus({preventScroll:true});restorePageScroll();});
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',

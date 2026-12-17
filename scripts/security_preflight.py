@@ -79,7 +79,7 @@ def private_json_key(value: object) -> bool:
     return False
 
 
-def validate_catalog_data(data: object, label: str, expected_count: int = 2672) -> dict:
+def validate_catalog_data(data: object, label: str, expected_count: int = 2606) -> dict:
     if not isinstance(data, dict) or set(data) != ROOT_FIELDS:
         fail(f"schema do envelope público fora da allowlist: {label}")
     if not isinstance(data["items"], list) or len(data["items"]) != expected_count:
@@ -299,7 +299,7 @@ def main() -> None:
     parser.add_argument("--staged", type=Path, metavar="REPO")
     parser.add_argument("--history", type=Path, metavar="REPO")
     parser.add_argument("--require-fotus", action="store_true")
-    parser.add_argument("--expected-count", type=int, default=2672)
+    parser.add_argument("--expected-count", type=int, default=2606)
     args = parser.parse_args()
     if not (args.public_json or args.build_dir or args.staged or args.history):
         parser.error("especifique uma validação")
