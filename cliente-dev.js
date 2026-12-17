@@ -489,6 +489,8 @@
       S.target=Math.max(TARGET_MIN,Math.min(max,rounded));
     }
     syncTargetRange({preserveField});
+    // Quando a digitação ultrapassa a faixa disponível, alinhar o campo ao limite aplicado.
+    if(preserveField&&S.target!==null&&rounded!==S.target)$('client-target').value=String(S.target);
     if(S.kind==='kit')renderProducts();
   }
   let targetFilterTimer=null;
