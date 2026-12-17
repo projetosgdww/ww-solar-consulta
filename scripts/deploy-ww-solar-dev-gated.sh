@@ -20,11 +20,13 @@ python3 "$repo/scripts/security_preflight.py" \
   --build-dir "$repo/dist-cliente-dev" \
   --require-fotus --history "$repo" --expected-count 2672
 
-if ! command -v wrangler >/dev/null 2>&1; then
-  echo "BLOCK: Wrangler não está instalado/autenticado; nenhum deployment foi iniciado." >&2
+if ! command -v cf >/dev/null 2>&1; then
+  echo "BLOCK: CLI oficial cf não está instalado/autenticado; nenhum deployment foi iniciado." >&2
   exit 1
 fi
-wrangler pages deploy "$repo/dist-cliente-dev" \
-  --project-name ww-solar \
+cf pages deployments create ww-solar \
   --branch "$expected" \
-  --commit-hash "$(git -C "$repo" rev-parse HEAD)"
+  --commit-hash "$(git -C "$repo" rev-parse HEAD)" \
+  --commit-message "$(git -C "$repo" log -1 --pretty=%s)" \
+  --commit-dirty false \
+  --pages-build-output-dir "$repo/dist-cliente-dev"

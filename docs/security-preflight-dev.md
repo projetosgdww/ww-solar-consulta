@@ -50,9 +50,11 @@ a varredura completa.
 Use `scripts/deploy-ww-solar-dev-gated.sh` para publicação manual. O script
 recusa branches diferentes, working trees sujos ou falhas no build, na
 allowlist, no scan de credenciais/conteúdo e na varredura do histórico. Só
-então chama Wrangler com projeto `ww-solar` e branch preview
-`feat/auditoria-catalogo-dev`. Wrangler precisa estar instalado e autenticado;
-se faltar, o script encerra sem publicar.
+então chama o CLI oficial `cf` para criar um deployment pontual no projeto
+`ww-solar`, branch preview `feat/auditoria-catalogo-dev`. O `cf` precisa estar
+instalado e autenticado com permissão Pages Write; não altere a configuração de
+builds automáticos do projeto. Se o CLI não estiver instalado ou autenticado,
+o script encerra sem publicar.
 
 O backend comercial privado permanece desativado. Nenhum Supabase, regra de
 preço ou serviço de produção é utilizado por esses controles.
