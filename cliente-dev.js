@@ -736,26 +736,19 @@
         }
         detailPanel.append(componentsTitle,componentsList);
       }
-      if(GUEST_QUOTE_MODE){
-        detailPanel.append(el('p',
-          'Composição informada no cadastro do kit, sujeita à confirmação de disponibilidade, compatibilidade técnica e entrega antes da venda.',
-          'ww-kit-detail-note'));
-      }
+
       if(x.origemKit==='fotus_pronto'){
         detailPanel.append(el('p',
           'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
-      if(x.statusHomologacao==='CANDIDATO_STC'){
-        detailPanel.append(el('p',
-          'Candidato em avaliação técnica e comercial. A aprovação definitiva depende de homologação administrativa e avaliação técnica; este status preliminar não representa homologação final.',
-          'ww-kit-detail-note'));
+      if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
+        const commercialNote='Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra.';
+        detailPanel.append(el('p',commercialNote+(isProductionFotusCandidate(p)?' Cotação online temporariamente indisponível para este kit.':''),'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if((S.user||GUEST_QUOTE_MODE)&&!isProductionFotusCandidate(p))detailPanel.append(addButton);
-      else if(isProductionFotusCandidate(p))detailPanel.append(el('p',
-        'Em homologação técnica e comercial; indisponível para cotação até aprovação administrativa.',
-        'ww-kit-detail-note'));
+
 
       const commercial=el('div',undefined,'ww-kit-commercial');
       commercial.append(el('span','Valor dos equipamentos','ww-kit-price-label'));
