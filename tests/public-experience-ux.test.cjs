@@ -62,3 +62,22 @@ test('banner fotográfico mantém texto HTML, ações e condições comerciais',
  assert.equal(asset.toString('ascii',8,12),'WEBP');
  assert.ok(asset.length<300000,'a fotografia otimizada deve ser leve');
 });
+
+
+test('cards exibem geração, média técnica, composição identificada, preço e detalhes sem truncar valores',()=>{
+ const card=js.slice(js.indexOf('const cardTitle='),js.indexOf('grid.append(card);'));
+ assert.match(card,/el\('span','Geração estimada:','ww-kit-generation-label'\)/);
+ assert.match(card,/el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
+ assert.match(card,/label:'MÓDULOS',value:identity\.modules/);
+ assert.match(card,/label:'MÉDIA TÉCNICA',value:new Intl\.NumberFormat/);
+ assert.match(card,/Inversor: '\+identity\.inverter/);
+ assert.match(card,/Estrutura: '\+identity\.structure/);
+ assert.match(card,/euro\(p\.price\)\.replace/);
+ assert.match(card,/Frete sob consulta/);
+ assert.match(card,/kitDialog\.showModal\(\)/);
+ assert.match(card,/Somente equipamentos; projeto elétrico e instalação não inclusos/);
+ assert.match(css,/\.ww-kit-generation-value\s*\{[\s\S]*?font-variant-numeric:tabular-nums/);
+ assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card \.ww-kit-commercial\s*\{\s*margin-top:auto/);
+ assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card \.ww-kit-cta\s*\{[\s\S]*?min-height:48px/);
+ assert.ok(card.indexOf('card.append(stats)')<card.indexOf('card.append(identityBlock)'));
+});

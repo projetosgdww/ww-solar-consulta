@@ -631,22 +631,13 @@
       if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3',cardTitle,'ww-kit-title'));
-      const generationLine=el('p','Geração estimada: '+number(advertised)+' kWh/mês','ww-kit-generation');
+      const generationLine=el('p',undefined,'ww-kit-generation');
+      generationLine.append(
+        el('span','Geração estimada:','ww-kit-generation-label'),
+        el('strong',number(advertised)+' kWh/mês','ww-kit-generation-value')
+      );
       generationLine.setAttribute('aria-label','Geração estimada para comparação: '+number(advertised)+' kWh por mês. A média técnica real está indicada abaixo.');
       card.append(generationLine);
-
-      const identityBlock=el('div',undefined,'ww-kit-identification');
-      identityBlock.append(el('p','Inversor: '+identity.inverter,'ww-kit-inverter-summary'));
-      if(identity.structure)identityBlock.append(el('p','Estrutura: '+identity.structure,'ww-kit-structure-summary'));
-      card.append(identityBlock);
-
-      const freight=el('div',undefined,'ww-kit-freight');
-      const freightIcon=el('span',undefined,'ww-kit-freight-icon');
-      freightIcon.append(wwKitIcon('truck'));
-      const freightText=el('div',undefined,'ww-kit-freight-copy');
-      freightText.append(el('strong','Frete sob consulta'));
-      freight.append(freightIcon,freightText);
-      card.append(freight);
 
       const stats=el('div',undefined,'ww-kit-stats');
       for(const stat of [
@@ -660,6 +651,19 @@
         stats.append(box);
       }
       card.append(stats);
+
+      const identityBlock=el('div',undefined,'ww-kit-identification');
+      identityBlock.append(el('p','Inversor: '+identity.inverter,'ww-kit-inverter-summary'));
+      if(identity.structure)identityBlock.append(el('p','Estrutura: '+identity.structure,'ww-kit-structure-summary'));
+      card.append(identityBlock);
+
+      const freight=el('div',undefined,'ww-kit-freight');
+      const freightIcon=el('span',undefined,'ww-kit-freight-icon');
+      freightIcon.append(wwKitIcon('truck'));
+      const freightText=el('div',undefined,'ww-kit-freight-copy');
+      freightText.append(el('strong','Frete sob consulta'));
+      freight.append(freightIcon,freightText);
+      card.append(freight);
 
       // Painel de detalhes: preserva a configuração e as condições técnicas
       // sem alterar o modelo de apresentação do card fechado.
