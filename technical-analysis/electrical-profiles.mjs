@@ -151,18 +151,25 @@ const inverters = [
  {
   model:'GW3300-XS-30',manufacturer:'GoodWe',acW:3300,maxDcW:6600,maxDcV:600,
   mpptMinV:40,mpptMaxV:550,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[16],mpptMaxIsc:[25],maxStringImp:16,
-  alias:/^GoodWe\s+3[,.]3\s*kW\s*\(XS-30\)/i,document:'GoodWe XS G3 · datasheet PT, p. 2, coluna GW3300-XS-30'
+  alias:/^GoodWe\s+(?:3[,.]3\s*kW\s*\(XS-30\)|(?:3[,.]3\s*kW\s+)?GW3300\s+XS-30\b)/i,document:'GoodWe XS G3 · datasheet PT, p. 2, coluna GW3300-XS-30'
  },
  {
   model:'GW5K-DNS-G40',manufacturer:'GoodWe',acW:5000,maxDcW:10000,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20,20],mpptMaxIsc:[26,26],maxStringImp:20,
-  alias:/^GoodWe\s+5\s*kW\s*\(DNS-G40\)/i,document:'GoodWe DNS G4 · datasheet PT, p. 2, coluna GW5K-DNS-G40'
+  alias:/^GoodWe\s+(?:5\s*kW|GW\s*5\s*kW)\s*\(DNS-G40\)/i,document:'GoodWe DNS G4 · datasheet PT, p. 2, coluna GW5K-DNS-G40'
  },
  {
   model:'SUN-5K-G05P1-EU-CM2',manufacturer:'Deye',acW:5000,maxDcW:7500,maxDcV:500,
   mpptMinV:70,mpptMaxV:450,startupV:80,maxStringsPerMppt:1,mpptMaxImp:[18,18],mpptMaxIsc:[27,27],maxStringImp:18,
   alias:/^Deye\s+5\s*kW\s*\(G05P1-EU-CM2\)/i,
   document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · datasheet BR de 29/10/2025, p. 2, coluna SUN-5K'
+ },
+ {
+  model:'ASW9100-S',manufacturer:'Solplanet',acW:9100,maxDcW:15000,maxDcV:600,
+  mpptMinV:80,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,
+  mpptMaxImp:[20,16,20],mpptMaxIsc:[28,22.5,28],maxStringImp:16,
+  alias:/^Solplanet\s+ASW\s*9[,.]1\s*kW\s*\(S\)/i,
+  document:'Solplanet BR ASW7.3–10K-S datasheet · coluna ASW9100-S, p. 2'
  },
  {
   model:'ASW3000-S-G2',manufacturer:'Solplanet',acW:3000,maxDcW:4500,maxDcV:600,
@@ -197,7 +204,7 @@ const inverters = [
  {
   model:'GW6K-DNS-G40',manufacturer:'GoodWe',acW:6000,maxDcW:12000,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[20,20],mpptMaxIsc:[26,26],maxStringImp:20,
-  alias:/^GoodWe\s+6\s*kW\s*\(DNS-G40\)/i,
+  alias:/^GoodWe\s+(?:6\s*kW|GW\s*6\s*kW)\s*\(DNS-G40\)/i,
   document:'GoodWe DNS G4 · datasheet PT, p. 2, coluna GW6K-DNS-G40'
  },
  {
@@ -223,7 +230,7 @@ const inverters = [
 export function findInverterProfile(description, manufacturer, powerKw, component = '') {
  const text = description.trim().toUpperCase();
  const make = manufacturer.toUpperCase();
- const label=description.replace(/^(?:INVERSOR|MICRO\s*INVERSOR)\s+/i,'');
+ const label=description.replace(/^(?:INVERSOR|MICRO\s*INVERSOR)\s+/i,'').replace(/\s*\|\s*/g,' ').trim();
  // A model followed by another suffix represents a different hardware variant.
  const tokens = text.match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)+/g) || [];
  if (make === 'SOLIS' && (/\b21\s*A\b/.test(text) || (powerKw===3 && /\b16\s*A\b/.test(text)))) return null;

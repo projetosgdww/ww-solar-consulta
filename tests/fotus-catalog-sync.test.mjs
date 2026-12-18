@@ -26,3 +26,11 @@ test('reconhece prefixo comercial do inversor Solplanet sem confundir variantes'
  assert.equal(study?.inverter?.model,'ASW5000-S-G2');
  assert.ok(study.layout);
 });
+test('normaliza separadores e códigos comerciais preservando a variante',()=>{
+ assert.equal(findInverterProfile('SOLPLANET | ASW 3KW (S-G2) | MONOFÁSICO','SOLPLANET',3)?.model,'ASW3000-S-G2');
+ assert.equal(findInverterProfile('INVERSOR GOODWE GW6KW (DNS-G40) MONOFASICO','GOODWE',6)?.model,'GW6K-DNS-G40');
+ assert.equal(findInverterProfile('INVERSOR GOODWE GW5KW (DNS-G40) MONOFASICO','GOODWE',5)?.model,'GW5K-DNS-G40');
+ assert.equal(findInverterProfile('GOODWE | 3.3KW | GW3300 XS-30 | MONOFÁSICO','GOODWE',3.3)?.model,'GW3300-XS-30');
+ assert.equal(findInverterProfile('INVERSOR SOLPLANET ASW 9.1KW (S) MONOFÁSICO','SOLPLANET',9.1)?.model,'ASW9100-S');
+ assert.equal(findInverterProfile('INVERSOR GOODWE GW6KW (DNS-G30) MONOFASICO','GOODWE',6),null);
+});
