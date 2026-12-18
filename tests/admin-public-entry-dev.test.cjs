@@ -21,7 +21,7 @@ test('administrador possui login exclusivo e navegação separada',()=>{
  assert.match(adminJs,/function enableAdmin\(\)/);
 });
 
-test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e exige conferência individual dos kits',async()=>{
+test('painel sincroniza a base de 2.334 kits e pagina cadastros comerciais',async()=>{
  const vm=require('node:vm'),C=require('../cliente-core.js');
  const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const [first,second]=snapshot.items;
@@ -46,6 +46,11 @@ test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e exig
  assert.equal($('sale-kit').disabled,false);
  $('sale-public-search').value=second.id;context.renderPublicSaleKits();
  assert.equal($('sale-public-kit').children.length,2);
- assert.match($('sale-public-kit').children[1].text,/Homologação/);
+ assert.match($('sale-public-kit').children[1].text,/Catálogo público/);
 });
 
+
+test('registro de venda sem caixas de conferência individual',()=>{
+ assert.doesNotMatch(adminHtml,/sale-confirmations|sale-confirm-stock|sale-confirm-price|sale-confirm-tech/);
+ assert.doesNotMatch(adminJs,/sale-confirm-stock|sale-confirm-price|sale-confirm-tech/);
+});
