@@ -84,12 +84,14 @@ const inverters = [
   document:'Sungrow '+model+' · manual '+(mppts===2?'SG3.0–6.0RS-L2':'SG7.5–10RS-L2')+' UEN V12 202601, seção 10.1. Potência CC máxima recomendada.'
  })),
  ...[
-  {model:'ASN-7.3SL-G2-PRO',kw:7.3,code:'SL-G2-PRO',url:'https://www.auxsol.com/on-gird%20Inverter/on-grid-inverter-single-phase-7.3kw-8kw-eng.html'},
-  {model:'ASN-10.5SL-G2',kw:10.5,code:'SL-G2',url:'https://www.auxsol.com/on-gird%20Inverter/on-grid-inverter-single-phase-9kw-10.5kw-G2.html'}
- ].map(({model,kw,code,url})=>({
-  model,manufacturer:'Auxsol',acW:kw*1000,mppts:2,expectedMppts:2,datasheetPending:true,
-  documentUrl:url,document:'Auxsol '+model+' · página oficial do fabricante',
-  pendingNote:'Ficha candidata identificada. Confirmar os limites de curto-circuito por MPPT, a distribuição de entradas e a revisão do equipamento antes do cálculo.',
+  {model:'ASN-7.3SL-G2-PRO',kw:7.3,code:'SL-G2-PRO',dc:14600,imp:[32,18],isc:[40,23],url:'https://www.auxsol.com/data-file-view/40289ffc8a0232a1018a024379650473'},
+  {model:'ASN-10.5SL-G2',kw:10.5,code:'SL-G2',dc:21000,imp:[32,20],isc:[40,25],url:'https://www.auxsol.com/data-file-view/40289ffc8a0232a1018a024379650473'}
+ ].map(({model,kw,code,dc,imp,isc,url})=>({
+  model,manufacturer:'Auxsol',acW:kw*1000,maxDcW:dc,dcPowerRecommended:true,maxDcV:550,
+  mpptMinV:40,mpptMaxV:520,startupV:40,stringsByMppt:[2,1],mpptMaxImp:imp,mpptMaxIsc:isc,maxStringImp:null,
+  expectedMppts:2,documentUrl:url,
+  configurationNote:'Confirmar na etiqueta a revisão e a ligação das entradas por MPPT. Os limites individuais dos conectores e as proteções devem ser verificados no projeto. '+(kw===10.5?'Há divergência entre fichas regionais; o estudo usa 520 V e 20 A no segundo MPPT como limites conservadores.':''),
+  document:'Auxsol '+model+' · ficha oficial da série ASN 7.3–10.5 SL G2. Potência CC recomendada.',
   alias:new RegExp(String.raw`^Auxsol\s+`+String(kw).replace('.', '[,.]')+String.raw`\s*kW\s*\(`+code+String.raw`\)`,'i')
  })),
  {

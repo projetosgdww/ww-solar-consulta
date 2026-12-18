@@ -29,6 +29,7 @@ export function assessCatalogKit(catalogRow,engineering){
  }
  if(layoutStatus==='strings'||layoutStatus==='restricted')requirements.push('Validar modelo, temperatura de projeto, tensão Vmp a quente, ganho bifacial e proteções com documentos e local.');
  if(engineering?.inverter?.currentScopeNote)requirements.push(engineering.inverter.currentScopeNote);
+ if(engineering?.inverter?.configurationNote)requirements.push(engineering.inverter.configurationNote);
  if(layoutStatus==='restricted')requirements.push(...engineering.layout.alerts);
  if(microLayout)requirements.push(...microLayout.alerts,...microLayout.pending,'Conferir a revisão, o agrupamento das entradas CC e o ramal CA.');
  if(technical==='mlpe'&&!microLayout)requirements.push('Dimensionamento específico de MLPE/microinversores; não utilizar a distribuição de strings de inversor convencional.');

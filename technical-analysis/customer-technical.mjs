@@ -151,6 +151,7 @@ function documentedMpptPanel(s,engineering) {
   :v.currentScopeNote?'Arranjo preliminar, com limites de corrente por MPPT a confirmar.'
    :'Distribuição preliminar calculada para a composição deste kit.'));
  if(v.currentScopeNote)panel.append(el('p',v.currentScopeNote,'ta-tech-note'));
+ if(v.configurationNote)panel.append(el('p',v.configurationNote,'ta-tech-note'));
  const inputVoltage=v.startupV
   ?[['Tensão de partida',fmt(v.startupV,0)+' V']]
   :v.minInputV?[['Tensão CC mínima informada',fmt(v.minInputV,0)+' V']]:[];
@@ -197,7 +198,7 @@ function documentedMpptPanel(s,engineering) {
  const rear=layout.bifacialScenario||(Number.isFinite(layout.rearCurrentGainPercent)?'Ganho hipotético de corrente de '+fmt(layout.rearCurrentGainPercent,0)+'%.':'');
  const assumptions='Correntes comparadas diretamente com as fichas, sem fator adicional. Voc considera célula a '+layout.minCellC+' °C como hipótese a confirmar. '+rear;
  for(const item of [assumptions,...(engineering.documentSources||[]),engineering.structureReview].filter(Boolean))list.append(el('li',item));
- if(v.documentUrl && /^https:\/\/(?:info-support\.sungrowpower\.com|www\.sungrowpower\.com|solplanet\.net)\//.test(v.documentUrl)){
+ if(v.documentUrl && /^https:\/\/(?:info-support\.sungrowpower\.com|www\.sungrowpower\.com|solplanet\.net|www\.auxsol\.com)\//.test(v.documentUrl)){
   const item=el('li'),link=el('a','Consultar documento oficial do inversor');
   link.href=v.documentUrl;link.target='_blank';link.rel='noopener noreferrer';item.append(link);list.append(item);
  }
