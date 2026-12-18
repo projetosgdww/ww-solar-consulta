@@ -604,7 +604,7 @@
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    $('client-result-count').textContent=filtered.length+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês, priorizados pela menor diferença':'')+' · preço sujeito a confirmação';
+    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês, priorizados pela menor diferença':'')+' · preço sujeito a confirmação';
     if(!products.length){
       $('client-pagination').replaceChildren();
       const box=el('div',undefined,'empty-state');
@@ -1119,7 +1119,7 @@
     }));
   }
   function renderAll(){
-    $('client-available-count').textContent=String(available().filter(p=>p.kind==='kit').length);
+    $('client-available-count').textContent=number(available().filter(p=>p.kind==='kit').length);
     syncTargetRange();renderCategories();renderProducts();renderStandaloneProjects();renderCart();applyEconomiaTarget();
   }
   async function refreshQuote(){

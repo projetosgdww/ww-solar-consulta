@@ -54,3 +54,19 @@ test('campo e controle deslizante atualizam resultados localmente após debounce
  assert.equal($('client-target').value,String(S.target));assert.equal($('client-target-slider').value,String(S.target));
  ctx.queueTargetFilter('',{preserveField:true});assert.equal(timers.length,3);
 });
+
+test('apresentação do seletor mantém o formato acessível, a busca e os controles',()=>{
+ const catalog=html.slice(html.indexOf('<section class="catalogue-section"'),html.indexOf('<section class="main-section shell ww-consumo-section"'));
+ const css=fs.readFileSync('cliente-dev.css','utf8');
+ assert.doesNotMatch(catalog,/02 \/ KITS GERADORES SOLARES/);
+ assert.match(catalog,/<label class="client-finder-label" for="client-target">Geração mensal desejada<\/label>/);
+ assert.match(catalog,/id="client-target-apply" class="button button-accent"/);
+ assert.match(catalog,/id="client-target-clear"[^>]*hidden/);
+ assert.match(catalog,/id="client-target-slider"[^>]*aria-describedby="client-finder-help"/);
+ assert.match(catalog,/id="client-target-max"[^>]*>[\s\S]*?id="client-finder-help"/);
+ assert.match(catalog,/id="client-search"[^>]*placeholder="Pesquisar kit por potência ou fabricante/);
+ assert.match(css,/#client-app #catalogo \.catalogue-counter\s*\{[\s\S]*?border-left:4px solid #81F002/);
+ assert.match(css,/#client-app #catalogo #client-target-apply\s*\{[\s\S]*?background:#FA4100/);
+ assert.match(css,/#client-app #catalogo #client-target-clear\[hidden\]\s*\{display:none!important;\}/);
+ assert.match(js,/\$\('client-available-count'\)\.textContent=number\(available\(\)\.filter\(p=>p\.kind==='kit'\)\.length\)/);
+});

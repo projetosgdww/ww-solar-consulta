@@ -9,8 +9,9 @@ const preview=fs.readFileSync('supabase/functions/wwsolar-quote-preview/index.ts
 const sql=fs.readFileSync('supabase/migrations/20261116205500_wwsolar_public_catalog_only_kits.sql','utf8');
 
 test('vitrine exibe somente kits geradores, sem aba nem navegação de peças avulsas',()=>{
- assert.ok(html.includes('02 / KITS GERADORES SOLARES'));
  assert.ok(html.includes('Escolha seu kit gerador.'));
+ assert.ok(html.includes('kits geradores para cotação'));
+ assert.ok(!html.includes('02 / KITS GERADORES SOLARES'));
  assert.doesNotMatch(html,/id="client-pieces-link"|data-kind="piece"|Peças avulsas/);
  assert.ok(html.includes('id="client-kits-link"'));
  assert.ok(html.includes('id="client-projects-link"'));
