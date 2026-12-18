@@ -18,7 +18,7 @@ test('build público só contém arquivos permitidos',()=>{
   const expected=['404.html','_headers','admin','admin-dev.css','admin-dev.html','admin-dev.js','admin.html',
     'auditoria-fatura.html','auditoria.css','auditoria.js','cliente-core.js','cliente-dev-config.js','cliente-dev.css','cliente-dev.html',
     'cliente-dev.js','cliente.html','cliente-pwa.js','consumo-core.js','consumo-ui.js','consumo.html','economia-solar-aneel.js',
-    'economia-solar-core.js','economia-solar-ecr.js','economia-solar-tarifas.js','economia-solar.html','economia-solar.js','favicon.svg',
+    'economia-solar-core.js','economia-solar-ecr.js','economia-solar-tarifas.js','economia-solar.html','economia-solar.js','favicon.svg','hero-solar-ww.webp',
     'icons','index.html','legal.css','manifest.webmanifest','padrao-entrada-enel-ce.js','palette-wwsolar.css','privacidade.html',
     'projetos.html','pwa-release.json','simular.html','styles.css','sw.js','termos.html'];
   if(['feat/auditoria-catalogo-dev','release/wwsolar-pecas-v1'].includes(process.env.CF_PAGES_BRANCH)){
@@ -34,6 +34,7 @@ test('build público só contém arquivos permitidos',()=>{
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
   expected.sort();
   assert.deepEqual(files,expected);
+  assert.deepEqual(fs.readFileSync(path.join(out,'hero-solar-ww.webp')),fs.readFileSync('hero-solar-ww.webp'));
   for(const p of ['dados/catalogo-publico.json','dados/pecas-publicas.json','app.js','pecas.html','kit-builder-core.js',
     'admin-composition-core.js','kit-line-commercial-v2.js','kit-line-eight-review.js','kits-admin-dev.html','kits-admin-dev.js','kits-admin-dev.css','montador-dev.html','montador-dev.js',
     'scripts/build-kits-3600-preview.mjs','catalog/preflight-kits-3600-20261115.json','supabase/wwsolar-dev-schema.sql'])

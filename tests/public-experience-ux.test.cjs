@@ -45,3 +45,20 @@ test('foco da vitrine tem contraste e geração distingue referência de média 
  assert.match(js,/label:'MÉDIA TÉCNICA'/);
  assert.match(js,/Geração estimada para comparação:/);
 });
+
+test('banner fotográfico mantém texto HTML, ações e condições comerciais',()=>{
+ const hero=html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0];
+ assert.ok(hero);
+ assert.match(hero,/<h1>Seu próximo sistema solar começa <em>aqui\.<\/em><\/h1>/);
+ assert.match(hero,/href="#catalogo">Encontrar um kit/);
+ assert.match(hero,/href="#catalogo">Ver catálogo/);
+ for(const condition of ['Sem instalação','Preços no catálogo','Atendimento direto'])
+   assert.ok(hero.includes(condition));
+ assert.doesNotMatch(hero,/class="(?:panel-array|floating-note|sun-disc)/);
+ assert.match(css,/url\("\.\/hero-solar-ww\.webp"\)/);
+ assert.match(css,/@media\(max-width:850px\)/);
+ const asset=fs.readFileSync('hero-solar-ww.webp');
+ assert.equal(asset.toString('ascii',0,4),'RIFF');
+ assert.equal(asset.toString('ascii',8,12),'WEBP');
+ assert.ok(asset.length<300000,'a fotografia otimizada deve ser leve');
+});

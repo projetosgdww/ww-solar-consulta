@@ -1056,3 +1056,121 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
   .header .client-mobile-nav-trigger:not([hidden]){min-width:58px;padding-inline:7px;font-size:11px}
   .header .client-mobile-nav-icon{width:16px}
 }
+
+/* Banner principal aprovado — fotografia decorativa, texto e ações em HTML. */
+#client-app > .hero {
+  background:#141719;
+  color:#fff;
+}
+#client-app > .hero .hero-grid {
+  min-height:clamp(470px,42vw,570px);
+  display:flex;
+  align-items:center;
+  gap:0;
+}
+#client-app > .hero .hero-copy {
+  width:min(54%,630px);
+  padding:56px 0;
+  z-index:2;
+}
+#client-app > .hero .eyebrow {
+  color:#ff812f;
+  font-size:13px;
+  letter-spacing:.095em;
+}
+#client-app > .hero .hero-copy h1 {
+  margin:18px 0 21px;
+  max-width:630px;
+  color:#fff;
+  font-size:clamp(43px,4.8vw,72px);
+  letter-spacing:-.055em;
+  line-height:1.06;
+  font-weight:800;
+}
+#client-app > .hero .hero-copy h1 em {color:#81F002;}
+#client-app > .hero .hero-copy > p {
+  color:#f0f1f1;
+  max-width:510px;
+  font-size:clamp(16px,1.35vw,19px);
+  line-height:1.55;
+}
+#client-app > .hero .hero-actions {
+  gap:24px;
+  flex-wrap:wrap;
+  margin-top:28px;
+}
+#client-app > .hero .hero-actions .button-accent {
+  min-height:54px;
+  padding:15px 23px;
+  font-size:15px;
+  background:#FA4100;
+  color:#191919;
+}
+#client-app > .hero .hero-actions .button-accent:hover {background:#ff6428;}
+#client-app > .hero .hero-actions .text-link {
+  color:#fff;
+  font-size:15px;
+  padding:12px 0;
+  text-decoration:underline;
+  text-underline-offset:6px;
+}
+#client-app > .hero .hero-actions a:focus-visible {
+  outline:3px solid #ffcd4d;
+  outline-offset:4px;
+}
+#client-app > .hero .hero-trust {
+  margin-top:24px;
+  gap:14px;
+  font-size:12px;
+  color:#d9dedc;
+}
+#client-app > .hero .hero-trust svg {color:#81F002;}
+#client-app > .hero .hero-visual {
+  position:absolute;
+  inset:0 0 0 32%;
+  height:auto;
+  width:auto;
+  z-index:0;
+  background:url("./hero-solar-ww.webp") center right/cover no-repeat;
+}
+#client-app > .hero .hero-visual::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#141719 0%,rgba(20,23,25,.96) 20%,rgba(20,23,25,.77) 36%,rgba(20,23,25,.14) 68%,transparent 100%);
+}
+@media(max-width:850px) {
+  #client-app > .hero .hero-grid {
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:start;
+  }
+  #client-app > .hero .hero-copy {
+    width:100%;
+    padding:36px 0 26px;
+  }
+  #client-app > .hero .hero-copy h1 {
+    font-size:clamp(37px,7.8vw,56px);
+    margin:14px 0 15px;
+  }
+  #client-app > .hero .hero-copy > p {font-size:16px;}
+  #client-app > .hero .hero-actions {gap:14px 22px;margin-top:22px;}
+  #client-app > .hero .hero-actions .button-accent {min-height:48px;}
+  #client-app > .hero .hero-trust {margin-top:18px;gap:8px 13px;font-size:11px;}
+  #client-app > .hero .hero-visual {
+    position:relative;
+    inset:auto;
+    width:100vw;
+    height:clamp(190px,43vw,310px);
+    margin-inline:calc((100% - 100vw)/2);
+    background-position:center 58%;
+  }
+  #client-app > .hero .hero-visual::after {
+    background:linear-gradient(180deg,#141719 0%,rgba(20,23,25,.25) 30%,transparent 64%);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #client-app > .hero .hero-actions .button {transition:none;}
+  #client-app > .hero .hero-actions .button:hover {transform:none;}
+}
