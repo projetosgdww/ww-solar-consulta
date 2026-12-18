@@ -211,9 +211,9 @@ export function autoEngineeringForKit(row) {
    documentSources:[...new Set([...modules.map(m=>m.document),micro.document])]};
  }
  if (inverter?.datasheetPending) {
-  const {model: inverterModel, manufacturer, acW, mppts} = inverter;
-  return {...model,status:'needs_configuration',layout:null,inverter:{model:inverterModel,manufacturer,acW,mppts},
-   reason:'Vincular o datasheet da versão '+manufacturer+' '+inverterModel+' para calcular a distribuição.'};
+  const {model: inverterModel, manufacturer, acW, mppts, documentUrl, document, pendingNote} = inverter;
+  return {...model,status:'needs_configuration',layout:null,inverter:{model:inverterModel,manufacturer,acW,mppts,documentUrl,document},
+   reason:pendingNote||'Vincular o datasheet da versão '+manufacturer+' '+inverterModel+' para calcular a distribuição.'};
  }
  if (!inverter || !modules.length || !Number.isSafeInteger(c.inverterCount) || c.inverterCount<1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
  const boxReference=findEmbrastecBoxReference(c._protectionDescription);

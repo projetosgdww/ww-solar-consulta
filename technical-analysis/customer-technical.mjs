@@ -160,7 +160,7 @@ function documentedMpptPanel(s,engineering) {
   ['MPPTs utilizados',active.length+' de '+layout.mppts.length],
   [modules.length>1?'Fichas candidatas':'Ficha associada ao estudo',modules.map(m=>m.model+(m.frame?' · '+m.frame:'')).join(' | ')],
   ['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
-  ...inputVoltage,['Potência CC máxima da ficha',fmt(v.maxDcW/1000,2)+' kWp']]));
+  ...inputVoltage,[v.dcPowerRecommended?'Potência CC máxima recomendada pela ficha':'Potência CC máxima da ficha',fmt(v.maxDcW/1000,2)+' kWp']]));
  const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
  if(layout.units){
   panel.append(el('p',layout.units.length+' inversores com distribuição preliminar por unidade.','ta-tech-note'));
@@ -197,6 +197,10 @@ function documentedMpptPanel(s,engineering) {
  const rear=layout.bifacialScenario||(Number.isFinite(layout.rearCurrentGainPercent)?'Ganho hipotético de corrente de '+fmt(layout.rearCurrentGainPercent,0)+'%.':'');
  const assumptions='Correntes comparadas diretamente com as fichas, sem fator adicional. Voc considera célula a '+layout.minCellC+' °C como hipótese a confirmar. '+rear;
  for(const item of [assumptions,...(engineering.documentSources||[]),engineering.structureReview].filter(Boolean))list.append(el('li',item));
+ if(v.documentUrl && /^https:\/\/(?:info-support\.sungrowpower\.com|www\.sungrowpower\.com|solplanet\.net)\//.test(v.documentUrl)){
+  const item=el('li'),link=el('a','Consultar documento oficial do inversor');
+  link.href=v.documentUrl;link.target='_blank';link.rel='noopener noreferrer';item.append(link);list.append(item);
+ }
  panel.append(reportModal('Fontes e premissas do estudo',list));
  return panel;
 }
@@ -236,6 +240,11 @@ export function technicalPanel(s,synthetic,engineering=null){
   root.append(facts([['Distribuição elétrica','A confirmar']]));
   root.append(buildSchematic(s,null,engineering?.inverter,'Diagrama elétrico — configuração a definir'));
   if(engineering?.reason)root.append(el('p',engineering.reason,'ta-tech-note'));
+  if(engineering?.inverter?.documentUrl?.startsWith('https://www.auxsol.com/')){
+   const link=el('a','Consultar página oficial da ficha candidata');
+   link.href=engineering.inverter.documentUrl;link.target='_blank';link.rel='noopener noreferrer';
+   root.append(link);
+  }
   return root;
  }
  const layout={totalModules:spec.expectedModules,strings:spec.mppts.length,

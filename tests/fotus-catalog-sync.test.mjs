@@ -34,3 +34,23 @@ test('normaliza separadores e códigos comerciais preservando a variante',()=>{
  assert.equal(findInverterProfile('INVERSOR SOLPLANET ASW 9.1KW (S) MONOFÁSICO','SOLPLANET',9.1)?.model,'ASW9100-S');
  assert.equal(findInverterProfile('INVERSOR GOODWE GW6KW (DNS-G30) MONOFASICO','GOODWE',6),null);
 });
+test('Sungrow L2 usa limites por MPPT e rejeita variante divergente',()=>{
+ for(const [kw,mppts,dc] of [[5,2,7500],[6,2,9000],[7.5,3,11250],[10,3,15000]]){
+  const label='INVERSOR SUNGROW '+kw+'KW (SG-RS-L2) MONOFÁSICO 220V ('+mppts+' MPPT) C/ AFCI -';
+  const p=findInverterProfile(label,'SUNGROW',kw);
+  assert.equal(p?.maxDcW,dc);assert.equal(p?.dcPowerRecommended,true);
+  assert.deepEqual(p?.mpptMaxImp,Array(mppts).fill(20));
+  assert.deepEqual(p?.mpptMaxIsc,Array(mppts).fill(25));
+  assert.equal(findInverterProfile(label.replace('('+mppts+' MPPT)','(4 MPPT)'),'SUNGROW',kw),null);
+  assert.equal(findInverterProfile(label.replace('SG-RS-L2','SG-RS-L3'),'SUNGROW',kw),null);
+ }
+});
+test('fontes candidatas Auxsol permanecem sem cálculo conclusivo',()=>{
+ const label='INVERSOR AUXSOL 7.3KW (SL-G2-PRO) MONOFÁSICO 220V (2 MPPT) C/ AFCI -';
+ const p=findInverterProfile(label,'AUXSOL',7.3);
+ assert.equal(p?.model,'ASN-7.3SL-G2-PRO');assert.equal(p?.datasheetPending,true);
+ assert.ok(p.documentUrl.startsWith('https://www.auxsol.com/'));
+ assert.equal(findInverterProfile(label.replace('SL-G2-PRO','SL-G2'),'AUXSOL',7.3),null);
+ assert.equal(findInverterProfile('INVERSOR SOLPLANET ASW 4KW (S-G2) MONOFÁSICO','SOLPLANET',4)?.model,'ASW4000-S-G2');
+ assert.equal(findInverterProfile('INVERSOR GOODWE 3.3KW (GW3300 XS-30) MONOFÁSICO','GOODWE',3.3)?.model,'GW3300-XS-30');
+});

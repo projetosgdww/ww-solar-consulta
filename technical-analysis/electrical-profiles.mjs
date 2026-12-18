@@ -69,6 +69,36 @@ export function findModuleCandidates(payload, identity, description) {
 }
 
 const inverters = [
+ ...[
+  {model:'SG5.0RS-L2',kw:5,dc:7500,mppts:2},
+  {model:'SG6.0RS-L2',kw:6,dc:9000,mppts:2},
+  {model:'SG7.5RS-L2',kw:7.5,dc:11250,mppts:3},
+  {model:'SG10RS-L2',kw:10,dc:15000,mppts:3}
+ ].map(({model,kw,dc,mppts})=>({
+  model,manufacturer:'Sungrow',acW:kw*1000,maxDcW:dc,dcPowerRecommended:true,maxDcV:600,
+  mpptMinV:40,mpptMaxV:560,startupV:50,maxStringsPerMppt:1,
+  mpptMaxImp:Array(mppts).fill(20),mpptMaxIsc:Array(mppts).fill(25),maxStringImp:20,
+  alias:new RegExp(String.raw`^Sungrow\s+`+String(kw).replace('.', '[,.]')+String.raw`\s*kW\s*\(SG-RS-L2\)`, 'i'),
+  expectedMppts:mppts,
+  documentUrl:mppts===2?'https://info-support.sungrowpower.com/product-materials/4c415204-f799-47fa-a093-48dd9a48abcd.pdf':'https://www.sungrowpower.com/bra/en/products/string-inverter/b-sg7-5-8-10rs-l2',
+  document:'Sungrow '+model+' · manual '+(mppts===2?'SG3.0–6.0RS-L2':'SG7.5–10RS-L2')+' UEN V12 202601, seção 10.1. Potência CC máxima recomendada.'
+ })),
+ ...[
+  {model:'ASN-7.3SL-G2-PRO',kw:7.3,code:'SL-G2-PRO',url:'https://www.auxsol.com/on-gird%20Inverter/on-grid-inverter-single-phase-7.3kw-8kw-eng.html'},
+  {model:'ASN-10.5SL-G2',kw:10.5,code:'SL-G2',url:'https://www.auxsol.com/on-gird%20Inverter/on-grid-inverter-single-phase-9kw-10.5kw-G2.html'}
+ ].map(({model,kw,code,url})=>({
+  model,manufacturer:'Auxsol',acW:kw*1000,mppts:2,expectedMppts:2,datasheetPending:true,
+  documentUrl:url,document:'Auxsol '+model+' · página oficial do fabricante',
+  pendingNote:'Ficha candidata identificada. Confirmar os limites de curto-circuito por MPPT, a distribuição de entradas e a revisão do equipamento antes do cálculo.',
+  alias:new RegExp(String.raw`^Auxsol\s+`+String(kw).replace('.', '[,.]')+String.raw`\s*kW\s*\(`+code+String.raw`\)`,'i')
+ })),
+ {
+  model:'ASW4000-S-G2',manufacturer:'Solplanet',acW:4000,maxDcW:6000,maxDcV:600,
+  documentUrl:'https://solplanet.net/wp-content/uploads/2020/11/Global-Brochure-EU-20260209_Web.pdf',
+  mpptMinV:60,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[24,24],maxStringImp:16,
+  alias:/^Solplanet\s+(?:ASW\s*4\s*kW\s*\(S-G2\)|4\s*kW\s*\(ASW\s*4K\s+S-G2\))/i,
+  document:'Solplanet ASW 3–6K-S-G2 · brochura oficial Global 2026, tabela ASW4000-S-G2'
+ },
  {
   model:'S1X-7.3K1P-Y',manufacturer:'Leapton',acW:7300,maxDcW:14600,maxDcV:600,
   mpptMinV:40,mpptMaxV:560,minInputV:50,stringsByMppt:[1,1],
@@ -151,7 +181,7 @@ const inverters = [
  {
   model:'GW3300-XS-30',manufacturer:'GoodWe',acW:3300,maxDcW:6600,maxDcV:600,
   mpptMinV:40,mpptMaxV:550,startupV:50,maxStringsPerMppt:1,mpptMaxImp:[16],mpptMaxIsc:[25],maxStringImp:16,
-  alias:/^GoodWe\s+(?:3[,.]3\s*kW\s*\(XS-30\)|(?:3[,.]3\s*kW\s+)?GW3300\s+XS-30\b)/i,document:'GoodWe XS G3 · datasheet PT, p. 2, coluna GW3300-XS-30'
+  alias:/^GoodWe\s+(?:3[,.]3\s*kW\s*\((?:GW3300\s+)?XS-30\)|(?:3[,.]3\s*kW\s+)?GW3300\s+XS-30\b)/i,document:'GoodWe XS G3 · datasheet oficial, p. 2, coluna GW3300-XS-30'
  },
  {
   model:'GW5K-DNS-G40',manufacturer:'GoodWe',acW:5000,maxDcW:10000,maxDcV:600,
@@ -234,8 +264,8 @@ export function findInverterProfile(description, manufacturer, powerKw, componen
  // A model followed by another suffix represents a different hardware variant.
  const tokens = text.match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)+/g) || [];
  if (make === 'SOLIS' && (/\b21\s*A\b/.test(text) || (powerKw===3 && /\b16\s*A\b/.test(text)))) return null;
- return inverters.find(({model, manufacturer: name, alias, acW, catalogSku}) =>
-  name.toUpperCase() === make && (!powerKw || Math.abs(powerKw * 1000 - acW) < 0.01)
+ return inverters.find(({model, manufacturer: name, alias, acW, catalogSku, expectedMppts}) =>
+  name.toUpperCase() === make && (!expectedMppts || !/\b(\d+)\s*MPPT\b/i.test(text) || Number(text.match(/\b(\d+)\s*MPPT\b/i)[1])===expectedMppts) && (!powerKw || Math.abs(powerKw * 1000 - acW) < 0.01)
   && (tokens.includes(model) || (model.includes(' ') && text.endsWith(' '+model))
    || (alias?.test(label) && (!catalogSku || component.toUpperCase().includes('['+catalogSku+']'))))) || null;
 }
