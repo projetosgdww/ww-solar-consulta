@@ -27,3 +27,19 @@ test('FOTUS microinverter roof kit identifies only its 4-module roof assembly',(
  const a=analyzeKitStructure({payload:p});
  assert.equal(a.suppliedSets,1);assert.equal(a.capacityPerSet,4);assert.equal(a.totalCapacity,4);assert.equal(a.remainingPositions,0);assert.equal(a.brand,null);
 });
+test('separa fixação de micro inversor e reconhece conjuntos explícitos de laje e mini trilho',()=>{
+ for(const [description,sets,capacity] of [
+  ['KIT TELHADO CERAMICO | CCM | 4 MÓDULOS',2,4],
+  ['KIT LAJE | SOLAR GROUP | 1 MODULO',8,1],
+  ['KIT MINI-TRILHO 400MM | PRATYC | 4 MÓDULOS',2,4],
+  ['KIT ESTRUTURA SOLO PERSONALIZADA | CCM | 1MÓDULO',8,1]
+ ]){
+  const a=analyzeKitStructure({payload:{placas:8,componentesIncluidos:[
+   sets+' × '+description,'2 × KIT FIXAÇÃO DE MICRO INVERSOR | CCM'
+  ]}});
+  assert.equal(a.capacityPerSet,capacity);assert.equal(a.totalCapacity,8);
+  assert.ok(!a.warnings.some(x=>x.includes('diferentes itens')));
+ }
+ const a=analyzeKitStructure({payload:{placas:4,componentesIncluidos:['1 × KIT FIXAÇÃO DE MICRO INVERSOR | CCM']}});
+ assert.equal(a.totalCapacity,null);
+});
