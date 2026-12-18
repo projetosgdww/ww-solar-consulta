@@ -10,9 +10,11 @@ export function inferCommercialFields(row){
  const get=re=>listed.find(x=>re.test(x.text));
  const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=listed.find(x=>isStructureKitDescription(x.text)),protection=get(/^string\s*box\b/i);
  const inverter=clean(p.inversor),fixation=clean(p.fixacao);
- const inverterComponent=get(/^(?:inversor|microinversor)\b/i);
+ const inverterComponent=get(/^(?:inversor|micro ?inversor)\b/i)||listed.find(x=>x.text===inverter);
+ const inverterMatches=listed.filter(x=>/^(?:inversor|micro ?inversor)\b/i.test(x.text)||x.text===inverter);
+ const reportedCount=inverterMatches.length===1?inverterMatches[0].quantity:null;
  const make=first(inverter,/\b(?:Solplanet|Auxsol|Deye|Solis|SAJ|Leapton|Growatt|Goodwe|Rockcore|Sungrow|Huawei|Fronius|Hoymiles|Tsuness)\b/i);
- const rate=inverter.match(/\b(\d+(?:[,.]\d+)?)\s*k\s*w\b/i);
+ const rate=inverter.match(/(?:\bGW|\b)(\d+(?:[,.]\d+)?)\s*k\s*w\b/i);
  const moduleDesc=module?.text||'';
  const rated=rate?decimal(rate[1]):null;
  const identity=resolveModuleModel(p),moduleModel=identity.model;
@@ -26,7 +28,7 @@ export function inferCommercialFields(row){
   moduleCount:Number.isSafeInteger(p.placas)?p.placas:'',
   moduleWp:Number.isFinite(p.moduloWp)?p.moduloWp:'',
   moduleManufacturer:clean(p.moduloFabricante),moduleModel,
-  inverterCount:Number.isSafeInteger(p.quantidadeInversores)&&p.quantidadeInversores>0?p.quantidadeInversores:'',
+  inverterCount:Number.isSafeInteger(p.quantidadeInversores)&&p.quantidadeInversores>0?p.quantidadeInversores:Number.isSafeInteger(reportedCount)&&reportedCount>0?reportedCount:'',
   inverterKw:profile?profile.acW/1000:Number.isFinite(rated)&&rated>0?rated:'',
   inverterManufacturer:make,inverterModel,
   structureManufacturer:maker,structureModel:fixation||structure?.text||'',

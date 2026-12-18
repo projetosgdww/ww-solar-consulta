@@ -113,3 +113,12 @@ test('Leapton 7.3 kW supports a conditional two-MPPT layout for the 9.45 kWp kit
  row.payload.inversor='Leapton 7,5 kW S1X-7.5K1P-Y';
  assert.equal(reviewImportedKit(row).engineering,null);
 });
+
+test('Fotus current component quantities and GoodWe GW5KW labels are imported without guessing',()=>{
+ const row={id:'FOTUS-DEV-TEST',kind:'kit',title:'Kit 6.20 kWp',price:9000,active:true,approved:true,payload:{placas:10,moduloWp:620,potenciaKwp:6.2,moduloFabricante:'Solar N Plus',inversor:'INVERSOR GOODWE GW5KW (DNS-G40) MONOFASICO 220V (2 MPPT) c/ AFCI -',fixacao:'Cerâmico · CCM',componentesIncluidos:['10 × SOLAR N PLUS 620W','1 × INVERSOR GOODWE GW5KW (DNS-G40) MONOFASICO 220V (2 MPPT) c/ AFCI -','1 × KIT TELHADO CERAMICO']}};
+ const q=reviewImportedKit(row);assert.equal(q.suggestions.inverterCount,1);assert.equal(q.suggestions.inverterKw,5);assert.deepEqual(q.lines,row.payload.componentesIncluidos);
+ const micro={...row,payload:{...row.payload,inversor:'MICRO INVERSOR TSUNESS 2.25KW (TSOL-MX2250)',componentesIncluidos:['10 × SOLAR N PLUS 620W','3 × MICRO INVERSOR TSUNESS 2.25KW (TSOL-MX2250)','3 × KIT FIXAÇÃO DE MICRO INVERSOR | CCM']}};
+ assert.equal(reviewImportedKit(micro).suggestions.inverterCount,3);
+ const ambiguous={...micro,payload:{...micro.payload,componentesIncluidos:[...micro.payload.componentesIncluidos,'1 × MICRO INVERSOR TSUNESS 2.25KW']}};
+ assert.equal(reviewImportedKit(ambiguous).suggestions.inverterCount,'');
+});
