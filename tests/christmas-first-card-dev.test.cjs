@@ -28,7 +28,7 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.doesNotMatch(client,/Detalhes e cotação disponíveis sem cadastro/);
   assert.match(client,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
   assert.match(client,/Geração média técnica',new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
-  assert.match(client,/modalContext=el\('p','Kit Solar '\+decimal\(kwp\)\+' kWp · SKU: '\+displaySku\(p\.id\)/);
+  assert.match(client,/modalIdentity\.append\(\s*el\('strong',cardTitle,'ww-kit-modal-product'\),\s*el\('span','SKU: '\+displaySku\(p\.id\),'ww-kit-modal-sku'\)/);
   assert.match(client,/Candidato em avaliação técnica e comercial[\s\S]*não representa homologação final/);
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\\.ww-solar\\.pages\\.dev$/'));
   assert.equal(fotus.items.length,2334);
@@ -68,7 +68,7 @@ test('layout permanente e decoração sazonal estão isolados',()=>{
   assert.match(css,/\.ww-kit-simplified-card\.ww-christmas-card::after\{[\s\S]*?background-image:/);
   assert.match(css,/@media\(max-width:480px\)[\s\S]*ww-kit-simplified-card/);
   assert.doesNotMatch(css,/canvas|snowfall|@keyframes/i);
-  assert.match(client,/modalContext=el\('p','Kit Solar '\+decimal\(kwp\)\+' kWp · SKU: '\+displaySku\(p\.id\)/);
+  assert.match(client,/modalIdentity\.append\(\s*el\('strong',cardTitle,'ww-kit-modal-product'\),\s*el\('span','SKU: '\+displaySku\(p\.id\),'ww-kit-modal-sku'\)/);
   assert.match(client,/action=btn\('Ver Detalhes do Kit/);
   assert.match(client,/euro\(p\.price\)\.replace/);
 });

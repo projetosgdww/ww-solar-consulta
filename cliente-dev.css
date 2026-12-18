@@ -1850,3 +1850,283 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce) {
   #client-app #client-product-grid .ww-kit-card-v2.ww-kit-simplified-card {transition:none;}
 }
+
+
+/* Janela única de detalhes DEV — a identidade do kit acompanha as telas técnicas. */
+#client-app #client-product-grid .ww-kit-detail-dialog {
+  width:min(860px,calc(100% - 32px));
+  max-height:calc(100vh - 40px);
+  max-height:calc(100dvh - 40px);
+  border:1px solid #dce4dc;
+  border-radius:18px;
+  background:#fff;
+  color:#172123;
+  box-shadow:0 24px 80px #17212345;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog::backdrop {
+  background:rgba(23,33,35,.68);
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-header {
+  padding:18px 24px 12px;
+  gap:12px;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-header h2 {
+  color:#172123;
+  font-size:clamp(18px,2vw,23px);
+  line-height:1.25;
+  font-weight:800;
+  letter-spacing:-.025em;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog :is(.ww-kit-pe-header-back,.ww-kit-pe-close) {
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  border-color:#dce4dc;
+  border-radius:10px;
+  background:#f6f8f6;
+  color:#165B33;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog :is(.ww-kit-pe-header-back,.ww-kit-pe-close):hover {
+  background:#eaf4e7;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog :is(.ww-kit-pe-header-back,.ww-kit-pe-close,.ww-kit-pe-action,.ww-kit-add):focus-visible {
+  outline:3px solid #c33700;
+  outline-offset:2px;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px 24px;
+  margin:0 24px 12px;
+  padding:13px 16px;
+  border:1px solid #dcebd4;
+  border-left:4px solid #81F002;
+  border-radius:10px;
+  background:#f1f9ec;
+  color:#172123;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-identity,
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price {
+  display:grid;
+  gap:4px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-product {
+  color:#165B33;
+  font-size:21px;
+  line-height:1.25;
+  font-weight:850;
+  letter-spacing:-.03em;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-sku {
+  font-size:12px;
+  color:#52635f;
+  line-height:1.4;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price {
+  text-align:right;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price-label {
+  font-size:12px;
+  color:#52635f;
+  font-weight:600;
+  line-height:1.3;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price-value {
+  color:#a52d05;
+  font-size:clamp(22px,2.4vw,29px);
+  font-weight:850;
+  line-height:1.15;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-body {
+  padding:6px 24px 24px;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-title {
+  font-size:16px;
+  color:#172123;
+  line-height:1.35;
+  font-weight:800;
+  margin-bottom:10px;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs {
+  gap:0;
+  border:1px solid #dce4dc;
+  border-radius:10px;
+  overflow:hidden;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div {
+  grid-template-columns:minmax(105px,34%) minmax(0,1fr);
+  gap:10px;
+  padding:10px 13px;
+  border-bottom:1px solid #e5ebe6;
+  font-size:14px;
+  line-height:1.45;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div:last-child {
+  border-bottom:0;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div:nth-child(even) {
+  background:#f8faf8;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs dt {
+  color:#52635f;
+  font-weight:550;
+  overflow-wrap:anywhere;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs dd {
+  color:#172123;
+  font-weight:650;
+  overflow-wrap:anywhere;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-area-estimate {
+  margin-top:14px;
+  padding:13px 14px;
+  background:#f1f9ec;
+  border-color:#dcebd4;
+  border-left:4px solid #81F002;
+  border-radius:10px;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-area-value {
+  font-size:15px;
+  color:#165B33;
+  font-weight:750;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-note,
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-area-note {
+  font-size:12px;
+  line-height:1.6;
+  color:#52635f;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-panel>.ww-kit-pe {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));
+  gap:9px;
+  border:0;
+  padding:0;
+  background:transparent;
+  margin:14px 0 4px;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-action {
+  border-color:#d3e0d4;
+  border-radius:10px;
+  background:#fff;
+  color:#165B33;
+  font-size:13px;
+  min-height:48px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-action:hover {
+  background:#f1f9ec;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-components-list {
+  border:1px solid #dce4dc;
+  border-radius:10px;
+  padding:3px 15px 3px 34px!important;
+  background:#fff;
+  color:#172123;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-components-list>li {
+  padding:9px 0;
+  border-bottom:1px solid #e5ebe6;
+  line-height:1.5;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-components-list>li:last-child {
+  border-bottom:0;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-components-list>li::marker {
+  color:#237341;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-panel>p.ww-kit-detail-note {
+  margin:12px 0 0;
+  padding:9px 12px;
+  border-left:3px solid #e7c9b5;
+  background:#fdf8f4;
+  border-radius:0 7px 7px 0;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-add {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:50px;
+  margin-top:15px;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:750;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-group h4 {
+  color:#165B33;
+  font-size:15px;
+  line-height:1.4;
+  margin:0 0 9px;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-group {
+  padding-top:14px;
+  margin-top:14px;
+  border-color:#e5ebe6;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-cabo-fields {
+  gap:12px;
+  margin:13px 0;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-cabo-fields label {
+  font-size:13px;
+  color:#52635f;
+  line-height:1.4;
+}
+#client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-cabo-result {
+  background:#f1f9ec;
+  border-color:#dcebd4;
+  color:#165B33;
+  margin:14px 0;
+  padding:14px;
+  font-size:14px;
+  line-height:1.5;
+}
+@media(max-width:600px) {
+  #client-app #client-product-grid .ww-kit-detail-dialog {
+    width:calc(100% - 16px);
+    max-height:calc(100vh - 16px);
+    max-height:calc(100dvh - 16px);
+    border-radius:13px;
+  }
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-header {
+    padding:11px 12px 9px;
+    gap:8px;
+  }
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-header h2 {font-size:16px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-context {
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+    margin:0 12px 9px;
+    padding:10px 12px;
+  }
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-product {font-size:18px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-sku {font-size:11px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:6px;
+    padding-top:7px;
+    border-top:1px solid #dcebd4;
+    text-align:left;
+  }
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price-value {font-size:21px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-pe-modal-body {padding:4px 12px 16px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-specs>div {grid-template-columns:minmax(0,1fr);padding:9px 11px;gap:3px;font-size:13px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-detail-panel>.ww-kit-pe {grid-template-columns:minmax(0,1fr);}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-components-list {font-size:13px;}
+}
+@media(max-width:360px) {
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-modal-price {grid-template-columns:minmax(0,1fr);gap:3px;}
+  #client-app #client-product-grid .ww-kit-detail-dialog .ww-kit-cabo-fields {grid-template-columns:minmax(0,1fr);}
+}

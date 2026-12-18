@@ -675,7 +675,18 @@
       const modalTitle=el('h2','Detalhes do kit');modalTitle.tabIndex=-1;
       const modalClose=btn('×',()=>kitDialog.close(),'ww-kit-pe-close');modalClose.setAttribute('aria-label','Fechar detalhes do kit');
       modalHeader.append(modalTitle,modalClose);
-      const modalContext=el('p','Kit Solar '+decimal(kwp)+' kWp · SKU: '+displaySku(p.id)+' · '+euro(p.price),'ww-kit-pe-modal-context');
+      const modalContext=el('div',undefined,'ww-kit-pe-modal-context');
+      const modalIdentity=el('div',undefined,'ww-kit-modal-identity');
+      modalIdentity.append(
+        el('strong',cardTitle,'ww-kit-modal-product'),
+        el('span','SKU: '+displaySku(p.id),'ww-kit-modal-sku')
+      );
+      const modalPrice=el('div',undefined,'ww-kit-modal-price');
+      modalPrice.append(
+        el('span','Valor dos equipamentos','ww-kit-modal-price-label'),
+        el('strong',euro(p.price),'ww-kit-modal-price-value')
+      );
+      modalContext.append(modalIdentity,modalPrice);
       const modalBody=el('div',undefined,'ww-kit-pe-modal-body');modalBody.append(detailPanel);
       kitDialog.append(modalHeader,modalContext,modalBody);
       kitDialog.setAttribute('aria-label','Detalhes do kit');
