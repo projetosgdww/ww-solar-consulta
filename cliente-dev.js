@@ -77,6 +77,8 @@
   // O SKU é a fonte da identidade comercial da composição selecionada.
   // Só o rótulo público muda: ID canônico permanece nos pedidos e na base.
   function displaySku(id){
+    const reference=C.publicKitCode(id);
+    if(reference!==String(id||''))return reference;
     const match=/^FOTUS-(\d+)-([A-Z0-9]+)-([0-9]+(?:P[0-9]+)?(?:X[0-9]+)?)$/.exec(String(id||''));
     if(!match)return String(id||'');
     const [,panelWp,rawBrand,rawPower]=match;
@@ -598,7 +600,7 @@
     const kits=available().filter(p=>p.kind==='kit');
     const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
     const filtered=targetResults
-      .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante]
+      .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);

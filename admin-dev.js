@@ -246,9 +246,9 @@ function renderPublicSaleKits(){
  const select=$('sale-public-kit'),query=$('sale-public-search').value.trim().toLocaleLowerCase('pt-BR');
  select.replaceChildren();const first=element('option','Selecione para consultar...');first.value='';select.append(first);
  for(const p of salePublicKits){
-  const text=[p.id,p.title,p.payload.moduloFabricante,p.payload.inversor,p.payload.fixacao].join(' ');
+  const text=[p.id,window.WWSolarClienteCore.publicKitCode(p.id),p.title,p.payload.moduloFabricante,p.payload.inversor,p.payload.fixacao].join(' ');
   if(query&&!text.toLocaleLowerCase('pt-BR').includes(query))continue;
-  const opt=element('option',p.title+' · '+p.id+' · '+money(Math.round(Number(p.price)*100))+(saleEligible.has(p.id)?' · Liberado':' · Homologação'));
+  const opt=element('option',p.title+' · '+window.WWSolarClienteCore.publicKitCode(p.id)+' · '+money(Math.round(Number(p.price)*100))+(saleEligible.has(p.id)?' · Liberado':' · Homologação'));
   opt.value=p.id;select.append(opt);
  }
  $('sale-public-detail').textContent='';
@@ -288,7 +288,7 @@ async function loadSaleKits(){
   saleEligible=new Set(saleKits.filter(p=>byCandidate.has(p.id)).map(p=>p.id));
   salePublicKits=candidates;
   for(const p of saleKits.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')||a.id.localeCompare(b.id))){
-   const opt=element('option',p.title+' · '+p.id+' · '+money(Math.round(p.price*100)));
+   const opt=element('option',p.title+' · '+window.WWSolarClienteCore.publicKitCode(p.id)+' · '+money(Math.round(p.price*100)));
    opt.value=p.id;select.append(opt);
   }
   if(saleSnapshotHost()){
