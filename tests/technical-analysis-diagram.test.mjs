@@ -97,3 +97,27 @@ test('generic Deye 7.3 kW requires its exact datasheet before distributing strin
  assert.equal(study.layout,null);
  assert.match(study.reason,/Vincular o datasheet/);
 });
+
+test('múltiplos inversores mantêm estudos e diagramas independentes por unidade',()=>{
+ const multi={payload:{placas:10,moduloWp:620,moduloFabricante:'SOLAR N PLUS',quantidadeInversores:2,
+  inversor:'INVERSOR GOODWE GW6KW (DNS-G40) MONOFASICO 220V (2 MPPT)',
+  componentesIncluidos:['10 × SOLAR N PLUS 620W FRAME DE FIBRA DE VIDRO','2 × INVERSOR GOODWE GW6KW (DNS-G40) MONOFASICO 220V (2 MPPT)']}};
+ const e=autoEngineeringForKit(multi);
+ assert.equal(e.status,'preliminary_unvalidated');
+ assert.equal(e.layout.units.length,2);
+ assert.equal(e.layout.totalModules,10);
+ assert.equal(e.layout.mppts.reduce((n,x)=>n+x.modules,0),10);
+ for(const unit of e.layout.units){
+  const diagram=buildWiringDiagramModel(unit.layout);
+  assert.equal(diagram.totalModules,5);
+  assert.ok(unit.layout.mppts.every(x=>x.impTotal<=x.maxImp&&x.iscTotal<=x.maxIsc));
+ }
+ assert.deepEqual(e.layout.mppts.map(x=>x.mppt),[1,2,3,4]);
+});
+test('divisão entre inversores sem distribuição válida fica pendente',()=>{
+ const multi={payload:{placas:60,moduloWp:620,moduloFabricante:'SOLAR N PLUS',quantidadeInversores:2,
+  inversor:'GoodWe 6 kW (DNS-G40)',componentesIncluidos:['60 × SOLAR N PLUS 620W FRAME DE FIBRA DE VIDRO','2 × inversores']}};
+ const e=autoEngineeringForKit(multi);
+ assert.equal(e.layout,null);assert.equal(e.status,'needs_configuration');
+ assert.match(e.reason,/inversores/);
+});

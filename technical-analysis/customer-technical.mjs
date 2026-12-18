@@ -76,7 +76,7 @@ export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s
  return rows;
 }
 export function renderEquipmentFacts(e,s,synthetic,engineering,structure){return facts(equipmentFacts(e,s,synthetic,engineering,structure));}
-function buildSchematic(s, layout, inverter, title) {
+function buildSchematic(s, layout, inverter, title, unitKw=null) {
  const schematic=el('div',undefined,'ta-schematic');
  schematic.append(el('h4',title));
  const viewport=el('div',undefined,'ta-schematic-viewport');
@@ -91,7 +91,7 @@ function buildSchematic(s, layout, inverter, title) {
  const declaredMPPTs=Number(description.match(/\b([1-9]\d?)\s*MPPTs?\b/i)?.[1])||null;
  viewport.tabIndex=0;
  viewport.setAttribute('aria-label','Diagrama elétrico com rolagem horizontal');
- viewport.append(layout?renderWiringSvg(layout,s.project.acKw):renderUnassignedWiringSvg({
+ viewport.append(layout?renderWiringSvg(layout,unitKw??s.project.acKw):renderUnassignedWiringSvg({
   modules:module.quantity,inverters:device.quantity,acKw:s.project.acKw,micro,
   mppts:profile?.mpptMaxImp?.length??profile?.mppts??declaredMPPTs
  }));
@@ -162,11 +162,14 @@ function documentedMpptPanel(s,engineering) {
   ['Faixa de operação MPPT',fmt(v.mpptMinV,0)+' a '+fmt(v.mpptMaxV,0)+' V'],
   ...inputVoltage,['Potência CC máxima da ficha',fmt(v.maxDcW/1000,2)+' kWp']]));
  const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
- panel.append(buildSchematic(s,layout,v,title));
+ if(layout.units){
+  panel.append(el('p',layout.units.length+' inversores com distribuição preliminar por unidade.','ta-tech-note'));
+  for(const unit of layout.units)panel.append(buildSchematic(s,unit.layout,v,title+' · inversor '+unit.unit,v.acW/1000));
+ }else panel.append(buildSchematic(s,layout,v,title));
  const grid=el('div',undefined,'ta-mppt-grid');
  for(const x of layout.mppts){
   const card=el('div',undefined,'ta-option');
-  card.append(el('small',restricted?'Cenário avaliado':'Arranjo preliminar'),el('strong','MPPT '+x.mppt+' · '+x.strings+' '+(x.strings===1?'string':'strings')),
+  card.append(el('small',restricted?'Cenário avaliado':'Arranjo preliminar'),el('strong',(x.inverterUnit?'Inversor '+x.inverterUnit+' · MPPT '+x.localMppt:'MPPT '+x.mppt)+' · '+x.strings+' '+(x.strings===1?'string':'strings')),
    el('p',x.strings?x.modulesPerString+' módulos por string · '+x.modules+' módulos':'Disponível, sem string atribuída'));
   if(x.strings){
    const comparison=limit=>v.currentScopeNote||!Number.isFinite(limit)?' · limite por MPPT a confirmar':' · limite '+fmt(limit,1)+' A';

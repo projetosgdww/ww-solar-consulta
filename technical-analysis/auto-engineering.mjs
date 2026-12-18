@@ -144,6 +144,26 @@ function buildStudy(total, modules, inverter, protectionV) {
  };
 }
 
+// Divide o kit em unidades independentes. Só retorna um estudo quando
+// cada unidade tem uma distribuição que atende aos limites conhecidos.
+function buildMultiStudy(total,count,modules,inverter,protectionV){
+ if(!Number.isSafeInteger(count)||count<2||count>32||total<count||total>512)return null;
+ const base=Math.floor(total/count),extra=total%count,cache=new Map(),units=[];
+ for(let i=0;i<count;i++){
+  const quantity=base+(i<extra?1:0);
+  if(!cache.has(quantity))cache.set(quantity,buildStudy(quantity,modules,inverter,protectionV));
+  const study=cache.get(quantity);
+  if(!study||study.status!=='preliminary_unvalidated')return null;
+  units.push({unit:i+1,layout:study});
+ }
+ let index=0;
+ const mppts=units.flatMap(({unit,layout})=>layout.mppts.map(x=>({...x,inverterUnit:unit,localMppt:x.mppt,mppt:++index})));
+ return {totalModules:total,strings:units.reduce((n,u)=>n+u.layout.strings,0),mppts,units,minCellC,
+  protectionVoltageLimitV:protectionV,minSeriesAtStc:units[0].layout.minSeriesAtStc,
+  maxSeriesByKnownVoltage:units[0].layout.maxSeriesByKnownVoltage,status:'preliminary_unvalidated',
+  alerts:[],bifacialScenario:bifacialScenario(modules)};
+}
+
 function buildMicroStudy(total, count, modules, micro) {
  const capacity = count * micro.inputs;
  const occupied = Math.min(total, capacity);
@@ -195,15 +215,16 @@ export function autoEngineeringForKit(row) {
   return {...model,status:'needs_configuration',layout:null,inverter:{model:inverterModel,manufacturer,acW,mppts},
    reason:'Vincular o datasheet da versão '+manufacturer+' '+inverterModel+' para calcular a distribuição.'};
  }
- if (!inverter || !modules.length || c.inverterCount !== 1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
+ if (!inverter || !modules.length || !Number.isSafeInteger(c.inverterCount) || c.inverterCount<1 || !Number.isSafeInteger(p.placas) || p.placas < 1 || p.placas > 100000) return null;
  const boxReference=findEmbrastecBoxReference(c._protectionDescription);
  const protectionV = /clamper/i.test(c._protectionDescription) ? 1000 : boxReference?.maxV??null;
- const layout = buildStudy(p.placas, modules, inverter, protectionV);
+ const layout = c.inverterCount===1?buildStudy(p.placas,modules,inverter,protectionV)
+  :buildMultiStudy(p.placas,c.inverterCount,modules,inverter,protectionV);
  const {alias, catalogSku, ...publicInverter} = inverter;
  return {
   ...model, inverter:publicInverter, layout,
   status:layout?.status ?? 'needs_configuration',
-  reason:!layout ? 'Nenhuma distribuição para o kit completo atendeu aos limites analisados neste cenário.' : null,
+  reason:!layout ? (c.inverterCount>1?'Distribuição entre inversores a validar no projeto.':'Nenhuma distribuição para o kit completo atendeu aos limites analisados neste cenário.') : null,
   documentSources:[...new Set([...modules.map(m => m.document), inverter.document])],
   association:modules.length > 1
    ? 'A distribuição foi examinada com as fichas candidatas listadas. A etiqueta ou SKU do lote define qual ficha aplicar.'
