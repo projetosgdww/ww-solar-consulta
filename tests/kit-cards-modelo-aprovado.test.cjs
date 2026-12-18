@@ -18,7 +18,7 @@ test('cards de kits usam somente dados reais e identidade por SKU',()=>{
  assert.match(card,/card\.dataset\.productId=p\.id/);
  assert.match(card,/SKU: '\+displaySku\(p\.id\)/);
  assert.match(card,/Kit Solar '\+decimal\(kwp\)\+' kWp'/);
- assert.match(card,/Geração estimada: '\+number\(advertised\)\+' kWh\/mês'/);
+ assert.match(card,/el\('span','Geração estimada:','ww-kit-generation-label'\),\s*el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
  assert.match(card,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
  assert.doesNotMatch(card,/Geração média de '\+number\(advertised\)/);
  assert.match(card,/label:'MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
@@ -72,11 +72,11 @@ test('estilos seguem o card aprovado e permanecem isolados do restante do site',
  assert.match(css,/#client-app #client-product-grid \.ww-kit-card-v2/);
  assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card\{[\s\S]*?min-height:0;height:auto/);
  assert.match(css,/#client-app #client-product-grid \.ww-kit-quote/);
- assert.match(css,/background:#81F002;color:#183400/);
- assert.match(css,/padding:20px 16px 14px;border:1px solid #e3e9e3;border-radius:16px/);
+ assert.match(css,/\.ww-kit-simplified-card \.ww-kit-quote\s*\{[^}]*background:#edf7e7;[^}]*color:#165B33/);
+ assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card\s*\{\s*padding:24px 20px 16px;\s*border:1px solid #dce4dc;\s*border-radius:16px/);
  assert.match(css,/background:transparent;[\s\S]*?color:var\(--first-green\)/);
  assert.match(css,/background:#ff6631;color:#172123/);
- assert.match(css,/color:#FA4100;font-size:14px/);
+ assert.match(css,/\.ww-kit-simplified-card \.ww-kit-price-currency\s*\{\s*color:#a52d05;\s*font-size:16px/);
  assert.match(css,/#client-product-grid \.ww-kit-stats/);
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(css,/#client-product-grid \.ww-kit-price/);

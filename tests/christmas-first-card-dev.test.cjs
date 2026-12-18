@@ -22,7 +22,7 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.match(client,/const cardTitle='Kit Solar '\+decimal\(kwp\)\+' kWp'/);
   assert.match(client,/card\.setAttribute\('aria-label',cardTitle\+'\. Módulos: '\+identity\.modules\+'\. Inversor: '\+identity\.inverter\)/);
   assert.match(client,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
-  assert.match(client,/Geração estimada: '\+number\(advertised\)\+' kWh\/mês'/);
+  assert.match(client,/el\('span','Geração estimada:','ww-kit-generation-label'\),\s*el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
   assert.match(client,/if\(p\.approved===true\)top\.append\(el\('span','Disponível para cotação'/);
   assert.doesNotMatch(client,/KIT FOTUS · HOMOLOGAÇÃO/);
   assert.doesNotMatch(client,/Detalhes e cotação disponíveis sem cadastro/);
@@ -57,13 +57,13 @@ test('tema natalino geral desativa automaticamente em 26 de dezembro',()=>{
 
 test('layout permanente e decoração sazonal estão isolados',()=>{
   assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card\{[\s\S]*?min-height:0;height:auto/);
-  assert.match(css,/\.ww-kit-simplified-card h3\.ww-kit-title\{margin:8px 0 4px;color:var\(--first-green\)\}/);
-  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-price-value\{color:var\(--first-orange\)\}/);
-  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-cta\{\s*margin-top:12px;border:0;background:var\(--first-orange\)/);
+  assert.match(css,/\.ww-kit-simplified-card h3\.ww-kit-title\s*\{[^}]*color:#172123;[^}]*margin:0 0 12px/);
+  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-price-value\s*\{[^}]*color:#a52d05/);
+  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-cta\s*\{\s*margin-top:13px;\s*min-height:48px/);
   assert.match(css,/\.ww-kit-simplified-card \.ww-kit-freight\{[\s\S]*?background:transparent/);
-  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-freight-icon\{[\s\S]*?background:transparent;color:var\(--first-lime\)/);
-  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-stats\{gap:0;margin:10px 0 0;border:0\}/);
-  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-stat:nth-child\(even\)[\s\S]*?border-left:1px solid #e3e9e3/);
+  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-freight-icon\s*\{\s*color:#237341/);
+  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-stats\s*\{[^}]*margin:13px 0;[^}]*border-bottom:1px solid #e1e8e2/);
+  assert.match(css,/\.ww-kit-simplified-card \.ww-kit-stat:nth-child\(even\)\s*\{[^}]*border-left:1px solid #dce4dc/);
   assert.match(css,/\.ww-kit-simplified-card\.ww-christmas-card::before\{\s*content:""[\s\S]*?height:1px;background:var\(--first-gold\)/);
   assert.match(css,/\.ww-kit-simplified-card\.ww-christmas-card::after\{[\s\S]*?background-image:/);
   assert.match(css,/@media\(max-width:480px\)[\s\S]*ww-kit-simplified-card/);
