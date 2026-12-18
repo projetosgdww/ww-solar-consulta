@@ -98,3 +98,19 @@ test('janela de detalhes mantém identidade, preço e conteúdo técnico na mesm
  assert.match(css,/\.ww-kit-detail-dialog \.ww-kit-pe-modal-body\s*\{[^}]*overflow:auto/);
  assert.match(css,/@media\(max-width:600px\)\s*\{[\s\S]*?\.ww-kit-detail-dialog \.ww-kit-detail-specs>div\s*\{grid-template-columns:minmax\(0,1fr\)/);
 });
+
+
+test('acabamento integral mantém ids e escopo visual do carrinho, projetos, consumo e ferramentas',()=>{
+ for(const id of ['client-drawer-lines','client-drawer-checkout','client-drawer-refresh','client-drawer-clear','client-drawer-timer','ww-consumo-form','client-projects-grid','informacoes'])
+   assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(css,/#client-cart-drawer \.client-drawer-items\s*\{[^}]*overflow-y:auto/);
+ assert.match(css,/#client-cart-drawer \.client-drawer-bottom\s*\{[^}]*max-height:52dvh/);
+ assert.match(css,/#client-cart-drawer #client-drawer-checkout\s*\{[^}]*min-height:48px/);
+ assert.match(css,/#client-app #consumo \.ww-consumo-field :is\(input,select\)/);
+ assert.match(css,/#client-app #projetos \.client-projects-grid>\.ww-project-tier-v2/);
+ assert.match(css,/#client-app #informacoes \.contact-block/);
+ const eco=fs.readFileSync('economia-solar.html','utf8'),audit=fs.readFileSync('auditoria.css','utf8'),legal=fs.readFileSync('legal.css','utf8');
+ assert.match(eco,/\.eco \.dash-kpi\.dash-primary\s*\{[^}]*border-left:4px solid #81F002/);
+ assert.match(audit,/\.audit-page #submit\s*\{[^}]*min-height:48px/);
+ assert.match(legal,/\.document h1\s*\{border-left:5px solid #81F002/);
+});

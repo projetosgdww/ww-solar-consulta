@@ -25,3 +25,18 @@
 .audit-page main ul{padding-left:20px;color:#52635f;font-size:14px;line-height:1.6}.audit-page main li{margin-bottom:7px}
 .audit-page main [hidden]{display:none!important}
 @media(max-width:530px){.audit-page #audit-main{padding:22px 14px}.audit-page .card{padding:18px}.audit-page .grid{grid-template-columns:1fr}.audit-page main input:not([type=checkbox]),.audit-page main select{font-size:16px}}
+
+/* Acabamento comum ao catálogo. */
+.audit-page #audit-main {max-width:900px;padding-top:36px}
+.audit-page .intro {border-left:5px solid #81F002;padding-left:16px}
+.audit-page .intro h1 {font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}
+.audit-page .intro .tag {display:none}
+.audit-page .card {border-color:#dce4dc;border-radius:16px;box-shadow:0 4px 16px #17212308;padding:clamp(18px,3vw,30px)}
+.audit-page main input:not([type=checkbox]),.audit-page main select {min-height:48px;background:#fff;border-color:#cbd5ce;font-size:16px}
+.audit-page main .check input {width:20px;height:20px;accent-color:#165b33}
+.audit-page #submit {min-height:48px;border-radius:10px;font-size:14px}
+.audit-page .entry {padding:15px 0}
+.audit-page .entry strong {color:#165b33;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.audit-page main .notice {border-left:4px solid #FA4100;background:#fff7f0}
+.audit-page main :is(input,select,button):focus-visible {outline-color:#c33700}
+@media(max-width:530px){.audit-page #audit-main {padding:20px 14px 32px}.audit-page .intro {padding-left:12px}.audit-page .card {padding:16px}}
