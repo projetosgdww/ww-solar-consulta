@@ -14,3 +14,15 @@ test('rejeita catálogo incompleto ou duplicado',async()=>{
  const bad=items.slice();bad[1]=bad[0];
  await assert.rejects(()=>readFotusCatalog(async()=>Response.json({status:'HOMOLOGACAO',count:bad.length,items:bad})));
 });
+
+import {findInverterProfile} from '../technical-analysis/electrical-profiles.mjs';
+import {autoEngineeringForKit} from '../technical-analysis/auto-engineering.mjs';
+test('reconhece prefixo comercial do inversor Solplanet sem confundir variantes',()=>{
+ const label='INVERSOR SOLPLANET ASW 5KW (S-G2) MONOFÁSICO 220V (2 MPPT) C/AFCI -';
+ assert.equal(findInverterProfile(label,'SOLPLANET',5)?.model,'ASW5000-S-G2');
+ assert.equal(findInverterProfile('INVERSOR SOLPLANET ASW 5KW (S-G3) MONOFÁSICO','SOLPLANET',5),null);
+ const row={payload:{placas:10,moduloWp:620,potenciaKwp:6.2,moduloFabricante:'Solar N Plus',tipoModulo:'SP-N16B/132HG620W',modeloModulo:'SP-N16B/132HG620W',inversor:label,quantidadeInversores:1,componentesIncluidos:['1 × '+label]}};
+ const study=autoEngineeringForKit(row);
+ assert.equal(study?.inverter?.model,'ASW5000-S-G2');
+ assert.ok(study.layout);
+});

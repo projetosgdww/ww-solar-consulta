@@ -165,10 +165,16 @@ const inverters = [
   document:'Deye SUN-(3.6–8)K-G05P1-EU-CM2 · datasheet BR de 29/10/2025, p. 2, coluna SUN-5K'
  },
  {
+  model:'ASW3000-S-G2',manufacturer:'Solplanet',acW:3000,maxDcW:4500,maxDcV:600,
+  mpptMinV:60,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[24,24],maxStringImp:16,
+  alias:/^Solplanet\s+(?:ASW\s*3\s*kW\s*\(S-G2\)|3\s*kW\s*\(ASW\s*3K\s+S-G2\))/i,
+  document:'Solplanet UM0023_ASW3000-6000-S-G2_EN_V03_0425 · p. 42, coluna ASW3000-S-G2'
+ },
+ {
   model:'ASW5000-S-G2',manufacturer:'Solplanet',acW:5000,maxDcW:7500,maxDcV:600,
   mpptMinV:60,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[24,24],maxStringImp:16,
   alias:/^Solplanet\s+(?:ASW\s*5\s*kW\s*\(S-G2\)|5\s*kW\s*\(ASW\s*5K\s+S-G2\))/i,
-  document:'Solplanet ASW 3–6K-S-G2 · ficha EN Out/2023, coluna ASW5000-S-G2'
+  document:'Solplanet ASW 3–6K-S-G2 · manual UM0023 EN V03 0425, p. 43, coluna ASW5000-S-G2'
  },
  {
   model:'ASN-6SL-G2',manufacturer:'Auxsol',acW:6000,maxDcW:9000,maxDcV:550,
@@ -198,7 +204,7 @@ const inverters = [
   model:'ASW6000-S-G2',manufacturer:'Solplanet',acW:6000,maxDcW:9000,maxDcV:600,
   mpptMinV:60,mpptMaxV:560,startupV:100,maxStringsPerMppt:1,mpptMaxImp:[16,16],mpptMaxIsc:[24,24],maxStringImp:16,
   alias:/^Solplanet\s+(?:ASW\s*6\s*kW\s*\(S-G2\)|6\s*kW\s*\(ASW\s*6K\s+S-G2\))/i,
-  document:'Solplanet ASW 3–6K-S-G2 · ficha EN Out/2023, coluna ASW6000-S-G2'
+  document:'Solplanet ASW 3–6K-S-G2 · manual UM0023 EN V03 0425, p. 43, coluna ASW6000-S-G2'
  },
  {
   model:'S6-GR1P5K-S',manufacturer:'Solis',acW:5000,maxDcW:8500,maxDcV:550,
@@ -217,13 +223,14 @@ const inverters = [
 export function findInverterProfile(description, manufacturer, powerKw, component = '') {
  const text = description.trim().toUpperCase();
  const make = manufacturer.toUpperCase();
+ const label=description.replace(/^(?:INVERSOR|MICRO\s*INVERSOR)\s+/i,'');
  // A model followed by another suffix represents a different hardware variant.
  const tokens = text.match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)+/g) || [];
  if (make === 'SOLIS' && (/\b21\s*A\b/.test(text) || (powerKw===3 && /\b16\s*A\b/.test(text)))) return null;
  return inverters.find(({model, manufacturer: name, alias, acW, catalogSku}) =>
   name.toUpperCase() === make && (!powerKw || Math.abs(powerKw * 1000 - acW) < 0.01)
   && (tokens.includes(model) || (model.includes(' ') && text.endsWith(' '+model))
-   || (alias?.test(description) && (!catalogSku || component.toUpperCase().includes('['+catalogSku+']'))))) || null;
+   || (alias?.test(label) && (!catalogSku || component.toUpperCase().includes('['+catalogSku+']'))))) || null;
 }
 
 const microinverters = [
