@@ -2,15 +2,16 @@
 const clean=x=>typeof x==='string'?x.trim():'';
 const parse=line=>{const m=clean(line).match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),description:m[2].trim()}:null;};
 const valid=x=>Number.isSafeInteger(x)&&x>=0;
-export const isStructureKitDescription=text=>/^(?:kits?\s+(?:de\s+)?(?:estrutura|solo|telhado|fixa[cç][aã]o|para\s+(?:telhado|solo))|estrutura)\b/i.test(text)
- && !/\b(?:microinversor|RSD)\b/i.test(text);
+export const isStructureKitDescription=text=>/^(?:kits?\s+(?:de\s+)?(?:estrutura|solo|telhado|laje|mini[\s-]+trilho|fixa[cç][aã]o|para\s+(?:telhado|solo|laje))|estrutura)\b/i.test(text)
+ && !/\b(?:micro[\s-]*inversor(?:es)?|RSD)\b/i.test(text);
 export function analyzeKitStructure(row){
  const p=row?.payload||{},text=Array.isArray(p.componentesIncluidos)?p.componentesIncluidos.filter(x=>typeof x==='string'):[];
  const matched=text.map(parse).filter(x=>x&&isStructureKitDescription(x.description));
  const entry=matched.length===1?matched[0]:null,fixation=clean(p.fixacao),description=entry?.description||'',label=fixation+' '+description;
  const brand=/\bPRATYC\b/i.test(label)?'PRATYC':/\bCCM\b/i.test(label)?'CCM':null;
  const soil=/\b(?:solo|monoposte)\b/i.test(label),roof=/\b(?:telhado|cer[aâ]mic[oa]|fibrocimento)\b/i.test(label);
- const capacities=[...new Set([...label.matchAll(/\b(?:para\s+)?(\d{1,2})\s+m[oó]dulos\b/gi)].map(x=>Number(x[1])))];
+ // Commercial descriptions can use "1MÓDULO" or "4 MÓDULOS".
+ const capacities=[...new Set([...label.matchAll(/\b(\d{1,2})\s*m[oó]dulo(?:s)?\b/gi)].map(x=>Number(x[1])))];
  const cap=capacities.length===1&&capacities[0]>0&&capacities[0]<=32?capacities[0]:null;
  const count=p.placas,sets=entry&&valid(entry.quantity)&&entry.quantity>0?entry.quantity:null;
  if(!valid(count)||count<1)return null;
