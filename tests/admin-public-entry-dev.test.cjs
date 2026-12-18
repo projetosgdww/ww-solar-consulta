@@ -54,3 +54,23 @@ test('registro de venda sem caixas de conferência individual',()=>{
  assert.doesNotMatch(adminHtml,/sale-confirmations|sale-confirm-stock|sale-confirm-price|sale-confirm-tech/);
  assert.doesNotMatch(adminJs,/sale-confirm-stock|sale-confirm-price|sale-confirm-tech/);
 });
+
+test('valor da venda é formatado em reais durante a digitação',()=>{
+ const vm=require('node:vm'),ctx={};vm.createContext(ctx);
+ vm.runInContext(adminJs.slice(adminJs.indexOf('function parseBrlCents('),adminJs.indexOf('function bindSaleAmount(')),ctx);
+ let value='',caret=0;
+ for(const digit of '15000'){
+  value=value.slice(0,caret)+digit+value.slice(caret);
+  const formatted=ctx.formatSaleAmount(value,caret+1);
+  value=formatted.text;caret=formatted.caret;
+ }
+ assert.equal(value,'15.000,00');assert.equal(caret,6);
+ assert.equal(ctx.parseBrlCents(value),1500000);
+ assert.equal(ctx.formatSaleAmount('8260,98',7).text,'8.260,98');
+ assert.equal(ctx.parseBrlCents('8.260,98'),826098);
+ assert.equal(ctx.formatSaleAmount('',0).text,'');
+});
+test('histórico informa falha separadamente do resultado do registro',()=>{
+ assert.match(adminHtml,/id="sale-history-status"/);
+ assert.match(adminJs,/historyStatus\.textContent='Não foi possível consultar o histórico de vendas\.'/);
+});

@@ -241,6 +241,38 @@ function parseBrlCents(value){
  if(!Number.isSafeInteger(cents)||cents<1||cents>1e9)throw Error('Valor fora do limite permitido.');
  return cents;
 }
+// Mantém a parte inteira em reais durante a digitação.
+function formatSaleAmount(value,caret){
+ const raw=String(value||''),before=raw.slice(0,caret);
+ if(!/\d/.test(raw))return {text:'',caret:0};
+ const comma=raw.indexOf(','),fraction=comma<0?'':raw.slice(comma+1).replace(/\D/g,'');
+ const whole=(comma<0?raw:raw.slice(0,comma)).replace(/\D/g,'').replace(/^0+(?=\d)/,'')||'0';
+ const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ const text=grouped+','+(fraction+'00').slice(0,2);
+ if(comma>=0&&caret>comma){
+  const n=Math.min(2,before.slice(before.indexOf(',')+1).replace(/\D/g,'').length);
+  return {text,caret:grouped.length+1+n};
+ }
+ const digits=Math.min(whole.length,before.replace(/\D/g,'').length);
+ let pos=0,seen=0;
+ while(pos<grouped.length&&seen<digits){if(/\d/.test(grouped[pos]))seen++;pos++;}
+ return {text,caret:pos};
+}
+function bindSaleAmount(){
+ const input=$('sale-total');
+ input.addEventListener('beforeinput',event=>{
+  if(event.inputType==='insertText'&&(event.data===','||event.data==='.')){
+   event.preventDefault();
+   if(!input.value)input.value='0,00';
+   const index=input.value.indexOf(',');
+   if(index>=0)input.setSelectionRange(index+1,input.value.length);
+  }
+ });
+ input.addEventListener('input',()=>{
+  const result=formatSaleAmount(input.value,input.selectionStart??input.value.length);
+  input.value=result.text;input.setSelectionRange(result.caret,result.caret);
+ });
+}
 const saleSnapshotHost=()=>location.hostname==='catalogo.wwplatform.com.br'||/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(location.hostname);
 function renderPublicSaleKits(){
  const select=$('sale-public-kit'),query=$('sale-public-search').value.trim().toLocaleLowerCase('pt-BR');
@@ -346,13 +378,14 @@ async function saveSale(event){
 }
 async function loadSales(keepStatus=false){
  if(!ready||!db)return;
- if(!keepStatus)status('Consultando vendas...');
- const {data,error}=await db.from('wwsolar_manual_sales_dev')
+ const historyStatus=$('sale-history-status');historyStatus.textContent='Consultando histórico...';
+ let result;try{result=await db.from('wwsolar_manual_sales_dev')
   .select('id,customer_name,customer_phone,kit_sku,kit_title,quantity,agreed_total_cents,closed_on,notes,created_at')
-  .order('created_at',{ascending:false}).limit(100);
+  .order('created_at',{ascending:false}).limit(100);}catch{historyStatus.textContent='Não foi possível consultar o histórico de vendas.';return;}
+ const {data,error}=result;
  const target=$('admin-sales-list');target.replaceChildren();
- if(error){status('Não foi possível consultar o histórico de vendas.');return;}
- if(!keepStatus)status((data||[]).length+' venda(s) registrada(s).');
+ if(error){historyStatus.textContent='Não foi possível consultar o histórico de vendas.';return;}
+ historyStatus.textContent=(data||[]).length+' venda(s) registrada(s).';
  if(!data?.length){target.append(element('p','Nenhuma venda registrada neste ambiente.','client-muted'));return;}
  for(const s of data){
   const card=element('article',undefined,'admin-order-card');
@@ -399,6 +432,7 @@ window.addEventListener('message',async event=>{
  port.postMessage({accessToken});
  port.close();
 });
+bindSaleAmount();
 $('admin-sale-form').addEventListener('submit',saveSale);
 $('sale-public-search').addEventListener('input',renderPublicSaleKits);
 $('sale-public-kit').addEventListener('change',showPublicSaleDetail);
