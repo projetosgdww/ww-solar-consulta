@@ -259,7 +259,8 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
-    try{const reviewed=reviewImportedKit(kit);commercial={...(x.id.startsWith('FOTUS-DEV-')?{issue:null,priceCents:reviewed.storedPriceCents}:commercialApproval(x,reviewed,pilot)),technicalIssue:technicalKitIssue(reviewed)};}catch{}
+    if(x.id.startsWith('FOTUS-DEV-'))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:'Avaliação elétrica preliminar no estudo individual.'};
+    else try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
    const visibleKits=actor.role==='seller'?kits.filter(k=>k.commercial&&!k.commercial.issue&&Number.isSafeInteger(k.commercial.priceCents)&&k.commercial.priceCents>0):kits;
