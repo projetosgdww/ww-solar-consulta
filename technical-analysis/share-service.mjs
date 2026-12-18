@@ -1,3 +1,4 @@
+import {readFotusCatalog,wwReference} from './fotus-catalog.mjs';
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {hashShareToken,generateShareToken,isShareToken,sealShareName,openShareName,sealHistoryName,openHistoryName,sealHistoryToken,openHistoryToken} from './share-core.mjs';
 import {reviewImportedKit,CATALOG_FIXED_FIELDS,commercialKitIssue,technicalKitIssue} from './catalog-import.mjs';
@@ -92,7 +93,11 @@ async function validatedDraft(d,actor,fetcher,pilot){
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
   let r;
-  if(actor.role==='seller'){
+  if(pilot&&d.sourceKitId.startsWith('FOTUS-DEV-')){
+   let catalog;try{catalog=await readFotusCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}
+   const row=catalog.find(x=>x.id===d.sourceKitId);if(!row)throw new HttpError(400,'Kit não disponível.');
+   r=new Response(JSON.stringify([row]),{status:200});
+  }else if(actor.role==='seller'){
    r=await fetcher(BASE+'/rest/v1/rpc/wwsolar_seller_catalog_kits',{method:'POST',headers:{...actor.headers,'Content-Type':'application/json'},body:JSON.stringify({p_kit_id:d.sourceKitId}),redirect:'manual'});
   }else{
    const url=new URL(BASE+'/rest/v1/wwsolar_catalog');url.searchParams.set('select','id,kind,title,price,payload,active,approved,updated_at');url.searchParams.set('id','eq.'+d.sourceKitId);url.searchParams.set('kind','eq.kit');url.searchParams.set('active','eq.true');url.searchParams.set('approved','eq.true');
@@ -107,7 +112,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
   structureAnalysis=k.structureAnalysis;
   connectionKit=k.connectionKit;
   technicalIssue=technicalKitIssue(k);
-  const approval=pilot?commercialApproval(rows[0],k,pilot):null;
+  const approval=pilot?(d.sourceKitId.startsWith('FOTUS-DEV-')?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
   const commercialFields=pilot?Object.fromEntries([
    'title','structureManufacturer','structureModel','structureCount','protectionManufacturer','protectionModel','protectionCount'
@@ -248,12 +253,13 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     }
     if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    }
+   if(pilot){try{rows.push(...await readFotusCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}}
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
-    try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
+    try{const reviewed=reviewImportedKit(kit);commercial={...(x.id.startsWith('FOTUS-DEV-')?{issue:null,priceCents:reviewed.storedPriceCents}:commercialApproval(x,reviewed,pilot)),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
    const visibleKits=actor.role==='seller'?kits.filter(k=>k.commercial&&!k.commercial.issue&&Number.isSafeInteger(k.commercial.priceCents)&&k.commercial.priceCents>0):kits;
