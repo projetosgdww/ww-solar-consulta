@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFotusCatalog,wwReference,WW_IDS} from '../technical-analysis/fotus-catalog.mjs';
+import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
+const items=WW_IDS.map(id=>({id,kind:'kit',title:'Referência',active:true,approved:false,price:1000,payload:{statusHomologacao:'CANDIDATO_STC',placas:4,moduloWp:620,potenciaKwp:2.48,moduloFabricante:'Solar N Plus',inversor:'INVERSOR GOODWE GW5KW (DNS-G40)',tipoRede:'Monofásico',fixacao:'Cerâmico',componentesIncluidos:['4 × SOLAR N PLUS 620W','1 × INVERSOR GOODWE GW5KW (DNS-G40)','1 × KIT TELHADO CERAMICO']}}));
+test('referências únicas e propostas preservam preço e composição',async()=>{
+ const rows=await readFotusCatalog(async()=>Response.json({status:'HOMOLOGACAO',count:items.length,items}));
+ assert.equal(rows.length,2334);assert.equal(new Set(rows.map(r=>wwReference(r.id))).size,2334);
+ for(const row of rows){const review=reviewImportedKit(row);assert.equal(review.priceCents,100000);assert.equal(review.suggestions.inverterCount,1);assert.equal(review.suggestions.inverterKw,5);}
+ assert.equal(items[0].approved,false);
+});
+test('rejeita catálogo incompleto ou duplicado',async()=>{
+ await assert.rejects(()=>readFotusCatalog(async()=>Response.json({status:'HOMOLOGACAO',count:1,items:items.slice(0,1)})));
+ const bad=items.slice();bad[1]=bad[0];
+ await assert.rejects(()=>readFotusCatalog(async()=>Response.json({status:'HOMOLOGACAO',count:bad.length,items:bad})));
+});
