@@ -31,8 +31,6 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.match(client,/modalIdentity\.append\(\s*el\('strong',cardTitle,'ww-kit-modal-product'\),\s*el\('span','SKU: '\+displaySku\(p\.id\),'ww-kit-modal-sku'\)/);
   assert.doesNotMatch(client,/Candidato em avaliação técnica e comercial|Em homologação técnica e comercial; indisponível para cotação|Composição informada no cadastro do kit/);
   assert.match(client,/Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra/);
-  assert.match(client,/isProductionFotusCandidate\(p\)\?' Cotação online temporariamente indisponível para este kit\.'/);
-  assert.match(client,/if\(\(S\.user\|\|GUEST_QUOTE_MODE\)&&!isProductionFotusCandidate\(p\)\)detailPanel\.append\(addButton\)/);
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\\.ww-solar\\.pages\\.dev$/'));
   assert.equal(fotus.items.length,2334);
   assert.equal(new Set(fotus.items.map(item=>item.id)).size,2334);
@@ -75,3 +73,4 @@ test('layout permanente e decoração sazonal estão isolados',()=>{
   assert.match(client,/action=btn\('Ver Detalhes do Kit/);
   assert.match(client,/euro\(p\.price\)\.replace/);
 });
+

@@ -746,10 +746,10 @@
       }
       if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
         const commercialNote='Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra.';
-        detailPanel.append(el('p',commercialNote+(isProductionFotusCandidate(p)?' Cotação online temporariamente indisponível para este kit.':''),'ww-kit-detail-note'));
+        detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if((S.user||GUEST_QUOTE_MODE)&&!isProductionFotusCandidate(p))detailPanel.append(addButton);
+      if((S.user||GUEST_QUOTE_MODE) )detailPanel.append(addButton);
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
@@ -825,7 +825,7 @@
     const ok=S.lines.length>0&&!S.cartInvalid&&!expired()&&!S.checkoutPending;
     $('client-checkout').disabled=!ok;
     $('client-drawer-checkout').disabled=!ok;
-    const fotusHomologationInCart=S.lines.some(line=>isFotusCandidate(S.catalog.find(p=>p.id===line.id)));
+    const fotusHomologationInCart=!FOTUS_PRODUCTION_HOST&&S.lines.some(line=>isFotusCandidate(S.catalog.find(p=>p.id===line.id)));
     $('client-drawer-checkout').textContent=fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação (sem registrar)':'Enviar pelo WhatsApp ↗';
     $('client-checkout').textContent=fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação':'Solicitar cotação';
     // Sincroniza o botão em todo tick, inclusive após trocas de sessão/cache.
@@ -909,7 +909,7 @@
     if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(id);return;}
     const product=available().find(p=>p.id===id);
     if(!product){status('Este produto não está disponível.');return;}
-    if(isProductionFotusCandidate(product)){status('Este kit ainda está em homologação e não foi liberado para cotação comercial.');return;}
+
     const next=S.lines.map(x=>({...x}));
     const row=next.find(x=>x.id===id);
     if(row){if(row.qty>=99){status('Limite por produto: 99 unidades.');return;}row.qty++;}
@@ -1196,11 +1196,8 @@
       }
       const candidateLines=sum.selected.filter(x=>latest.find(p=>p.id===x.id)?.payload?.statusHomologacao==='CANDIDATO_STC');
       if(candidateLines.length){
-        if(FOTUS_PRODUCTION_HOST){
-          clearGuestWhatsApp();
-          status('Este kit permanece em homologação e não está liberado para cotação comercial.');
-          return;
-        }
+        if(FOTUS_PRODUCTION_HOST&&!window.confirm('Confirmar solicitação de cotação sujeita à validação de preço, estoque e compatibilidade técnica?'))return;
+        if(!FOTUS_PRODUCTION_HOST){
         const details=$('client-quote-preview');details.hidden=false;
         $('client-quote-preview-text').textContent=[
           'SIMULAÇÃO DE HOMOLOGAÇÃO · não é oferta comercial nem pedido.',
@@ -1210,11 +1207,12 @@
         ].join('\n');
         status('Simulação de homologação pronta. Nenhum pedido foi enviado ou registrado.');
         return;
+        }
       }
       const note=C.linkedProjectNote(S.lines,latest);
       const text=[
         'Olá! Gostaria de solicitar uma cotação WW Solar.','',
-        ...sum.selected.map(x=>'- '+x.qty+' × '+x.title+' ['+x.id+'] — '+euro(x.amount/100)),
+        ...sum.selected.map(x=>'- '+x.qty+' × '+x.title+' ['+C.publicKitCode(x.id)+'] — '+euro(x.amount/100)),
         ...(note?['',note]:[]),
         '','Total estimado: '+euro(sum.cents/100),
         'Venda de equipamentos; projeto elétrico opcional, instalação e materiais CA não inclusos.',

@@ -21,7 +21,7 @@ test('administrador possui login exclusivo e navegação separada',()=>{
  assert.match(adminJs,/function enableAdmin\(\)/);
 });
 
-test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e mantém homologação fora da venda real',async()=>{
+test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e exige conferência individual dos kits',async()=>{
  const vm=require('node:vm'),C=require('../cliente-core.js');
  const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const [first,second]=snapshot.items;
@@ -39,7 +39,7 @@ test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e mant
  await context.loadSaleKits();
  assert.equal(context.salePublicKits.length,2334);
  assert.equal($('sale-public-kit').children.length,2335);
- assert.equal(context.saleKits.length,502);
+ assert.equal(context.saleKits.length,2835);
  assert.equal(context.saleEligible.size,1);
  assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
  assert.equal(ranges.length,2);
@@ -48,3 +48,4 @@ test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e mant
  assert.equal($('sale-public-kit').children.length,2);
  assert.match($('sale-public-kit').children[1].text,/Homologação/);
 });
+

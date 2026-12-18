@@ -40,3 +40,13 @@ test('filtragem DEV não altera serviços nem remove dados do catálogo de orige
   assert.doesNotMatch(helper,/wwsolar_public_catalog_v2\s*\([^)]*\)/i);
   assert.match(client,/async function readPublicCatalog\(\)/);
 });
+
+test('produção permite solicitar cotação mediante confirmação',()=>{
+ assert.match(client,/FOTUS_PRODUCTION_HOST&&!window.confirm/);
+ assert.match(client,/const whatsappUrl='https:\/\/wa.me\//);
+});
+test('busca inclui identificação técnica e paginação',()=>{
+ assert.match(client,/pageSize=60/);
+ assert.match(client,/client-pagination/);
+ assert.match(client,/C\.publicKitCode\(p.id\)/);
+});

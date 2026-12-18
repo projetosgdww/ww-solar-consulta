@@ -42,7 +42,7 @@ test('CI valida o snapshot DEV autorizado de 2.334 kits',()=>{
  assert.match(workflow,/--expected-count 2334/);
  assert.doesNotMatch(workflow,/--expected-count (?:2606|2672)/);
 });
-test('hostname oficial exibe candidatos mas impede cotação comercial',()=>{
+test('hostname oficial permite solicitar cotação mediante confirmação',()=>{
  const productionLine=js.split('\n').find(line=>line.trim().startsWith('const FOTUS_PRODUCTION_HOST='));
  const devLine=js.split('\n').find(line=>line.trim().startsWith('const FOTUS_DEV_PREVIEW_HOST='));
  const publicLine=js.split('\n').find(line=>line.trim().startsWith('const FOTUS_PUBLIC_CATALOG_HOST='));
@@ -53,7 +53,7 @@ test('hostname oficial exibe candidatos mas impede cotação comercial',()=>{
  assert.deepEqual(check({location:{hostname:'ww-solar.pages.dev'}}),[false,false]);
  assert.deepEqual(check({location:{hostname:'example.com'}}),[false,false]);
  const checkout=js.slice(js.indexOf('async function checkoutGuest'),js.indexOf('async function checkout(){'));
- assert.match(checkout,/if\(FOTUS_PRODUCTION_HOST\)[\s\S]*?não está liberado para cotação comercial/);
+ assert.ok(checkout.includes('FOTUS_PRODUCTION_HOST&&!window.confirm'));
 });
 test('catálogo mostra candidatos em páginas de 60 e busca nos campos técnicos',()=>{
  assert.match(js,/pageSize=60/);
@@ -67,3 +67,4 @@ test('kits candidatos mantêm preço de homologação e não geram pedidos reais
  assert.match(js,/SIMULAÇÃO DE HOMOLOGAÇÃO/);
  assert.match(js,/Nenhum pedido foi enviado ou registrado/);
 });
+

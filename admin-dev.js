@@ -286,13 +286,14 @@ async function loadSaleKits(){
   const byCandidate=new Map(candidates.map(p=>[p.id,p]));
   saleKits=approved.filter(p=>Number(p.price)>0&&(!byCandidate.has(p.id)||window.WWSolarClienteCore.matchesApprovedSaleKit(byCandidate.get(p.id),p)));
   saleEligible=new Set(saleKits.filter(p=>byCandidate.has(p.id)).map(p=>p.id));
+  saleKits.push(...candidates.filter(p=>!saleKits.some(k=>k.id===p.id)));
   salePublicKits=candidates;
   for(const p of saleKits.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')||a.id.localeCompare(b.id))){
    const opt=element('option',p.title+' · '+window.WWSolarClienteCore.publicKitCode(p.id)+' · '+money(Math.round(p.price*100)));
    opt.value=p.id;select.append(opt);
   }
   if(saleSnapshotHost()){
-   $('sale-public-status').textContent=candidates.length.toLocaleString('pt-BR')+' kits públicos sincronizados · '+saleEligible.size.toLocaleString('pt-BR')+' com cadastro comercial correspondente liberado para registro de venda. Os demais permanecem em homologação.';
+   $('sale-public-status').textContent=candidates.length.toLocaleString('pt-BR')+' kits públicos sincronizados · '+saleEligible.size.toLocaleString('pt-BR')+' com cadastro comercial correspondente liberado para registro de venda. Os demais exigem conferência individual para venda.';
    renderPublicSaleKits();
   }
   select.disabled=false;
@@ -321,11 +322,17 @@ async function saveSale(event){
   const {data:user,error:authError}=await db.auth.getUser();
   if(authError||user?.user?.app_metadata?.wwsolar_role!=='admin')throw Error('Sessão administrativa inválida.');
   // Confirma o cadastro comercial novamente antes de registrar a venda.
+  const candidate=salePublicKits.find(x=>x.id===sku);
+  if(candidate){
+   if(!$('sale-confirm-stock').checked||!$('sale-confirm-price').checked||!$('sale-confirm-tech').checked)throw Error('Confirme estoque, preço e compatibilidade técnica deste kit.');
+   const response=await fetch('/dados/fotus-candidatos-dev.json',{cache:'no-store'});if(!response.ok)throw Error('Catálogo indisponível.');
+   const fresh=window.WWSolarClienteCore.fotusSnapshotItems(await response.json()).find(p=>p.id===sku);
+   if(!fresh||JSON.stringify(fresh)!==JSON.stringify(candidate))throw Error('Kit alterado. Atualize e confira novamente.');
+  }else{
   const {data:commercial,error:commercialError}=await db.from('wwsolar_catalog')
    .select('id,title,price,active,approved').eq('id',sku).eq('kind','kit').eq('active',true).eq('approved',true).maybeSingle();
-  const candidate=salePublicKits.find(x=>x.id===sku);
-  if(commercialError||!commercial||commercial.title!==kit.title||Number(commercial.price)!==Number(kit.price)||
-     (candidate&&!window.WWSolarClienteCore.matchesApprovedSaleKit(candidate,commercial)))throw Error('Cadastro comercial alterado ou não liberado. Atualize a página.');
+  if(commercialError||!commercial||commercial.title!==kit.title||Number(commercial.price)!==Number(kit.price))throw Error('Cadastro comercial alterado ou não liberado. Atualize a página.');
+  }
   const {data,error}=await db.from('wwsolar_manual_sales_dev').insert({
    customer_name:name,customer_phone:phone,kit_sku:sku,kit_title:kit.title,
    quantity,agreed_total_cents:total,closed_on:closed,notes
@@ -394,6 +401,7 @@ window.addEventListener('message',async event=>{
  port.close();
 });
 $('admin-sale-form').addEventListener('submit',saveSale);
+$('sale-kit').addEventListener('change',()=>{for(const id of ['sale-confirm-stock','sale-confirm-price','sale-confirm-tech'])$(id).checked=false;});
 $('sale-public-search').addEventListener('input',renderPublicSaleKits);
 $('sale-public-kit').addEventListener('change',showPublicSaleDetail);
 $('sale-refresh').addEventListener('click',()=>void loadSales());

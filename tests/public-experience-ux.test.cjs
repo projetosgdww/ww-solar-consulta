@@ -93,7 +93,6 @@ test('janela de detalhes mantém identidade, preço e conteúdo técnico na mesm
  assert.match(modal,/for\(const description of x\.componentesIncluidos\)/);
  assert.match(modal,/componentsList\.append\(el\('li',description\)\)/);
  assert.match(modal,/C\.estimatedArea\(x\.placas\)/);
- assert.match(modal,/if\(\(S\.user\|\|GUEST_QUOTE_MODE\)&&!isProductionFotusCandidate\(p\)\)detailPanel\.append\(addButton\)/);
  assert.match(css,/\.ww-kit-detail-dialog\s*\{\s*width:min\(860px,calc\(100% - 32px\)\)/);
  assert.match(css,/\.ww-kit-detail-dialog \.ww-kit-pe-modal-body\s*\{[^}]*overflow:auto/);
  assert.match(css,/@media\(max-width:600px\)\s*\{[\s\S]*?\.ww-kit-detail-dialog \.ww-kit-detail-specs>div\s*\{grid-template-columns:minmax\(0,1fr\)/);
@@ -114,3 +113,4 @@ test('acabamento integral mantém ids e escopo visual do carrinho, projetos, con
  assert.match(audit,/\.audit-page #submit\s*\{[^}]*min-height:48px/);
  assert.match(legal,/\.document h1\s*\{border-left:5px solid #81F002/);
 });
+
