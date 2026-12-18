@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {webcrypto} from 'node:crypto';import {handleShare,DAY_MS} from '../technical-analysis/share-service.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {webcrypto} from 'node:crypto';import {handleShare as realHandleShare,DAY_MS} from '../technical-analysis/share-service.mjs';
 const url='https://demo.example/api/technical-share',now=1700000000000,token='a'.repeat(64);
 const req=(data,headers={})=>new Request(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)});
 test('read route validates expiry on server and returns only snapshot',async()=>{let args;const db={prepare:sql=>({bind:(...a)=>{args=a;return {first:async()=>({snapshot_json:'{"schemaVersion":2}',expires_ms:now+DAY_MS})}}})};const r=await handleShare(req({action:'read',token}),{TECHNICAL_DB:db},{clock:()=>now,cryptoImpl:webcrypto});assert.equal(r.status,200);assert.equal(args[0].length,64);assert.notEqual(args[0],token);assert.equal(args[1],now);assert.match(r.headers.get('cache-control'),/no-store/);assert.deepEqual(await r.json(),{snapshot:{schemaVersion:2},expiresAt:new Date(now+DAY_MS).toISOString()});});
@@ -247,3 +247,6 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
  assert.equal(other.snapshot.generation.months[0].hsp,5);
  assert.equal(reports.size,4);
 });
+
+// These tests exercise the legacy catalog independently of the Fotus snapshot.
+function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async()=>[]});}

@@ -80,7 +80,7 @@ async function authorizeActor(req,env,fetcher,official){
  }
  throw new HttpError(403,'Acesso não autorizado.');
 }
-async function validatedDraft(d,actor,fetcher,pilot){
+async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
  let engineering=null,structureAnalysis=null,technicalIssue=null,connectionKit=null;
  if(!d||typeof d!=='object'||Array.isArray(d))throw new HttpError(400,'Orçamento inválido.');
  // DEV guard: no real customer publication until technical/authorization homologation.
@@ -94,7 +94,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
   let r;
   if(pilot&&d.sourceKitId.startsWith('FOTUS-DEV-')){
-   let catalog;try{catalog=await readFotusCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}
+   let catalog;try{catalog=await readCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}
    const row=catalog.find(x=>x.id===d.sourceKitId);if(!row)throw new HttpError(400,'Kit não disponível.');
    r=new Response(JSON.stringify([row]),{status:200});
   }else if(actor.role==='seller'){
@@ -132,7 +132,7 @@ async function validatedDraft(d,actor,fetcher,pilot){
  }
  return engineering?{...snapshot,technical:engineering}:snapshot;
 }
-export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto,official=false}={}){
+export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto,official=false,readCatalog=readFotusCatalog}={}){
  try{
   if(request.method!=='POST')return response(405,{error:'Método não permitido.'});
   const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return response(403,{error:'Origem não permitida.'});
@@ -253,7 +253,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     }
     if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    }
-   if(pilot){try{rows.push(...await readFotusCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}}
+   if(pilot){try{rows.push(...await readCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}}
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
@@ -271,7 +271,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    await env.TECHNICAL_DB.prepare('UPDATE technical_links SET revoked_ms=? WHERE report_id IN (SELECT id FROM technical_reports WHERE id=? AND owner_id=?) AND revoked_ms IS NULL').bind(now,data.reportId,actor.id).run();
    return response(200,{ok:true});
   }
-  const snapshot=await validatedDraft(data.draft,actor,fetcher,pilot);
+  const snapshot=await validatedDraft(data.draft,actor,fetcher,pilot,readCatalog);
   const id=cryptoImpl.randomUUID(),secret=await generateShareToken(cryptoImpl);
   const token=pilot?await sealShareName(secret,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):secret;
   const historyName=pilot?await sealHistoryName(id,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):null;

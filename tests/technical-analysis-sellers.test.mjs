@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
-import {handleShare,DAY_MS} from '../technical-analysis/share-service.mjs';
+import {handleShare as realHandleShare,DAY_MS} from '../technical-analysis/share-service.mjs';
 import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
 
 const sellerUid='22222222-2222-4222-8222-222222222222';
@@ -230,3 +230,6 @@ test('seller issues 24h proposal with owner_id authorship, deactivated immediate
  assert.equal(histData.items[0].sellerName,'Maria Vendedora');
  assert.equal(histData.items[0].customerName,'Ana Cliente');
 });
+
+// These tests exercise the legacy catalog independently of the Fotus snapshot.
+function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async()=>[]});}
