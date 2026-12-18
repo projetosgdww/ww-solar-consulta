@@ -5,12 +5,23 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
-test('navegação do cliente e botão de sair acompanham carrinho na borda direita',()=>{
+test('cabeçalho público tem menu central, seção ativa e carrinho horizontal',()=>{
  const css=read('cliente-dev.css');
- assert.match(css,/@media\(min-width:931px\)/);
- assert.match(css,/\.header #client-nav:not\(\[hidden\]\)\{margin-left:auto/);
- assert.match(css,/\.header #client-cart-top\{margin-left:clamp\(/);
- assert.match(css,/\.header \.client-header-actions\{gap:/);
+ assert.match(css,/@media\(min-width:1101px\)/);
+ assert.match(css,/\.header:has\(#client-nav\.audit-nav\) #client-nav\.audit-nav:not\(\[hidden\]\)\s*\{[\s\S]*?justify-content:center/);
+ assert.match(css,/\.header:has\(#client-nav\.audit-nav\) #client-nav\.audit-nav a\[aria-current="page"\]/);
+ assert.match(css,/\.header:has\(#client-nav\.audit-nav\) \.client-cart-top-info\s*\{\s*display:flex/);
+ assert.match(css,/@media\(max-width:1100px\)/);
+ for(const file of ['cliente-dev.html','economia-solar.html','auditoria-fatura.html']){
+   const nav=read(file).match(/<nav class="nav audit-nav" id="client-nav"[\s\S]*?<\/nav>/)[0];
+   assert.deepEqual([...nav.matchAll(/<a [^>]+>([^<]+)<\/a>/g)].map(m=>m[1]),['Simular','Ver kits','Economia Solar','Auditoria de Fatura','Projetos','Consumo']);
+ }
+ for(const file of ['economia-solar.html','auditoria-fatura.html']){
+   assert.match(read(file),/id="client-mobile-nav-trigger"/);
+   assert.match(read(file),/public-header-nav\.js/);
+ }
+ assert.match(read('public-header-nav.js'),/query=window\.matchMedia\('\(max-width: 1100px\)'\)/);
+ assert.match(read('cliente-dev.js'),/matchMedia\?\.\('\(max-width: 1100px\)'\)/);
 });
 test('painel admin usa navegação à direita com novo CSS',()=>{
  const css=read('cliente-dev.css');

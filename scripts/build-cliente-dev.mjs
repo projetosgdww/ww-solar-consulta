@@ -14,7 +14,7 @@ execFileSync(process.execPath,['--check','consumo-ui.js'],{stdio:'inherit'});
 const root=process.cwd();
 const out=resolve(root,'dist-cliente-dev');
 const allowed=[
-  'cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
+  'cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','public-header-nav.js','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
   'cliente-core.js','consumo-core.js','consumo-ui.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js','auditoria-fatura.html','auditoria.css','auditoria.js'
 ];
 await rm(out,{recursive:true,force:true});
@@ -60,6 +60,7 @@ const adminJs=(await readFile(join(out,'admin-dev.js'),'utf8'))
   .replaceAll("new URL('./cliente-dev.html',window.location.href)","new URL('./cliente.html',window.location.href)");
 // Home comercial: manter DOM legado inerte para os controladores compartilhados.
 const home=customer
+  .replace('id="client-kits-link">','id="client-kits-link" aria-current="page">')
   .replace('<div class="shell client-welcome" id="client-welcome">','<div class="shell client-welcome" id="client-welcome" style="display:none!important" inert hidden>')
   .replace('href="#simulador">Simular meu sistema','href="./simular">Simular meu sistema')
   .replace(/<section\b[^>]*\bid="(?:simulador|consumo|projetos)"[^>]*>/g,tag=>tag.slice(0,-1)+' style="display:none!important" inert hidden>');

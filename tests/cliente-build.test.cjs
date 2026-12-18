@@ -20,7 +20,7 @@ test('build público só contém arquivos permitidos',()=>{
     'cliente-dev.js','cliente.html','cliente-pwa.js','consumo-core.js','consumo-ui.js','consumo.html','economia-solar-aneel.js',
     'economia-solar-core.js','economia-solar-ecr.js','economia-solar-tarifas.js','economia-solar.html','economia-solar.js','favicon.svg','hero-solar-ww.webp',
     'icons','index.html','legal.css','manifest.webmanifest','padrao-entrada-enel-ce.js','palette-wwsolar.css','privacidade.html',
-    'projetos.html','pwa-release.json','simular.html','styles.css','sw.js','termos.html'];
+    'projetos.html','public-header-nav.js','pwa-release.json','simular.html','styles.css','sw.js','termos.html'];
   if(['feat/auditoria-catalogo-dev','release/wwsolar-pecas-v1'].includes(process.env.CF_PAGES_BRANCH)){
     expected.push('dados');
     const dataDir=path.join(out,'dados');
@@ -34,6 +34,7 @@ test('build público só contém arquivos permitidos',()=>{
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
   expected.sort();
   assert.deepEqual(files,expected);
+  assert.deepEqual(fs.readFileSync(path.join(out,'public-header-nav.js')),fs.readFileSync('public-header-nav.js'));
   assert.deepEqual(fs.readFileSync(path.join(out,'hero-solar-ww.webp')),fs.readFileSync('hero-solar-ww.webp'));
   for(const p of ['dados/catalogo-publico.json','dados/pecas-publicas.json','app.js','pecas.html','kit-builder-core.js',
     'admin-composition-core.js','kit-line-commercial-v2.js','kit-line-eight-review.js','kits-admin-dev.html','kits-admin-dev.js','kits-admin-dev.css','montador-dev.html','montador-dev.js',
@@ -56,6 +57,7 @@ test('release apresenta URLs limpas e legado redirecionado',()=>{
   const oldAdmin=fs.readFileSync(path.join(out,'admin-dev.html'),'utf8');
   assert(home.includes('id="client-login-form"')&&home.includes('id="client-app" hidden'));
   assert.equal(home,customer);
+  assert.match(home,/id="client-kits-link" aria-current="page">Ver kits/);
   assert(customer.includes('./admin.html')&&!customer.includes('./admin-dev.html'));
   assert(admin.includes('./cliente.html')&&!admin.includes('./cliente-dev.html'));
   assert(oldCustomer.includes('url=./cliente.html'));

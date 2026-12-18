@@ -41,7 +41,7 @@
   function setMobileNavigation(open,returnFocus=false){
     const toggle=$('client-mobile-nav-trigger'),nav=$('client-nav');
     if(!toggle||!nav)return;
-    const isMobile=window.matchMedia?.('(max-width: 700px)').matches===true;
+    const isMobile=window.matchMedia?.('(max-width: 1100px)').matches===true;
     const expanded=Boolean(open&&isMobile&&!nav.hidden);
     nav.classList.toggle('ww-mobile-nav-open',expanded);
     toggle.setAttribute('aria-expanded',String(expanded));
@@ -1444,7 +1444,7 @@
   document.addEventListener('click',event=>{
     if(!primaryNav.contains(event.target)&&!mobileNavToggle.contains(event.target))setMobileNavigation(false);
   });
-  window.matchMedia?.('(max-width: 700px)').addEventListener?.('change',event=>{
+  window.matchMedia?.('(max-width: 1100px)').addEventListener?.('change',event=>{
     if(!event.matches)setMobileNavigation(false);
   });
   $('client-cart-trigger').addEventListener('click',openDrawer);

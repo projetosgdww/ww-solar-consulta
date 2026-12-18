@@ -1174,3 +1174,240 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
   #client-app > .hero .hero-actions .button {transition:none;}
   #client-app > .hero .hero-actions .button:hover {transform:none;}
 }
+
+/* Cabeçalho público aprovado. O painel administrativo não usa esta navegação. */
+.header:has(#client-nav.audit-nav) {
+  background:#202225;
+  border-bottom:3px solid #FA4100;
+  height:auto;
+  min-height:80px;
+}
+.header:has(#client-nav.audit-nav) .header-inner.shell {
+  width:min(1512px,100%);
+  max-width:none;
+  min-height:77px;
+  height:auto;
+  padding:10px clamp(18px,3vw,44px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(10px,1.15vw,18px);
+}
+.header:has(#client-nav.audit-nav) .brand {
+  flex:0 0 auto;
+  gap:11px;
+  min-width:0;
+}
+.header:has(#client-nav.audit-nav) .brand-symbol,
+.header:has(#client-nav.audit-nav) .brand-symbol svg {width:42px;height:42px;flex:none;}
+.header:has(#client-nav.audit-nav) .brand-copy strong {font-size:25px;white-space:nowrap;}
+.header:has(#client-nav.audit-nav) .brand-copy small {font-size:9px;letter-spacing:.12em;white-space:nowrap;}
+.header:has(#client-nav.audit-nav) .client-header-actions:not(:has(.client-account-link:not([hidden]))) {display:none;}
+.header:has(#client-nav.audit-nav) .client-header-actions {gap:4px;}
+.header:has(#client-nav.audit-nav) .client-account-link {min-height:40px;color:#e8e9e8;}
+.header:has(#client-nav.audit-nav) #client-nav.audit-nav:not([hidden]) {
+  flex:1 1 auto;
+  justify-content:center;
+  align-items:center;
+  margin:0;
+  gap:clamp(2px,.35vw,7px);
+}
+.header:has(#client-nav.audit-nav) #client-nav.audit-nav a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:8px clamp(6px,.65vw,11px);
+  font-size:clamp(12px,1.04vw,15px);
+  font-weight:650;
+  border-radius:22px;
+  line-height:1.25;
+  color:#f1f2f2;
+  white-space:nowrap;
+}
+.header:has(#client-nav.audit-nav) #client-nav.audit-nav a[aria-current="page"],
+.header:has(#client-nav.audit-nav) #client-nav.audit-nav a[aria-current="location"] {
+  color:#81F002;
+  background:#3b3e42;
+}
+.header:has(#client-nav.audit-nav) #client-nav.audit-nav a:hover {
+  color:#81F002;
+  background:#34373a;
+}
+.header:has(#client-nav.audit-nav) #client-nav.audit-nav a:focus-visible {
+  outline:3px solid #ffcd4d;
+  outline-offset:2px;
+}
+.header:has(#client-nav.audit-nav) #client-cart-top {margin:0;flex:0 0 auto;}
+.header:has(#client-nav.audit-nav) .client-cart-trigger {
+  min-height:48px;
+  padding:10px 12px;
+  gap:9px;
+  border:1px solid #777b7e;
+  border-radius:10px;
+  background:#282b2e;
+  color:#fff;
+}
+.header:has(#client-nav.audit-nav) .client-cart-trigger:hover,
+.header:has(#client-nav.audit-nav) .client-cart-trigger[aria-expanded="true"] {
+  background:#363a3d;
+  border-color:#a5aaad;
+}
+.header:has(#client-nav.audit-nav) .client-cart-trigger svg {width:24px;height:24px;}
+.header:has(#client-nav.audit-nav) .client-cart-top-info {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.header:has(#client-nav.audit-nav) .client-cart-top-name {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  color:#f0f1f1;
+  font-weight:650;
+}
+.header:has(#client-nav.audit-nav) .client-cart-top-name b {
+  margin:0;
+  min-width:22px;
+  min-height:22px;
+  padding-inline:3px;
+  background:#81F002;
+  color:#172123;
+  font-size:11px;
+}
+.header:has(#client-nav.audit-nav) .client-cart-top-info > strong {
+  border-left:1px solid #676a6d;
+  padding-left:10px;
+  font-size:14px;
+  font-weight:750;
+  letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums;
+}
+.header:has(#client-nav.audit-nav) #client-top-clock {
+  color:#b1fa6c;
+  font-size:11px;
+}
+@media(min-width:1101px) {
+  .header:has(#client-nav.audit-nav) .header-inner.shell {flex-wrap:nowrap;}
+  .header:has(#client-nav.audit-nav) #client-nav.audit-nav:not([hidden]) {display:flex;}
+  .header:has(#client-nav.audit-nav) .client-mobile-nav-trigger {display:none!important;}
+}
+@media(min-width:1101px) and (max-width:1250px) {
+  .header:has(#client-nav.audit-nav) .header-inner.shell {gap:8px;padding-inline:20px;}
+  .header:has(#client-nav.audit-nav) .brand-copy strong {font-size:22px;}
+  .header:has(#client-nav.audit-nav) .brand-copy small {font-size:8px;}
+  .header:has(#client-nav.audit-nav) #client-nav.audit-nav a {font-size:12px;padding-inline:6px;}
+  .header:has(#client-nav.audit-nav) .client-cart-trigger {padding-inline:8px;gap:6px;}
+  .header:has(#client-nav.audit-nav) .client-cart-top-info {gap:7px;}
+  .header:has(#client-nav.audit-nav) .client-cart-top-info > strong {font-size:13px;padding-left:7px;}
+  .header:has(#client-nav.audit-nav) #client-top-clock:not([hidden]) {font-size:10px;}
+}
+@media(max-width:1100px) {
+  .header:has(#client-nav.audit-nav) {min-height:68px;}
+  .header:has(#client-nav.audit-nav) .header-inner.shell {
+    position:relative;
+    min-height:65px;
+    padding:8px 16px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .header:has(#client-nav.audit-nav) .brand {order:1;flex:1 1 auto;gap:7px;}
+  .header:has(#client-nav.audit-nav) .brand-symbol,
+  .header:has(#client-nav.audit-nav) .brand-symbol svg {width:34px;height:34px;}
+  .header:has(#client-nav.audit-nav) .brand-copy strong {font-size:21px;}
+  .header:has(#client-nav.audit-nav) .brand-copy small {font-size:8px;letter-spacing:.05em;}
+  .header:has(#client-nav.audit-nav) .client-mobile-nav-trigger:not([hidden]) {
+    order:2;
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:44px;
+    min-width:44px;
+    padding:8px 10px;
+    border:1px solid #626568;
+    border-radius:9px;
+    background:#282b2e;
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+  }
+  .header:has(#client-nav.audit-nav) .client-mobile-nav-trigger[aria-expanded="true"] {color:#81F002;background:#3b3e42;}
+  .header:has(#client-nav.audit-nav) #client-cart-top {order:3;}
+  .header:has(#client-nav.audit-nav) .client-header-actions {order:4;flex-basis:100%;justify-content:flex-end;}
+  .header:has(#client-nav.audit-nav) .client-account-link {min-height:36px;padding-inline:8px;}
+  .header:has(#client-nav.audit-nav) #client-nav.audit-nav:not([hidden]) {
+    position:static;
+    order:5;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    flex:0 0 100%;
+    width:auto;
+    gap:6px;
+    padding:8px 0;
+    border-top:1px solid #55595b;
+  }
+  .header:has(#client-nav.audit-nav):has(.client-mobile-nav-trigger:not([hidden])) #client-nav.audit-nav:not([hidden]) {
+    position:absolute;
+    top:calc(100% + 3px);
+    left:16px;
+    right:16px;
+    z-index:95;
+    display:none!important;
+    max-height:calc(100dvh - 110px);
+    overflow:auto;
+    padding:10px;
+    border:1px solid #55595b;
+    border-radius:0 0 12px 12px;
+    background:#202225;
+    box-shadow:0 14px 30px #10131755;
+  }
+  .header:has(#client-nav.audit-nav):has(.client-mobile-nav-trigger:not([hidden])) #client-nav.audit-nav.ww-mobile-nav-open:not([hidden]) {display:grid!important;}
+  .header:has(#client-nav.audit-nav) #client-nav.audit-nav a {
+    justify-content:flex-start;
+    min-height:44px;
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:14px;
+    white-space:normal;
+  }
+  .header:has(#client-nav.audit-nav) #client-nav[hidden],
+  .header:has(#client-nav.audit-nav) #client-cart-top[hidden] {display:none!important;}
+  .header:has(#client-nav.audit-nav) .client-cart-preview {display:none!important;}
+}
+@media(max-width:520px) {
+  .header:has(#client-nav.audit-nav) .header-inner.shell {padding-inline:12px;gap:6px;}
+  .header:has(#client-nav.audit-nav) .client-cart-top-info {display:grid;gap:2px;justify-items:start;}
+  .header:has(#client-nav.audit-nav) .client-cart-top-info > strong {border:0;padding:0;font-size:12px;}
+  .header:has(#client-nav.audit-nav) .client-cart-trigger {
+    min-height:44px;
+    padding:5px 7px;
+    gap:6px;
+  }
+  .header:has(#client-nav.audit-nav) .client-cart-trigger svg {width:20px;height:20px;}
+  .header:has(#client-nav.audit-nav) .client-cart-top-name {font-size:10px;gap:4px;}
+  .header:has(#client-nav.audit-nav) .client-cart-top-name b {font-size:10px;min-width:18px;min-height:18px;}
+  .header:has(#client-nav.audit-nav) #client-top-clock {font-size:10px;}
+  .header:has(#client-nav.audit-nav) .brand-copy strong {font-size:18px;}
+  .header:has(#client-nav.audit-nav) .brand-copy small {font-size:7px;}
+  .header:has(#client-nav.audit-nav) .brand-symbol,
+  .header:has(#client-nav.audit-nav) .brand-symbol svg {width:30px;height:30px;}
+  .header:has(#client-nav.audit-nav) .client-mobile-nav-trigger:not([hidden]) {padding:8px;gap:0;}
+  .header:has(#client-nav.audit-nav) .client-mobile-nav-trigger > span:last-child {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+}
+@media(max-width:350px) {
+  .header:has(#client-nav.audit-nav) .header-inner.shell {padding-inline:8px;gap:5px;}
+  .header:has(#client-nav.audit-nav) .brand {gap:5px;}
+  .header:has(#client-nav.audit-nav) .brand-copy strong {font-size:16px;}
+  .header:has(#client-nav.audit-nav) .brand-copy small {letter-spacing:0;font-size:7px;}
+  .header:has(#client-nav.audit-nav) .brand-symbol,
+  .header:has(#client-nav.audit-nav) .brand-symbol svg {width:26px;height:26px;}
+}
