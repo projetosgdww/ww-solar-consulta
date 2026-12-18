@@ -20,3 +20,31 @@ test('administrador possui login exclusivo e navegação separada',()=>{
  assert.match(adminJs,/db\.auth\.signOut\(\)/);
  assert.match(adminJs,/function enableAdmin\(\)/);
 });
+
+test('painel sincroniza a base de 2.334 kits, pagina cadastros comerciais e mantém homologação fora da venda real',async()=>{
+ const vm=require('node:vm'),C=require('../cliente-core.js');
+ const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
+ const [first,second]=snapshot.items;
+ const legacy=Array.from({length:501},(_,i)=>({id:'LEG-'+i,title:'Kit legado '+i,price:1000,active:true,approved:true}));
+ const records=[{...first,approved:true},{...second,approved:true,price:second.price+10},...legacy];
+ const nodes=new Map(),ranges=[];
+ const make=()=>({children:[],value:'',textContent:'',hidden:false,disabled:false,replaceChildren(){this.children=[];},append(x){this.children.push(x);}});
+ const $=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id);};
+ const db={from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
+ const context={document:{},window:{WWSolarClienteCore:C},location:{hostname:'282dba80.ww-solar.pages.dev'},ready:true,db,$,
+   saleKits:[],salePublicKits:[],saleEligible:new Set(),saleCatalogEpoch:0,
+   element:(tag,text)=>({tag,text,value:''}),money:String,status:()=>{},fetch:async()=>({ok:true,json:async()=>snapshot})};
+ vm.createContext(context);
+ vm.runInContext(adminJs.slice(adminJs.indexOf('const saleSnapshotHost='),adminJs.indexOf('async function saveSale(event){')),context);
+ await context.loadSaleKits();
+ assert.equal(context.salePublicKits.length,2334);
+ assert.equal($('sale-public-kit').children.length,2335);
+ assert.equal(context.saleKits.length,502);
+ assert.equal(context.saleEligible.size,1);
+ assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
+ assert.equal(ranges.length,2);
+ assert.equal($('sale-kit').disabled,false);
+ $('sale-public-search').value=second.id;context.renderPublicSaleKits();
+ assert.equal($('sale-public-kit').children.length,2);
+ assert.match($('sale-public-kit').children[1].text,/Homologação/);
+});

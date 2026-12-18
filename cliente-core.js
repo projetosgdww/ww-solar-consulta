@@ -295,5 +295,32 @@
     const seconds=Math.max(0,Math.ceil(Number(remainingMs||0)/1000));
     return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   }
-  return Object.freeze({quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  // A vitrine e o painel usam exatamente o mesmo envelope público de homologação.
+  // Registros candidatos não são convertidos em aprovados por esta leitura.
+  function fotusSnapshotItems(body){
+    if(!body||body.status!=='HOMOLOGACAO'||!Array.isArray(body.items)||
+       body.items.length!==body.count||body.count<1||body.count>3000)throw Error('Base Fotus inválida');
+    const ids=new Set();
+    for(const p of body.items){
+      if(!p||p.kind!=='kit'||p.active!==true||
+         p.approved!==false||p.payload?.statusHomologacao!=='CANDIDATO_STC'||
+         typeof p.id!=='string'||!/^[-A-Za-z0-9]{3,64}$/.test(p.id)||ids.has(p.id)||
+         typeof p.title!=='string'||p.title.trim().length<3||p.title.length>300||
+         !Number.isFinite(Number(p.price))||Number(p.price)<=0||Math.abs(Math.round(Number(p.price)*100)/100-Number(p.price))>0.001||
+         !Number.isInteger(Number(p.payload.placas))||Number(p.payload.placas)<=0||
+         !Number.isFinite(Number(p.payload.moduloWp))||Number(p.payload.moduloWp)<=0||
+         !Number.isFinite(Number(p.payload.potenciaKwp))||Math.abs(Number(p.payload.potenciaKwp)-Number(p.payload.placas)*Number(p.payload.moduloWp)/1000)>0.011||
+         !p.payload.moduloFabricante||!p.payload.inversor||!p.payload.tipoRede||
+         typeof p.payload.fixacao!=='string'||!p.payload.fixacao.trim()||p.payload.fixacao==='Sem estrutura'||
+         !Array.isArray(p.payload.componentesIncluidos)||!p.payload.componentesIncluidos.length)
+        throw Error('Registro Fotus inválido');
+      ids.add(p.id);
+    }
+    return body.items;
+  }
+  function matchesApprovedSaleKit(candidate,record){
+    return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
+      record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
+  }
+  return Object.freeze({fotusSnapshotItems,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });

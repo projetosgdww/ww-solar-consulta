@@ -209,8 +209,7 @@
     const response=await fetch('./dados/fotus-candidatos-dev.json',{cache:'no-store'});
     if(!response.ok)throw Error('Snapshot público Fotus indisponível');
     const body=await response.json();
-    if(body.status!=='HOMOLOGACAO'||!Array.isArray(body.items)||body.items.length!==body.count||body.items.length>3000)throw Error('Base Fotus inválida');
-    return validatePublicItems(body.items,3000,true);
+    return validatePublicItems(C.fotusSnapshotItems(body),3000,true);
   }
   async function publicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;

@@ -75,6 +75,12 @@
 <section id="admin-sales-panel" class="admin-orders-panel" hidden>
  <div id="fotus-dev"></div>
  <div class="admin-section-row"><div><h2>Registrar <em>venda</em></h2><p>Preencha apenas quando a negociação estiver concluída. Cotação pelo WhatsApp não é venda.</p></div></div>
+ <section id="sale-public-catalog" class="admin-sale-form" hidden aria-label="Catálogo público sincronizado">
+  <div class="admin-sale-wide"><strong>Catálogo público sincronizado</strong><p id="sale-public-status" class="client-status" role="status"></p></div>
+  <label class="admin-sale-wide">Pesquisar kit público <input id="sale-public-search" type="search" placeholder="SKU, módulo, inversor ou estrutura"></label>
+  <label class="admin-sale-wide">Kit público (consulta) <select id="sale-public-kit"><option value="">Selecione para consultar...</option></select></label>
+  <p id="sale-public-detail" class="admin-sale-wide client-status" role="status"></p>
+ </section>
  <form id="admin-sale-form" class="admin-sale-form" autocomplete="on">
   <label>Nome do cliente <input id="sale-name" name="customer_name" type="text" maxlength="120" minlength="2" required autocomplete="name" placeholder="Nome do comprador"></label>
   <label>Telefone/WhatsApp <input id="sale-phone" name="customer_phone" type="tel" maxlength="24" minlength="10" required autocomplete="tel" placeholder="(85) 99999-9999"></label>
@@ -138,5 +144,5 @@
 </div></div>
 </main>
 <footer id="admin-footer" class="footer"><div class="shell footer-inner"><span><strong>WW</strong>SOLAR</span><span>Administração restrita</span><nav class="legal-footer-links" aria-label="Documentos legais"><a href="./privacidade.html">Política de Privacidade</a><a href="./termos.html">Termos de Uso</a></nav></div></footer>
-<script defer src="./cliente-dev-config.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script><script defer src="./economia-solar-tarifas.js"></script><script defer src="./economia-solar-core.js"></script><script defer src="./economia-solar-aneel.js"></script><script defer src="./economia-solar-ecr.js?v=20261126-ecr-rc"></script><script defer src="./admin-dev.js?v=20261213-sidebar-v3"></script>
+<script defer src="./cliente-dev-config.js"></script><script defer src="./cliente-core.js?v=20261218-sync"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script><script defer src="./economia-solar-tarifas.js"></script><script defer src="./economia-solar-core.js"></script><script defer src="./economia-solar-aneel.js"></script><script defer src="./economia-solar-ecr.js?v=20261126-ecr-rc"></script><script defer src="./admin-dev.js?v=20261213-sidebar-v3&amp;sale-sync=1"></script>
 </body></html>

@@ -108,3 +108,18 @@ test('cotação kit + projeto inclui serviço separadamente e preserva TRT por c
  assert.match(message,/TRT não inclusa; paga pelo contratante/);
  assert.match(message,/R\$\s*8\.927,68/);
 });
+
+
+test('snapshot público sincronizado não autoriza venda sem cadastro comercial correspondente',()=>{
+ const core=require('../cliente-core.js');
+ const sample={id:'WW-TEST-123',kind:'kit',active:true,approved:false,title:'Kit teste',price:1000,payload:{statusHomologacao:'CANDIDATO_STC',fixacao:'Cerâmico',componentesIncluidos:['Fixação'],placas:4,moduloWp:620,potenciaKwp:2.48,moduloFabricante:'Teste',inversor:'Teste',tipoRede:'Teste'}};
+ assert.deepEqual(core.fotusSnapshotItems({status:'HOMOLOGACAO',count:1,items:[sample]}),[sample]);
+ assert.throws(()=>core.fotusSnapshotItems({status:'HOMOLOGACAO',count:2,items:[sample]}));
+ assert.throws(()=>core.fotusSnapshotItems({status:'HOMOLOGACAO',count:1,items:[{...sample,approved:true}]}));
+ assert.throws(()=>core.fotusSnapshotItems({status:'HOMOLOGACAO',count:2,items:[sample,sample]}));
+ assert.equal(core.matchesApprovedSaleKit(sample,sample),false);
+ assert.equal(core.matchesApprovedSaleKit(sample,{...sample,approved:true}),true);
+ assert.equal(core.matchesApprovedSaleKit(sample,{...sample,approved:true,price:1001}),false);
+ const source=JSON.parse(require('node:fs').readFileSync('dados/fotus-candidatos-dev.json','utf8'));
+ assert.equal(core.fotusSnapshotItems(source).length,2334);
+});

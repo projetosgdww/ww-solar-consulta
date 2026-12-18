@@ -6,6 +6,7 @@ const proposalOrigin=location.hostname==='feat-vendedores-propostas-pa.ww-solar.
  :'https://propostas.wwplatform.com.br';
 let db=null,ready=false,sellerReady=false,superAdmin=false,pendingSellerUser=null,saleKits=[];
 let sellersList=[],sellersBusy=false,visibleCredential=null;
+let salePublicKits=[],saleEligible=new Set(),saleCatalogEpoch=0;
 const status=m=>{$('admin-sale-status').textContent=m;};
 const sellerStatus=m=>{if($('admin-seller-status'))$('admin-seller-status').textContent=m;};
 const sellerSetupStatus=m=>{if($('seller-password-setup-status'))$('seller-password-setup-status').textContent=m;};
@@ -208,6 +209,9 @@ async function signInAdmin(event){
 }
 async function signOutAdmin(){
  clearFotus();
+ saleCatalogEpoch++;saleKits=[];salePublicKits=[];saleEligible.clear();
+ $('sale-public-catalog').hidden=true;$('sale-public-kit').replaceChildren();$('sale-public-search').value='';$('sale-public-detail').textContent='';
+ $('sale-kit').replaceChildren();
  ready=false;sellerReady=false;superAdmin=false;pendingSellerUser=null;sellersList=[];
  clearSellerCredential();
  setWorkspaceVisible(false);
@@ -237,18 +241,66 @@ function parseBrlCents(value){
  if(!Number.isSafeInteger(cents)||cents<1||cents>1e9)throw Error('Valor fora do limite permitido.');
  return cents;
 }
+const saleSnapshotHost=()=>location.hostname==='catalogo.wwplatform.com.br'||/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(location.hostname);
+function renderPublicSaleKits(){
+ const select=$('sale-public-kit'),query=$('sale-public-search').value.trim().toLocaleLowerCase('pt-BR');
+ select.replaceChildren();const first=element('option','Selecione para consultar...');first.value='';select.append(first);
+ for(const p of salePublicKits){
+  const text=[p.id,p.title,p.payload.moduloFabricante,p.payload.inversor,p.payload.fixacao].join(' ');
+  if(query&&!text.toLocaleLowerCase('pt-BR').includes(query))continue;
+  const opt=element('option',p.title+' · '+p.id+' · '+money(Math.round(Number(p.price)*100))+(saleEligible.has(p.id)?' · Liberado':' · Homologação'));
+  opt.value=p.id;select.append(opt);
+ }
+ $('sale-public-detail').textContent='';
+}
+function showPublicSaleDetail(){
+ const p=salePublicKits.find(x=>x.id===$('sale-public-kit').value);
+ $('sale-public-detail').textContent=p?[p.payload.inversor,p.payload.fixacao,saleEligible.has(p.id)?'Cadastro comercial aprovado e compatível com o snapshot.':'Homologação: venda real depende de cadastro comercial aprovado e compatível.'].join(' · '):'';
+}
 async function loadSaleKits(){
  if(!ready)return;
- const select=$('sale-kit');select.replaceChildren();
+ const epoch=++saleCatalogEpoch,select=$('sale-kit');saleKits=[];salePublicKits=[];saleEligible.clear();
+ select.replaceChildren();select.disabled=true;
  const placeholder=element('option','Selecione um kit do catálogo...');placeholder.value='';select.append(placeholder);
- const {data,error}=await db.from('wwsolar_catalog')
-  .select('id,title,price,payload,active,approved')
-  .eq('kind','kit').eq('active',true).eq('approved',true).order('title').limit(200);
- if(error){status('Não foi possível carregar os kits. Atualize a página.');return;}
- saleKits=(data||[]).filter(p=>Number(p.price)>0);
- for(const p of saleKits){
-  const opt=element('option',p.title+' · '+p.id+' · '+money(Math.round(p.price*100)));
-  opt.value=p.id;select.append(opt);
+ $('sale-public-catalog').hidden=!saleSnapshotHost();
+ $('sale-public-status').textContent='Consultando o catálogo público...';
+ try{
+  const approved=[];
+  // Paginação estável: não limitar o registro de vendas a apenas 200 kits.
+  for(let from=0;from<10000;from+=500){
+   const {data,error}=await db.from('wwsolar_catalog')
+    .select('id,title,price,active,approved')
+    .eq('kind','kit').eq('active',true).eq('approved',true).order('id').range(from,from+499);
+   if(error||!Array.isArray(data))throw Error('Catálogo comercial indisponível.');
+   approved.push(...data);if(data.length<500)break;
+   if(from===9500)throw Error('Limite de segurança do catálogo comercial atingido.');
+  }
+  if(epoch!==saleCatalogEpoch||!ready)return;
+  let candidates=[];
+  if(saleSnapshotHost()){
+   const response=await fetch('/dados/fotus-candidatos-dev.json',{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)throw Error('Snapshot público indisponível.');
+   candidates=window.WWSolarClienteCore.fotusSnapshotItems(await response.json());
+  }
+  if(epoch!==saleCatalogEpoch||!ready)return;
+  const byCandidate=new Map(candidates.map(p=>[p.id,p]));
+  saleKits=approved.filter(p=>Number(p.price)>0&&(!byCandidate.has(p.id)||window.WWSolarClienteCore.matchesApprovedSaleKit(byCandidate.get(p.id),p)));
+  saleEligible=new Set(saleKits.filter(p=>byCandidate.has(p.id)).map(p=>p.id));
+  salePublicKits=candidates;
+  for(const p of saleKits.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')||a.id.localeCompare(b.id))){
+   const opt=element('option',p.title+' · '+p.id+' · '+money(Math.round(p.price*100)));
+   opt.value=p.id;select.append(opt);
+  }
+  if(saleSnapshotHost()){
+   $('sale-public-status').textContent=candidates.length.toLocaleString('pt-BR')+' kits públicos sincronizados · '+saleEligible.size.toLocaleString('pt-BR')+' com cadastro comercial correspondente liberado para registro de venda. Os demais permanecem em homologação.';
+   renderPublicSaleKits();
+  }
+  select.disabled=false;
+ }catch(e){
+  if(epoch!==saleCatalogEpoch||!ready)return;
+  saleKits=[];salePublicKits=[];saleEligible.clear();select.disabled=true;
+  $('sale-public-status').textContent='Não foi possível sincronizar o catálogo. Atualize a página.';
+  status('Não foi possível carregar os kits. Atualize a página.');
  }
 }
 async function saveSale(event){
@@ -268,6 +320,12 @@ async function saveSale(event){
    {status('Registro cancelado.');return;}
   const {data:user,error:authError}=await db.auth.getUser();
   if(authError||user?.user?.app_metadata?.wwsolar_role!=='admin')throw Error('Sessão administrativa inválida.');
+  // Confirma o cadastro comercial novamente antes de registrar a venda.
+  const {data:commercial,error:commercialError}=await db.from('wwsolar_catalog')
+   .select('id,title,price,active,approved').eq('id',sku).eq('kind','kit').eq('active',true).eq('approved',true).maybeSingle();
+  const candidate=salePublicKits.find(x=>x.id===sku);
+  if(commercialError||!commercial||commercial.title!==kit.title||Number(commercial.price)!==Number(kit.price)||
+     (candidate&&!window.WWSolarClienteCore.matchesApprovedSaleKit(candidate,commercial)))throw Error('Cadastro comercial alterado ou não liberado. Atualize a página.');
   const {data,error}=await db.from('wwsolar_manual_sales_dev').insert({
    customer_name:name,customer_phone:phone,kit_sku:sku,kit_title:kit.title,
    quantity,agreed_total_cents:total,closed_on:closed,notes
@@ -336,6 +394,8 @@ window.addEventListener('message',async event=>{
  port.close();
 });
 $('admin-sale-form').addEventListener('submit',saveSale);
+$('sale-public-search').addEventListener('input',renderPublicSaleKits);
+$('sale-public-kit').addEventListener('change',showPublicSaleDetail);
 $('sale-refresh').addEventListener('click',()=>void loadSales());
 
 // A composição usa somente o serviço privado; o navegador envia SKUs/quantidades.
