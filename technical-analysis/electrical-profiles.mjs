@@ -69,6 +69,14 @@ export function findModuleCandidates(payload, identity, description) {
 }
 
 const inverters = [
+ {
+  model:'GW30K-SDT-C30',manufacturer:'GoodWe',acW:30000,maxDcW:54000,maxDcV:1100,
+  mpptMinV:140,mpptMaxV:1000,startupV:160,stringsByMppt:[2,2],
+  mpptMaxImp:[42,32],mpptMaxIsc:[52.5,40],maxStringImp:null,expectedMppts:2,
+  alias:/^GoodWe\s+GW\s*30\s*kW\s*\(SDT-C30\)/i,
+  document:'GoodWe GW30K-SDT-C30 · ficha BR SDT G3 30–50 kW e manual SDT G3 EN, p. 172 (2 strings por MPPT). Confirmar variante na etiqueta.',
+  configurationNote:'Arranjo preliminar com hipótese de célula a 5 °C. Confirmar temperatura mínima local, variante, limites por entrada, Vmp a quente e ganho bifacial no projeto executivo.'
+ },
  ...[
   {model:'SG5.0RS-L2',kw:5,dc:7500,mppts:2},
   {model:'SG6.0RS-L2',kw:6,dc:9000,mppts:2},
