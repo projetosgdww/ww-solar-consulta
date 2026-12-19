@@ -8,6 +8,31 @@ test('drawing cannot hide an inconsistent or duplicate electrical arrangement',(
 import {mpptRowLabel} from '../technical-analysis/wiring-visual.mjs';
 test('SVG labels use numeric string counts, never object stringification',()=>{const layout=autoEngineeringForKit(row).layout;const d=buildWiringDiagramModel(layout);assert.equal(mpptRowLabel(d.rows[0]),'1 string · 18 módulos');assert.equal(mpptRowLabel(d.rows[4]),'2 strings · 36 módulos');assert.equal(mpptRowLabel(d.rows[0]).includes('[object Object]'),false);});
 
+test('127 módulos e dois GoodWe SDT-C30 mantêm MPPTs e strings por inversor',()=>{
+ const kit={payload:{placas:127,moduloWp:620,moduloFabricante:'Solar N Plus',quantidadeInversores:2,
+  inversor:'INVERSOR GOODWE GW30KW (SDT-C30) TRIFÁSICO 380V (2 MPPT) C/ AFCI',
+  componentesIncluidos:['127 × SOLAR N PLUS | 620W N-TYPE BIFACIAL | FRAME DE FIBRA DE VIDRO',
+   '2 × INVERSOR GOODWE GW30KW (SDT-C30) TRIFÁSICO 380V (2 MPPT) C/ AFCI']}};
+ const result=autoEngineeringForKit(kit);
+ assert.equal(result.inverter.model,'GW30K-SDT-C30');
+ assert.equal(result.status,'preliminary_unvalidated');
+ assert.throws(()=>buildWiringDiagramModel(result.layout),/cada inversor/);
+ assert.deepEqual(result.layout.units.map(u=>u.layout.totalModules),[64,63]);
+ for(const unit of result.layout.units){
+  const diagram=buildWiringDiagramModel(unit.layout);
+  assert.equal(diagram.rows.length,2);
+  assert.deepEqual(diagram.rows.map(r=>r.mppt),[1,2]);
+  assert.equal(diagram.rows.reduce((n,r)=>n+r.modules,0),unit.layout.totalModules);
+  for(const m of unit.layout.mppts){
+   assert.ok(m.strings<=2);
+   assert.ok(m.vocCold<=1100&&m.impTotal<=m.maxImp&&m.iscTotal<=m.maxIsc);
+  }
+ }
+ const other=structuredClone(kit);
+ other.payload.inversor='INVERSOR GOODWE GW30KW (SDT-30) TRIFÁSICO 380V (3 MPPT)';
+ assert.notEqual(autoEngineeringForKit(other)?.inverter?.model,'GW30K-SDT-C30');
+});
+
 const kit3600 = (inversor) => ({payload:{
  placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',
  tipoModulo:'N-Type bifacial 600 W',quantidadeInversores:1,inversor,
