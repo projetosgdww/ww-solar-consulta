@@ -34,7 +34,9 @@ export function seoDiscoveryFiles(branch){
       +'  <url><loc>'+PUBLIC_ORIGIN+'/</loc></url>\n'
       +'  <url><loc>'+PUBLIC_ORIGIN+'/artigos</loc></url>\n'
       +'  <url><loc>'+PUBLIC_ORIGIN+'/tarifa-hora-certa</loc></url>\n'
+      +'  <url><loc>'+PUBLIC_ORIGIN+'/baterias-solares</loc></url>\n'
       +'</urlset>\n',
   };
 }
+
 
