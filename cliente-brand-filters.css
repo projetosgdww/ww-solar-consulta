@@ -1,7 +1,7 @@
 #catalogo .catalog-brand-filters {margin:14px 0 12px;display:grid;gap:5px}
 #catalogo .catalog-brand-filters[hidden] {display:none}
 #catalogo .catalog-brand-row {min-width:0}
-#catalogo .catalog-brand-choices {display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+#catalogo .catalog-brand-choices {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px}
 #catalogo .catalog-brand-button {position:relative;display:grid;place-items:center;min-width:42px;min-height:42px;padding:5px 4px;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer;color:#43514b;transition:transform .18s ease,filter .18s ease}
 #catalogo .catalog-brand-button img {display:block;width:76px;height:27px;object-fit:contain;pointer-events:none}
 #catalogo .catalog-brand-all svg {width:19px;height:19px}
