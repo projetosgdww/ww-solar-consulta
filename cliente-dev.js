@@ -715,6 +715,7 @@
         detailSpecs.append(item);
       }
       detailPanel.append(detailSpecs);
+      detailPanel.append(el('p','Estudo e dimensionamento preliminares. A validação final depende da avaliação do técnico no local da instalação.','ww-kit-detail-note'));
       const areaEstimate=C.estimatedArea(x.placas);
       if(areaEstimate){
         const areaBox=el('div',undefined,'ww-kit-area-estimate');

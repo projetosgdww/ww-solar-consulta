@@ -1,0 +1,29 @@
+name: WW Solar release preflight
+on:
+  push:
+    branches: [release/wwsolar-pecas-v1]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_PAGES_BRANCH: release/wwsolar-pecas-v1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node scripts/build-cliente-dev.mjs
+      - run: node --test tests/*.test.cjs
+      - run: python3 tests/security-preflight.test.py
+      - run: >-
+          python3 scripts/security_preflight.py
+          --public-json dados/fotus-candidatos-dev.json
+          --build-dir dist-cliente-dev --require-fotus --history . --expected-count 2007
