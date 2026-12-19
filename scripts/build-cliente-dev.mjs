@@ -40,6 +40,10 @@ if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
+if(process.env.CF_PAGES_BRANCH==='feat/sou-kits-producao-20261219'){
+  await mkdir(join(out,'dados'),{recursive:true});
+  await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
+}
 if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
