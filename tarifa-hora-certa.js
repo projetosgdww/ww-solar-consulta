@@ -18,7 +18,7 @@ posts.forEach((name,i)=>{
  head.scope='row';head.textContent=name;row.append(head);
  ['Consumo','TE mais TUSD','TE'].forEach((label,j)=>{
   const cell=document.createElement('td'),input=document.createElement('input');
-  input.type='number';input.min='0';input.step='any';input.required=true;
+  input.type='number';input.min='0';input.step='any';input.required=true;input.disabled=j!==0;
   input.id='hora-'+j+'-'+i;input.defaultValue=String(defaults[i][j]);
   input.setAttribute('aria-label',name+' '+label);cell.append(input);row.append(cell);
  });rows.append(row);
@@ -35,6 +35,14 @@ function render(){
   get('credit-result').textContent='Equivalência pela TE: '+fmt(num('injected'))+' kWh injetados equivalem a '+fmt(r.equivalent)+' kWh no posto de consumo selecionado.';
  }catch(e){get('hora-result').textContent=e.message;get('credit-result').textContent='';}
 }
+function syncRates(){
+ const custom=document.getElementById('custom-rates').checked;
+ const fields=[get('flat')];
+ for(let j=1;j<3;j++)for(let i=0;i<3;i++)fields.push(get('hora-'+j+'-'+i));
+ for(const field of fields){field.disabled=!custom;if(!custom)field.value=field.defaultValue;}
+}
+get('custom-rates').addEventListener('change',syncRates);
 form.addEventListener('input',render);form.addEventListener('change',render);
-form.addEventListener('reset',()=>setTimeout(render,0));form.addEventListener('submit',e=>e.preventDefault());render();
+form.addEventListener('reset',()=>setTimeout(()=>{syncRates();render();},0));form.addEventListener('submit',e=>e.preventDefault());syncRates();render();
 })(globalThis);
+

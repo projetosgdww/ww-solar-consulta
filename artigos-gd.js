@@ -41,9 +41,12 @@
       el('resultado').hidden=true;el('calc-error').hidden=false;el('calc-error').textContent=error.message;
     }
   }
+  function syncTariff(){const field=el('fio-b');field.disabled=!el('custom-fio-b').checked;if(field.disabled)field.value=field.defaultValue;}
+  el('custom-fio-b').addEventListener('change',syncTariff);
   form.addEventListener('input',render);
   form.addEventListener('change',render);
-  form.addEventListener('reset',()=>setTimeout(render,0));
+  form.addEventListener('reset',()=>setTimeout(()=>{syncTariff();render();},0));
   form.addEventListener('submit',event=>{event.preventDefault();render();});
-  render();
+  syncTariff();render();
 })(typeof globalThis!=='undefined'?globalThis:this);
+

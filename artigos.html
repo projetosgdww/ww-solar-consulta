@@ -84,8 +84,10 @@
               <label>Potência instalada total final (kW)<input id="pot-final" type="number" min="0.01" step="any" value="8" required></label>
               <label>Energia compensada após ampliação (kWh)<input id="energia" type="number" min="0" step="any" value="900" required></label>
               <label>Ano de faturamento<select id="ano"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option></select></label>
-              <label>Tarifa Fio B (R$/kWh)<input id="fio-b" type="number" min="0" step="any" value="0.30" required></label>
+              <label>Tarifa Fio B de exemplo (R$/kWh)<input id="fio-b" type="number" min="0" step="any" value="0.30" required disabled></label>
             </div>
+            <label class="option-toggle"><input id="custom-fio-b" type="checkbox"> Informar a tarifa Fio B da minha conta</label>
+            <p class="field-note">Altere as potências, a energia e o ano para seu caso. A tarifa de exemplo fica fixa até você optar por informar a sua.</p>
             <button type="reset">Restaurar exemplo</button>
             <p id="calc-error" role="alert" hidden></p>
             <div id="resultado" class="result" aria-live="polite">
@@ -128,5 +130,6 @@
   <script src="./artigos-gd.js" defer></script>
 </body>
 </html>
+
 
 

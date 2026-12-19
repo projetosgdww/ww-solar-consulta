@@ -35,12 +35,14 @@
 <p>Na GD II, o Fio B e as demais regras aplicáveis continuam relevantes. A divisão entre GD I e parcela ampliada segue as regras próprias de proporcionalização. Veja o <a href="/artigos">artigo sobre ampliação e GD I/GD II</a>.</p>
 <p>Na simulação da ANEEL para cerca de 730 mil unidades de GD abrangidas pelo critério de consumo em 2028, aproximadamente 66% teriam aumento, 24% manteriam o valor e 11% teriam redução. A média estimada de aumento foi R$ 118 por mês, sem mudança de hábitos ou opção pela tarifa plana. Os percentuais são arredondados e não representam todos os clientes.</p></section>
 <section id="simular"><h2>Simulador por horário</h2>
-<p>Compare o custo da energia retirada da rede e teste a equivalência de um crédito entre dois horários. Os valores iniciais são exemplos editáveis, sem tributos e sem caráter de tarifa homologada.</p>
+<p>Compare o custo da energia retirada da rede e teste a equivalência de um crédito entre dois horários. Os valores iniciais de tarifa são exemplos, sem tributos e sem caráter de tarifa homologada. Informe seu consumo e os postos desejados.</p>
 <form id="hora-form">
 <fieldset><legend>Consumo da rede e tarifas</legend>
+<label class="option-toggle"><input id="custom-rates" type="checkbox"> Informar tarifas da minha conta</label>
+<p class="field-note">As tarifas de exemplo ficam fixas até você optar por informar as suas.</p>
 <div class="table-scroll"><table><thead><tr><th>Horário</th><th>Consumo (kWh)</th><th>TE + TUSD (R$/kWh)</th><th>TE (R$/kWh)</th></tr></thead>
 <tbody id="rate-rows"></tbody></table></div>
-<label>Tarifa convencional (TE + TUSD, R$/kWh)<input id="flat" type="number" min="0" step="any" value="0.70" required></label></fieldset>
+<label>Tarifa convencional (TE + TUSD, R$/kWh)<input id="flat" type="number" min="0" step="any" value="0.70" required disabled></label></fieldset>
 <fieldset><legend>Equivalência de crédito solar</legend>
 <div class="fields"><label>Energia injetada (kWh)<input id="injected" type="number" min="0" step="any" value="100" required></label>
 <label>Posto da injeção<select id="source"><option value="0">Fora de ponta</option><option value="1">Intermediário</option><option value="2">Ponta</option></select></label>
@@ -60,3 +62,4 @@
 </article></div></main><footer>WW Solar · Projetos GD WW</footer>
 <script src="./tarifa-hora-certa.js" defer></script>
 </body></html>
+
