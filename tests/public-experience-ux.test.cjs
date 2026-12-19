@@ -52,7 +52,8 @@ test('banner fotográfico mantém texto HTML, ações e condições comerciais',
  assert.match(hero,/<h1>Seu próximo sistema solar começa <em>aqui\.<\/em><\/h1>/);
  assert.match(hero,/href="#catalogo">Encontrar um kit/);
  assert.match(hero,/href="#catalogo">Ver catálogo/);
- for(const condition of ['Sem instalação','Preços no catálogo','Atendimento direto'])
+ assert.ok(!hero.includes('Sem instalação'));
+ for(const condition of ['Preços no catálogo','Atendimento direto'])
    assert.ok(hero.includes(condition));
  assert.doesNotMatch(hero,/class="(?:panel-array|floating-note|sun-disc)/);
  assert.match(css,/url\("\.\/hero-solar-ww\.webp"\)/);
