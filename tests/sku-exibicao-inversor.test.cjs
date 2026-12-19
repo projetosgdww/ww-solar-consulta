@@ -21,7 +21,7 @@ test('IDs originais preservados em operações e pedidos',()=>{
 test('referências WW são únicas, permanentes e conservam SKU canônico no snapshot',()=>{
  const items=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8')).items;
  const codes=items.map(x=>core.publicKitCode(x.id));
- assert.equal(codes.length,2007);assert.equal(new Set(codes).size,2007);
+ assert.equal(codes.length,1633);assert.equal(new Set(codes).size,1633);
  assert.ok(codes.every(code=>/^WW-\d{6}$/.test(code)));
  assert.equal(fn('FOTUS-DEV-F024C810ED00059D'),'WW-000002');
  assert.equal(fn('FOTUS-DEV-051E453E9BEF9D6D'),'WW-000001');
