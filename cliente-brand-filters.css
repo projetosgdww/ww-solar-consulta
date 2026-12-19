@@ -7,8 +7,14 @@
 #catalogo .catalog-brand-all svg {width:19px;height:19px}
 #catalogo .catalog-brand-button[aria-pressed="true"]::after {content:"";position:absolute;bottom:1px;left:18%;right:18%;height:2px;border-radius:2px;background:#c33700}
 #catalogo .catalog-brand-button:focus-visible {outline:2px solid #a93400;outline-offset:2px}
+@keyframes catalog-brand-hop {
+  0% {transform:translateY(0)}
+  45% {transform:translateY(-7px)}
+  75% {transform:translateY(-3px)}
+  100% {transform:translateY(-4px)}
+}
 @media(hover:hover) {
- #catalogo .catalog-brand-button:hover {transform:translateY(-3px);filter:drop-shadow(0 4px 3px #17212325)}
+ #catalogo .catalog-brand-button:hover {transform:translateY(-4px);filter:drop-shadow(0 5px 3px #17212335);animation:catalog-brand-hop .3s ease-out}
 }
 @media(max-width:700px) {
  #catalogo .catalog-brand-choices {gap:4px 12px}
@@ -16,5 +22,5 @@
 }
 @media(prefers-reduced-motion:reduce) {
  #catalogo .catalog-brand-button {transition:none}
- #catalogo .catalog-brand-button:hover {transform:none}
+ #catalogo .catalog-brand-button:hover {transform:none;animation:none;filter:none}
 }
