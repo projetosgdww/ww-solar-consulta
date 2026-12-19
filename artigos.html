@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172123">
+  <meta name="description" content="Entenda quando solicitar orçamento de conexão ao ampliar placas solares e simule a proporcionalização entre GD I e GD II.">
+  <link rel="canonical" href="https://catalogo.wwplatform.com.br/artigos">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./artigos-gd.css">
+  <title>Artigos | Ampliação solar e GD I / GD II | WW Solar</title>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
+  <header class="site-header">
+    <div class="header-wrap">
+      <a class="brand" href="./index.html" aria-label="WW Solar, início">
+        <svg aria-hidden="true" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="12" stroke="currentColor" stroke-width="4"/><path d="M22 2v7m0 26v7M2 22h7m26 0h7M8 8l5 5m18 18 5 5M36 8l-5 5M13 31l-5 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <span><strong>WW<span>SOLAR</span></strong><small>CATÁLOGO FOTOVOLTAICO</small></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="./simular">Simular</a>
+        <a href="./index.html#catalogo">Ver kits</a>
+        <a href="./economia-solar">Economia Solar</a>
+        <a href="./projetos">Projetos</a>
+        <a href="./consumo">Consumo</a>
+        <a href="./artigos" aria-current="page">Artigos</a>
+      </nav>
+    </div>
+  </header>
+  <main id="conteudo">
+    <div class="intro">
+      <div class="wrap">
+        <p class="eyebrow">ARTIGOS · GERAÇÃO DISTRIBUÍDA</p>
+        <h1>Adicionar placas solares sem trocar o inversor exige nova homologação?</h1>
+        <p class="lead">Entenda a orientação da ANEEL sobre orçamento de conexão e os efeitos da ampliação nos benefícios da GD I.</p>
+        <p class="byline">Projetos GD WW · Atualizado em 19/12/2026</p>
+      </div>
+    </div>
+    <div class="wrap layout">
+      <aside class="toc" aria-label="Neste artigo">
+        <strong>Neste artigo</strong>
+        <a href="#resposta">Resposta rápida</a>
+        <a href="#potencias">Potência e overload</a>
+        <a href="#gd">GD I e GD II</a>
+        <a href="#calculadora">Calculadora</a>
+        <a href="#duvidas">Perguntas frequentes</a>
+        <a href="#fontes">Fontes</a>
+      </aside>
+      <article>
+        <section id="resposta">
+          <h2>Resposta rápida</h2>
+          <p class="callout"><strong>Sim. Solicite orçamento de conexão antes de acrescentar módulos.</strong> Essa foi a orientação da ANEEL na resposta à consulta da Projetos GD WW, de 17/12/2026, inclusive quando o inversor permanece o mesmo.</p>
+          <p>A distribuidora orientará as etapas e os documentos aplicáveis ao caso. Solicitar orçamento de conexão não significa necessariamente repetir todas as etapas de uma homologação anterior.</p>
+          <p>A consulta fundamenta a orientação no art. 63, II, da REN 1.000/2021. A agência explica que a potência efetivamente injetada pode aumentar em determinados horários mesmo com o mesmo limite máximo.</p>
+        </section>
+        <section id="potencias">
+          <h2>O que é overload?</h2>
+          <p>É o sobredimensionamento da potência dos módulos em relação à potência nominal de saída dos inversores. Um sistema com 10 módulos de 500 Wp tem 5 kWp. Com mais 5 módulos iguais, chega a 7,5 kWp. Se o inversor continuar com 5 kW, a relação CC/CA será de 150%.</p>
+          <p>A geração pode aumentar ao longo do dia. A injeção depende também do consumo local e dos limites autorizados. O responsável técnico deve verificar tensão, corrente, limites dos MPPTs e as especificações do fabricante.</p>
+          <p>Segundo a ANEEL, substituir módulos por outros de maior potência também exige orçamento de conexão.</p>
+        </section>
+        <section id="gd">
+          <h2>Quem é GD I perde o benefício?</h2>
+          <p>Em uma ampliação regularizada, a parcela original pode conservar o tratamento da GD I até 31/12/2045, se atendidas as condições legais. A parcela acrescida fica sujeita à GD II ou GD III, conforme o enquadramento. A Lei 14.300/2022, art. 26, § 2º, III, trata da parcela ampliada.</p>
+          <p>Para fonte solar, o art. 655-R, § 4º, I, da REN 1.000/2021, com redação da REN 1.191/2026, determina usar a menor de duas razões. Compare a potência instalada originalmente classificada como GD I com a potência instalada final e a potência dos módulos originalmente classificados como GD I com a potência dos módulos final.</p>
+          <p>O resultado é a fração da energia compensada com os descontos da GD I. Créditos referentes a energia injetada antes da ampliação têm tratamento próprio pelo art. 655-R, § 1º, II.</p>
+        </section>
+        <section id="calculadora">
+          <h2>Simuladora de GD I e GD II</h2>
+          <p>Informe as potências registradas e a energia compensada referente à geração após a ampliação. O cálculo estima a divisão para um caso regularizado com parcela nova na GD II convencional.</p>
+          <form id="gd-form">
+            <div class="fields">
+              <label>Módulos originais (kWp)<input id="mod-original" type="number" min="0.01" step="any" value="5" required></label>
+              <label>Módulos após ampliação (kWp)<input id="mod-final" type="number" min="0.01" step="any" value="10" required></label>
+              <label>Potência instalada original GD I (kW)<input id="pot-original" type="number" min="0.01" step="any" value="5" required></label>
+              <label>Potência instalada total final (kW)<input id="pot-final" type="number" min="0.01" step="any" value="8" required></label>
+              <label>Energia compensada após ampliação (kWh)<input id="energia" type="number" min="0" step="any" value="900" required></label>
+              <label>Ano de faturamento<select id="ano"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option></select></label>
+              <label>Tarifa Fio B (R$/kWh)<input id="fio-b" type="number" min="0" step="any" value="0.30" required></label>
+            </div>
+            <button type="reset">Restaurar exemplo</button>
+            <p id="calc-error" role="alert" hidden></p>
+            <div id="resultado" class="result" aria-live="polite">
+              <div class="bar"><span id="bar-gdi"></span><span id="bar-gdii"></span></div>
+              <div class="result-grid">
+                <div><small>GD I estimada</small><strong id="res-gdi"></strong><span id="res-kwh-i"></span></div>
+                <div><small>GD II estimada</small><strong id="res-gdii"></strong><span id="res-kwh-ii"></span></div>
+              </div>
+              <p id="res-ratios"></p>
+              <p id="res-charge"></p>
+            </div>
+          </form>
+          <p class="muted">A estimativa de cobrança considera apenas o Fio B da parcela GD II, com tarifa informada pelo usuário. Não calcula a fatura completa, tributos, custo de disponibilidade ou regimes especiais. A partir de 2029 aplica-se a regra legal correspondente, com exceções.</p>
+        </section>
+        <section id="duvidas">
+          <h2>Perguntas frequentes</h2>
+          <details><summary>Uma única placa exige solicitação?</summary><p>Sim. A resposta da ANEEL abrange qualquer acréscimo de módulos.</p></details>
+          <details><summary>Posso apenas avisar a distribuidora?</summary><p>Para acréscimo, a orientação recebida é solicitar orçamento de conexão. A substituição sem aumento de potência ou energia tem condições específicas no art. 63, § 2º.</p></details>
+          <details><summary>Como fica quem já ampliou sem informar?</summary><p>Podem ocorrer revisão do faturamento e perda de benefícios, conforme os arts. 655-D e 655-O. O art. 655-D, § 7º, prevê condição excepcional de regularização até 30/06/2027, com reconhecimento formal, solicitação de regularização e quitação dos débitos apurados. Procure a distribuidora.</p></details>
+          <details><summary>Qual percentual de overload é permitido?</summary><p>Verifique os limites técnicos do fabricante e as exigências da conexão. A resposta consultada não fixou percentual geral de dispensa de orçamento.</p></details>
+          <details><summary>O que preciso apresentar?</summary><p>Consulte a distribuidora sobre o formulário, o projeto atualizado, a responsabilidade técnica e eventual vistoria. A Enel Ceará ainda não respondeu à consulta operacional da Projetos GD WW.</p></details>
+          <details><summary>O valor calculado é a conta inteira?</summary><p>Não. O simulador estima a incidência do Fio B na parcela GD II convencional. O art. 27 da Lei 14.300 prevê 60% em 2026, 75% em 2027 e 90% em 2028 para as componentes nele indicadas.</p></details>
+        </section>
+        <section id="fontes">
+          <h2>Fontes e atualização</h2>
+          <ul>
+            <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14300.htm">Lei 14.300/2022, arts. 26 e 27</a></li>
+            <li><a href="https://www2.aneel.gov.br/cedoc/ren20211000.pdf">REN ANEEL 1.000/2021</a></li>
+            <li><a href="https://www2.aneel.gov.br/cedoc/ren20261191.pdf">REN ANEEL 1.191/2026</a></li>
+            <li><a href="https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/aneel-aprova-regras-para-combater-alteracoes-irregulares-em-micro-e-minigeracao-distribuida">Comunicado da ANEEL sobre as novas regras</a></li>
+          </ul>
+          <p>Base complementar: resposta do SIC/ANEEL de 17/12/2026 à consulta da Projetos GD WW. A REN 1.191 entra em vigor na publicação e prevê prazos específicos de adequação e aplicação nos arts. 7º a 10.</p>
+          <p class="muted">Material informativo. A resposta da Enel Ceará será incorporada quando recebida. A orientação específica depende dos registros e das condições de cada unidade.</p>
+          <a id="share" class="share" href="https://wa.me/?text=Adicionar%20placas%20solares%20sem%20trocar%20o%20inversor%3F%20https%3A%2F%2Fcatalogo.wwplatform.com.br%2Fartigos" target="_blank" rel="noopener noreferrer">Compartilhar no WhatsApp</a>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer>WW Solar · Projetos GD WW</footer>
+  <script src="./artigos-gd.js" defer></script>
+</body>
+</html>
