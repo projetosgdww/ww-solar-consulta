@@ -1,9 +1,9 @@
-// Aplicado exclusivamente à prévia desta branch.
+// Navegação compartilhada na prévia aprovada e na release oficial.
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
 export async function applyStableNavigation(out,branch){
- if(branch!=='feat/nav-estavel-dev-20261219')return;
+ if(!['feat/nav-estavel-dev-20261219','release/wwsolar-pecas-v1'].includes(branch))return;
  const home=await readFile(join(out,'index.html'),'utf8');
  const source=home.match(/<header class="header">[\s\S]*?<\/header>/)?.[0];
  if(!source)throw Error('Cabeçalho do catálogo ausente');
