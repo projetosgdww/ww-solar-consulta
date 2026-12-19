@@ -8,11 +8,11 @@ const fotus=JSON.parse(readFileSync('dados/fotus-candidatos-dev.json','utf8'));
 const host='feat-auditoria-catalogo-dev.ww-solar.pages.dev';
 const immutableHost='5dc45365.ww-solar.pages.dev';
 
-test('vitrine pública DEV mostra somente os 1.633 kits Fotus elegíveis e preserva outros tipos',()=>{
+test('vitrine pública DEV mostra somente os 1.637 kits Fotus elegíveis e preserva outros tipos',()=>{
   assert.equal(fotus.status,'HOMOLOGACAO');
-  assert.equal(fotus.count,1633);
-  assert.equal(fotus.items.length,1633);
-  assert.equal(new Set(fotus.items.map(item=>item.id)).size,1633);
+  assert.equal(fotus.count,1637);
+  assert.equal(fotus.items.length,1637);
+  assert.equal(new Set(fotus.items.map(item=>item.id)).size,1637);
   assert.ok(fotus.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   assert.ok(fotus.items.every(item=>item.kind==='kit'&&item.id.startsWith('FOTUS-')));
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST='));
