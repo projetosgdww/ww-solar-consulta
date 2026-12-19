@@ -10,12 +10,12 @@ function wiringCanvas(height,label){
  const text=(x,y,value,color='#172123',size=13)=>{const t=el('text',{x,y,fill:color,'text-anchor':'middle','font-size':size,'font-family':'Arial, sans-serif','font-weight':650});t.textContent=String(value);svg.append(t);};
  return {svg,box,line,text};
 }
-export function renderWiringSvg(layout,inverterKw){
+export function renderWiringSvg(layout,inverterKw,unit=null){
  const {rows,totalStrings,totalModules}=buildWiringDiagramModel(layout),top=84,gap=12;
  const blocks=rows.map(row=>({row,h:Math.max(112,34+40*row.strings.length)}));
  const height=top+blocks.reduce((n,b)=>n+b.h+gap,0)+28;
  const restricted=layout.status==='constraint_exceeded';
- const label=(restricted?'Cenário com limite excedido':'Arranjo preliminar')+' · '+totalStrings+' '+(totalStrings===1?'string':'strings')+' · '+totalModules+' módulos · '+rows.length+' '+(rows.length===1?'MPPT':'MPPTs');
+ const label=(unit?'Inversor '+unit+' · ':'')+(restricted?'Cenário com limite excedido':'Arranjo preliminar')+' · '+totalStrings+' '+(totalStrings===1?'string':'strings')+' · '+totalModules+' módulos · '+rows.length+' '+(rows.length===1?'MPPT':'MPPTs');
  const {svg,box,line,text}=wiringCanvas(height,label);
  text(162,36,'STRINGS DE MÓDULOS','#536962',14);text(466,36,'ENTRADAS MPPT','#536962',14);text(820,36,'INVERSOR','#536962',14);text(1026,36,'SAÍDA CA','#536962',14);
  const active=[];let y=top;
@@ -39,7 +39,7 @@ export function renderWiringSvg(layout,inverterKw){
   const first=active[0],last=active[active.length-1],mid=(first+last)/2;
   line(668,first,668,last,'#355b4e');line(668,mid,737,mid,'#355b4e');
   box(737,mid-66,165,132,'#172123','#172123',14);
-  text(819,mid-23,'INVERSOR','#81F002',16);
+  text(819,mid-23,unit?'INVERSOR '+unit:'INVERSOR','#81F002',16);
   text(819,mid+10,Number(inverterKw).toLocaleString('pt-BR',{maximumFractionDigits:2})+' kW CA','#fff',18);
   text(819,mid+36,restricted?'Limite excedido':'Estudo preliminar',restricted?'#ffd5bf':'#d9e6df',11);
   line(902,mid,946,mid);box(946,mid-37,169,74,'#f0f9df','#cee7b2',9);
@@ -52,6 +52,33 @@ export function renderUnassignedWiringSvg({modules,inverters,acKw,micro,mppts}) 
  const quantity=Number(modules).toLocaleString('pt-BR')+' módulos';
  const inverterLabel=micro?'MICROINVERSORES':'INVERSOR'+(inverters===1?'':'ES');
  const allocation=micro?'Entradas individuais':mppts?mppts+(mppts===1?' MPPT por inversor':' MPPTs por inversor'):'Strings e MPPTs';
+ // Keep the physical units separate even when electrical allocation is pending.
+ // No module count or string length is inferred for an unverified unit.
+ if(!micro&&Number.isSafeInteger(inverters)&&inverters>1&&inverters<=32){
+  const count=Number.isSafeInteger(mppts)&&mppts>0&&mppts<=12?mppts:0;
+  const height=100+inverters*132;
+  const {svg,box,line,text}=wiringCanvas(height,quantity+' · '+inverters+' inversores · distribuição pendente');
+  text(560,27,quantity+' no kit · distribuição a confirmar','#536962',15);
+  for(let i=0;i<inverters;i++){
+   const y=55+i*132;
+   box(18,y,1084,116,'#f8faf7','#c4dcca');
+   text(160,y+45,'Strings pendentes','#684238',15);
+   text(160,y+68,'Módulos a distribuir','#536962',12);
+   line(292,y+58,346,y+58,'#b65a32',true);
+   box(346,y+12,320,92,'#fff8f4','#d7ad95');
+   text(506,y+36,count?'MPPTs desta unidade':'Strings e MPPTs','#172123',15);
+   text(506,y+60,count?Array.from({length:count},(_,j)=>j+1).join(' · '):'Quantidade a confirmar','#536962',14);
+   text(506,y+83,'Strings a confirmar','#684238',12);
+   line(666,y+58,730,y+58,'#b65a32',true);
+   box(730,y+15,174,86,'#172123','#172123');
+   text(817,y+48,'INVERSOR '+(i+1),'#81F002',15);
+   text(817,y+72,(Number(acKw)/inverters).toLocaleString('pt-BR',{maximumFractionDigits:2})+' kW CA','#fff',15);
+   line(904,y+58,936,y+58,'#b65a32',true);
+   box(936,y+28,150,60,'#f0f9df','#cee7b2');
+   text(1011,y+53,'SAÍDA CA','#172123',13);text(1011,y+73,'A confirmar','#536962',11);
+  }
+  return svg;
+ }
  const {svg,box,line,text}=wiringCanvas(237,'Esquema do kit · '+quantity+' · '+inverters+' '+inverterLabel.toLowerCase()+' · distribuição pendente');
  text(162,36,'MÓDULOS DO KIT','#536962',14);
  text(461,36,micro?'ENTRADAS CC':'ATRIBUIÇÃO DE ENTRADAS','#536962',14);
