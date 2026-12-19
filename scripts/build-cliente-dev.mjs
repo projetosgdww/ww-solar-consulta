@@ -3,6 +3,7 @@ import { resolve, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { publicCatalogHtml, seoHeaders, seoDiscoveryFiles } from './seo-output-policy.mjs';
 import { routes, standalonePage } from './catalog-standalone-routes.mjs';
+import { applyStableNavigation } from './dev-stable-navigation.mjs';
 
 // A geração por kWp e o filtro de kits devem passar nos testes antes do deploy.
 execFileSync(process.execPath,['--test','tests/release-public-audit.test.cjs','tests/public-quote-whatsapp-dev.test.cjs','tests/admin-public-entry-dev.test.cjs','tests/admin-sidebar-layout.test.cjs','tests/sellers-access.test.cjs','tests/area-estimada.test.cjs','tests/cliente-core.test.cjs','tests/kit-line-commercial-v2.test.cjs','tests/kit-line-eight-review.test.cjs','tests/password-setup.test.cjs','tests/fotus-kits-presentation.test.cjs','tests/fotus-public-static-dev.test.cjs','tests/fotus-only-dev-vitrine.test.cjs','tests/projects-standalone.test.cjs','tests/single-cart-panel.test.cjs','tests/project-options-all-kits.test.cjs','tests/header-navigation-right.test.cjs','tests/brand-icon-color.test.cjs','tests/grouped-cart-project.test.cjs','tests/access-whatsapp-login.test.cjs','tests/public-vitrine-preview.test.cjs','tests/quote-project-associations.test.cjs','tests/checkout-commercial-readiness.test.cjs','tests/catalog-only-kits.test.cjs','tests/kit-cards-modelo-aprovado.test.cjs','tests/project-cards-visual.test.cjs','tests/seo-indexacao-local.test.cjs','tests/admin-composition-simple.test.cjs','tests/r2-condicoes-comerciais.test.cjs','tests/pwa-auto-update.test.cjs','tests/consumo-simple.test.cjs','tests/sku-exibicao-inversor.test.cjs','tests/detalhes-kit-ca-modulos.test.cjs','tests/economia-solar-core.test.cjs','tests/economia-solar-ecr.test.cjs','tests/economia-solar-hora-certa.test.cjs','tests/padrao-entrada-enel-ce.test.cjs','tests/auditoria-catalogo-dev.test.cjs','tests/referencia-tarifaria.test.cjs','tests/catalog-standalone-routes.test.cjs','tests/catalog-target-finder.test.cjs','tests/christmas-first-card-dev.test.cjs','tests/public-experience-ux.test.cjs','tests/fotus-modal-scroll.test.cjs','tests/artigos-gd.test.js','tests/tarifa-hora-certa.test.cjs'],{stdio:'inherit'});
@@ -52,6 +53,12 @@ if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(proce
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
 }
+// Snapshot público da mesma vitrine, apenas na prévia de navegação.
+if(process.env.CF_PAGES_BRANCH==='feat/nav-estavel-dev-20261219'){
+  await mkdir(join(out,'dados'),{recursive:true});
+  await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
+  await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
+}
 execFileSync(process.execPath,['scripts/generate-wwsolar-icons.mjs'],{stdio:'inherit'});
 // URLs comerciais limpas sem mudar IDs internos, scripts ou estilos já homologados.
 // O HTML do cliente permanece noindex em qualquer preview. Somente o
@@ -98,6 +105,7 @@ await writeFile(join(out,'_headers'),seoHeaders(branch));
 for(const [file,body] of Object.entries(seoDiscoveryFiles(branch))){
   await writeFile(join(out,file),body);
 }
+await applyStableNavigation(out,branch);
 console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi copiado.');
 
 
