@@ -16,7 +16,7 @@ export async function applyStableNavigation(out,branch){
   let html=await readFile(file,'utf8');
   const path=page==='index'||page==='cliente'?'/':'/'+page;
   const nav='<nav class="nav audit-nav" id="client-nav" aria-label="Navegação do catálogo">'+routes.map(([url,label])=>
-   '<a href="'+url+'"'+((url==='/#catalogo'?path==='/':url===path)?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+   '<a href="'+url+'"'+({Simular:' id="client-nav-simulate"','Ver kits':' id="client-kits-link"',Projetos:' id="client-projects-link"',Consumo:' id="client-consumo-link"'}[label]||'')+((url==='/#catalogo'?path==='/':url===path)?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
   let tools;
   if(['index','cliente','simular','projetos','consumo'].includes(page)){
    tools=source.slice(source.indexOf('<div class="client-header-actions">'),source.lastIndexOf('</div></header>'));
@@ -29,11 +29,6 @@ export async function applyStableNavigation(out,branch){
   html=html.replace(/<header[\s>][\s\S]*?<\/header>/,header)
    .replace('<html lang="pt-BR">','<html lang="pt-BR" data-ww-stable-navigation="1">')
    .replace('</head>','<link rel="stylesheet" href="/ww-stable-navigation.css"></head>');
-  if(['index','cliente','simular','projetos','consumo'].includes(page)){
-   // A prévia não bloqueia a renderização enquanto o SDK externo carrega.
-   html=html.replace(/(<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+") defer>/,
-    `$1 async onload="window.dispatchEvent(new Event('ww-supabase-ready'))">`);
-  }
   if(['artigos','tarifa-hora-certa'].includes(page)){
    html=html.replace('</body>','<script src="/public-header-nav.js" defer></script></body>');
   }
