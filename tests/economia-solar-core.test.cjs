@@ -82,7 +82,7 @@ test('snapshot ANEEL seleciona vigencia sem inventar dados mensais',()=>{
  const may=policy.lookupMonth('2026-05');near(may.period.te,.26099);assert.equal(may.flag,'amarela');assert.equal(may.taxes,null);
  for(const month of ['2026-04','2026-08']){const r=policy.lookupMonth(month);assert.equal(r.period,null);assert.equal(r.periods.length,2);}
  const mar=policy.lookupMonth('2026-03');assert.equal(mar.period.fioB,null);
- const dec=policy.lookupMonth('2026-12');assert.equal(dec.flag,null);assert.equal(dec.taxes,null);
+ const dec=policy.lookupMonth('2026-12');assert.equal(dec.flag,'verde');assert.equal(dec.taxes,null);
  assert.equal(policy.lookupMonth('2027-05').period,null);
  assert.throws(()=>policy.lookupMonth('2026-13'),RangeError);
 });
@@ -467,3 +467,4 @@ test('gráficos financeiros têm estado zero sem escala fictícia e rótulos sep
 });
 
 test('topo exibe apenas o título e ressalvas permanecem no modal',()=>{const fs=require('node:fs'),html=fs.readFileSync('economia-solar.html','utf8');assert.match(html,/<main class="shell eco"><div class="eco-intro"><div class="section-label">WW SOLAR · ECONOMIA SOLAR<\/div><h1>Quanto você pode economizar com energia solar\?<\/h1><\/div><div class="eco-grid">/);assert.doesNotMatch(html,/Compare o custo mensal estimado antes e depois da instalação/);const modal=html.slice(html.indexOf('<dialog id="eco-regulatory-dialog"'));assert.match(modal,/<strong>ECR 2027<\/strong>/);assert.match(modal,/52,9%/);assert.match(modal,/<strong>Tarifa Hora Certa<\/strong>/);assert.match(modal,/O estudo por horário usa as tarifas informadas e não altera a fatura principal\./);assert.match(html,/\.eco>\.eco-grid\{margin-top:28px\}/);});
+
