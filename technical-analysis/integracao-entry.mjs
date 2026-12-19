@@ -65,7 +65,7 @@ async function start(){
    loadKits:async()=>kits,
    pilot:true,
    sellerMode:auth.role==='seller',
-   canViewHistory:auth.role==='admin'&&auth.isSuperAdmin===true
+   canViewHistory:auth.role==='seller'||(auth.role==='admin'&&auth.isSuperAdmin===true)
   });
   status.hidden=true;
  }catch(error){status.textContent=error.message||'Propostas indisponíveis.';}
