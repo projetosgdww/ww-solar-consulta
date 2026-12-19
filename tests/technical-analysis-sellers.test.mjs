@@ -65,7 +65,10 @@ function makeEnv({sellerActive=true,passwordChangeRequired=false,role='seller',u
     },
     all:async()=>{
      if(sql.includes('technical_report_history')){
-      return {results:history.map(h=>({
+      const own=sql.includes('WHERE r.owner_id=?');
+      const offset=own?args[1]:args[0];
+      const scoped=own?history.filter(h=>h.ownerId===args[0]):history;
+      return {results:scoped.slice(offset,offset+51).map(h=>({
        id:h.id,owner_id:h.ownerId,created_ms:h.createdMs,expires_ms:h.expiresMs,revoked_ms:h.revokedMs,
        customer_name_sealed:h.customerNameSealed,link_token_sealed:h.linkTokenSealed,
        kit_id:h.kitId,kit_title:h.kitTitle,issuer_name:h.issuerName
@@ -166,10 +169,10 @@ test('seller sees only active, approved and commercially released kits (never re
  assert.equal(kits[0].commercial.priceCents,1944705);
 });
 
-test('seller cannot query history or knowledge, and cannot issue inactive or unapproved kits',async()=>{
+test('seller sees empty own history, cannot query knowledge or issue inactive or unapproved kits',async()=>{
  const {env,fetcher}=makeEnv({sellerActive:true});
  const hist=await handleShare(req({action:'history'}),env,{official:true,fetcher,clock:()=>now,cryptoImpl:webcrypto});
- assert.equal(hist.status,403);
+ assert.equal(hist.status,200);assert.deepEqual((await hist.json()).items,[]);
  const kb=await handleShare(req({action:'knowledge',query:'Deye'}),env,{official:true,fetcher,clock:()=>now,cryptoImpl:webcrypto});
  assert.equal(kb.status,404);
 
@@ -233,3 +236,19 @@ test('seller issues 24h proposal with owner_id authorship, deactivated immediate
 
 // These tests exercise the legacy catalog independently of the Fotus snapshot.
 function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async()=>[]});}
+
+test('seller history is scoped to authenticated owner even when another owner is requested',async()=>{
+ const {env,fetcher,state}=makeEnv({sellerActive:true});
+ const draft={...reviewImportedKit(approvedKit).suggestions,presentation:'proposal',officialConfirmed:true,
+  quoteMode:'catalog',sourceKitId:approvedKit.id,state:'CE',municipality:'Canindé',municipalityIbgeId:'2302800',
+  year:2027,pr:.77,customerName:'Cliente A'};
+ const options={official:true,fetcher,clock:()=>now,cryptoImpl:webcrypto};
+ const a=await handleShare(req({action:'create',draft}),env,options);assert.equal(a.status,201);
+ state.uid='44444444-4444-4444-8444-444444444444';
+ const b=await handleShare(req({action:'create',draft:{...draft,customerName:'Cliente B'}}),env,options);assert.equal(b.status,201);
+ const result=await handleShare(req({action:'history',ownerId:sellerUid}),env,options);
+ assert.equal(result.status,200);
+ const items=(await result.json()).items;assert.equal(items.length,1);assert.equal(items[0].ownerId,state.uid);assert.equal(items[0].customerName,'Cliente B');
+ state.sellerActive=false;
+ assert.equal((await handleShare(req({action:'history'}),env,options)).status,403);
+});
