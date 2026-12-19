@@ -12,7 +12,8 @@ if(typeof document==='undefined')return;
 const form=document.getElementById('hora-form');if(!form)return;
 const rows=document.getElementById('rate-rows');
 const posts=['Fora de ponta','Intermediário','Ponta'];
-const defaults=[[200,.60,.30],[50,.95,.38],[100,1.40,.48]];
+const ref=root.WWSolarTariff?.referenceAt(new Date()),white=ref?.white,period=ref?.period;
+const defaults=posts.map((_,i)=>[ [200,50,100][i],white?white.posts[i].te+white.posts[i].tusd:'',white?white.posts[i].te:'' ]);
 posts.forEach((name,i)=>{
  const row=document.createElement('tr'),head=document.createElement('th');
  head.scope='row';head.textContent=name;row.append(head);
@@ -24,6 +25,10 @@ posts.forEach((name,i)=>{
  });rows.append(row);
 });
 const get=id=>document.getElementById(id);
+const flat=get('flat');flat.defaultValue=period?String(period.te+period.tusd):'';flat.value=flat.defaultValue;
+get('rates-source').textContent=white&&period?'Referência ANEEL · Enel CE B1 · ato '+white.reh+' · '+white.start+' a '+white.end+' · sem tributos. Tarifa Branca usada para comparação.'
+ :'Sem referência oficial vigente cadastrada. Selecione informar tarifas para continuar.';
+
 const num=id=>get(id).value.trim()===''?NaN:Number(get(id).value);
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:3});
@@ -45,4 +50,5 @@ get('custom-rates').addEventListener('change',syncRates);
 form.addEventListener('input',render);form.addEventListener('change',render);
 form.addEventListener('reset',()=>setTimeout(()=>{syncRates();render();},0));form.addEventListener('submit',e=>e.preventDefault());syncRates();render();
 })(globalThis);
+
 

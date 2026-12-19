@@ -36,12 +36,20 @@
       el('res-kwh-i').textContent=fmt(r.kwh1)+' kWh compensados';
       el('res-kwh-ii').textContent=fmt(r.kwh2)+' kWh compensados';
       el('res-ratios').textContent='Razão das potências instaladas '+pct(r.installedRatio)+' · Razão dos módulos '+pct(r.moduleRatio)+'. Aplicada a menor.';
-      el('res-charge').textContent='Fio B estimado na parcela GD II: '+currency(r.charge)+' ('+pct(r.rate)+' da tarifa informada).';
+      el('res-charge').textContent='Fio B estimado na parcela GD II: '+currency(r.charge)+' ('+pct(r.rate)+' da tarifa integral).';
     }catch(error){
       el('resultado').hidden=true;el('calc-error').hidden=false;el('calc-error').textContent=error.message;
     }
   }
-  function syncTariff(){const field=el('fio-b');field.disabled=!el('custom-fio-b').checked;if(field.disabled)field.value=field.defaultValue;}
+  const reference=root.WWSolarTariff?.referenceAt(new Date()).period;
+  function syncTariff(){
+    const field=el('fio-b'),custom=el('custom-fio-b').checked;
+    field.disabled=!custom;
+    if(!custom)field.value=reference&&Number.isFinite(reference.fioB)?String(reference.fioB):'';
+    el('fio-source').textContent=custom?'Tarifa informada pelo usuário.':reference&&Number.isFinite(reference.fioB)
+      ?'ANEEL · ato '+reference.reh+' · '+reference.start+' a '+reference.end+' · sem tributos. O ano de cálculo define o percentual legal, sem prever reajustes.'
+      :'Sem referência oficial vigente cadastrada. Informe a tarifa da conta para simular.';
+  }
   el('custom-fio-b').addEventListener('change',syncTariff);
   form.addEventListener('input',render);
   form.addEventListener('change',render);
@@ -49,4 +57,5 @@
   form.addEventListener('submit',event=>{event.preventDefault();render();});
   syncTariff();render();
 })(typeof globalThis!=='undefined'?globalThis:this);
+
 
