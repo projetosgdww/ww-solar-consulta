@@ -14,7 +14,7 @@ execFileSync(process.execPath,['--check','consumo-ui.js'],{stdio:'inherit'});
 const root=process.cwd();
 const out=resolve(root,'dist-cliente-dev');
 const allowed=[
-  'cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','public-header-nav.js','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
+  'ww-platform-mark.svg','cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','public-header-nav.js','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
   'cliente-core.js','consumo-core.js','consumo-ui.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js'
 ];
 await rm(out,{recursive:true,force:true});
@@ -87,3 +87,4 @@ for(const [file,body] of Object.entries(seoDiscoveryFiles(branch))){
   await writeFile(join(out,file),body);
 }
 console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi copiado.');
+
