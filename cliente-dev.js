@@ -49,6 +49,7 @@
     if(returnFocus)toggle.focus();
   }
   function showPrimaryNavigation(visible){
+    if(document.documentElement.dataset.wwStableNavigation==='1')visible=true;
     show('client-nav',visible);
     show('client-mobile-nav-trigger',visible);
     if(!visible)setMobileNavigation(false);
@@ -323,7 +324,32 @@
       status('Não foi possível carregar os produtos. Solicite atendimento.','client-login-status');
     }
   }
+  async function showStableNavigationPreview(){
+    // A prévia usa apenas os snapshots públicos já autorizados.
+    const connect=()=>{
+      if(!S.db&&configOK()&&window.supabase?.createClient){
+        S.db=window.supabase.createClient(cfg.supabaseUrl,cfg.publishableKey,
+          {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      }
+    };
+    connect();window.addEventListener('ww-supabase-ready',connect,{once:true});
+    show('client-app',true);showPrimaryNavigation(true);show('client-cart-top',true);
+    show('client-entry',false);show('client-preview-disclaimer',true);
+    $('client-preview-disclaimer').textContent='Prévia DEV · catálogo público de referência. Preços sujeitos à confirmação.';
+    const guest=loadGuestCart();S.lines=guest.lines;S.cartUpdatedAt=guest.updatedAt;
+    try{
+      const [fotus,sou]=await Promise.all([readFotusPublicSnapshot(),readSouPublicSnapshot()]);
+      S.catalog=[...fotus,...sou];S.user=null;S.admin=false;
+      renderAll();
+      if(!S.timer)S.timer=setInterval(updateClock,1000);
+    }catch(_){
+      $('client-product-grid').textContent='Não foi possível carregar os kits da prévia. Recarregue a página para tentar novamente.';
+    }
+  }
   async function init(){
+    if(document.documentElement.dataset.wwStableNavigation==='1'&&PREVIEW_HOST&&GUEST_QUOTE_MODE){
+      await showStableNavigationPreview();return;
+    }
     if(!configOK()||!window.supabase?.createClient||!C){
       $('client-login-submit').disabled=true;
       status('Ambiente DEV ainda não configurado. Não informe senha nesta etapa.','client-login-status');
@@ -1478,4 +1504,5 @@
   });
   init();
 })();
+
 
