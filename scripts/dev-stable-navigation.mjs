@@ -29,6 +29,14 @@ export async function applyStableNavigation(out,branch){
   html=html.replace(/<header[\s>][\s\S]*?<\/header>/,header)
    .replace('<html lang="pt-BR">','<html lang="pt-BR" data-ww-stable-navigation="1">')
    .replace('</head>','<link rel="stylesheet" href="/ww-stable-navigation.css"></head>');
+  if(['index','cliente','simular','projetos','consumo'].includes(page)){
+   html=html.replace(/(<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+") defer>/,
+    `$1 async onload="window.dispatchEvent(new Event('ww-supabase-ready'))">`);
+   html=html.replace('<section id="client-app" hidden>','<section id="client-app">')
+    .replace('id="client-cart-top" class="client-cart-top" hidden','id="client-cart-top" class="client-cart-top"')
+    .replace('id="client-preview-disclaimer" hidden','id="client-preview-disclaimer"')
+    .replace('Preços sujeitos à confirmação.','Preços sujeitos à confirmação.');
+  }
   if(['artigos','tarifa-hora-certa'].includes(page)){
    html=html.replace('</body>','<script src="/public-header-nav.js" defer></script></body>');
   }
