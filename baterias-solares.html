@@ -21,8 +21,37 @@
 <label class="full">Fator de envelhecimento<input id="aging" type="number" min="1" max="10" step="any" value="1.3" required></label>
 <p class="hint full" id="model-note">A capacidade nominal vem do catálogo Moura. Os demais fatores são hipóteses editáveis e precisam ser confirmados para o equipamento.</p>
 </form></section>
-<section class="card" aria-live="polite"><h2>Estimativa de autonomia</h2><div class="metrics" id="battery-results"><div class="metric">Quantidade estimada<strong id="count">—</strong></div><div class="metric">Banco nominal<strong id="bank">—</strong></div><div class="metric">Energia entregue por bateria à carga<strong id="delivered">—</strong></div></div><p id="battery-status" role="status"></p><dl id="battery-detail"></dl>
+<section class="card" aria-live="polite"><h2>Estimativa de autonomia</h2><div class="metrics" id="battery-results"><div class="metric">Quantidade estimada<strong id="count">—</strong></div><div class="metric">Banco nominal<strong id="bank">—</strong></div><div class="metric">Energia entregue pelo banco à carga<strong id="delivered">—</strong></div></div><p id="battery-status" role="status"></p><dl id="battery-detail"></dl>
 <p class="notice">Estimativa energética preliminar. A quantidade pode exceder o limite de associação do fabricante. A potência, as correntes, o BMS e a compatibilidade com o inversor precisam ser verificados por profissional habilitado.</p></section></div>
+<div class="layout" style="margin-top:18px"><section class="card"><h2>Painéis e inversor</h2>
+<p>Estimativa para geração isolada com recarga da reserva. Os valores iniciais são exemplos editáveis.</p>
+<form id="system-form" class="fields">
+<label class="full">Painel do catálogo<select id="panel-model"><option value="solar-n-plus-620">Solar N Plus · 620 Wp</option><option value="ronma-620">Ronma Solar · 620 Wp</option><option value="custom">Outro painel</option></select></label>
+<label>Potência do painel (Wp)<input id="panel-watts" type="number" min="1" max="10000" step="any" value="620" required readonly></label>
+<label>Horas de sol pico/dia<input id="sun-hours" type="number" min="0.1" max="24" step="any" value="5" required></label>
+<label>Rendimento fotovoltaico (%)<input id="pv-yield" type="number" min="1" max="100" step="any" value="75" required></label>
+<label>Eficiência de carga (%)<input id="charge-eff" type="number" min="1" max="100" step="any" value="95" required></label>
+<label>Recuperar reserva em (dias)<input id="recovery-days" type="number" min="0.1" max="365" step="any" value="2" required></label>
+<label>Demanda simultânea (kW)<input id="peak-kw" type="number" min="0.01" max="100000" step="any" value="6" required></label>
+<label>Margem do inversor (%)<input id="inverter-margin" type="number" min="0" max="200" step="any" value="20" required></label>
+<label>Inversor de referência (kW CA)<input id="inverter-kw" type="number" min="0.01" max="100000" step="any" value="7.5" required></label>
+<p class="hint full">Consumo e autonomia vêm da simulação acima. A potência de 7,5 kW é uma referência de porte encontrada no catálogo WW Solar. Confirme se o equipamento escolhido opera com baterias e em modo isolado.</p>
+</form></section>
+<section class="card" aria-live="polite"><h2>Estimativa do sistema</h2><div class="metrics">
+<div class="metric">Quantidade de painéis<strong id="panel-count">—</strong></div>
+<div class="metric">Potência fotovoltaica instalada<strong id="pv-kwp">—</strong></div>
+<div class="metric">Potência mínima estimada do inversor<strong id="inverter-min">—</strong></div></div>
+<p id="inverter-status" class="notice" role="status"></p><dl id="system-detail"></dl>
+<p class="hint">A conta considera toda a energia passando pela bateria e a recuperação da reserva após o período de autonomia. O sol real varia ao longo do ano.</p>
+</section></div>
+<article><h2>Como estimar os painéis e o inversor</h2>
+<p>As horas de sol pico representam a irradiação diária equivalente. Use dados do local, preferencialmente do período crítico. O rendimento fotovoltaico considera perdas do campo solar até o barramento CC, sem repetir as perdas de carga, descarga e inversor.</p>
+<p class="formula">Energia diária necessária = consumo diário × (1 + dias de autonomia ÷ dias de recuperação) ÷ (eficiência do inversor × eficiência de descarga × eficiência de carga).</p>
+<p class="formula">Potência solar (kWp) = energia diária necessária ÷ (horas de sol pico × rendimento fotovoltaico). Painéis = potência solar × 1.000 ÷ Wp do painel, arredondado para cima.</p>
+<p class="formula">Potência mínima do inversor = demanda simultânea × (1 + margem). A potência em kW CA não determina sozinha quantos painéis podem ser conectados.</p>
+<p>Verifique os limites de entrada solar, MPPT, tensão, corrente, potência de partida, capacidade de carga e compatibilidade com o banco. Se necessário, o projeto pode exigir equipamentos adicionais. Sistemas conectados à rede têm premissas diferentes.</p>
+<p><a href="https://www.energy.gov/cmei/systems/solar-integration-inverters-and-grid-services-basics" target="_blank" rel="noopener noreferrer">Departamento de Energia dos EUA — funcionamento dos inversores</a> · <a href="https://www.nrel.gov/docs/fy16osti/67122.pdf" target="_blank" rel="noopener noreferrer">NREL — critérios de dimensionamento solar</a></p>
+</article>
 <article><h2>Como a conta funciona</h2><p>O consumo mensal é distribuído por 30 dias. A autonomia considera ausência de geração solar durante o período escolhido.</p>
 <p class="formula">Energia entregue por bateria = capacidade nominal × profundidade de descarga × eficiência de descarga ÷ fator de envelhecimento × eficiência do inversor.</p>
 <p class="formula">Quantidade = energia da carga durante a autonomia ÷ energia entregue por bateria, arredondada para cima.</p>
