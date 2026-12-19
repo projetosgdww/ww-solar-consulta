@@ -227,7 +227,8 @@
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
       // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
-      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot(),...await readSouPublicSnapshot()];
+      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot()];
+      items=[...items,...await readSouPublicSnapshot()];
     }
     return enrichDevKitDetails(items);
   }
