@@ -168,14 +168,18 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   }
   if(data.action==='history'){
    if(!official)throw new HttpError(404,'Histórico indisponível.');
-   if(actor.role!=='admin')throw new HttpError(403,'Histórico restrito ao superadmin.');
+   const ownHistory=actor.role==='seller';
+   if(!ownHistory&&actor.role!=='admin')throw new HttpError(403,'Histórico restrito ao superadmin.');
    const offset=data.offset??0;
    if(!Number.isSafeInteger(offset)||offset<0||offset>10000)throw new HttpError(400,'Página inválida.');
    let allowed,rows;
    try{
-    allowed=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_history_admins WHERE user_id=? AND enabled=1').bind(actor.id).first();
-    if(!allowed)throw new HttpError(403,'Histórico restrito ao superadmin.');
-    const page=await env.TECHNICAL_DB.prepare("SELECT r.id, r.owner_id, r.created_ms, l.expires_ms, l.revoked_ms, h.customer_name_sealed, h.link_token_sealed, h.kit_id, COALESCE(h.kit_title,json_extract(r.snapshot_json,'$.project.title')) AS kit_title, h.issuer_name FROM technical_reports r JOIN technical_links l ON l.report_id=r.id LEFT JOIN technical_report_history h ON h.report_id=r.id ORDER BY r.created_ms DESC,r.id DESC LIMIT 51 OFFSET ?").bind(offset).all();
+    if(!ownHistory){
+     allowed=await env.TECHNICAL_DB.prepare('SELECT user_id FROM technical_history_admins WHERE user_id=? AND enabled=1').bind(actor.id).first();
+     if(!allowed)throw new HttpError(403,'Histórico restrito ao superadmin.');
+    }
+    const query="SELECT r.id, r.owner_id, r.created_ms, l.expires_ms, l.revoked_ms, h.customer_name_sealed, h.link_token_sealed, h.kit_id, COALESCE(h.kit_title,json_extract(r.snapshot_json,'$.project.title')) AS kit_title, h.issuer_name FROM technical_reports r JOIN technical_links l ON l.report_id=r.id LEFT JOIN technical_report_history h ON h.report_id=r.id "+(ownHistory?" WHERE r.owner_id=?":"")+" ORDER BY r.created_ms DESC,r.id DESC LIMIT 51 OFFSET ?";
+    const page=await env.TECHNICAL_DB.prepare(query).bind(...(ownHistory?[actor.id,offset]:[offset])).all();
     rows=page.results;
     if(!Array.isArray(rows))throw Error('Invalid history page');
    }catch(e){if(e instanceof HttpError)throw e;throw new HttpError(503,'Histórico temporariamente indisponível.');}
