@@ -274,6 +274,21 @@ function bindSaleAmount(){
  });
 }
 const saleSnapshotHost=()=>location.hostname==='catalogo.wwplatform.com.br'||/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(location.hostname);
+async function readPublicSaleCatalog(){
+ const core=window.WWSolarClienteCore;
+ const sources=[
+  ['/dados/fotus-candidatos-dev.json',core.fotusSnapshotItems],
+  ['/dados/ww-kits-sou-20261219.json',core.souSnapshotItems]
+ ];
+ const groups=await Promise.all(sources.map(async ([url,parse])=>{
+  const response=await fetch(url,{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('Catálogo público indisponível.');
+  return parse(await response.json());
+ }));
+ const kits=groups.flat();
+ if(new Set(kits.map(p=>p.id)).size!==kits.length)throw Error('Identificação duplicada no catálogo.');
+ return kits;
+}
 function renderPublicSaleKits(){
  const select=$('sale-public-kit'),query=$('sale-public-search').value.trim().toLocaleLowerCase('pt-BR');
  select.replaceChildren();const first=element('option','Selecione para consultar...');first.value='';select.append(first);
@@ -310,9 +325,7 @@ async function loadSaleKits(){
   if(epoch!==saleCatalogEpoch||!ready)return;
   let candidates=[];
   if(saleSnapshotHost()){
-   const response=await fetch('/dados/fotus-candidatos-dev.json',{cache:'no-store',credentials:'same-origin'});
-   if(!response.ok)throw Error('Snapshot público indisponível.');
-   candidates=window.WWSolarClienteCore.fotusSnapshotItems(await response.json());
+   candidates=await readPublicSaleCatalog();
   }
   if(epoch!==saleCatalogEpoch||!ready)return;
   const byCandidate=new Map(candidates.map(p=>[p.id,p]));
@@ -356,8 +369,7 @@ async function saveSale(event){
   // Confirma o cadastro comercial novamente antes de registrar a venda.
   const candidate=salePublicKits.find(x=>x.id===sku);
   if(candidate){
-   const response=await fetch('/dados/fotus-candidatos-dev.json',{cache:'no-store'});if(!response.ok)throw Error('Catálogo indisponível.');
-   const fresh=window.WWSolarClienteCore.fotusSnapshotItems(await response.json()).find(p=>p.id===sku);
+   const fresh=(await readPublicSaleCatalog()).find(p=>p.id===sku);
    if(!fresh||JSON.stringify(fresh)!==JSON.stringify(candidate))throw Error('Kit alterado. Atualize e confira novamente.');
   }else{
   const {data:commercial,error:commercialError}=await db.from('wwsolar_catalog')
