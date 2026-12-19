@@ -213,12 +213,21 @@
     const body=await response.json();
     return validatePublicItems(C.fotusSnapshotItems(body),3000,true);
   }
+  async function readSouPublicSnapshot(){
+    if(!FOTUS_PUBLIC_CATALOG_HOST)return [];
+    const response=await fetch('./dados/ww-kits-sou-20261219.json',{cache:'no-store'});
+    if(!response.ok){
+      if(!FOTUS_PRODUCTION_HOST)return [];
+      throw Error('Snapshot público de kits indisponível');
+    }
+    return validatePublicItems(C.souSnapshotItems(await response.json()),3000,true);
+  }
   async function publicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
       // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
-      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot()];
+      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot(),...await readSouPublicSnapshot()];
     }
     return enrichDevKitDetails(items);
   }
@@ -1204,7 +1213,7 @@
           'SIMULAÇÃO DE HOMOLOGAÇÃO · não é oferta comercial nem pedido.',
           ...sum.selected.map(x=>'- '+x.qty+' × '+x.title+' — '+euro(x.amount/100)),
           'Total simulado: '+euro(sum.cents/100),
-          'Candidatos Fotus sujeitos à homologação técnica e comercial.'
+          'Kits sujeitos à confirmação técnica e comercial.'
         ].join('\n');
         status('Simulação de homologação pronta. Nenhum pedido foi enviado ou registrado.');
         return;
@@ -1466,3 +1475,4 @@
   });
   init();
 })();
+
