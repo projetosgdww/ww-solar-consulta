@@ -2305,3 +2305,21 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
   #client-main #catalogo .catalog-search-wrap #client-search {font-size:16px}
   #client-app #catalogo .catalog-search-bar #client-filter-label {padding:3px 0 0 46px;text-align:left;font-size:11px}
 }
+
+/* Marcas do rodapé: mesma assinatura do cabeçalho do catálogo. */
+.footer .catalog-brand-signature {display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.footer .catalog-footer-brand {display:inline-flex;align-items:center;gap:11px;color:#fff;text-decoration:none;flex:none}
+.footer .catalog-footer-brand .brand-symbol,.footer .catalog-footer-brand .brand-symbol svg {width:36px;height:36px;color:#81f002;flex:none}
+.footer .catalog-footer-brand .brand-copy strong {font-size:23px;white-space:nowrap;color:#fff}
+.footer .catalog-footer-brand .brand-copy strong span {color:#81f002}
+.footer .catalog-footer-brand .brand-copy small {font-size:8px;letter-spacing:.12em;white-space:nowrap}
+.footer .catalog-platform-mark {width:78px;height:auto;aspect-ratio:600/353;object-fit:contain}
+.footer .catalog-brand-divider {height:30px;width:1px;flex:none;margin:0;background:#69736e}
+@media(max-width:480px){
+ .footer .catalog-brand-signature {gap:9px}
+ .footer .catalog-footer-brand {gap:7px}
+ .footer .catalog-footer-brand .brand-symbol,.footer .catalog-footer-brand .brand-symbol svg {width:30px;height:30px}
+ .footer .catalog-footer-brand .brand-copy strong {font-size:19px}
+ .footer .catalog-footer-brand .brand-copy small {font-size:7px;letter-spacing:.07em}
+ .footer .catalog-platform-mark {width:62px}
+}

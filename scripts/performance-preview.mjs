@@ -18,10 +18,10 @@ export function performanceHtml(html,preview=true){
 }
 
 export async function applyPerformancePreview(out,branch){
-  if(![PERFORMANCE_BRANCH,PRODUCTION_BRANCH].includes(branch))return;
+  if(![PERFORMANCE_BRANCH,PRODUCTION_BRANCH,'feat/logo-rodape-dev-20261219'].includes(branch))return;
   await copyFile(resolve('hero-solar-mobile.webp'),join(out,'hero-solar-mobile.webp'));
   for(const page of ['index','cliente']){
     const file=join(out,page+'.html');
-    await writeFile(file,performanceHtml(await readFile(file,'utf8'),branch===PERFORMANCE_BRANCH));
+    await writeFile(file,performanceHtml(await readFile(file,'utf8'),branch!==PRODUCTION_BRANCH));
   }
 }

@@ -17,7 +17,7 @@ const root=process.cwd();
 const out=resolve(root,'dist-cliente-dev');
 const allowed=[
   'baterias-solares.html','bateria-autonomia.js','baterias-solares-ui.js','artigos.html','artigos-gd.css','artigos-gd.js','tarifa-hora-certa.html','tarifa-hora-certa.css','tarifa-hora-certa.js',
-  'cliente-brand-logos.js','cliente-brand-filters.js','cliente-brand-filters.css',
+  'cliente-brand-logos.js','cliente-brand-filters.js','cliente-brand-filters.css','ww-platform-logo.png',
   'ww-platform-mark.svg',
   'cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','public-header-nav.js','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
   'cliente-core.js','consumo-core.js','consumo-ui.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-hora-certa.js','economia-solar-hora-ui.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js'
@@ -55,7 +55,7 @@ if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(proce
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
 }
 // Snapshot público da mesma vitrine, apenas na prévia de navegação.
-if(['feat/nav-estavel-dev-20261219','feat/performance-mobile-dev-20261219'].includes(process.env.CF_PAGES_BRANCH)){
+if(['feat/nav-estavel-dev-20261219','feat/performance-mobile-dev-20261219','feat/logo-rodape-dev-20261219'].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
