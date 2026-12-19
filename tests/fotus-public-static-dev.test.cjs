@@ -6,9 +6,9 @@ const workflow=fs.readFileSync('.github/workflows/wwsolar-dev-security-preflight
 const source=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
 test('snapshot Fotus DEV tem allowlist explícita sem campos privados',()=>{
  assert.equal(source.status,'HOMOLOGACAO');
- assert.equal(source.count,2007);
- assert.equal(source.items.length,2007);
- assert.equal(new Set(source.items.map(x=>x.id)).size,2007);
+ assert.equal(source.count,1633);
+ assert.equal(source.items.length,1633);
+ assert.equal(new Set(source.items.map(x=>x.id)).size,1633);
  assert.ok(source.items.every(x=>x.payload.fixacao!=='Sem estrutura'));
  for(const item of source.items){
   assert.deepEqual(Object.keys(item).sort(),['active','approved','id','kind','payload','price','title'].sort());
@@ -38,8 +38,8 @@ test('build copia snapshot somente nas branches DEV e release autorizadas',()=>{
  assert.match(build,/CF_PAGES_BRANCH==='release\/wwsolar-pecas-v1'/);
  assert.match(build,/dados\/fotus-candidatos-dev\.json/);
 });
-test('CI valida o snapshot DEV autorizado de 2.007 kits',()=>{
- assert.match(workflow,/--expected-count 2007/);
+test('CI valida o snapshot DEV autorizado de 1.633 kits',()=>{
+ assert.match(workflow,/--expected-count 1633/);
  assert.doesNotMatch(workflow,/--expected-count (?:2606|2672)/);
 });
 test('hostname oficial permite solicitar cotação mediante confirmação',()=>{
