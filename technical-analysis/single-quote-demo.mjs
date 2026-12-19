@@ -273,7 +273,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
 export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null,sellerMode=false,canViewHistory=true}={}){
  if(root.querySelector('.ta-single-root'))return;
  const outer=el('div',undefined,'ta-single-root ta-demo'),primary=el('div',undefined,'ta-primary-actions'),toolbar=el('div',undefined,'ta-filter'),newProposal=el('button','Nova proposta'),historyButton=el('button','Histórico'),edit=el('button','Editar detalhes'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
- newProposal.type=historyButton.type=edit.type=view.type=tech.type=online.type='button';newProposal.disabled=historyButton.disabled=!!pilot;primary.hidden=!pilot;online.hidden=true;historyButton.hidden=!pilot||!canViewHistory||!!sellerMode;historyButton.setAttribute('aria-expanded','false');primary.append(newProposal,historyButton);toolbar.append(edit,view,tech,online);outer.append(primary,toolbar);
+ newProposal.type=historyButton.type=edit.type=view.type=tech.type=online.type='button';newProposal.disabled=historyButton.disabled=!!pilot;primary.hidden=!pilot;online.hidden=true;historyButton.hidden=!pilot||!canViewHistory;historyButton.setAttribute('aria-expanded','false');primary.append(newProposal,historyButton);toolbar.append(edit,view,tech,online);outer.append(primary,toolbar);
  const panel=el('section',undefined,'ta-card'),customer=el('div');outer.append(panel,customer);root.replaceChildren(outer);
  panel.append(el('h3','Criar orçamento'),el('p',pilot?'Selecione o kit, o cliente e a cidade para preparar a proposta.':'Homologação. Use um nome fictício.'));
  const origin=el('div',undefined,'ta-origin');const modes=el('div',undefined,'ta-two'),catalogMode=el('button',undefined,'ta-origin-option'),customMode=el('button',undefined,'ta-origin-option');catalogMode.type=customMode.type='button';catalogMode.append(el('strong','Kit cadastrado'));customMode.append(el('strong','Kit personalizado'));modes.append(catalogMode,customMode);origin.append(modes);panel.append(origin);
@@ -376,8 +376,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  sharePanel.tabIndex=-1;
  const historyPanel=el('section',undefined,'ta-card ta-history-panel');historyPanel.hidden=true;
  let refreshHistory=()=>{},closeQuick=()=>{},historyOpen=false;
- if(pilot&&getAccessToken&&canViewHistory&&!sellerMode){
-  const heading=el('h3','Histórico de propostas'),hint=el('p','Acesso exclusivo do superadmin. Links anteriores a esta atualização podem não ter nome ou endereço recuperável.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
+ if(pilot&&getAccessToken&&canViewHistory){
+  const heading=el('h3','Histórico de propostas'),hint=el('p',sellerMode?'Consulte suas propostas emitidas.':'Acesso exclusivo do superadmin. Links anteriores a esta atualização podem não ter nome ou endereço recuperável.'),refresh=el('button','Atualizar histórico','button'),more=el('button','Ver propostas anteriores','button'),info=el('p',undefined,'ta-status'),list=el('div',undefined,'ta-history-list');
   refresh.type=more.type='button';more.hidden=true;
   let nextOffset=null,loading=false;
   const date=value=>new Date(value).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',dateStyle:'short',timeStyle:'short'});
@@ -390,8 +390,8 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
     for(const item of data.items){
      const entry=el('div',undefined,'ta-history-entry'),name=el('strong',item.customerName||'Nome indisponível (link anterior)'),kit=el('p',(item.kitTitle||'Kit não identificado')+(item.kitId?' · '+item.kitId:'')),dates=el('p','Gerado: '+date(item.createdAt)+' · Expira: '+date(item.expiresAt)+(item.revokedAt?' · Revogado: '+date(item.revokedAt):'')),state=el('span',item.status==='ativo'?'Ativo':item.status==='revogado'?'Revogado':'Expirado','ta-history-state');
      entry.append(name,state,kit,dates);
-     if(item.sellerName)entry.append(el('p','Vendedor: '+item.sellerName+(item.ownerId?' ('+item.ownerId.slice(0,8)+')':'')));
-     else if(item.ownerId)entry.append(el('p','Autor: '+item.ownerId.slice(0,8)));
+     if(!sellerMode&&item.sellerName)entry.append(el('p','Vendedor: '+item.sellerName+(item.ownerId?' ('+item.ownerId.slice(0,8)+')':'')));
+     else if(!sellerMode&&item.ownerId)entry.append(el('p','Autor: '+item.ownerId.slice(0,8)));
      if(item.token&&item.status==='ativo'){
       const link=el('a','Abrir proposta','ta-history-link');link.href=reportUrl(location.origin,item.token);link.target='_blank';link.rel='noopener noreferrer';entry.append(link);
      }else if(item.status==='ativo')entry.append(el('small','Link antigo indisponível no histórico.'));
