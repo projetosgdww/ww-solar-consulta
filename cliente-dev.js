@@ -10,7 +10,7 @@
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
-  const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|feat-performance-mobile-dev-20261219|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
+  const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
   const FOTUS_PRODUCTION_HOST=window.location.hostname==='catalogo.wwplatform.com.br';
   const FOTUS_PUBLIC_CATALOG_HOST=FOTUS_DEV_PREVIEW_HOST||FOTUS_PRODUCTION_HOST;
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && (FOTUS_DEV_PREVIEW_HOST || /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname));
@@ -122,7 +122,7 @@
   const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
     'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
-  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-(?:auditoria-catalogo-dev|performance-mobile-dev-20261219)\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
+  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
   function validatePublicItems(rows,max=200,allowHomologationCandidates=false){
     if(!Array.isArray(rows)||rows.length===0||rows.length>max)
       throw Error('Resposta pública inválida');
