@@ -22,6 +22,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WW Solar">
 <link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2&amp;search=20261219-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
+<link rel="stylesheet" href="./cliente-brand-filters.css?v=20261219-1">
 </head>
 <body>
 <a class="skip-link" href="#client-main">Ir para o conteúdo</a>
@@ -100,6 +101,7 @@
   <small class="client-finder-help" id="client-finder-help">Os resultados priorizam o kit mais próximo sem ficar abaixo do valor informado.</small>
 </div>
 <div class="filterbar catalog-search-bar"><label class="search-wrap catalog-search-wrap" for="client-search"><span class="catalog-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg></span><span class="catalog-search-fields"><span class="catalog-search-label">Busca de kits</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência ou fabricante..." autocomplete="off"></span></label><span class="reset-filters" id="client-filter-label">CD Fortaleza • Cotação a confirmar</span></div>
+<section id="client-brand-filters" class="catalog-brand-filters" aria-label="Filtrar kits por fabricante" hidden></section>
 <div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
 <div class="kit-grid client-product-grid" id="client-product-grid"></div><nav id="client-pagination" class="client-pagination" aria-label="Paginação dos kits"></nav>
       </div>
@@ -286,7 +288,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
 <script src="./cliente-core.js?v=20261217-ux-v1" defer></script>
 <script src="./padrao-entrada-enel-ce.js?v=20261216-kit-rda-modal-v13" defer></script>
-<script src="./cliente-dev.js?v=20261217-ux-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5" defer></script>
+<script src="./cliente-brand-logos.js?v=20261219-1" defer></script>
+<script src="./cliente-brand-filters.js?v=20261219-1" defer></script>
+<script src="./cliente-dev.js?brands=20261219-1&amp;v=20261217-ux-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5" defer></script>
 <script src="./consumo-core.js?v=20261117-consumo-v3" defer></script>
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>
