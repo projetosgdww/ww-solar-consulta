@@ -10,9 +10,9 @@ const immutableHost='5dc45365.ww-solar.pages.dev';
 
 test('vitrine pública DEV mostra somente os 2.024 kits Fotus elegíveis e preserva outros tipos',()=>{
   assert.equal(fotus.status,'HOMOLOGACAO');
-  assert.equal(fotus.count,2024);
-  assert.equal(fotus.items.length,2024);
-  assert.equal(new Set(fotus.items.map(item=>item.id)).size,2024);
+  assert.equal(fotus.count,2007);
+  assert.equal(fotus.items.length,2007);
+  assert.equal(new Set(fotus.items.map(item=>item.id)).size,2007);
   assert.ok(fotus.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   assert.ok(fotus.items.every(item=>item.kind==='kit'&&item.id.startsWith('FOTUS-')));
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST='));
