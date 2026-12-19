@@ -397,6 +397,10 @@
     ' ' +
     'B3CA4B7AF87107F6 97D42D6D22BC89F4 F8B03DA9B4B02C65 866762E7535B51F5 C94F6E1680B2CD68 88E513D5898B4D9F'
   ).split(' ').map((suffix,index)=>['FOTUS-DEV-'+suffix,'WW-'+String(index+1).padStart(6,'0')]));
+  for(const [id,code] of [
+    ['FOTUS-7812-AUXSOL-30X2','WW-002335'],['FOTUS-7812-SOLPLANET-60','WW-002336'],
+    ['FOTUS-7812-GOODWE-30X2','WW-002337'],['FOTUS-7812-SUNGROW-30X2','WW-002338']
+  ]) WW_FOTUS_CODES.set(id,code);
   function publicKitCode(id){return WW_FOTUS_CODES.get(String(id))||String(id??'');}
   function quantity(value) {
     const n=Number(value);
