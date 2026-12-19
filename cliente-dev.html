@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WW Solar">
-<link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
+<link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2&amp;search=20261219-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
 </head>
 <body>
 <a class="skip-link" href="#client-main">Ir para o conteúdo</a>
@@ -99,7 +99,7 @@
   <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">2.200 kWh</span></div>
   <small class="client-finder-help" id="client-finder-help">Os resultados priorizam o kit mais próximo sem ficar abaixo do valor informado.</small>
 </div>
-<div class="filterbar"><label class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span class="sr-only">Pesquisar kits solares</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência ou fabricante..." autocomplete="off"></label><span class="reset-filters" id="client-filter-label">CD Fortaleza • Cotação a confirmar</span></div>
+<div class="filterbar catalog-search-bar"><label class="search-wrap catalog-search-wrap" for="client-search"><span class="catalog-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg></span><span class="catalog-search-fields"><span class="catalog-search-label">Busca de kits</span><input type="search" id="client-search" placeholder="Pesquisar por potência ou fabricante..." autocomplete="off"></span></label><span class="reset-filters" id="client-filter-label">CD Fortaleza • Cotação a confirmar</span></div>
 <div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
 <div class="kit-grid client-product-grid" id="client-product-grid"></div><nav id="client-pagination" class="client-pagination" aria-label="Paginação dos kits"></nav>
       </div>
@@ -281,7 +281,7 @@
 </aside>
 <div id="client-toast" class="client-toast" role="status" aria-live="polite" hidden><span aria-hidden="true">✓</span><span id="client-toast-text">Produto adicionado ao carrinho</span></div>
 </main>
-<footer class="footer"><div class="shell footer-inner"><span><strong>WW</strong>SOLAR</span><span>Ambiente de clientes · Solicitação de cotação</span><span>Atendimento comercial (85) 99272-3637 · Canindé/CE</span><nav class="legal-footer-links" aria-label="Documentos legais"><a href="./privacidade.html">Política de Privacidade</a><a href="./termos.html">Termos de Uso</a></nav></div></footer>
+<footer class="footer"><div class="shell footer-inner"><div class="catalog-brand-signature"><span class="catalog-solar-mark"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="12" stroke="currentColor" stroke-width="4"/><path d="M22 2v7M22 35v7M2 22h7M35 22h7M8 8l5 5M31 31l5 5M36 8l-5 5M13 31l-5 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span>WW<span>SOLAR</span></span></span><span class="catalog-brand-divider" aria-hidden="true"></span><img class="catalog-platform-mark" src="./ww-platform-mark.svg" alt="WW Platform" width="88" height="55"></div><span>Ambiente de clientes · Solicitação de cotação</span><span>Atendimento comercial (85) 99272-3637 · Canindé/CE</span><nav class="legal-footer-links" aria-label="Documentos legais"><a href="./privacidade.html">Política de Privacidade</a><a href="./termos.html">Termos de Uso</a></nav></div></footer>
 <script src="./cliente-dev-config.js?v=20261114-password-setup-v2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" defer></script>
 <script src="./cliente-core.js?v=20261217-ux-v1" defer></script>
@@ -291,3 +291,4 @@
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>
 </body></html>
+
