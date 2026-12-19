@@ -105,7 +105,7 @@ test('contabiliza os 1.637 kits Fotus sem inferir potência ou quantidade ausent
  assert.equal(d.items.length,1637);
  const counts={};
  for(const kit of d.items){const status=P.avaliarKit(kit).status;counts[status]=(counts[status]||0)+1;}
- assert.deepEqual(counts,{referencia:1506,insuficiente:128,multiplo:3});
+ assert.deepEqual(counts,{referencia:1509,insuficiente:128});
 });
 
 test('três trechos com responsabilidades e materiais separados em todas as categorias suportadas',()=>{
@@ -184,4 +184,21 @@ test('navegação no cabeçalho: volta ao caminho de origem e preserva classe do
  host.reset();dialog.showModal();root.children[0].events.click();back.events.click();assert.equal(overview.hidden,false);
  root.children[1].events.click();back.events.click();assert.equal(overview.hidden,false);
  root.children[0].events.click();const all=e=>[e,...e.children.flatMap(all)];const go=all(body.children[1]).find(e=>e.tag==='button'&&e.textContent.startsWith('Simular cabo'));go.events.click();back.events.click();assert.equal(body.children[1].hidden,false);back.events.click();assert.equal(overview.hidden,false);back.events.click();assert.equal(dialog.open,false);
+});
+
+test('referência de entrada para dois inversores trifásicos iguais usa a CA total',()=>{
+ const kits=[['Solplanet','ASW30K-LT-G3'],['Sungrow','SG30CX-P2'],['Auxsol','ASN-30TL-G2']].map(([brand,model])=>{
+  const inv=brand+' | '+model+' | 2 × 30 kW | Trifásico 380 V';
+  return {id:'WW-SE-00000000000000',payload:{inversor:inv,tipoRede:'Trifásico 380 V',componentesIncluidos:['2 × '+inv]}};
+ });
+ assert.equal(kits.length,3);
+ const doc={createElement:tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes);}})};
+ const flat=e=>[e.textContent,...e.children.flatMap(flat)].join(' ');
+ for(const k of kits){
+  const r=P.avaliarKit(k);assert.equal(r.status,'referencia');assert.equal(r.ca,60);assert.equal(r.q,2);assert.equal(r.categoria.categoria,'C7');
+  assert.ok(Math.abs(r.corrente-60000/(Math.sqrt(3)*380))<1e-9);
+  const html=flat(P.renderKit(doc,k));assert.match(html,/Referência de conexão elétrica — RDA/);assert.match(html,/Simular cabo de saída do disjuntor/);assert.match(html,/60 kW \(2 inversores de 30 kW\)/);assert.match(html,/fases equilibradas/);
+ }
+ const incompatible=structuredClone(kits[0]);incompatible.payload.tipoRede='Trifásico 440 V';assert.equal(P.avaliarKit(incompatible).status,'tensao');
+ const above=structuredClone(kits[0]);above.payload.inversor=above.payload.inversor.replace('30 kW','40 kW');above.payload.componentesIncluidos=above.payload.componentesIncluidos.map(x=>x.includes(' | ')?x.replace('30 kW','40 kW'):x);assert.equal(P.avaliarKit(above).status,'insuficiente');
 });

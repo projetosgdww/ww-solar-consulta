@@ -64,7 +64,8 @@
   if(!parts.length&&(micro||(skuQ??1)>1||(invQ??1)>1))return {status:'multiplo'};
   if(!parts.length&&!fotus)return {status:'sem-quantidade'};
   const q=counts[0]??1,ca=values[0]*q,base={ca,q,fases,micro,unit:values[0]};
-  if(q>1&&fases!==1)return {...base,status:'multiplo'};
+  // Microinversores podem ter distribuição de fases não identificada no cadastro.
+  if(q>1&&micro&&fases!==1)return {...base,status:'multiplo'};
   if(!fases)return {...base,status:'sem-fases'};
   // Tensão assumida apenas para comparação de uma rede aérea 220/380 V.
   // Se a ficha declara outra tensão, não emitir categoria.
@@ -195,7 +196,7 @@
   const msg={'divergente':'Potência CA divergente entre SKU e composição. Consulte a ficha técnica.','sem-quantidade':'Quantidade de inversores não confirmada na composição. Consulte a ficha técnica.','sem-potencia':'Potência CA não confirmada no cadastro. Consulte a ficha técnica.','multiplo':'Composição com múltiplos inversores ou microinversores: avaliar corrente por fase e distribuição dos circuitos.','sem-fases':'Tipo de ligação não confirmado ou divergente. Consulte a ficha técnica.','tensao':'Tensão indicada não corresponde à hipótese de rede desta consulta.','insuficiente':'Sem categoria correspondente na comparação nominal. Solicite avaliação técnica.'};
   if(r.status!=='referencia'){add('p',msg[r.status]);return root;}
   const c=r.categoria;
-  if(r.q>1)add('p','Hipótese de comparação: todos os inversores ligados à mesma fase de 220 V. Confirme a distribuição real dos circuitos e a soma das correntes máximas.');
+  if(r.q>1)add('p',r.fases===3?'Hipótese de comparação: '+r.q+' inversores trifásicos de '+fmt(r.unit)+' kW em 380 V, com fases equilibradas. A referência usa a potência CA total. Confirme as correntes máximas, os circuitos e a conexão com o responsável técnico e a Enel.':'Hipótese de comparação: todos os inversores ligados à mesma fase de 220 V. Confirme a distribuição real dos circuitos e a soma das correntes máximas.');
   add('p','Comparação teórica em '+(r.fases===1?'220 V monofásico':'380 V trifásico')+', fator de potência unitário'+(r.fases===3?' e fases equilibradas':'')+'. Não confirma a tensão nem a corrente máxima do equipamento.');
   const group=(heading,pairs,note)=>{
    const section=doc.createElement('section');section.className='ww-kit-pe-group';
