@@ -22,6 +22,7 @@
   const m=engine.models[$('battery-model').value],custom=m.nominal===null;
   $('custom-name-label').hidden=!custom;$('nominal').readOnly=!custom;
   $('nominal').value=custom?'':String(m.nominal);
+  $('nominal-hint').textContent=custom?'Informe a capacidade nominal da ficha técnica':'Fixa para o modelo selecionado';
   $('model-note').textContent=custom?'Informe a capacidade nominal da ficha técnica. Os fatores de eficiência e envelhecimento são hipóteses editáveis.':'A capacidade nominal vem do catálogo Moura. Os demais fatores são hipóteses editáveis e precisam ser confirmados para o equipamento.';
   render();
  }
