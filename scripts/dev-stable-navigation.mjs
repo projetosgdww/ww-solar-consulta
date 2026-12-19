@@ -29,7 +29,7 @@ export async function applyStableNavigation(out,branch){
   html=html.replace(/<header[\s>][\s\S]*?<\/header>/,header)
    .replace('<html lang="pt-BR">','<html lang="pt-BR" data-ww-stable-navigation="1">')
    .replace('</head>','<link rel="stylesheet" href="/ww-stable-navigation.css"></head>');
-  if(['index','cliente','simular','projetos','consumo'].includes(page)){
+  if(branch==='feat/nav-estavel-dev-20261219'&&['index','cliente','simular','projetos','consumo'].includes(page)){
    html=html.replace(/(<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+") defer>/,
     `$1 async onload="window.dispatchEvent(new Event('ww-supabase-ready'))">`);
    html=html.replace('<section id="client-app" hidden>','<section id="client-app">')
