@@ -76,7 +76,7 @@ export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s
  return rows;
 }
 export function renderEquipmentFacts(e,s,synthetic,engineering,structure){return facts(equipmentFacts(e,s,synthetic,engineering,structure));}
-function buildSchematic(s, layout, inverter, title, unitKw=null) {
+function buildSchematic(s, layout, inverter, title, unitKw=null, unit=null) {
  const schematic=el('div',undefined,'ta-schematic');
  schematic.append(el('h4',title));
  const viewport=el('div',undefined,'ta-schematic-viewport');
@@ -91,7 +91,7 @@ function buildSchematic(s, layout, inverter, title, unitKw=null) {
  const declaredMPPTs=Number(description.match(/\b([1-9]\d?)\s*MPPTs?\b/i)?.[1])||null;
  viewport.tabIndex=0;
  viewport.setAttribute('aria-label','Diagrama elétrico com rolagem horizontal');
- viewport.append(layout?renderWiringSvg(layout,unitKw??s.project.acKw):renderUnassignedWiringSvg({
+ viewport.append(layout?renderWiringSvg(layout,unitKw??s.project.acKw,unit):renderUnassignedWiringSvg({
   modules:module.quantity,inverters:device.quantity,acKw:s.project.acKw,micro,
   mppts:profile?.mpptMaxImp?.length??profile?.mppts??declaredMPPTs
  }));
@@ -165,7 +165,7 @@ function documentedMpptPanel(s,engineering) {
  const title=restricted?'Diagrama elétrico — cenário com limite excedido':'Diagrama elétrico — arranjo preliminar';
  if(layout.units){
   panel.append(el('p',layout.units.length+' inversores com distribuição preliminar por unidade.','ta-tech-note'));
-  for(const unit of layout.units)panel.append(buildSchematic(s,unit.layout,v,title+' · inversor '+unit.unit,v.acW/1000));
+  for(const unit of layout.units)panel.append(buildSchematic(s,unit.layout,v,title+' · inversor '+unit.unit,v.acW/1000,unit.unit));
  }else panel.append(buildSchematic(s,layout,v,title));
  const grid=el('div',undefined,'ta-mppt-grid');
  for(const x of layout.mppts){
