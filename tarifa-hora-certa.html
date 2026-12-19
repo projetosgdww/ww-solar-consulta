@@ -31,7 +31,7 @@
 <p>Na Enel Ceará, a página da Tarifa Branca informa ponta das 17h30 às 20h30 e intermediário das 16h30 às 17h30 e das 20h30 às 21h30. Confirme os horários vigentes para a nova modalidade.</p></section>
 <section id="gd"><h2>O que muda para GD I e GD II?</h2>
 <p>Os benefícios e percentuais previstos na Lei 14.300/2022 são preservados conforme o enquadramento. A energia solar consumida diretamente reduz a retirada da rede. Os excedentes continuam sujeitos às regras do sistema de compensação.</p>
-<p>Quando um crédito de um horário compensa consumo em outro, a ANEEL informa que será usada a relação entre as componentes de energia (TE) dos dois postos. Assim, um kWh injetado fora de ponta pode compensar menos de um kWh consumido na ponta.</p>
+<p>Quando um crédito de um horário compensa consumo em outro, a ANEEL informa que será usada a relação entre os componentes TE Energia dos dois postos, aplicáveis à unidade recebedora. Assim, um kWh injetado fora de ponta pode compensar menos de um kWh consumido na ponta.</p>
 <p>Na GD II, o Fio B e as demais regras aplicáveis continuam relevantes. A divisão entre GD I e parcela ampliada segue as regras próprias de proporcionalização. Veja o <a href="/artigos">artigo sobre ampliação e GD I/GD II</a>.</p>
 <p>Na simulação da ANEEL para cerca de 730 mil unidades de GD abrangidas pelo critério de consumo em 2028, aproximadamente 66% teriam aumento, 24% manteriam o valor e 11% teriam redução. A média estimada de aumento foi R$ 118 por mês, sem mudança de hábitos ou opção pela tarifa plana. Os percentuais são arredondados e não representam todos os clientes.</p></section>
 <section id="simular"><h2>Simulador por horário</h2>
@@ -42,17 +42,26 @@
 <p class="field-note" id="rates-source"></p>
 <p class="field-note"><a href="https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica" target="_blank" rel="noopener noreferrer">Tarifas homologadas da ANEEL</a></p>
 <p class="field-note">As tarifas de referência ficam fixas até você optar por informar as suas.</p>
-<div class="table-scroll"><table><thead><tr><th>Horário</th><th>Consumo (kWh)</th><th>TE + TUSD (R$/kWh)</th><th>TE (R$/kWh)</th></tr></thead>
+<div class="table-scroll"><table><thead><tr><th>Horário</th><th>Consumo (kWh)</th><th>TE + TUSD (R$/kWh)</th><th>TE total (R$/kWh)</th></tr></thead>
 <tbody id="rate-rows"></tbody></table></div>
 <label>Tarifa convencional (TE + TUSD, R$/kWh)<input id="flat" type="number" min="0" step="any" value="0.70175" required disabled></label></fieldset>
 <fieldset><legend>Equivalência de crédito solar</legend>
+<p class="field-note">A conversão usa somente a TE Energia dos postos da unidade que recebe o crédito, conforme o art. 655-G, § 5º.</p>
+<label class="option-toggle"><input id="custom-credit" type="checkbox"> Informar TE Energia da unidade recebedora</label>
+<p class="field-note" id="credit-source"></p>
+<p class="field-note"><a href="https://dadosabertos.aneel.gov.br/dataset/componentes-tarifarias" target="_blank" rel="noopener noreferrer">Componentes tarifárias da ANEEL</a> · <a href="https://www2.aneel.gov.br/cedoc/pubren20231059.pdf#page=4" target="_blank" rel="noopener noreferrer">Art. 655-G, § 5º</a></p>
+<div class="fields">
+<label>TE Energia fora de ponta (R$/kWh)<input id="credit-te-0" type="number" min="0" step="any" required disabled></label>
+<label>TE Energia intermediário (R$/kWh)<input id="credit-te-1" type="number" min="0" step="any" required disabled></label>
+<label>TE Energia ponta (R$/kWh)<input id="credit-te-2" type="number" min="0" step="any" required disabled></label>
+</div>
 <div class="fields"><label>Energia injetada (kWh)<input id="injected" type="number" min="0" step="any" value="100" required></label>
 <label>Posto da injeção<select id="source"><option value="0">Fora de ponta</option><option value="1">Intermediário</option><option value="2">Ponta</option></select></label>
 <label>Posto do consumo<select id="target"><option value="0">Fora de ponta</option><option value="1">Intermediário</option><option value="2" selected>Ponta</option></select></label></div></fieldset>
 <button type="reset">Restaurar exemplo</button>
 <div class="result" aria-live="polite"><p id="hora-result"></p><p id="credit-result"></p></div>
 </form>
-<p class="muted">A comparação de custos considera apenas a energia retirada da rede antes da compensação. A equivalência usa somente a TE. Este cálculo não determina a fatura líquida de GD I ou GD II e não inclui Fio B, tributos, bandeiras, custo de disponibilidade ou saldos de créditos.</p></section>
+<p class="muted">A comparação de custos considera apenas a energia retirada da rede antes da compensação. A equivalência usa somente a TE Energia da unidade recebedora. Este cálculo não determina a fatura líquida de GD I ou GD II e não inclui Fio B, tributos, bandeiras, custo de disponibilidade ou saldos de créditos.</p></section>
 <section id="fontes"><h2>Fontes oficiais</h2><ul>
 <li><a href="https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/como-fica-a-tarifa-hora-certa-para-quem-tem-geracao-propria">ANEEL — Tarifa Hora Certa para quem tem geração própria</a></li>
 <li><a href="https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/entenda-o-que-muda-na-sua-conta-de-energia-com-a-aprovacao-da-tarifa-hora-certa">ANEEL — cronograma e funcionamento</a></li>
@@ -65,5 +74,6 @@
 <script src="./economia-solar-tarifas.js" defer></script>
 <script src="./tarifa-hora-certa.js" defer></script>
 </body></html>
+
 
 
