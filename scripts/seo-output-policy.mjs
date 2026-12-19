@@ -33,6 +33,8 @@ export function seoDiscoveryFiles(branch){
       +'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       +'  <url><loc>'+PUBLIC_ORIGIN+'/</loc></url>\n'
       +'  <url><loc>'+PUBLIC_ORIGIN+'/artigos</loc></url>\n'
+      +'  <url><loc>'+PUBLIC_ORIGIN+'/tarifa-hora-certa</loc></url>\n'
       +'</urlset>\n',
   };
 }
+
