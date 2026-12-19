@@ -711,9 +711,15 @@
     }
     return body.items;
   }
+  function souSnapshotItems(body){
+    const items=fotusSnapshotItems(body);
+    if(items.some(p=>!/^WW-SE-[A-F0-9]{14}$/.test(p.id)))throw Error('Identificação Sou inválida');
+    return items;
+  }
   function matchesApprovedSaleKit(candidate,record){
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({publicKitCode,fotusSnapshotItems,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({publicKitCode,fotusSnapshotItems,souSnapshotItems,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
+

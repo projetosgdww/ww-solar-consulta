@@ -40,6 +40,15 @@ if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
+if(process.env.CF_PAGES_BRANCH==='feat/sou-kits-producao-20261219'){
+  await mkdir(join(out,'dados'),{recursive:true});
+  await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
+}
+if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(process.env.CF_PAGES_BRANCH)){
+  await mkdir(join(out,'dados'),{recursive:true});
+  await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
+  execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
+}
 execFileSync(process.execPath,['scripts/generate-wwsolar-icons.mjs'],{stdio:'inherit'});
 // URLs comerciais limpas sem mudar IDs internos, scripts ou estilos já homologados.
 // O HTML do cliente permanece noindex em qualquer preview. Somente o
@@ -87,3 +96,4 @@ for(const [file,body] of Object.entries(seoDiscoveryFiles(branch))){
   await writeFile(join(out,file),body);
 }
 console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi copiado.');
+
