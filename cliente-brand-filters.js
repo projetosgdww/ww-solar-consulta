@@ -14,6 +14,14 @@
     })?.[0]||'';
   }
   let signature='',onChange=()=>{};
+  function enableBrandMotion(button){
+    button.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='mouse'||event.pointerType==='pen')button.classList.add('is-pointer-over');
+    });
+    for(const type of ['pointerleave','pointercancel']){
+      button.addEventListener(type,()=>button.classList.remove('is-pointer-over'));
+    }
+  }
   function updateButtons(root){
     root.querySelectorAll('button[data-brand]').forEach(button=>{
       const active=button.dataset.group==='all'?Object.values(selected).every(v=>!v):selected[button.dataset.group]===button.dataset.brand;
@@ -37,6 +45,7 @@
         function add(id,name){
           const button=document.createElement('button');button.type='button';button.dataset.group=group;button.dataset.brand=id;
           button.className='catalog-brand-button';
+          enableBrandMotion(button);
           button.setAttribute('aria-label',name+' · '+config.label);
           if(window.WWSOLAR_BRAND_LOGOS?.[id]){
             const img=document.createElement('img');img.src=window.WWSOLAR_BRAND_LOGOS[id];img.alt='';button.append(img);
@@ -46,6 +55,7 @@
         }
         if(!root.childElementCount){
           const all=document.createElement('button');all.type='button';all.className='catalog-brand-button catalog-brand-all';
+          enableBrandMotion(all);
           all.dataset.group='all';all.dataset.brand='';all.setAttribute('aria-label','Mostrar todas as marcas');all.title='Mostrar todas as marcas';
           all.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
           all.addEventListener('click',()=>{for(const g of Object.keys(selected))selected[g]='';updateButtons(root);onChange();});
