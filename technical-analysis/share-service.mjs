@@ -1,4 +1,5 @@
-import {readFotusCatalog,wwReference} from './fotus-catalog.mjs';
+import {wwReference} from './fotus-catalog.mjs';
+import {readPublicKitCatalog,isPublicSnapshotId} from './public-kit-catalog.mjs';
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
 import {hashShareToken,generateShareToken,isShareToken,sealShareName,openShareName,sealHistoryName,openHistoryName,sealHistoryToken,openHistoryToken} from './share-core.mjs';
 import {reviewImportedKit,CATALOG_FIXED_FIELDS,commercialKitIssue,technicalKitIssue} from './catalog-import.mjs';
@@ -93,8 +94,8 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
   let r;
-  if(pilot&&d.sourceKitId.startsWith('FOTUS-DEV-')){
-   let catalog;try{catalog=await readCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}
+  if(pilot&&isPublicSnapshotId(d.sourceKitId)){
+   let catalog;try{catalog=await readCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo público indisponível.');}
    const row=catalog.find(x=>x.id===d.sourceKitId);if(!row)throw new HttpError(400,'Kit não disponível.');
    r=new Response(JSON.stringify([row]),{status:200});
   }else if(actor.role==='seller'){
@@ -112,7 +113,7 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
   structureAnalysis=k.structureAnalysis;
   connectionKit=k.connectionKit;
   technicalIssue=technicalKitIssue(k);
-  const approval=pilot?(d.sourceKitId.startsWith('FOTUS-DEV-')?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
+  const approval=pilot?(isPublicSnapshotId(d.sourceKitId)?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
   const commercialFields=pilot?Object.fromEntries([
    'title','structureManufacturer','structureModel','structureCount','protectionManufacturer','protectionModel','protectionCount'
@@ -132,7 +133,7 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
  }
  return engineering?{...snapshot,technical:engineering}:snapshot;
 }
-export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto,official=false,readCatalog=readFotusCatalog}={}){
+export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=>globalThis.fetch(...args),cryptoImpl=globalThis.crypto,official=false,readCatalog=readPublicKitCatalog}={}){
  try{
   if(request.method!=='POST')return response(405,{error:'Método não permitido.'});
   const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return response(403,{error:'Origem não permitida.'});
@@ -253,13 +254,13 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     }
     if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    }
-   if(pilot){try{rows.push(...await readCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo Fotus indisponível.');}}
+   if(pilot){try{rows.push(...await readCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo público indisponível.');}}
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
-    if(x.id.startsWith('FOTUS-DEV-'))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:'Avaliação elétrica preliminar no estudo individual.'};
+    if(isPublicSnapshotId(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:'Avaliação elétrica preliminar no estudo individual.'};
     else try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
