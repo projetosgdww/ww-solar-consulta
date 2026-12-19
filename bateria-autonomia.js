@@ -14,23 +14,6 @@
   if(!Number.isSafeInteger(count))throw new RangeError('Resultado fora do intervalo de cálculo.');
   return {daily,loadEnergy,dcRequired,usable,delivered,count,nominalBank:count*nominal,deliveredBank:count*delivered};
  }
- const panels=Object.freeze({
-  'solar-n-plus-620':Object.freeze({name:'Solar N Plus 620 Wp',watts:620}),
-  'ronma-620':Object.freeze({name:'Ronma Solar 620 Wp',watts:620}),
-  custom:Object.freeze({name:'Outro painel',watts:null})
- });
- // Conservative scenario: all consumption passes through the battery.
- // PV yield factor excludes battery charge/discharge and inverter losses.
- function calculateSystem({monthly,days,watts,sunHours,pvYield,chargeEfficiency,batteryEfficiency,inverterEfficiency,recoveryDays,peakKw,margin,inverterKw}){
-  const range=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
-  if(!range(monthly,.01,1000000)||!range(days,.01,365)||!range(watts,1,10000)||!range(sunHours,.1,24)||!range(pvYield,.01,1)||!range(chargeEfficiency,.01,1)||!range(batteryEfficiency,.01,1)||!range(inverterEfficiency,.01,1)||!range(recoveryDays,.1,365)||!range(peakKw,.01,100000)||!range(margin,0,200)||!range(inverterKw,.01,100000))throw new RangeError('Confira as premissas de geração e potência.');
-  const daily=monthly/30, recoveryLoad=daily*days/recoveryDays;
-  const dcDaily=(daily+recoveryLoad)/(inverterEfficiency*batteryEfficiency*chargeEfficiency);
-  const requiredKwp=dcDaily/(sunHours*pvYield), count=Math.ceil(requiredKwp*1000/watts);
-  if(!Number.isSafeInteger(count))throw new RangeError('Resultado fora do intervalo de cálculo.');
-  const installedKwp=count*watts/1000, minimumInverter=peakKw*(1+margin/100);
-  return {daily,recoveryLoad,dcDaily,requiredKwp,count,installedKwp,minimumInverter,inverterAdequate:inverterKw>=minimumInverter};
- }
- const api=Object.freeze({models,panels,calculate,calculateSystem});
+ const api=Object.freeze({models,calculate});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.WWSolarBattery=api;
 })(typeof globalThis==='object'?globalThis:this);
