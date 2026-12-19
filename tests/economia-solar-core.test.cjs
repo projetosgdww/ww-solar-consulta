@@ -278,7 +278,7 @@ test('rateio usa mesma tarifa central em ambas unidades e ECR somente sobre comp
  const expected=C.calculateDraft({...b,gd:2,geracao:0,sim:0,creditsReceived:400},p,2027);
  near(g.units[0].after,expected.after);near(g.source.after,C.calculateDraft(gen,p,2027).after);
  const e=E.estimate({year:2027,gd:2,compensated:g.source.compensated+g.units[0].compensated,profile:p});
- assert.equal(e.status,'provisional');near(e.ecr,(g.source.compensated+g.units[0].compensated)*.24768*.524);
+ assert.equal(e.status,'provisional');near(e.ecr,(g.source.compensated+g.units[0].compensated)*.24768*.529);
  near(E.sensitivity(g.totals,e.ecr,15000).saving,g.totals.saving-e.ecr);
 });
 test('interface de rateio inicia desativada e nao interfere em FormData da geradora',()=>{
@@ -316,7 +316,7 @@ test('dashboard principal executa com o motor real, troca escopo e conserva flux
  const get=id=>{assert.ok(ids.has(id),'ID ausente '+id);return ids.get(id);};
  const data={consumo:600,geracao:1000,sim:30,gd:2,min:30,cip:40,invest:15000,atual:''};
  const form=get('form');form.elements={atual:{value:''}};form.reset=()=>{};
- for(const [id,value] of Object.entries({'eco-year':'2027','eco-ecr-factor':'52.4','eco-rateio-consumo':'400','eco-rateio-min':'30','eco-rateio-cip':'25','eco-rateio-percent':'50'}))get(id).value=value;
+ for(const [id,value] of Object.entries({'eco-year':'2027','eco-ecr-factor':'52.9','eco-rateio-consumo':'400','eco-rateio-min':'30','eco-rateio-cip':'25','eco-rateio-percent':'50'}))get(id).value=value;
  get('eco-rateio-enabled').checked=true;
  const tabs=['overview','flow','rateio','ecr'].map(id=>get('eco-tab-'+id));
  const scopes=['source','combined'].map(id=>{const b=el();b.dataset.ecoScope=id;return b;});

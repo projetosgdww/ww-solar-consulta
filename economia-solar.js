@@ -37,6 +37,22 @@ async function refreshEcr(){
  }catch{if(version!==ecrRequestVersion)return;centralEcr=null;ecrReferenceState='unavailable';document.getElementById('eco-ecr-factor').value=String(Number((globalThis.WWSolarECR.reference.factor*100).toFixed(12)));}
  finally{clearTimeout(timer);if(version===ecrRequestVersion)render();}
 }
+function renderOfficialEcr(v,year,r,profile){
+ const box=byId('ecr-oficial-estudo'),out=byId('ecr-oficial-valores'),status=byId('ecr-oficial-status');
+ if(!box)return;
+ box.hidden=year!==2027;out.replaceChildren();status.textContent='';
+ if(box.hidden)return;
+ const E=globalThis.WWSolarECR;
+ try{
+  const e=E.estimate({year,gd:v.gd,compensated:r.compensated,profile});
+  if(e.status!=='provisional'){status.textContent=e.reason??'Estudo indisponível.';return;}
+  const c=E.sensitivity(r,e.ecr,v.invest);
+  status.textContent='Cenário ilustrativo da unidade geradora. Referência inicial homologada do fator, sujeita a revisão.';
+  for(const [label,value] of [['Fator inicial',qty(e.factor*100)+'%'],['Fio B sem tributos',money(e.wire)],['ECR sem tributos adicionais',money(e.ecr)],['Fatura base',money(r.after)],['Fatura ilustrativa com ECR',money(c.after)],['Economia mensal com ECR',money(c.saving)],['Economia anual com ECR',money(c.annual)],['Retorno simples com ECR',c.payback===null?'Não calculado':qty(c.payback)+' anos']]){
+   const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;out.append(dt,dd);
+  }
+ }catch{status.textContent='Estudo indisponível para esta referência tarifária.';}
+}
 function renderEcrImpact(base,ecr,investment){
  const impact=globalThis.WWSolarECR.impact(base,ecr,investment);
  const put=(id,text)=>{document.getElementById('eco-impact-'+id).textContent=text;};
@@ -454,12 +470,12 @@ function render(){
  lastDashboard=null;updateKitLink(0);byId('eco-dash-content').hidden=true;byId('eco-dash-invalid').hidden=false;
  const v=readSourceValues();
  syncRateioAvailability(v);rateioResult.hidden=true;renderBeneficiaries();
- if(!form.checkValidity()){document.getElementById('eco-ecr-study').hidden=true;return;}
- if(Object.values(v).some(n=>!Number.isFinite(n)||n<0)){document.getElementById('eco-ecr-study').hidden=true;return;}
+ if(!form.checkValidity()){byId('ecr-oficial-estudo').hidden=true;document.getElementById('eco-ecr-study').hidden=true;return;}
+ if(Object.values(v).some(n=>!Number.isFinite(n)||n<0)){byId('ecr-oficial-estudo').hidden=true;document.getElementById('eco-ecr-study').hidden=true;return;}
  const year=Number(document.getElementById('eco-year').value);
  updateSourceSummary(v,year);
  const calculated=activeProfile?calculateDraft(v,activeProfile,year):calculate(v,year);
- if(!calculated)return;
+ if(!calculated){byId('ecr-oficial-estudo').hidden=true;return;}
  const r=sourcePending(v)?pendingBill(calculated):calculated;
  const ref=activeProfile?.reference??policy.reference;
  const month=ref.slice(5)+'/'+ref.slice(0,4);
@@ -471,7 +487,9 @@ function render(){
  const dl=document.getElementById('details');dl.replaceChildren();
  for(const [label,value] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;dl.append(dt,dd);}
  const g=renderRateio(v,year);
+ renderOfficialEcr(v,year,r,activeProfile??policy.profiles[policy.reference]);
  dashboard(v,year,r,g);
+ globalThis.WWSolarHoraCertaUI?.update(v,year,activeProfile??policy.profiles[policy.reference]);
  byId('eco-dash-content').hidden=false;byId('eco-dash-invalid').hidden=true;
  updateKitLink(v.geracao);
  document.getElementById('kit').textContent='Potência de referência: '+qty(v.geracao/generationFactor)+' kWp · Referência do catálogo: '+qty(generationFactor)+' kWh/kWp/mês.';

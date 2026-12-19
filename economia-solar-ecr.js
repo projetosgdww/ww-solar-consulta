@@ -1,12 +1,12 @@
 'use strict';
 (function(root){
-// ECR - estudo DEV, nao homologado para faturamento.
+// ECR - cenário de estudo; fator inicial homologado, cálculo ilustrativo.
 // ANEEL REN 1176/2026, art. 12 (310-A) e art. 14; NT 192/2026 (proposta).
 // Despacho 3324/2026, tabela 2, B1 residencial SCEE convencional.
 // Referencia de aplicacao de 26/08/2026 a 21/04/2027, congelada para o cenario.
-const reference=Object.freeze({distributor:'ENEL CE',subgroup:'B1',modality:'convencional',start:'2026-08-26',end:'2027-04-21',teScee:-.02802,tusdScee:.48849,fioB:.283714420722,factor:.524,year:2027,status:'proposta',tariffSource:'Despacho ANEEL 3324/2026, tabela 2; reproducao consultada em 26/11/2026',factorSource:'NT 192/2026-STR/ANEEL; proposta CDE 2027'});
+const reference=Object.freeze({distributor:'ENEL CE',subgroup:'B1',modality:'convencional',start:'2026-08-26',end:'2027-04-21',teScee:-.02802,tusdScee:.48849,fioB:.283714420722,factor:.529,year:2027,status:'homologado',tariffSource:'Despacho ANEEL 3324/2026, tabela 2; reproducao consultada em 26/11/2026',factorSource:'REH 3.624/2026; fator ECR inicial 2027, sujeito a revisão'});
 function validateScenario(p){
- if(!p||p.year!==2027||p.distributor!=='ENEL CE'||p.subgroup!=='B1'||p.modality!=='convencional'||p.status!=='proposta'||![p.teScee,p.tusdScee,p.fioB,p.factor].every(Number.isFinite)||Math.abs(p.teScee)>10||p.tusdScee<=0||p.tusdScee>10||p.teScee+p.tusdScee<0||p.fioB<0||p.fioB>p.tusdScee||p.factor<0||p.factor>1)throw RangeError('Parametros ECR invalidos');
+ if(!p||p.year!==2027||p.distributor!=='ENEL CE'||p.subgroup!=='B1'||p.modality!=='convencional'||!['proposta','homologado'].includes(p.status)||![p.teScee,p.tusdScee,p.fioB,p.factor].every(Number.isFinite)||Math.abs(p.teScee)>10||p.tusdScee<=0||p.tusdScee>10||p.teScee+p.tusdScee<0||p.fioB<0||p.fioB>p.tusdScee||p.factor<0||p.factor>1)throw RangeError('Parametros ECR invalidos');
  return p;
 }
 function validateStudyDraft(d){
