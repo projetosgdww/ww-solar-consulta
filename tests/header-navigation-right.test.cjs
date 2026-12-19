@@ -14,7 +14,7 @@ test('cabeçalho público tem menu central, seção ativa e carrinho horizontal'
  assert.match(css,/@media\(max-width:1100px\)/);
  for(const file of ['cliente-dev.html','economia-solar.html','auditoria-fatura.html']){
    const nav=read(file).match(/<nav class="nav audit-nav" id="client-nav"[\s\S]*?<\/nav>/)[0];
-   assert.deepEqual([...nav.matchAll(/<a [^>]+>([^<]+)<\/a>/g)].map(m=>m[1]),['Simular','Ver kits','Economia Solar','Projetos','Consumo']);
+   assert.deepEqual([...nav.matchAll(/<a [^>]+>([^<]+)<\/a>/g)].map(m=>m[1]),file==='auditoria-fatura.html'?['Simular','Ver kits','Economia Solar','Projetos','Consumo']:['Simular','Artigos','Ver kits','Economia Solar','Projetos','Consumo']);
  }
  for(const file of ['economia-solar.html','auditoria-fatura.html']){
    assert.match(read(file),/id="client-mobile-nav-trigger"/);
