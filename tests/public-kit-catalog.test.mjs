@@ -4,7 +4,7 @@ import {isPublicSnapshotId,readSouCatalog} from '../technical-analysis/public-ki
 import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
 
 function fixture(){
- const items=Array.from({length:252},(_,i)=>({
+ const items=Array.from({length:256},(_,i)=>({
   id:'WW-SE-'+i.toString(16).toUpperCase().padStart(14,'0'),
   kind:'kit',title:'Kit solar',price:20015.54,active:true,approved:false,
   payload:{potenciaKwp:10.455,placas:17,moduloWp:615,moduloFabricante:'TCL',
@@ -13,14 +13,14 @@ function fixture(){
    componentesIncluidos:['17 × PAINEL TCL 615W BIFACIAL','1 × Solplanet | ASW12K-LT-G2-PRO | 12 kW | Trifásico 380 V'],
    statusHomologacao:'CANDIDATO_STC'}
  }));
- return {version:'ww-sou-20261219-v1',status:'HOMOLOGACAO',count:items.length,items};
+ return {version:'ww-sou-20261219-v2',status:'HOMOLOGACAO',count:items.length,items};
 }
 test('Sou Energy snapshots retain commercial price and technical status',async()=>{
  const rows=await readSouCatalog(async(url,options)=>{
   assert.match(url,/catalogo\.wwplatform\.com\.br\/dados\/ww-kits-sou-20261219\.json$/);
   assert.equal(options.redirect,'manual');return Response.json(fixture());
  });
- assert.equal(rows.length,252);
+ assert.equal(rows.length,256);
  const k=reviewImportedKit(rows[0]);
  assert.equal(k.storedPriceCents,2001554);
  assert.equal(k.suggestions.inverterCount,1);
@@ -28,6 +28,8 @@ test('Sou Energy snapshots retain commercial price and technical status',async()
  assert.equal(rows[0].payload.statusHomologacao,'CANDIDATO_STC');
  assert.equal(isPublicSnapshotId(rows[0].id),true);
  assert.equal(isPublicSnapshotId('WW-SE-invalid'),false);
+ assert.equal(isPublicSnapshotId('FOTUS-7812-AUXSOL-30X2'),true);
+ assert.equal(isPublicSnapshotId('FOTUS-7812-INEXISTENTE'),false);
 });
 test('invalid Sou Energy snapshots fail closed',async()=>{
  for(const mutate of [d=>d.count--,d=>d.items[1].id=d.items[0].id,

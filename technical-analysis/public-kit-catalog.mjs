@@ -1,12 +1,13 @@
-import {readFotusCatalog} from './fotus-catalog.mjs';
+import {readFotusCatalog,EXTRA_WW_CODES} from './fotus-catalog.mjs';
 export function isPublicSnapshotId(id){
- return typeof id==='string'&&(id.startsWith('FOTUS-DEV-')||/^WW-SE-[A-F0-9]{14}$/.test(id));
+ return typeof id==='string'&&(id.startsWith('FOTUS-DEV-')||Object.hasOwn(EXTRA_WW_CODES,id)||/^WW-SE-[A-F0-9]{14}$/.test(id));
 }
 export async function readSouCatalog(fetcher){
  const r=await fetcher('https://catalogo.wwplatform.com.br/dados/ww-kits-sou-20261219.json',{redirect:'manual'});
  if(!r.ok)throw Error('Catálogo Sou Energy indisponível');
  const d=await r.json();
- if(d.version!=='ww-sou-20261219-v1'||d.status!=='HOMOLOGACAO'||d.count!==252||!Array.isArray(d.items)||d.items.length!==252)throw Error('Catálogo Sou Energy inválido');
+ const expected=({'ww-sou-20261219-v1':252,'ww-sou-20261219-v2':256})[d.version];
+ if(!Number.isSafeInteger(expected)||d.status!=='HOMOLOGACAO'||d.count!==expected||!Array.isArray(d.items)||d.items.length!==expected)throw Error('Catálogo Sou Energy inválido');
  const seen=new Set();
  return d.items.map(p=>{
   const q=p?.payload;

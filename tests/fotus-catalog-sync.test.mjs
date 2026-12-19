@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFotusCatalog,wwReference,WW_IDS,PUBLIC_FOTUS_COUNT} from '../technical-analysis/fotus-catalog.mjs';
+import {readFotusCatalog,wwReference,WW_IDS,PUBLIC_FOTUS_COUNT,EXTRA_WW_CODES} from '../technical-analysis/fotus-catalog.mjs';
 import {reviewImportedKit} from '../technical-analysis/catalog-import.mjs';
-const items=WW_IDS.slice(0,PUBLIC_FOTUS_COUNT).map(id=>({id,kind:'kit',title:'Referência',active:true,approved:false,price:1000,payload:{statusHomologacao:'CANDIDATO_STC',placas:4,moduloWp:620,potenciaKwp:2.48,moduloFabricante:'Solar N Plus',inversor:'INVERSOR GOODWE GW5KW (DNS-G40)',tipoRede:'Monofásico',fixacao:'Cerâmico',componentesIncluidos:['4 × SOLAR N PLUS 620W','1 × INVERSOR GOODWE GW5KW (DNS-G40)','1 × KIT TELHADO CERAMICO']}}));
+const items=[...WW_IDS.slice(0,PUBLIC_FOTUS_COUNT-4),...Object.keys(EXTRA_WW_CODES)].map(id=>({id,kind:'kit',title:'Referência',active:true,approved:false,price:1000,payload:{statusHomologacao:'CANDIDATO_STC',placas:4,moduloWp:620,potenciaKwp:2.48,moduloFabricante:'Solar N Plus',inversor:'INVERSOR GOODWE GW5KW (DNS-G40)',tipoRede:'Monofásico',fixacao:'Cerâmico',componentesIncluidos:['4 × SOLAR N PLUS 620W','1 × INVERSOR GOODWE GW5KW (DNS-G40)','1 × KIT TELHADO CERAMICO']}}));
 test('referências únicas e propostas preservam preço e composição',async()=>{
  const rows=await readFotusCatalog(async()=>Response.json({status:'HOMOLOGACAO',count:items.length,items}));
- assert.equal(rows.length,1633);assert.equal(new Set(rows.map(r=>wwReference(r.id))).size,1633);
+ assert.equal(rows.length,1637);assert.equal(new Set(rows.map(r=>wwReference(r.id))).size,1637);
  for(const row of rows){const review=reviewImportedKit(row);assert.equal(review.priceCents,100000);assert.equal(review.suggestions.inverterCount,1);assert.equal(review.suggestions.inverterKw,5);}
  assert.equal(items[0].approved,false);
 });
@@ -59,4 +59,11 @@ test('Auxsol usa limites documentados por MPPT com revisão explícita',()=>{
  assert.equal(findInverterProfile(label.replace('(2 MPPT)','(3 MPPT)'),'AUXSOL',7.3),null);
  assert.equal(findInverterProfile('INVERSOR SOLPLANET ASW 4KW (S-G2) MONOFÁSICO','SOLPLANET',4)?.model,'ASW4000-S-G2');
  assert.equal(findInverterProfile('INVERSOR GOODWE 3.3KW (GW3300 XS-30) MONOFÁSICO','GOODWE',3.3)?.model,'GW3300-XS-30');
+});
+
+test('referências dos quatro kits de solo coincidem com o catálogo público',()=>{
+ assert.equal(wwReference('FOTUS-7812-AUXSOL-30X2'),'WW-002335');
+ assert.equal(wwReference('FOTUS-7812-SOLPLANET-60'),'WW-002336');
+ assert.equal(wwReference('FOTUS-7812-GOODWE-30X2'),'WW-002337');
+ assert.equal(wwReference('FOTUS-7812-SUNGROW-30X2'),'WW-002338');
 });

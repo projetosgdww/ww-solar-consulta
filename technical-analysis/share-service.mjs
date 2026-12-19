@@ -260,7 +260,9 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    }
    if(pilot){try{rows.push(...await readCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo público indisponível.');}}
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
-   const kits=rows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
+   // O catálogo público é a fonte vigente quando o mesmo ID também existe no cadastro comercial.
+   const uniqueRows=[...new Map(rows.map(x=>[x.id,x])).values()];
+   const kits=uniqueRows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
