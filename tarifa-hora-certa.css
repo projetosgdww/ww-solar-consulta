@@ -1,0 +1,9 @@
+table{border-collapse:collapse;width:100%;margin:12px 0 18px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+th{font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:14px;min-width:0}
+legend{font-weight:700;padding:0 5px}
+.table-scroll{overflow-x:auto}
+.table-scroll table{min-width:440px}
+.table-scroll input{min-width:75px;padding:7px}
+#hora-result{font-weight:650}
