@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {calculate}=require('../artigos-gd.js');
+const base={modulesOriginal:5,modulesFinal:10,powerOriginal:5,powerFinal:8,energy:900,tariff:0.30,year:2027};
+const r=calculate(base);
+assert.equal(r.gd1,0.5);
+assert.equal(r.gd2,0.5);
+assert.equal(r.kwh1,450);
+assert.equal(r.kwh2,450);
+assert.ok(Math.abs(r.charge-101.25)<1e-9);
+assert.equal(calculate({...base,powerFinal:20}).gd1,0.25);
+assert.equal(calculate({...base,powerFinal:5}).gd1,0.5);
+assert.throws(()=>calculate({...base,modulesFinal:0}),RangeError);
+assert.throws(()=>calculate({...base,powerFinal:4}),RangeError);
+assert.throws(()=>calculate({...base,year:2029}),RangeError);
+console.log('Testes GD aprovados.');
