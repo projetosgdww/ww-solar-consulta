@@ -49,6 +49,8 @@
     if(returnFocus)toggle.focus();
   }
   function showPrimaryNavigation(visible){
+    // A prévia mantém a navegação pública disponível durante a inicialização.
+    if(document.documentElement.dataset.wwStableNavigation==='1')visible=true;
     show('client-nav',visible);
     show('client-mobile-nav-trigger',visible);
     if(!visible)setMobileNavigation(false);
