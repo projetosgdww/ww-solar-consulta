@@ -21,7 +21,7 @@ test('administrador possui login exclusivo e navegação separada',()=>{
  assert.match(adminJs,/function enableAdmin\(\)/);
 });
 
-test('painel sincroniza 1.889 kits públicos e pagina cadastros comerciais',async()=>{
+test('painel sincroniza 1.893 kits públicos e pagina cadastros comerciais',async()=>{
  const vm=require('node:vm'),C=require('../cliente-core.js');
  const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const sou=JSON.parse(fs.readFileSync('dados/ww-kits-sou-20261219.json','utf8'));
@@ -38,9 +38,9 @@ test('painel sincroniza 1.889 kits públicos e pagina cadastros comerciais',asyn
  vm.createContext(context);
  vm.runInContext(adminJs.slice(adminJs.indexOf('const saleSnapshotHost='),adminJs.indexOf('async function saveSale(event){')),context);
  await context.loadSaleKits();
- assert.equal(context.salePublicKits.length,1889);
- assert.equal($('sale-public-kit').children.length,1890);
- assert.equal(context.saleKits.length,2390);
+ assert.equal(context.salePublicKits.length,1893);
+ assert.equal($('sale-public-kit').children.length,1894);
+ assert.equal(context.saleKits.length,2394);
  assert.equal(context.saleEligible.size,1);
  assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
  assert.equal(ranges.length,2);
