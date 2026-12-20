@@ -707,7 +707,7 @@
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,isSoollarDraft(p)?'Soollar prévia':'',C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
     const {items:filtered,brandFallback}=selectNextKits(withinPriceAndSearch,S.target,
-      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true}),
+      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true,includeSoollarCandidates:true}),
       p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p));
     const priceRangeSelected=priceMin!==null||priceMax!==null;
     if(priceRangeSelected)filtered.sort(compareKitPrices);
