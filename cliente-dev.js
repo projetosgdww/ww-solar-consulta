@@ -596,9 +596,49 @@
   }
 
   let priceMin=null,priceMax=null,priceOrder='default';
+  let priceBoundsMin=0,priceBoundsMax=100;
+  // Os limites são derivados dos preços públicos dos kits carregados, sem usar valores ilustrativos.
+  function syncPriceControls(){
+    const min=$('client-price-min'),max=$('client-price-max'),track=$('client-price-track');
+    if(!min||!max||!track)return;
+    const lo=priceMin??priceBoundsMin,hi=priceMax??priceBoundsMax;
+    for(const input of [min,max]){
+      input.min=String(priceBoundsMin);input.max=String(priceBoundsMax);input.step='1';
+      input.disabled=priceBoundsMax<=priceBoundsMin;
+    }
+    min.value=String(lo);max.value=String(hi);
+    min.setAttribute('aria-valuetext',euro(lo));
+    max.setAttribute('aria-valuetext',euro(hi));
+    $('client-price-min-label').textContent=euro(lo);
+    $('client-price-max-label').textContent=euro(hi);
+    const span=Math.max(1,priceBoundsMax-priceBoundsMin);
+    const start=100*(lo-priceBoundsMin)/span,end=100*(hi-priceBoundsMin)/span;
+    track.style.setProperty('--price-start',start+'%');
+    track.style.setProperty('--price-end',end+'%');
+    min.style.zIndex=start>92?'5':'3';max.style.zIndex='4';
+    $('client-price-clear').disabled=priceMin===null&&priceMax===null&&priceOrder==='default';
+  }
+  function syncPriceBounds(kits){
+    let lowest=Infinity,highest=-Infinity;
+    for(const kit of kits){
+      const value=Number(kit.price);
+      if(!Number.isFinite(value)||value<0)continue;
+      if(value<lowest)lowest=value;
+      if(value>highest)highest=value;
+    }
+    priceBoundsMin=Number.isFinite(lowest)?Math.floor(lowest):0;
+    priceBoundsMax=Number.isFinite(highest)?Math.max(priceBoundsMin+1,Math.ceil(highest)):100;
+    if(priceMin!==null)priceMin=Math.max(priceBoundsMin,Math.min(priceBoundsMax,priceMin));
+    if(priceMax!==null)priceMax=Math.max(priceBoundsMin,Math.min(priceBoundsMax,priceMax));
+    if(priceMin!==null&&priceMax!==null&&priceMin>priceMax){priceMin=null;priceMax=null;}
+    if(priceMin!==null&&priceMin<=priceBoundsMin)priceMin=null;
+    if(priceMax!==null&&priceMax>=priceBoundsMax)priceMax=null;
+    syncPriceControls();
+  }
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
+    syncPriceBounds(kits);
     window.WWSolarBrandFilters?.render(kits,()=>{S.page=0;renderProducts();});
     const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
     const filtered=targetResults
@@ -1419,73 +1459,42 @@
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
-  // Máscara visual de reais: valores digitados como inteiros são reais (3000 -> 3.000,00).
-  // A vírgula permite editar centavos; o filtro sempre usa número normalizado.
-  function formatPriceTyping(field){
-    const original=field.value;
-    const before=original.slice(0,field.selectionStart??original.length);
-    const raw=original.replace(/[^\d,]/g,'');
-    if(!raw){field.value='';return;}
-    const comma=raw.indexOf(',');
-    const wholeRaw=(comma<0?raw:raw.slice(0,comma)).replace(/^0+(?=\d)/,'');
-    const whole=wholeRaw||'0';
-    const cents=comma<0?'00':raw.slice(comma+1).replace(/\D/g,'').slice(0,2).padEnd(2,'0');
-    const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-    field.value=grouped+','+cents;
-    if(typeof field.setSelectionRange!=='function')return;
-    let position=0;
-    if(before.includes(',')){
-      const decimalsBefore=(before.slice(before.indexOf(',')+1).match(/\d/g)||[]).length;
-      position=grouped.length+1+Math.min(decimalsBefore,2);
-    }else{
-      const digitsBefore=(before.match(/\d/g)||[]).length;
-      if(digitsBefore){
-        let seen=0;
-        for(;position<grouped.length;position++){
-          if(/\d/.test(grouped[position]))seen++;
-          if(seen>=digitsBefore){position++;break;}
-        }
-      }
-    }
-    field.setSelectionRange(position,position);
+  // Arraste os dois controles; aplique filtro com debounce curto para manter a página fluida.
+  let priceRenderTimer=null;
+  function updatePriceResults(){
+    S.page=0;
+    if(priceRenderTimer!==null)clearTimeout(priceRenderTimer);
+    priceRenderTimer=setTimeout(()=>{priceRenderTimer=null;renderProducts();},80);
   }
-  function parsePriceBR(field){
-    const value=field.value.trim();
-    if(!value)return null;
-    if(!/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(value))return NaN;
-    return Number(value.replace(/\./g,'').replace(',','.'));
-  }
-  for(const id of ['client-price-min','client-price-max']){
-    $(id)?.addEventListener('input',ev=>formatPriceTyping(ev.target));
-    $(id)?.addEventListener('keydown',ev=>{
-      const field=ev.target,comma=field.value.indexOf(',');
-      if(field.selectionStart!==field.selectionEnd||comma<0)return;
-      if(ev.key==='Backspace'&&field.selectionStart===comma+1){
-        ev.preventDefault();field.setSelectionRange(comma,comma);
-      }else if(ev.key==='Delete'&&field.selectionStart===comma){
-        ev.preventDefault();field.setSelectionRange(comma+1,comma+1);
-      }
-    });
-  }
-  function updatePriceFilter(){
-    const min=$('client-price-min'),max=$('client-price-max'),message=$('client-price-status');
-    if(!min||!max||!message)return;
-    const low=parsePriceBR(min),high=parsePriceBR(max);
-    const invalid=[low,high].some(v=>v!==null&&(!Number.isFinite(v)||v<0));
-    const reversed=low!==null&&high!==null&&low>high;
-    message.setAttribute('role',invalid||reversed?'alert':'status');
-    message.textContent=invalid?'Informe valores positivos válidos.':reversed?'O preço máximo deve ser maior ou igual ao mínimo.':'';
-    min.setAttribute('aria-invalid',String(invalid||reversed));
-    max.setAttribute('aria-invalid',String(invalid||reversed));
-    if(invalid||reversed)return;
-    priceMin=low;priceMax=high;priceOrder=$('client-price-order').value;
+  function finishPriceResults(){
+    if(priceRenderTimer!==null){clearTimeout(priceRenderTimer);priceRenderTimer=null;}
     S.page=0;renderProducts();
   }
-  for(const id of ['client-price-min','client-price-max','client-price-order'])
-    $(id)?.addEventListener('input',updatePriceFilter);
-  $('client-price-clear')?.addEventListener('click',()=>{
-    $('client-price-min').value='';$('client-price-max').value='';$('client-price-order').value='default';
-    updatePriceFilter();
+  for(const [id,side] of [['client-price-min','min'],['client-price-max','max']]){
+    $(id).addEventListener('input',event=>{
+      const requested=Number(event.target.value);
+      if(!Number.isFinite(requested))return;
+      if(side==='min'){
+        const limited=Math.min(requested,priceMax??priceBoundsMax);
+        priceMin=limited<=priceBoundsMin?null:limited;
+      }else{
+        const limited=Math.max(requested,priceMin??priceBoundsMin);
+        priceMax=limited>=priceBoundsMax?null:limited;
+      }
+      syncPriceControls();
+      updatePriceResults();
+    });
+    $(id).addEventListener('change',finishPriceResults);
+  }
+  $('client-price-order').addEventListener('change',()=>{
+    priceOrder=$('client-price-order').value;
+    finishPriceResults();
+  });
+  $('client-price-clear').addEventListener('click',()=>{
+    priceMin=null;priceMax=null;priceOrder='default';
+    $('client-price-order').value='default';
+    syncPriceControls();
+    finishPriceResults();
   });
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
