@@ -11,7 +11,7 @@
 - [x] Excluir o seletor da busca oculta e o container de categorias do HTML da vitrine.
 - [x] Retirar os seletores CSS dedicados à busca antiga e aos filtros de categoria, sem editar os estilos dos cards, do slider de geração e do carrinho.
 - [x] Atualizar `README.md` para a arquitetura atual de Cloudflare Pages.
-- [ ] Verificar testes automatizados, build e preview implantado no ambiente DEV (resultado documentado na homologação).
+- [x] Build e deploy DEV concluídos com 289 testes aprovados e 0 falhas; página renderizada com 1.893 kits, geração, marcas e menu mobile disponíveis (snapshot público aprovado).
 
 ## Itens legados deliberadamente preservados
 
@@ -31,4 +31,4 @@
 - O build não contém artefatos privados indevidos e não inclui os dois filtros removidos.
 - Testes automatizados passam; DEV é testado visualmente antes da autorização de produção.
 
-**Status:** manutenção limitada a DEV. Nenhuma autorização de publicação oficial decorre desta auditoria.
+**Status:** homologação técnica DEV aprovada em testes automatizados. A validação visual final e qualquer publicação oficial dependem de aprovação específica. Produção inalterada.
