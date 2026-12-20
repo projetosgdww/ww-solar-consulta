@@ -59,7 +59,7 @@ if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(proce
 // Preserva as gates originais de release e as prévias existentes.
 if(process.env.CF_PAGES_BRANCH===CLEANUP_PREVIEW_BRANCH){
   await mkdir(join(out,'dados'),{recursive:true});
-  for(const name of ['vitrine-preview.json','fotus-candidatos-dev.json','ww-kits-sou-20261219.json'])
+  for(const name of ['vitrine-preview.json','fotus-candidatos-dev.json','ww-kits-sou-20261219.json','soollar-cc-dev.json'])
     await cp(resolve(root,'dados',name),join(out,'dados',name));
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
 }
