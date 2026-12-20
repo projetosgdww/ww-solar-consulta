@@ -648,6 +648,7 @@
     return icon;
   }
 
+  let priceMin=null,priceMax=null,priceOrder='default';
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
@@ -655,8 +656,10 @@
     const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
     const filtered=targetResults
       .filter(p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p))
+      .filter(p=>(priceMin===null||Number(p.price)>=priceMin)&&(priceMax===null||Number(p.price)<=priceMax))
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,isSoollarDraft(p)?'Soollar prévia':'',C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
+    if(priceOrder!=='default')filtered.sort((a,b)=>(Number(a.price)-Number(b.price))*(priceOrder==='asc'?1:-1));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
@@ -1472,6 +1475,25 @@
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
+  function updatePriceFilter(){
+    const min=$('client-price-min'),max=$('client-price-max'),message=$('client-price-status');
+    if(!min||!max||!message)return;
+    const read=field=>field.value===''?null:field.valueAsNumber;
+    const low=read(min),high=read(max);
+    const invalid=[low,high].some(v=>v!==null&&(!Number.isFinite(v)||v<0))||!min.validity.valid||!max.validity.valid;
+    const reversed=low!==null&&high!==null&&low>high;
+    message.setAttribute('role',invalid||reversed?'alert':'status');
+    message.textContent=invalid?'Informe valores positivos válidos.':reversed?'O preço máximo deve ser maior ou igual ao mínimo.':'';
+    if(invalid||reversed)return;
+    priceMin=low;priceMax=high;priceOrder=$('client-price-order').value;
+    S.page=0;renderProducts();
+  }
+  for(const id of ['client-price-min','client-price-max','client-price-order'])
+    $(id)?.addEventListener('input',updatePriceFilter);
+  $('client-price-clear')?.addEventListener('click',()=>{
+    $('client-price-min').value='';$('client-price-max').value='';$('client-price-order').value='default';
+    updatePriceFilter();
+  });
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));
@@ -1555,4 +1577,5 @@
   });
   update();
 })();
+
 
