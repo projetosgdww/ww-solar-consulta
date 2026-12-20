@@ -2314,7 +2314,7 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
   border:1px solid #d6dfd9; border-radius:14px; background:#fff;
 }
 #catalogo .catalog-price-filter legend { padding:0 5px; font-weight:750; color:#172a25; }
-#catalogo .catalog-price-slider { flex:1 1 240px; min-width:min(100%,220px); max-width:500px; }
+#catalogo .catalog-price-slider { flex:1 1 240px; min-width:min(100%,220px); max-width:none; }
 #catalogo .catalog-price-slider-track {
   position:relative; height:32px; margin:0 9px;
   --price-start:0%; --price-end:100%;
@@ -2360,22 +2360,6 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
   font-size:13px; font-weight:550; color:#303b36; font-variant-numeric:tabular-nums;
 }
 #catalogo .catalog-price-slider-values output { white-space:nowrap; }
-#catalogo .catalog-price-sort {
-  display:grid; gap:5px; flex:0 1 230px; min-width:150px;
-  font-size:13px; font-weight:600; color:#26433b;
-}
-#catalogo .catalog-price-sort select {
-  box-sizing:border-box; width:100%; min-width:0; min-height:42px;
-  padding:8px 10px; border:1px solid #b9c8c1;
-  border-radius:8px; background:#f7faf8; color:#142b25; font:inherit;
-}
-#catalogo .catalog-price-filter button {
-  min-height:42px; padding:8px 14px; border:1px solid #b9c8c1;
-  border-radius:8px; background:#fff; color:#1c4f3a; font:inherit; cursor:pointer;
-}
-#catalogo .catalog-price-filter button:disabled { opacity:.55; cursor:default; }
-#catalogo .catalog-price-filter select:focus-visible,
-#catalogo .catalog-price-filter button:focus-visible { outline:2px solid #bf8400; outline-offset:2px; }
 #catalogo .catalog-price-filter .price-status {
   flex-basis:100%; margin:0; font-size:12px; color:#465b52;
 }
@@ -2383,5 +2367,4 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
 @media (max-width:700px) {
   #catalogo .catalog-price-filter { padding:12px; gap:10px 14px; }
   #catalogo .catalog-price-slider { flex-basis:100%; max-width:none; }
-  #catalogo .catalog-price-sort { flex:1 1 140px; }
 }
