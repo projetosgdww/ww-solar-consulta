@@ -13,3 +13,8 @@ assert.throws(()=>calculate({...base,modulesFinal:0}),RangeError);
 assert.throws(()=>calculate({...base,powerFinal:4}),RangeError);
 assert.throws(()=>calculate({...base,year:2029}),RangeError);
 console.log('Testes GD aprovados.');
+
+const sameInverter=calculate({...base,modulesFinal:7.5,powerFinal:5});
+assert.ok(Math.abs(sameInverter.gd1-2/3)<1e-9);
+assert.ok(Math.abs(sameInverter.kwh1-600)<1e-9);
+assert.ok(Math.abs(sameInverter.kwh2-300)<1e-9);
