@@ -52,7 +52,8 @@ await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders);
 if(modalPreview){
  for(const file of ['modal-demo.html','modal-demo.mjs','modal-demo-frame.html','modal-demo-frame.mjs'])
   await copyFile(join(here,file),join(out,file));
- const demoHeaders="\n/modal-demo.html\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"'none'; frame-src 'self'\n/modal-demo-frame.html\n  ! X-Frame-Options\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"'self'\n";
+ const demoHeaders=["/modal-demo","/modal-demo.html"].map(path=>path+"\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"'none'; frame-src 'self'\n").join("")+
+  ["/modal-demo-frame","/modal-demo-frame.html"].map(path=>path+"\n  ! X-Frame-Options\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"'self'\n").join("");
  await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders+demoHeaders);
 }
 await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
