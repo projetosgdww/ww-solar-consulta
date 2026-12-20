@@ -1,0 +1,23 @@
+/* Navegação mobile separada dos filtros de preço descontinuados. */
+/* Navegação inferior apenas em celulares. Mantém o menu original como alternativa sem JavaScript. */
+.ww-mobile-bottom-nav { display:none; }
+@media (max-width:700px) {
+  html.ww-bottom-nav-ready body { padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)); }
+  html.ww-bottom-nav-ready .ww-stable-header #client-mobile-nav-trigger,
+  html.ww-bottom-nav-ready .ww-stable-header #client-nav { display:none !important; }
+  html.ww-bottom-nav-ready .ww-mobile-bottom-nav {
+    position:fixed; bottom:0; left:0; right:0; z-index:40;
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px;
+    padding:5px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
+    background:#192322; border-top:2px solid #f06418; box-shadow:0 -3px 12px #0002;
+  }
+  .ww-mobile-bottom-nav a {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:52px; border-radius:8px; text-decoration:none; color:#f4f6f3;
+    font-size:10px; font-weight:600; line-height:1.15; text-align:center;
+  }
+  .ww-mobile-bottom-nav a svg { width:21px; height:21px; flex:none; }
+  .ww-mobile-bottom-nav a[aria-current="page"] { color:#b5f52b; background:#29382b; }
+  .ww-mobile-bottom-nav a:focus-visible { outline:2px solid #b5f52b; outline-offset:-2px; }
+  body.client-drawer-open .ww-mobile-bottom-nav, body:has(dialog[open]) .ww-mobile-bottom-nav { display:none !important; }
+}
