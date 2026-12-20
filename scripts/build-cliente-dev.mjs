@@ -44,6 +44,7 @@ if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
 if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
+  await cp(resolve(root,'dados/soollar-cc-dev.json'),join(out,'dados/soollar-cc-dev.json'));
 }
 if(process.env.CF_PAGES_BRANCH==='feat/sou-kits-producao-20261219'){
   await mkdir(join(out,'dados'),{recursive:true});
