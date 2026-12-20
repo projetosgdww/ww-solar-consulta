@@ -26,7 +26,7 @@ test('resultados priorizam a geração atendida mais próxima e não ficam abaix
 
 test('limpar remove filtro de geração e mantém lista pesquisável',()=>{
  assert.match(js,/function clearTarget\(\)\{[\s\S]*?S\.target=null;[\s\S]*?renderProducts\(\);/);
- assert.match(js,/const targetResults=S\.target===null\?kits:C\.matchingKits\(kits,S\.target/);
+ assert.match(js,/const \{items:filtered,brandFallback\}=selectNextKits\(withinPriceAndSearch,S\.target/);
  assert.match(js,/\.filter\(p=>!q\|\|\[p\.id,p\.title,p\.payload\?\.inversor/);
  assert.match(js,/S\.target!==null\?' · geração estimada ≥ '/);
 });
