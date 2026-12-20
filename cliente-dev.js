@@ -355,8 +355,8 @@
     $('client-preview-disclaimer').textContent='Prévia DEV · catálogo público de referência. Preços sujeitos à confirmação.';
     const guest=loadGuestCart();S.lines=guest.lines;S.cartUpdatedAt=guest.updatedAt;
     try{
-      const [fotus,sou]=await Promise.all([readFotusPublicSnapshot(),readSouPublicSnapshot()]);
-      S.catalog=[...fotus,...sou];S.user=null;S.admin=false;
+      const [fotus,sou,soolar]=await Promise.all([readFotusPublicSnapshot(),readSouPublicSnapshot(),readSoollarSnapshot()]);
+      S.catalog=[...fotus,...sou,...soolar];S.user=null;S.admin=false;
       renderAll();
       if(!S.timer)S.timer=setInterval(updateClock,1000);
     }catch(_){
@@ -966,7 +966,7 @@
   function add(id){
     if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(id);return;}
     const product=available().find(p=>p.id===id);
-    if(!product){status('Este produto não está disponível.');return;}
+    if(!product||!quotableProduct(product)){status('Este produto não está disponível para cotação.');return;}
 
     const next=S.lines.map(x=>({...x}));
     const row=next.find(x=>x.id===id);
@@ -983,7 +983,7 @@
   // Um projeto PRJ-B pode ser usado por vários kits com a mesma faixa de potência.
   // O vínculo agora é feito por SKU de kit e não pela faixa compartilhada.
   function projectForKit(kit){
-    if(!kit||kit.kind!=='kit')return null;
+    if(!kit||kit.kind!=='kit'||!quotableProduct(kit))return null;
     const dedicated=available().find(p=>p.id==='PRJ-'+kit.id &&
       p.payload?.categoria==='projetos' && p.payload?.kitCodigo===kit.id);
     if(dedicated)return dedicated;
@@ -992,7 +992,7 @@
       p.payload?.categoria==='projetos' && !p.payload?.kitCodigo)||null:null;
   }
   function setKitProject(kitId,include){
-    const kit=available().find(p=>p.kind==='kit'&&p.id===kitId);
+    const kit=available().find(p=>p.kind==='kit'&&p.id===kitId&&quotableProduct(p));
     const line=S.lines.find(x=>x.id===kitId);
     const project=projectForKit(kit);
     if(!line||!project){status('Confira o kit e tente novamente.');return;}
@@ -1013,7 +1013,7 @@
     }catch(e){status(e?.message||'Não foi possível alterar este projeto.');renderCart();}
   }
   function addWithProject(kitId){
-    const kit=available().find(p=>p.kind==='kit'&&p.id===kitId);
+    const kit=available().find(p=>p.kind==='kit'&&p.id===kitId&&quotableProduct(p));
     const project=projectForKit(kit);
     if(!kit||!project){status('Projeto para esta faixa sob consulta. Fale conosco.');return;}
     const next=S.lines.map(x=>({...x}));
@@ -1179,7 +1179,7 @@
     setKind('kit');setTarget(target,true);
     const sku=new URLSearchParams(window.location.search).get('economia_sku');
     const exact=sku&&/^[-A-Za-z0-9]{1,100}$/.test(sku)?available().find(p=>p.id===sku&&p.kind==='kit'&&C.estimatedGeneration(p)>=target):null;
-    const kit=exact||C.recommendedKit(available(),S.target);
+    const kit=exact||C.recommendedKit(available().filter(quotableProduct),S.target);
     const card=kit?Array.from($('client-product-grid').children).find(node=>node.dataset.productId===kit.id):null;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       (card||$('catalogo'))?.scrollIntoView?.({behavior:'smooth',block:'start'});
@@ -1415,7 +1415,7 @@
     const target=Number(event.detail?.kwh);
     if(!Number.isFinite(target)||target<=0)return;
     const products=available();
-    const kit=C.recommendedKit(products,target);
+    const kit=C.recommendedKit(products.filter(quotableProduct),target);
     const max=Math.max(0,...products.filter(p=>p.kind==='kit')
       .map(p=>C.estimatedGeneration(p)).filter(n=>Number.isFinite(n)&&n>0));
     document.dispatchEvent(new CustomEvent('wwsolar:consumo-result',{detail:{
@@ -1431,7 +1431,7 @@
     const id=String(event.detail?.id||'');
     const kwh=Number(event.detail?.kwh);
     if(!/^[A-Za-z0-9-]{1,100}$/.test(id)||!Number.isFinite(kwh)||kwh<=0)return;
-    const item=available().find(p=>p.id===id&&p.kind==='kit');
+    const item=available().find(p=>p.id===id&&p.kind==='kit'&&quotableProduct(p));
     if(!item||C.estimatedGeneration(item)<kwh)return;
     if(dedicatedRoute==='consumo'){openCatalogForTarget(kwh,id);return;}
     // Reutiliza os filtros de kits existentes, sem selecionar automaticamente compras.
