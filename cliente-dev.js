@@ -1488,7 +1488,7 @@
     const parts=clean.split(',');
     const whole=(parts[0]||'0').replace(/^0+(?=\d)/,'').slice(0,12);
     const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-    return 'R$ '+grouped+(parts.length>1?','+parts.slice(1).join('').slice(0,2):'');
+    return 'R$ '+grouped+','+(parts.slice(1).join('').slice(0,2)).padEnd(2,'0');
   }
   function formatPriceInput(field){
     const before=field.value,position=field.selectionStart??before.length;
@@ -1518,9 +1518,23 @@
     const field=$(id);
     if(!field)continue;
     field.addEventListener('beforeinput',event=>{
-      if(event.inputType!=='deleteContentBackward'||field.selectionStart!==field.selectionEnd)return;
-      const pos=field.selectionStart;
-      if(pos>3&&field.value[pos-1]==='.'){
+      if(field.selectionStart!==field.selectionEnd)return;
+      const pos=field.selectionStart,comma=field.value.indexOf(',');
+      if(event.inputType==='insertText'&&event.data===','&&comma>=0){
+        event.preventDefault();field.setSelectionRange(comma+1,field.value.length);return;
+      }
+      if(event.inputType==='insertText'&&/^\d$/.test(event.data||'')&&comma>=0&&pos>comma){
+        event.preventDefault();
+        if(pos<field.value.length){
+          field.setRangeText(event.data,pos,pos+1,'end');
+          updatePriceFilter();
+        }
+        return;
+      }
+      if(event.inputType==='deleteContentBackward'&&comma>=0&&pos===comma+1){
+        event.preventDefault();field.setSelectionRange(comma,comma);return;
+      }
+      if(event.inputType==='deleteContentBackward'&&pos>3&&field.value[pos-1]==='.'){
         event.preventDefault();
         field.setRangeText('',pos-2,pos,'end');
         formatPriceInput(field);updatePriceFilter();
