@@ -13,7 +13,7 @@
       return terms.some(term=>new RegExp('(^|[^a-z0-9])'+term+'([^a-z0-9]|$)').test(value));
     })?.[0]||'';
   }
-  let signature='',onChange=()=>{},activeTab='inverter';
+  let signature='',onChange=()=>{},activeTab='all';
   const hasSelection=()=>Object.values(selected).some(Boolean);
   const selectionCount=()=>Object.values(selected).filter(Boolean).length;
   function updateButtons(root){
@@ -40,7 +40,7 @@
       if(focus&&active)button.focus();
     });
     root.querySelectorAll('[data-brand-panel]').forEach(row=>{
-      const active=row.dataset.brandPanel===group;
+      const active=group==='all'||row.dataset.brandPanel===group;
       row.hidden=!active;
     });
   }
@@ -78,38 +78,43 @@
       tabs.setAttribute('role','tablist');
       tabs.setAttribute('aria-label','Tipo de fabricante');
       root.append(tabs);
+      const panels=document.createElement('div');
+      panels.className='catalog-brand-panels';
+      root.append(panels);
       const keys=Object.keys(groups).filter(g=>available[g].size>0);
-      if(!keys.includes(activeTab))activeTab=keys[0]||'inverter';
-      for(const group of keys){
+      const visibleTabs=['all',...keys];
+      if(!visibleTabs.includes(activeTab))activeTab='all';
+      for(const group of visibleTabs){
         const tab=document.createElement('button');
         tab.type='button';tab.className='catalog-brand-tab';tab.dataset.brandTab=group;
         tab.id='catalog-brand-tab-'+group;
         tab.setAttribute('role','tab');
-        tab.setAttribute('aria-controls','catalog-brand-panel-'+group);
-        tab.textContent=group==='inverter'?'Inversores':'Módulos';
+        tab.setAttribute('aria-controls',group==='all'?keys.map(g=>'catalog-brand-panel-'+g).join(' '):'catalog-brand-panel-'+group);
+        tab.textContent=group==='all'?'Todos':group==='inverter'?'Inversores':'Módulos';
         tab.addEventListener('click',()=>selectTab(root,group));
         tab.addEventListener('keydown',event=>{
           if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
           event.preventDefault();
-          const index=keys.indexOf(group);
-          const nextGroup=event.key==='Home'?keys[0]:event.key==='End'?keys[keys.length-1]:
-            keys[(index+(event.key==='ArrowRight'?1:keys.length-1))%keys.length];
+          const index=visibleTabs.indexOf(group);
+          const nextGroup=event.key==='Home'?visibleTabs[0]:event.key==='End'?visibleTabs[visibleTabs.length-1]:
+            visibleTabs[(index+(event.key==='ArrowRight'?1:visibleTabs.length-1))%visibleTabs.length];
           selectTab(root,nextGroup,true);
         });
         tabs.append(tab);
+      }
+      for(const group of keys){
         const row=document.createElement('div');
         row.className='catalog-brand-row';
         row.dataset.brandPanel=group;
         row.id='catalog-brand-panel-'+group;
         row.setAttribute('role','tabpanel');
-        row.setAttribute('aria-labelledby',tab.id);
+        row.setAttribute('aria-labelledby','catalog-brand-tab-'+group);
         const choices=document.createElement('div');
         choices.className='catalog-brand-choices';
         choices.setAttribute('role','group');
         choices.setAttribute('aria-label','Filtrar por '+groups[group].label.toLowerCase());
-        choices.append(addBrandPill(group,'','Todas'));
         for(const [id,name] of groups[group].brands)if(available[group].has(id))choices.append(addBrandPill(group,id,name));
-        row.append(choices);root.append(row);
+        row.append(choices);panels.append(row);
       }
       selectTab(root,activeTab);
     }
