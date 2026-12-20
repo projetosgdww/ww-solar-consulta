@@ -52,7 +52,7 @@
   if(!parts.length&&(micro||(skuQ??1)>1||(invQ??1)>1))return {status:'multiplo'};
   if(!parts.length&&!fotus)return {status:'sem-quantidade'};
   const q=counts[0]??1,ca=values[0]*q,base={ca,q,fases,micro,unit:values[0]};
-  if(q>1&&!fases&&micro)return {...base,status:'multiplo'};
+  if(q>1&&micro&&(!fases||(fases===3&&!/\btrifasic[oa]\b/.test([inv,...components].join(' ')))))return {...base,status:'multiplo'};
   if(!fases)return {...base,status:'sem-fases'};
   // Tensão assumida apenas para comparação de uma rede aérea 220/380 V.
   // Se a ficha declara outra tensão, não emitir categoria.
