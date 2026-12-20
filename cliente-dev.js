@@ -6,7 +6,7 @@
   // Tema temporário: Natal de 16 a 25 de dezembro (horário local do visitante).
   // Desativa automaticamente a decoração em 26/12; o layout permanente continua ativo.
   const DEV_CHRISTMAS_CARD_TEST=(()=>{const now=new Date();return now.getMonth()===11&&now.getDate()>=16&&now.getDate()<=25;})();
-  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
+  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
@@ -583,46 +583,13 @@
   }
   function setKind(kind){
     S.kind='kit';
-    S.category='all';
     for(const x of document.querySelectorAll('[data-kind]')){
       const active=x.dataset.kind===kind;
       x.classList.toggle('active',active);
       x.setAttribute('aria-pressed',String(active));
     }
-    renderCategories();renderProducts();
-  }
-  const CATEGORY_LABELS={
-    modulos:'Módulos solares',inversores:'Inversores on-grid',microinversores:'Microinversores',
-    estruturas:'Estruturas',cabos:'Cabos',componentes:'Componentes elétricos'
-  };
-  function setCategory(category){
-    S.category=category;
-    renderCategories();
     renderProducts();
   }
-  function renderCategories(){
-    const wrap=$('client-category-tabs');
-    wrap.hidden=S.kind!=='piece';
-    wrap.replaceChildren();
-    if(S.kind!=='piece')return;
-    const all=available().filter(p=>p.kind==='piece'&&p.payload?.categoria!=='projetos');
-    const groups=new Map();
-    for(const p of all){
-      const category=String(p.payload?.categoria||'').toLowerCase();
-      if(Object.prototype.hasOwnProperty.call(CATEGORY_LABELS,category))
-        groups.set(category,(groups.get(category)||0)+1);
-    }
-    const mk=(key,title,count)=>{
-      const b=btn(title+' ('+count+')',()=>setCategory(key));
-      b.setAttribute('aria-pressed',String(S.category===key));
-      return b;
-    };
-    wrap.append(mk('all','Todas',all.length));
-    for(const category of Object.keys(CATEGORY_LABELS)){
-      if(groups.has(category))wrap.append(mk(category,CATEGORY_LABELS[category],groups.get(category)));
-    }
-  }
-
   // Ícones vetoriais fixos, sem dados do catálogo em HTML.
   function wwKitIcon(type){
     const ns='http://www.w3.org/2000/svg';
@@ -1185,7 +1152,7 @@
     const target=Number(raw);
     if(!Number.isSafeInteger(target)||target<1||target>100000)return;
     economiaTargetApplied=true;
-    S.query='';S.page=0;$('client-search').value='';
+    S.page=0;
     setKind('kit');setTarget(target,true);
     const sku=new URLSearchParams(window.location.search).get('economia_sku');
     const exact=sku&&/^[-A-Za-z0-9]{1,100}$/.test(sku)?available().find(p=>p.id===sku&&p.kind==='kit'&&C.estimatedGeneration(p)>=target):null;
@@ -1197,7 +1164,7 @@
   }
   function renderAll(){
     $('client-available-count').textContent=number(available().filter(p=>p.kind==='kit').length);
-    syncTargetRange();renderCategories();renderProducts();renderStandaloneProjects();renderCart();applyEconomiaTarget();
+    syncTargetRange();renderProducts();renderStandaloneProjects();renderCart();applyEconomiaTarget();
   }
   async function refreshQuote(){
     if(!S.user&&!GUEST_QUOTE_MODE)return;
@@ -1212,7 +1179,6 @@
       S.catalog=newCatalog;syncTargetRange();
       const invalid=S.lines.filter(line=>!newCatalog.some(p=>p.id===line.id&&quotableProduct(p)));
       renderProducts();
-      renderCategories();
       if(invalid.length){
         renderCart();
         status('Alguns itens saíram do catálogo. Remova-os antes de renovar sua cotação.');
@@ -1445,7 +1411,7 @@
     if(!item||C.estimatedGeneration(item)<kwh)return;
     if(dedicatedRoute==='consumo'){openCatalogForTarget(kwh,id);return;}
     // Reutiliza os filtros de kits existentes, sem selecionar automaticamente compras.
-    S.query='';S.page=0;$('client-search').value='';
+    S.page=0;
     setTarget(Math.round(kwh),true);
     setKind('kit');
     const card=Array.from(document.querySelectorAll('#client-product-grid [data-product-id]'))
@@ -1481,9 +1447,6 @@
   });
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
-  $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
-  for(const tab of document.querySelectorAll('[data-kind]'))
-    tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));
   // A navegação por peças avulsas foi retirada do catálogo comercial.
   for(const button of document.querySelectorAll('[data-project-id]')){
