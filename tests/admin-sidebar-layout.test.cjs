@@ -42,3 +42,9 @@ test('navegação entre vendas, propostas e vendedores preserva o documento e o 
  ctx.superAdmin=false;ctx.showPanel('sellers');assert.equal($('admin-sellers-panel').hidden,true);assert.equal(location.hash,'#tariffs');
  ctx.ready=false;ctx.sellerReady=true;setUrl('/admin');ctx.restorePanelFromUrl();assert.equal(location.pathname,'/admin/propostas');
 });
+
+test('saída da administração permanece no topo do conteúdo sem acompanhar a rolagem',()=>{
+ assert.match(css,/\.admin-content \.admin-session-bar\{\s*position:static;/);
+ assert.doesNotMatch(css,/\.admin-content \.admin-session-bar\{[^}]*position:(?:sticky|fixed)/);
+ assert.match(html,/id="admin-session-logout"/);
+});
