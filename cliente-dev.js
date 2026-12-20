@@ -688,29 +688,39 @@
     syncPriceControls();
   }
   function compareKitPrices(a,b){return Number(a.price)-Number(b.price);}
+  function selectNextKits(kits,target,matchGeneration,matchBrand){
+    const eligible=target===null?kits:matchGeneration(kits,target);
+    const branded=eligible.filter(matchBrand);
+    const brandFallback=target!==null&&eligible.length>0&&branded.length===0;
+    return {items:brandFallback?eligible:branded,brandFallback};
+  }
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
     syncPriceBounds(kits);
     window.WWSolarBrandFilters?.render(kits,()=>{S.page=0;renderProducts();});
-    const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
-    const filtered=targetResults
-      .filter(p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p))
+    // Preserve filtros explícitos de busca/preço, mas a geração deve avançar até o
+    // próximo kit disponível. Se a marca selecionada não tiver um kit suficiente,
+    // exiba opções de outras marcas com aviso, nunca kits abaixo da necessidade.
+    const withinPriceAndSearch=kits
       .filter(p=>(priceMin===null||Number(p.price)>=priceMin)&&(priceMax===null||Number(p.price)<=priceMax))
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,isSoollarDraft(p)?'Soollar prévia':'',C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
+    const {items:filtered,brandFallback}=selectNextKits(withinPriceAndSearch,S.target,
+      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true}),
+      p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p));
     const priceRangeSelected=priceMin!==null||priceMax!==null;
     if(priceRangeSelected)filtered.sort(compareKitPrices);
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês'+(priceRangeSelected?'':', priorizados pela menor diferença'):'')+(priceRangeSelected?' · menor preço primeiro':'')+' · preço sujeito a confirmação';
+    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês'+(priceRangeSelected?'':', priorizados pela menor diferença'):'')+(priceRangeSelected?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
     if(!products.length){
       $('client-pagination').replaceChildren();
       const box=el('div',undefined,'empty-state');
       box.append(el('h3',S.kind==='kit'?'Kits em preparação':'Nenhum equipamento encontrado'));
       box.append(el('p',S.target!==null
-        ?'Nenhum kit atende à geração informada. Tente outra faixa ou limpe a seleção para ver todos os kits.'
+        ?'Nenhum kit disponível atende à geração informada com os limites de preço e busca atuais. Ajuste esses filtros ou a geração desejada.'
         :'Nenhum kit corresponde à pesquisa. Experimente outra potência ou fabricante.'));
       grid.append(box);return;
     }
