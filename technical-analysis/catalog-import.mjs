@@ -16,8 +16,11 @@ export const CATALOG_FIXED_FIELDS=['moduleCount','moduleWp','moduleManufacturer'
 export function connectionKitForProposal(row){
  const p=row?.payload||{};
  const equipment=/^(?:(\d+)\s*(?:[x×]\s*)?)?(?:micro[- ]?inversor|inversor)(?:es|\(es\))?(?=\s|$)/;
+ const normalize=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const brand=normalize(text(p.inversor).split('|')[0]);
+ const brandLine=v=>{const m=/^\d+\s*[x×]\s*([^|]+)\|/.exec(v);return !!m&&brand.length>=3&&normalize(m[1])===brand;};
  return {id:row.id,payload:{tipoRede:text(p.tipoRede),inversor:text(p.inversor),
-  componentesIncluidos:Array.isArray(p.componentesIncluidos)?p.componentesIncluidos.filter(v=>typeof v==='string'&&equipment.test(v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())).map(v=>v.slice(0,250)).slice(0,100):[]}};
+  componentesIncluidos:Array.isArray(p.componentesIncluidos)?p.componentesIncluidos.filter(v=>typeof v==='string'&&(equipment.test(normalize(v))||brandLine(normalize(v)))).map(v=>v.slice(0,250)).slice(0,100):[]}};
 }
 
 export function reviewImportedKit(catalogRow){

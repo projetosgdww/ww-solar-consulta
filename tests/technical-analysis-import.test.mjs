@@ -122,3 +122,12 @@ test('Fotus current component quantities and GoodWe GW5KW labels are imported wi
  const ambiguous={...micro,payload:{...micro.payload,componentesIncluidos:[...micro.payload.componentesIncluidos,'1 × MICRO INVERSOR TSUNESS 2.25KW']}};
  assert.equal(reviewImportedKit(ambiguous).suggestions.inverterCount,'');
 });
+import {connectionKitForProposal} from '../technical-analysis/catalog-import.mjs';
+test('RDA preserva a linha de inversores com fabricante primeiro sem incluir preços',()=>{
+ const row={id:'WW-SE-TESTE',payload:{inversor:'Auxsol | ASN-30TL-G2 | 2 × 30 kW | Trifásico 380 V',
+  componentesIncluidos:['127 × módulo 620 W','2 × Auxsol | ASN-30TL-G2 | 2 × 30 kW | Trifásico 380 V','1 × estrutura'],
+  custo:12345}};
+ const kit=connectionKitForProposal(row);
+ assert.deepEqual(kit.payload.componentesIncluidos,[row.payload.componentesIncluidos[1]]);
+ assert.equal(kit.payload.custo,undefined);
+});

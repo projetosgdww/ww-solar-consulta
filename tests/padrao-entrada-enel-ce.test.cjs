@@ -2,6 +2,19 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const P=require('../padrao-entrada-enel-ce.js');
 const kit=(ca,tipoRede,inversor='')=>({id:'FOTUS-4200-SOLIS-'+ca,payload:{tipoRede,inversor,potenciaKwp:4.2}});
+test('dois inversores trifásicos: corrente por unidade e no ponto comum',()=>{
+ for(const brand of ['Auxsol','GoodWe','Sungrow','Solplanet']){
+  const payload={tipoRede:'Trifásica 380 V',inversor:brand+' | modelo 30 | 2 × 30 kW | Trifásico 380 V',
+   componentesIncluidos:['127 × módulo 620 W','2 × '+brand+' | modelo 30 | 2 × 30 kW | Trifásico 380 V']};
+  for(const id of ['FOTUS-7812-'+brand.toUpperCase()+'-30X2','WW-SE-TESTE']){
+   const r=P.avaliarKit({id,payload});
+   assert.equal(r.status,'referencia');assert.equal(r.ca,60);assert.equal(r.q,2);
+   assert.equal(r.categoria.categoria,'C7');
+   assert.ok(Math.abs(r.corrente-60000/(Math.sqrt(3)*380))<1e-9);
+   assert.ok(Math.abs(r.correnteUnit*2-r.corrente)<1e-9);
+  }
+ }
+});
 test('11 categorias, potência CA do SKU e comparação nominal sem estimar overload',()=>{
  assert.equal(P.rows.length,11);assert.equal(P.avaliarKit(kit('3','Monofásico')).categoria.categoria,'A1');
  const r=P.avaliarKit(kit('5','Monofásico 220 V'));assert.equal(r.ca,5);assert.equal(r.categoria.categoria,'A2');assert.ok(Math.abs(r.corrente-5000/220)<1e-9);
