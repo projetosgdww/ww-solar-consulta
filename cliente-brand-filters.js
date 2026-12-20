@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const groups={
-    inverter:{label:'Inversor',brands:[['auxsol','Auxsol'],['deye','Deye'],['goodwe','GoodWe'],['solis','Solis'],['solplanet','Solplanet'],['sungrow','Sungrow'],['tsuness','Tsuness']]},
-    module:{label:'Módulo',brands:[['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar']]}
+    inverter:{label:'Inversor',brands:[['auxsol','Auxsol'],['deye','Deye'],['goodwe','GoodWe'],['solis','Solis'],['solplanet','Solplanet'],['sungrow','Sungrow'],['saj','SAJ'],['tsuness','Tsuness']]},
+    module:{label:'Módulo',brands:[['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar'],['tsun','TSUN'],['renepv','RenePV']]}
   };
   const selected={inverter:'',module:''};
   const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -36,6 +36,9 @@
     const next=JSON.stringify(Object.values(available).map(s=>[...s].sort()));
     if(next!==signature){
       signature=next;root.replaceChildren();
+      const heading=document.createElement('p');heading.className='catalog-brand-heading';
+      heading.textContent='Consulte por marca';root.append(heading);
+      let addedAll=false;
       for(const [group,config] of Object.entries(groups)){
         if(!available[group].has(selected[group]))selected[group]='';
         if(!available[group].size)continue;
@@ -53,7 +56,8 @@
           button.addEventListener('click',()=>{selected[group]=selected[group]===id?'':id;updateButtons(root);onChange();});
           choices.append(button);
         }
-        if(!root.childElementCount){
+        if(!addedAll){
+          addedAll=true;
           const all=document.createElement('button');all.type='button';all.className='catalog-brand-button catalog-brand-all';
           enableBrandMotion(all);
           all.dataset.group='all';all.dataset.brand='';all.setAttribute('aria-label','Mostrar todas as marcas');all.title='Mostrar todas as marcas';
@@ -62,11 +66,13 @@
           choices.append(all);
         }
         for(const [id,name] of config.brands)if(available[group].has(id))add(id,name);
-        row.append(choices);root.append(row);
+        const caption=document.createElement('span');caption.className='catalog-brand-caption';
+        caption.textContent=config.label==='Inversor'?'Inversores':'Módulos';
+        row.append(caption,choices);root.append(row);
       }
     }
     updateButtons(root);
-    root.hidden=!root.childElementCount;
+    root.hidden=!root.querySelector('button[data-brand]');
   }
   function matches(product){
     return Object.keys(groups).every(g=>!selected[g]||brandOf(product,g)===selected[g]);
