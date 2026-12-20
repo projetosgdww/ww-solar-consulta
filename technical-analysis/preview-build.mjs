@@ -46,7 +46,7 @@ await writeFile(join(out,'_routes.json'),JSON.stringify({version:1,include:['/ap
 console.log('Worker explicit routing checks passed.');
 const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drutoqwkjzdsirqthdux.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors ";
 const standaloneHeaders="/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Content-Security-Policy: "+csp+"'none'\n";
-const allowedFrameAncestors=modalPreview?'https://catalogo.wwplatform.com.br https://feat-modais-catalogo-viewport-dev-20261220.ww-solar.pages.dev':stagingOfficial?'https://catalogo.wwplatform.com.br https://feat-vendedores-propostas-pa.ww-solar.pages.dev':'https://catalogo.wwplatform.com.br';
+const allowedFrameAncestors=modalPreview?'https://catalogo.wwplatform.com.br https://feat-modais-catalogo-viewpor.ww-solar.pages.dev':stagingOfficial?'https://catalogo.wwplatform.com.br https://feat-vendedores-propostas-pa.ww-solar.pages.dev':'https://catalogo.wwplatform.com.br';
 const integrationHeaders=official?['/integracao','/integracao.html'].map(path=>path+"\n  ! X-Frame-Options\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+allowedFrameAncestors+"\n").join('\n'):'';
 await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders);
 if(modalPreview){

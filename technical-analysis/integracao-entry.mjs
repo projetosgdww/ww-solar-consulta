@@ -3,8 +3,8 @@ import {shareRequest} from './share-client.mjs';
 import {installDialogViewport} from './dialog-viewport.mjs';
 
 const officialCatalogOrigin='https://catalogo.wwplatform.com.br';
-const modalPreviewOrigin='https://feat-modais-catalogo-viewport-dev-20261220.ww-solar.pages.dev';
-const previewCatalogOrigin=location.hostname==='feat-modais-viewport-dev-20261220.ww-solar-propostas.pages.dev'
+const modalPreviewOrigin='https://feat-modais-catalogo-viewpor.ww-solar.pages.dev';
+const previewCatalogOrigin=location.hostname==='feat-modais-viewport-dev-202.ww-solar-propostas.pages.dev'
  ?modalPreviewOrigin:'https://feat-vendedores-propostas-pa.ww-solar.pages.dev';
 const isPreviewHost=location.hostname==='ww-solar-propostas-preview.pages.dev'||location.hostname.endsWith('.ww-solar-propostas-preview.pages.dev')||location.hostname.endsWith('.ww-solar-propostas.pages.dev');
 function resolveCatalogOrigin(){
