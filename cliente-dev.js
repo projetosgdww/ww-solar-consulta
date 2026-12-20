@@ -694,6 +694,27 @@
     const brandFallback=target!==null&&eligible.length>0&&branded.length===0;
     return {items:brandFallback?eligible:branded,brandFallback};
   }
+  function syncFilterActionsState(){
+    const clearButton=$('client-target-clear');
+    if(!clearButton)return;
+    const active=S.target!==null||S.query.trim()!==''||
+      priceMin!==null||priceMax!==null||
+      Boolean(window.WWSolarBrandFilters?.hasSelection?.());
+    clearButton.hidden=!active;
+  }
+  function clearAllCatalogFilters(){
+    cancelTargetFilter();
+    if(priceRenderTimer!==null){clearTimeout(priceRenderTimer);priceRenderTimer=null;}
+    importedTarget=null;S.target=null;S.query='';S.page=0;
+    priceMin=null;priceMax=null;
+    $('client-target').value='';
+    $('client-target-slider').value='750';
+    $('client-search').value='';
+    const status=$('client-price-status');if(status)status.textContent='';
+    window.WWSolarBrandFilters?.clearAll?.(false);
+    syncTargetRange();
+    renderProducts();
+  }
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
@@ -714,7 +735,8 @@
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês'+(priceRangeSelected?'':', priorizados pela menor diferença'):'')+(priceRangeSelected?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
+    $('client-result-count').textContent='Mostrando '+number(products.length)+' de '+number(filtered.length)+' '+(filtered.length===1?'kit':'kits')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês'+(priceRangeSelected?'':', priorizados pela menor diferença'):'')+(priceRangeSelected?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
+    syncFilterActionsState();
     if(!products.length){
       $('client-pagination').replaceChildren();
       const box=el('div',undefined,'empty-state');
@@ -1518,14 +1540,18 @@
   $('client-target').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('client-target-apply').click();}});
   $('client-target-apply').addEventListener('click',()=>{
     cancelTargetFilter();
-    if($('client-target').value.trim()===''){clearTarget();return;}
-    setTarget($('client-target').value);
+    if($('client-target').value.trim()===''){
+      if(S.target!==null)clearTarget();
+    }else setTarget($('client-target').value);
     if(dedicatedRoute==='simular'&&S.target!==null)openCatalogForTarget(S.target);
     else {setKind('kit');document.getElementById('client-product-grid')?.scrollIntoView?.({behavior:'smooth',block:'start'});}
   });
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
-  $('client-target-clear')?.addEventListener('click',clearTarget);
+  $('client-target-clear')?.addEventListener('click',clearAllCatalogFilters);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
+  $('client-search').addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ev.preventDefault();$('client-target-apply').click();}
+  });
   // Arraste os dois controles; aplique filtro com debounce curto para manter a página fluida.
   let priceRenderTimer=null;
   function updatePriceResults(){
