@@ -82,7 +82,7 @@ test('sugestão utiliza catálogo real com geração igual ou superior, sem inve
  assert.equal(catalog.estimatedGeneration(kits[1]),460.8);
  const app=fs.readFileSync('cliente-dev.js','utf8');
  assert.match(app,/wwsolar:consumo-recommend/);
- assert.match(app,/C\.recommendedKit\(products,target\)/);
+ assert.match(app,/C\.recommendedKit\(products\.filter\(quotableProduct\),target\)/);
  assert.match(app,/wwsolar:consumo-open-kit/);
  assert.match(app,/setTarget\(Math\.round\(kwh\),true\)/);
  assert.match(js,/wwsolar:consumo-result/);
