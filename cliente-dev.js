@@ -1506,3 +1506,33 @@
 })();
 
 
+
+// Retorno ao topo do catálogo em telas com ponteiro de precisão.
+(() => {
+  'use strict';
+  if (document.body.dataset.clientRoute || !document.getElementById('catalogo')) return;
+  const desktop = window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'catalog-back-to-top';
+  button.setAttribute('aria-label', 'Voltar ao topo do catálogo');
+  button.title = 'Voltar ao topo';
+  button.hidden = true;
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>';
+  document.body.append(button);
+  const update = () => { button.hidden = !desktop.matches || window.scrollY < 500; };
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(() => { queued = false; update(); });
+  }, {passive:true});
+  desktop.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  button.addEventListener('click', event => {
+    if (event.detail === 0) document.querySelector('.header .brand')?.focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:reducedMotion.matches ? 'auto' : 'smooth'});
+  });
+  update();
+})();
