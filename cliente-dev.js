@@ -523,7 +523,7 @@
   }
   const number=n=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(Number(n)||0);
   const decimal=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
-  const TARGET_MIN=300,TARGET_FALLBACK_MAX=2200;
+  const TARGET_MIN=200,TARGET_FALLBACK_MAX=2200;
   let importedTarget=null;
   function catalogTargetMax(){
     const generations=available().filter(p=>p.kind==='kit')
