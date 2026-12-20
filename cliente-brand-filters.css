@@ -28,3 +28,6 @@
  #catalogo .catalog-brand-button.is-pointer-over :is(img,svg) {transform:none;animation:none;filter:none}
  #catalogo .catalog-brand-button.is-pointer-over::before {content:"";position:absolute;bottom:1px;left:18%;right:18%;height:2px;background:#c33700}
 }
+
+#catalogo .catalog-brand-heading {margin:0 0 4px;text-align:center;font-size:1rem;font-weight:750;color:#172123}
+#catalogo .catalog-brand-caption {display:block;text-align:center;font-size:.72rem;font-weight:650;color:#52615a;margin:3px 0}
