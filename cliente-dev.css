@@ -2307,7 +2307,7 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
   #client-app #catalogo .catalog-search-bar #client-filter-label {padding:3px 0 0 46px;text-align:left;font-size:11px}
 }
 
-/* Faixas de preço com duas alças vermelhas — DEV, inspirado na referência enviada. */
+/* Faixas de preço com duas alças vermelhas — DEV, homologação visual. */
 #catalogo .catalog-price-filter {
   display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
   min-width:0; margin:12px 0; padding:16px 20px;
