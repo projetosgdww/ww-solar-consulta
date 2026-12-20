@@ -1,8 +1,8 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
-const proposalOrigin=location.hostname==='feat-modais-catalogo-viewport-dev-20261220.ww-solar.pages.dev'
- ?'https://feat-modais-viewport-dev-20261220.ww-solar-propostas.pages.dev'
+const proposalOrigin=location.hostname==='feat-modais-catalogo-viewpor.ww-solar.pages.dev'
+ ?'https://feat-modais-viewport-dev-202.ww-solar-propostas.pages.dev'
  :location.hostname==='feat-vendedores-propostas-pa.ww-solar.pages.dev'
  ?'https://ww-solar-propostas-preview.pages.dev'
  :'https://propostas.wwplatform.com.br';
