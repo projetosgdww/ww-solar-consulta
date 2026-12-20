@@ -6,8 +6,8 @@
 .client-login h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:4px 0 16px}
 .client-form{display:flex;flex-direction:column;gap:9px;margin:24px 0 12px}
 .client-form label{font-size:12px;color:#315449;font-weight:800}
-.client-form input,.client-controls input[type=number],#client-search,.admin-form input{font:inherit;min-height:47px;width:100%;border-radius:10px;border:1px solid #ccdcd5;padding:11px 13px;color:#163d34;background:#f8fbfa}
-.client-form input:focus-visible,.client-controls input:focus-visible,#client-search:focus-visible,.admin-form input:focus-visible{outline:3px solid #e3b33b;outline-offset:2px}
+.client-form input,.client-controls input[type=number],.admin-form input{font:inherit;min-height:47px;width:100%;border-radius:10px;border:1px solid #ccdcd5;padding:11px 13px;color:#163d34;background:#f8fbfa}
+.client-form input:focus-visible,.client-controls input:focus-visible,.admin-form input:focus-visible{outline:3px solid #e3b33b;outline-offset:2px}
 .client-form .button{margin-top:13px}
 .client-helper{font-size:11px!important;color:#617770!important}
 .client-status{min-height:18px;font-size:12px;color:#9c3b27;line-height:1.6}
@@ -23,11 +23,6 @@
 .client-recommendation{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#f4f8f6;padding:17px;border-radius:13px;font-size:13px}
 .client-recommendation strong{font-size:16px;color:#14372d}
 .client-recommendation button{margin-left:auto}
-.client-filter-row{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;margin:26px 0 12px}
-.client-filter-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.client-filter-tabs button{border:1px solid #cbdcd4;border-radius:25px;padding:11px 16px;font-weight:750;font-size:12px;color:#1b4a3b;background:white}
-.client-filter-tabs button.active{background:#183b33;color:white}
-#client-search{flex:1;max-width:450px;min-width:220px}
 .client-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding-top:16px}
 .client-product{border:1px solid #dce7e2;padding:20px;border-radius:15px;display:flex;flex-direction:column;gap:13px;min-height:235px}
 .client-product h3{font-size:15px;letter-spacing:0;overflow-wrap:anywhere;line-height:1.45}
@@ -46,7 +41,7 @@
 .client-cart-bottom>strong{font-size:27px;color:#183b33}
 [hidden]{display:none!important}
 @media(max-width:920px){.client-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.client-cart-line{grid-template-columns:1fr auto;gap:8px}.client-cart-line .client-qty{grid-column:1}.client-cart-line .client-remove{grid-column:2;justify-self:end}}
-@media(max-width:620px){.client-main{padding:34px 0 56px}.client-login{padding:22px}.client-welcome{align-items:start;flex-direction:column}.client-product-grid{grid-template-columns:1fr}.client-cart-bottom{align-items:stretch;flex-direction:column}.client-cart-bottom .button{width:100%}.client-filter-row{display:block}#client-search{margin-top:12px;max-width:none}.client-recommendation button{width:100%;margin-left:0}.client-tools{width:100%}}
+@media(max-width:620px){.client-main{padding:34px 0 56px}.client-login{padding:22px}.client-welcome{align-items:start;flex-direction:column}.client-product-grid{grid-template-columns:1fr}.client-cart-bottom{align-items:stretch;flex-direction:column}.client-cart-bottom .button{width:100%}.client-recommendation button{width:100%;margin-left:0}.client-tools{width:100%}}
 
 /* Vitrine autenticada reutiliza a geometria e os estilos originais do WW Solar. */
 #client-main.client-main{padding:0;min-height:calc(100vh - 150px)}
@@ -62,10 +57,7 @@
 #client-app .client-cart{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(22px,3vw,34px);box-shadow:0 6px 20px rgba(17,37,38,.03)}
 #client-app .client-cart-bottom>strong{font-size:27px;color:var(--deep)}
 #client-app .client-cart-line .client-remove{color:#9b4529}
-#client-app .client-filter-tabs{display:flex;gap:10px;flex-wrap:wrap}
-#client-app .client-filter-tabs button{border:1px solid #d9e5e1;background:#fff;color:var(--deep);border-radius:99px;padding:11px 17px;font-weight:800;font-size:12px}
-#client-app .client-filter-tabs button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
-#client-app .client-cart button:focus-visible,#client-app .client-filter-tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#client-app .client-cart button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:840px){#client-app .client-welcome{padding:20px 0;flex-direction:column;align-items:flex-start}#client-app .catalogue-section{padding:46px 0 60px}}
 
 
@@ -92,10 +84,6 @@ body .header{position:sticky;top:0;z-index:80}
 .client-cart-preview-bottom strong{font-size:16px;color:#0e2023}
 @media(hover:hover) and (pointer:fine){.client-cart-top:hover .client-cart-preview{display:block}}
 .client-cart-top:focus-within .client-cart-preview{display:block}
-.client-category-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
-.client-category-tabs button{padding:9px 15px;background:#fff;border:1px solid #dce6e2;color:#28413b;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
-.client-category-tabs button[aria-pressed="true"]{background:#0e2023;border-color:#0e2023;color:white}
-.client-category-tabs button:focus-visible{outline:3px solid var(--accent)}
 .client-target-entry>label{display:block;margin-top:18px;color:#607672;font-size:12px;font-weight:800}
 .client-target-input-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 .client-target-input-row .target-input-wrap{margin:10px 0 22px}
@@ -136,7 +124,6 @@ body .header{position:sticky;top:0;z-index:80}
 .client-cart-clear:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
 
 /* V1: reserva espaco entre a lupa e o placeholder, sem alterar outros inputs. */
-#client-main .search-wrap #client-search{padding-left:46px}
 
 /* Convite discreto quando a geração desejada não possui kit correspondente. */
 .client-custom-kit-cta{margin:18px 0 12px;padding:18px 20px;background:#f3faf5;border:1px solid #d4e7d9;border-radius:14px;color:#17392d}
@@ -832,7 +819,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #catalogo .filterbar{padding:7px 10px;gap:12px;border-radius:10px;box-shadow:none}
 #catalogo .search-wrap{max-width:540px}
 #catalogo .search-wrap input{min-height:44px;padding-block:10px;background:#f8faf7;border-color:#dce5da}
-#catalogo #client-filter-label{font-size:11px;line-height:1.4;color:#52635f;text-align:right}
 #catalogo .result-count{padding:10px 2px;font-size:11px}
 #client-app #client-product-grid .ww-kit-card-v2{min-height:0;padding:18px 16px 14px;border-radius:15px;box-shadow:0 3px 12px #17212308}
 #client-app #client-product-grid .ww-kit-card-v2:hover{box-shadow:0 6px 18px #17212312;transform:none}
@@ -903,7 +889,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
  #simulador .result-card{border-left:0;border-top:1px solid #e3e9e3}
  #simulador .simulator-controls,#simulador .result-card,#consumo .ww-consumo-card{padding:16px}
  #catalogo .search-wrap{max-width:none}
- #catalogo #client-filter-label{text-align:left}
  #projetos .client-projects-card{padding:12px}
  #consumo .ww-consumo-card{gap:14px}
 }
@@ -1024,7 +1009,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
 #catalogo .client-finder .target-input-wrap:focus-within{outline:3px solid #c33700;outline-offset:2px}
 #catalogo .client-finder .target-input-wrap input:focus-visible{outline:none;box-shadow:none}
 #catalogo #client-target-slider:focus-visible{outline:3px solid #c33700;outline-offset:4px}
-#catalogo #client-search::placeholder{color:#52635f;opacity:1}
 #client-app .client-cart-clear:focus-visible,
 #client-app .client-custom-kit-cta a:focus-visible,
 #client-app .client-drawer-action:focus-visible,
@@ -1578,48 +1562,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
   font-size:13px;
   line-height:1.45;
 }
-#client-app #catalogo .filterbar {
-  padding:8px 13px;
-  gap:12px;
-  border:1px solid #dce4dc;
-  border-radius:12px;
-  box-shadow:0 5px 16px rgba(23,33,35,.04);
-}
-#client-app #catalogo .search-wrap {
-  flex:1 1 auto;
-  max-width:none;
-  min-width:0;
-}
-#client-app #catalogo .search-wrap svg {
-  left:12px;
-  width:21px;
-  height:21px;
-  color:#52635f;
-}
-#client-main #catalogo .search-wrap #client-search {
-  min-height:45px;
-  max-width:none;
-  min-width:0;
-  margin:0;
-  padding:10px 12px 10px 42px;
-  background:transparent;
-  border:0;
-  border-radius:8px;
-  font-size:15px;
-  color:#172123;
-}
-#client-main #catalogo .search-wrap #client-search:focus-visible {
-  outline:3px solid #c33700;
-  outline-offset:2px;
-}
-#client-app #catalogo #client-filter-label {
-  flex:none;
-  padding:8px 4px;
-  color:#52635f;
-  font-size:13px;
-  font-weight:500;
-  text-align:right;
-}
 #client-app #catalogo .result-count {
   padding:12px 2px 8px;
   color:#52635f;
@@ -1659,8 +1601,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
   #client-app #catalogo #client-target-slider {margin-top:14px;}
   #client-app #catalogo .client-finder-help {font-size:12px;}
   #client-app #catalogo .filterbar {flex-direction:column;align-items:stretch;gap:4px;padding:8px;}
-  #client-main #catalogo .search-wrap #client-search {font-size:16px;}
-  #client-app #catalogo #client-filter-label {text-align:left;align-self:flex-start;padding:4px 12px 6px;font-size:12px;}
 }
 @media(max-width:420px) {
   #client-app #catalogo .client-finder-controls .target-input-wrap {flex-basis:100%;}
@@ -2251,45 +2191,6 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
  #client-main :is(.button,.kit-card,.client-cart-drawer,.ww-project-tier-v2) {transition:none!important;animation:none!important}
 }
 
-/* Busca do catálogo e assinatura das marcas */
-#client-app #catalogo .catalog-search-bar {
-  display:flex;align-items:center;gap:14px;padding:9px 14px;
-  border:2px solid #ed5b26;border-radius:14px;
-  background:linear-gradient(105deg,#fff1e9 0%,#fffaf6 62%,#fff 100%);
-  box-shadow:none;
-}
-#client-app #catalogo .catalog-search-wrap {
-  display:flex;align-items:center;gap:12px;flex:1 1 auto;
-  min-width:0;max-width:none;position:relative;
-}
-#client-app #catalogo .catalog-search-icon {
-  display:grid;place-items:center;flex:none;width:42px;height:42px;
-  border-radius:0;background:transparent;color:#c33700;
-}
-#client-app #catalogo .catalog-search-icon svg {
-  position:static;width:23px;height:23px;color:inherit;
-}
-#client-app #catalogo .catalog-search-fields {
-  display:flex;flex-direction:column;flex:1;min-width:0;gap:1px;
-}
-#client-app #catalogo .catalog-search-label {
-  color:#9f3100;font-size:11px;font-weight:800;
-  letter-spacing:.09em;text-transform:uppercase;line-height:1.3;
-}
-#client-main #catalogo .catalog-search-wrap #client-search {
-  min-height:28px;padding:2px 5px 3px 0;border:0;border-radius:4px;
-  background:transparent;font-size:16px;color:#172123;line-height:1.3;box-shadow:none;
-}
-#client-main #catalogo .catalog-search-wrap #client-search::placeholder {color:#505c56;opacity:1}
-#client-main #catalogo .catalog-search-wrap #client-search:focus-visible {
-  outline:none;box-shadow:none;
-}
-#client-app #catalogo .catalog-search-bar:focus-within {
-  border-color:#a93400;box-shadow:none;
-}
-#client-app #catalogo .catalog-search-bar #client-filter-label {
-  color:#43514b;font-size:12px;font-weight:600;
-}
 .footer .catalog-brand-signature,.footer .catalog-solar-mark {
   display:flex;align-items:center;gap:8px;
 }
@@ -2298,14 +2199,6 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
 .footer .catalog-solar-mark span span {color:#81f002}
 .footer .catalog-brand-divider {height:28px;width:1px;background:#69736e;margin:0 5px}
 .footer .catalog-platform-mark {width:67px;height:42px;object-fit:contain}
-@media(max-width:700px) {
-  #client-app #catalogo .catalog-search-bar {align-items:stretch;gap:5px;padding:10px}
-  #client-app #catalogo .catalog-search-wrap {gap:9px}
-  #client-app #catalogo .catalog-search-icon {width:37px;height:37px;border-radius:0}
-  #client-main #catalogo .catalog-search-wrap #client-search {font-size:16px}
-  #client-app #catalogo .catalog-search-bar #client-filter-label {padding:3px 0 0 46px;text-align:left;font-size:11px}
-}
-
 /* Marcas do rodapé: mesma assinatura do cabeçalho do catálogo. */
 .footer .catalog-brand-signature {display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
 .footer .catalog-footer-brand {display:inline-flex;align-items:center;gap:11px;color:#fff;text-decoration:none;flex:none}
