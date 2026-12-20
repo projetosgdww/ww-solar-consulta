@@ -744,7 +744,7 @@
       (priceRangeSelected?' · menor preço primeiro':'')+
       (brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'');
     const filterNote=$('catalog-filter-note');
-    if(filterNote){filterNote.hidden=!filterDetails;filterNote.textContent=filterDetails.trim().replace(/^·\\s*/, '')+' · preço sujeito a confirmação';}
+    if(filterNote){filterNote.hidden=!filterDetails;filterNote.textContent=filterDetails.trim().replace(/^·\s*/, '')+' · preço sujeito a confirmação';}
     syncFilterActionsState();
     if(!products.length){
       $('client-pagination').replaceChildren();
