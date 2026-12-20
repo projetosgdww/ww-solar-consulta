@@ -1,5 +1,6 @@
 import {mountSingleQuoteDemo} from './single-quote-demo.mjs';
 import {shareRequest} from './share-client.mjs';
+import {installDialogViewport} from './dialog-viewport.mjs';
 
 const officialCatalogOrigin='https://catalogo.wwplatform.com.br';
 const previewCatalogOrigin='https://feat-vendedores-propostas-pa.ww-solar.pages.dev';
@@ -13,6 +14,7 @@ function resolveCatalogOrigin(){
  return previewCatalogOrigin;
 }
 const catalogOrigin=resolveCatalogOrigin();
+installDialogViewport(catalogOrigin);
 const status=document.getElementById('proposal-session-status');
 const root=document.getElementById('technical-demo-root');
 

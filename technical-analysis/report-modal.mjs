@@ -11,5 +11,5 @@ export function reportModal(title,...nodes){
  button.append(el('span',title),arrow);close.type='button';top.append(heading,close);body.append(...nodes);dialog.append(top,body);
  button.addEventListener('click',()=>dialog.showModal());close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
- dialog.addEventListener('close',()=>button.focus());container.append(button,dialog);return container;
+ dialog.addEventListener('close',()=>button.focus({preventScroll:true}));container.append(button,dialog);return container;
 }

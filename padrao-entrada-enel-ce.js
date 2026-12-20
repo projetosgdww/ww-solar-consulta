@@ -154,7 +154,7 @@
    if(host)host.overview.hidden=!showKit;
    details.hidden=showKit||showCable;cable.hidden=!showCable;
    title.textContent=showKit?host.overviewTitle:showCable?caboTitle:rdaTitle;dialog.setAttribute?.('aria-label',title.textContent);
-   body.scrollTop=0;title.focus?.();
+   body.scrollTop=0;title.focus?.({preventScroll:true});
   }
   function launch(which,button){
    if(!host)opener=button;
@@ -175,7 +175,7 @@
   if(host)host.reset=()=>view('kit');
   else{
    close.addEventListener?.('click',()=>dialog.close());
-   dialog.addEventListener?.('close',()=>{if(opener?.isConnected!==false)opener?.focus?.();opener=null;});
+   dialog.addEventListener?.('close',()=>{if(opener?.isConnected!==false)opener?.focus?.({preventScroll:true});opener=null;});
   }
   // Native dialog handles Escape, focus containment and background inertness.
 

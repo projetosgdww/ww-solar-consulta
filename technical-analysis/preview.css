@@ -32,3 +32,14 @@ body:has(.ta-connection-panel .ww-kit-pe-dialog[open]){overflow:hidden}
 .ta-connection-panel .ww-kit-pe-back{margin-bottom:12px}
 @media(max-width:620px){.ta-connection-panel .ww-kit-pe{grid-template-columns:1fr}.ta-connection-panel .ww-kit-pe-modal-header{gap:8px;padding:12px}.ta-connection-panel .ww-kit-pe-modal-header h2{font-size:.94rem}.ta-connection-panel .ww-kit-pe-modal-context{padding:0 12px 10px}.ta-connection-panel .ww-kit-pe-modal-body{padding:12px}.ta-connection-panel .ww-kit-detail-specs>div{grid-template-columns:minmax(100px,42%) minmax(0,1fr)}.ta-connection-panel .ww-kit-cabo-fields{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ta-connection-panel .ww-kit-pe-action{transition:none}}
+
+/* O painel hospeda a página inteira em um iframe com rolagem externa. */
+html[data-ww-dialog-viewport] dialog[open]{
+ position:fixed!important;inset:auto!important;left:50%!important;
+ top:calc(var(--ww-dialog-top) + var(--ww-dialog-height)/2)!important;
+ transform:translate(-50%,-50%)!important;margin:0!important;
+ max-height:calc(var(--ww-dialog-height) - 24px)!important;
+}
+html[data-ww-dialog-viewport] .ta-report-modal[open]{display:flex;flex-direction:column}
+html[data-ww-dialog-viewport] .ta-report-modal .ta-modal-heading{flex:none}
+html[data-ww-dialog-viewport] .ta-report-modal .ta-modal-body{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
