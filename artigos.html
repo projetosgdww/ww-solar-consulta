@@ -150,12 +150,13 @@
             <div class="fields">
               <label>Potência dos módulos originais (kWp)<input id="mod-original" type="number" min="0.01" step="any" value="5" required></label>
               <label>Potência dos módulos após ampliação (kWp)<input id="mod-final" type="number" min="0.01" step="any" value="10" required></label>
-              <label>Potência instalada original GD I (kW)<input id="pot-original" type="number" min="0.01" step="any" value="5" required></label>
-              <label>Potência instalada total final (kW)<input id="pot-final" type="number" min="0.01" step="any" value="8" required></label>
+              <label>Potência instalada original GD I (inversores, kW)<input id="pot-original" type="number" min="0.01" step="any" value="5" required></label>
+              <label>Potência instalada total final (inversores, kW)<input id="pot-final" type="number" min="0.01" step="any" value="8" required></label>
               <label>Energia compensada após ampliação (kWh)<input id="energia" type="number" min="0" step="any" value="900" required></label>
               <label>Ano de faturamento<select id="ano"><option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option></select></label>
               <label>Tarifa Fio B integral · Enel CE (R$/kWh)<input id="fio-b" type="number" min="0" step="any" value="0.283714420722" required disabled></label>
             </div>
+            <p class="field-note">Nos campos dos inversores, informe a potência instalada registrada na distribuidora. Para novos pedidos sujeitos à REN 1.191/2026, a referência fotovoltaica é a soma das potências nominais de saída CA dos inversores.</p>
             <label class="option-toggle"><input id="custom-fio-b" type="checkbox"> Informar a tarifa Fio B da minha conta</label>
             <p class="field-note" id="fio-source"></p>
             <p class="field-note"><a href="https://dadosabertos.aneel.gov.br/dataset/componentes-tarifarias" target="_blank" rel="noopener noreferrer">Componentes tarifárias da ANEEL</a></p>
