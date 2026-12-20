@@ -535,7 +535,7 @@
     const max=catalogTargetMax();
     const prior=Number($('client-target-slider').value)||750;
     if(S.target!==null)S.target=Math.max(min,Math.min(100000,S.target));
-    const displayTarget=S.target===null?Math.max(min,Math.min(max,prior)):S.target;
+    const displayTarget=Math.max(min,Math.min(max,S.target===null?prior:S.target));
     const field=$('client-target'),slider=$('client-target-slider');
     field.min=slider.min=String(min);field.max='100000';slider.max=String(max);
     if(!preserveField)field.value=S.target===null?'':String(S.target);
