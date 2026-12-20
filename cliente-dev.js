@@ -648,10 +648,49 @@
     return icon;
   }
 
-  let priceMin=null,priceMax=null,priceOrder='default';
+  let priceMin=null,priceMax=null;
+  let priceBoundsMin=0,priceBoundsMax=100;
+  // Os limites são derivados dos preços públicos dos kits carregados, sem usar valores ilustrativos.
+  function syncPriceControls(){
+    const min=$('client-price-min'),max=$('client-price-max'),track=$('client-price-track');
+    if(!min||!max||!track)return;
+    const lo=priceMin??priceBoundsMin,hi=priceMax??priceBoundsMax;
+    for(const input of [min,max]){
+      input.min=String(priceBoundsMin);input.max=String(priceBoundsMax);input.step='1';
+      input.disabled=priceBoundsMax<=priceBoundsMin;
+    }
+    min.value=String(lo);max.value=String(hi);
+    min.setAttribute('aria-valuetext',euro(lo));
+    max.setAttribute('aria-valuetext',euro(hi));
+    $('client-price-min-label').textContent=euro(lo);
+    $('client-price-max-label').textContent=euro(hi);
+    const span=Math.max(1,priceBoundsMax-priceBoundsMin);
+    const start=100*(lo-priceBoundsMin)/span,end=100*(hi-priceBoundsMin)/span;
+    track.style.setProperty('--price-start',start+'%');
+    track.style.setProperty('--price-end',end+'%');
+    min.style.zIndex=start>92?'5':'3';max.style.zIndex='4';
+  }
+  function syncPriceBounds(kits){
+    let lowest=Infinity,highest=-Infinity;
+    for(const kit of kits){
+      const value=Number(kit.price);
+      if(!Number.isFinite(value)||value<0)continue;
+      if(value<lowest)lowest=value;
+      if(value>highest)highest=value;
+    }
+    priceBoundsMin=Number.isFinite(lowest)?Math.floor(lowest):0;
+    priceBoundsMax=Number.isFinite(highest)?Math.max(priceBoundsMin+1,Math.ceil(highest)):100;
+    if(priceMin!==null)priceMin=Math.max(priceBoundsMin,Math.min(priceBoundsMax,priceMin));
+    if(priceMax!==null)priceMax=Math.max(priceBoundsMin,Math.min(priceBoundsMax,priceMax));
+    if(priceMin!==null&&priceMax!==null&&priceMin>priceMax){priceMin=null;priceMax=null;}
+    if(priceMin!==null&&priceMin<=priceBoundsMin)priceMin=null;
+    if(priceMax!==null&&priceMax>=priceBoundsMax)priceMax=null;
+    syncPriceControls();
+  }
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
+    syncPriceBounds(kits);
     window.WWSolarBrandFilters?.render(kits,()=>{S.page=0;renderProducts();});
     const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
     const filtered=targetResults
@@ -659,7 +698,6 @@
       .filter(p=>(priceMin===null||Number(p.price)>=priceMin)&&(priceMax===null||Number(p.price)<=priceMax))
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,isSoollarDraft(p)?'Soollar prévia':'',C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
-    if(priceOrder!=='default')filtered.sort((a,b)=>(Number(a.price)-Number(b.price))*(priceOrder==='asc'?1:-1));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
@@ -1475,25 +1513,33 @@
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
-  function updatePriceFilter(){
-    const min=$('client-price-min'),max=$('client-price-max'),message=$('client-price-status');
-    if(!min||!max||!message)return;
-    const read=field=>field.value===''?null:field.valueAsNumber;
-    const low=read(min),high=read(max);
-    const invalid=[low,high].some(v=>v!==null&&(!Number.isFinite(v)||v<0))||!min.validity.valid||!max.validity.valid;
-    const reversed=low!==null&&high!==null&&low>high;
-    message.setAttribute('role',invalid||reversed?'alert':'status');
-    message.textContent=invalid?'Informe valores positivos válidos.':reversed?'O preço máximo deve ser maior ou igual ao mínimo.':'';
-    if(invalid||reversed)return;
-    priceMin=low;priceMax=high;priceOrder=$('client-price-order').value;
+  // Arraste os dois controles; aplique filtro com debounce curto para manter a página fluida.
+  let priceRenderTimer=null;
+  function updatePriceResults(){
+    S.page=0;
+    if(priceRenderTimer!==null)clearTimeout(priceRenderTimer);
+    priceRenderTimer=setTimeout(()=>{priceRenderTimer=null;renderProducts();},80);
+  }
+  function finishPriceResults(){
+    if(priceRenderTimer!==null){clearTimeout(priceRenderTimer);priceRenderTimer=null;}
     S.page=0;renderProducts();
   }
-  for(const id of ['client-price-min','client-price-max','client-price-order'])
-    $(id)?.addEventListener('input',updatePriceFilter);
-  $('client-price-clear')?.addEventListener('click',()=>{
-    $('client-price-min').value='';$('client-price-max').value='';$('client-price-order').value='default';
-    updatePriceFilter();
-  });
+  for(const [id,side] of [['client-price-min','min'],['client-price-max','max']]){
+    $(id).addEventListener('input',event=>{
+      const requested=Number(event.target.value);
+      if(!Number.isFinite(requested))return;
+      if(side==='min'){
+        const limited=Math.min(requested,priceMax??priceBoundsMax);
+        priceMin=limited<=priceBoundsMin?null:limited;
+      }else{
+        const limited=Math.max(requested,priceMin??priceBoundsMin);
+        priceMax=limited>=priceBoundsMax?null:limited;
+      }
+      syncPriceControls();
+      updatePriceResults();
+    });
+    $(id).addEventListener('change',finishPriceResults);
+  }
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));

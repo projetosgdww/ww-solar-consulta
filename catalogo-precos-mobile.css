@@ -1,19 +1,65 @@
-/* Filtro de preços do catálogo */
+/* Faixas de preço com duas alças vermelhas — publicação aprovada e isolada. */
 #catalogo .catalog-price-filter {
-  display:flex; flex-wrap:wrap; align-items:end; gap:12px;
-  margin:12px 0; padding:12px 16px; border:1px solid #d6dfd9;
-  border-radius:14px; background:#fff; min-width:0;
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
+  min-width:0; margin:12px 0; padding:16px 20px;
+  border:1px solid #d6dfd9; border-radius:14px; background:#fff;
 }
-#catalogo .catalog-price-filter legend { padding:0 5px; font-weight:700; color:#17332b; }
-#catalogo .catalog-price-filter label { display:grid; gap:5px; flex:1 1 125px; min-width:0; font-size:13px; font-weight:600; color:#26433b; }
-#catalogo .catalog-price-filter input, #catalogo .catalog-price-filter select {
-  box-sizing:border-box; width:100%; min-width:0; min-height:42px; padding:8px 10px;
-  border:1px solid #b9c8c1; border-radius:8px; background:#f7faf8; color:#142b25; font:inherit;
+#catalogo .catalog-price-filter legend { padding:0 5px; font-weight:750; color:#172a25; }
+#catalogo .catalog-price-slider { flex:1 1 240px; min-width:min(100%,220px); max-width:none; }
+#catalogo .catalog-price-slider-track {
+  position:relative; height:32px; margin:0 9px;
+  --price-start:0%; --price-end:100%;
 }
-#catalogo .catalog-price-filter button { min-height:42px; padding:8px 14px; border:1px solid #b9c8c1; border-radius:8px; background:#fff; color:#1c4f3a; font:inherit; cursor:pointer; }
-#catalogo .catalog-price-filter .price-status { flex-basis:100%; margin:0; font-size:12px; color:#465b52; }
+#catalogo .catalog-price-slider-track::before,
+#catalogo .catalog-price-slider-active {
+  content:""; position:absolute; top:13px; height:6px;
+  border-radius:6px; pointer-events:none;
+}
+#catalogo .catalog-price-slider-track::before { left:0; right:0; background:#dadeda; }
+#catalogo .catalog-price-slider-active {
+  left:var(--price-start); right:calc(100% - var(--price-end)); background:#c21d20;
+}
+#catalogo .catalog-price-slider-track input[type="range"] {
+  -webkit-appearance:none; appearance:none; position:absolute; z-index:3;
+  top:0; left:0; width:100%; height:32px; margin:0; padding:0;
+  background:transparent; border:0; cursor:pointer; pointer-events:none;
+}
+#catalogo .catalog-price-slider-track input[type="range"]::-webkit-slider-runnable-track {
+  height:6px; background:transparent; border:0;
+}
+#catalogo .catalog-price-slider-track input[type="range"]::-moz-range-track {
+  height:6px; background:transparent; border:0;
+}
+#catalogo .catalog-price-slider-track input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none; width:17px; height:17px;
+  margin-top:-6px; border:0; border-radius:50%; background:#c21d20;
+  box-shadow:0 1px 3px #0003; pointer-events:auto; cursor:grab;
+}
+#catalogo .catalog-price-slider-track input[type="range"]::-moz-range-thumb {
+  width:17px; height:17px; border:0; border-radius:50%;
+  background:#c21d20; box-shadow:0 1px 3px #0003;
+  pointer-events:auto; cursor:grab;
+}
+#catalogo .catalog-price-slider-track input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline:3px solid #ffb83d; outline-offset:3px;
+}
+#catalogo .catalog-price-slider-track input[type="range"]:focus-visible::-moz-range-thumb {
+  outline:3px solid #ffb83d; outline-offset:3px;
+}
+#catalogo .catalog-price-slider-values {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-size:13px; font-weight:550; color:#303b36; font-variant-numeric:tabular-nums;
+}
+#catalogo .catalog-price-slider-values output { white-space:nowrap; }
+#catalogo .catalog-price-filter .price-status {
+  flex-basis:100%; margin:0; font-size:12px; color:#465b52;
+}
 #catalogo .catalog-price-filter .price-status:empty { display:none; }
-#catalogo .catalog-price-filter .price-status[role="alert"] { color:#9c300c; }
+@media (max-width:700px) {
+  #catalogo .catalog-price-filter { padding:12px; gap:10px 14px; }
+  #catalogo .catalog-price-slider { flex-basis:100%; max-width:none; }
+}
+
 /* Navegação inferior apenas em celulares. Mantém o menu original como alternativa sem JavaScript. */
 .ww-mobile-bottom-nav { display:none; }
 @media (max-width:700px) {
@@ -35,5 +81,4 @@
   .ww-mobile-bottom-nav a[aria-current="page"] { color:#b5f52b; background:#29382b; }
   .ww-mobile-bottom-nav a:focus-visible { outline:2px solid #b5f52b; outline-offset:-2px; }
   body.client-drawer-open .ww-mobile-bottom-nav, body:has(dialog[open]) .ww-mobile-bottom-nav { display:none !important; }
-  #catalogo .catalog-price-filter { padding:10px; gap:9px; }
 }
