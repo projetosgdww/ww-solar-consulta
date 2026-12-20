@@ -45,8 +45,8 @@ test('produção permite solicitar cotação mediante confirmação',()=>{
  assert.match(client,/FOTUS_PRODUCTION_HOST&&!window.confirm/);
  assert.match(client,/const whatsappUrl='https:\/\/wa.me\//);
 });
-test('busca inclui identificação técnica e paginação',()=>{
+test('identidade técnica do kit e paginação são preservadas sem busca textual',()=>{
  assert.match(client,/pageSize=60/);
  assert.match(client,/client-pagination/);
- assert.match(client,/C\.publicKitCode\(p.id\)/);
+ assert.match(client,/displaySku\(p.id\)/);
 });
