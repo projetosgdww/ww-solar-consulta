@@ -10,10 +10,13 @@
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
-  const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
+  const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|feat-soollar-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
   const FOTUS_PRODUCTION_HOST=window.location.hostname==='catalogo.wwplatform.com.br';
   const FOTUS_PUBLIC_CATALOG_HOST=FOTUS_DEV_PREVIEW_HOST||FOTUS_PRODUCTION_HOST;
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && (FOTUS_DEV_PREVIEW_HOST || /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname));
+  // Os candidatos Soollar são somente para revisão na prévia DEV.
+  const SOO_PREVIEW_HOST=/^(?:feat-soollar-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
+  const isSooDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC';
   const dedicatedRoute=document.body.dataset.clientRoute||'';
   function openCatalogForTarget(target,sku){
     const url=new URL('./',window.location.href);
@@ -68,11 +71,11 @@
      && /^55\d{10,11}$/.test(cfg.whatsapp||'');
   // A vitrine oficial vende kits geradores; serviços PRJ-B continuam opcionais.
   // As peças avulsas permanecem no banco para o montador interno, jamais no checkout.
-  const quotableProduct=p=>p?.kind==='kit' ||
-    (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id));
+  const quotableProduct=p=>!isSooDraft(p)&&(p?.kind==='kit' ||
+    (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
   function isProductionFotusCandidate(p){return FOTUS_PRODUCTION_HOST&&isFotusCandidate(p);}
-  function available(){return S.catalog.filter(p=>p.active===true&&(p.approved===true||isFotusCandidate(p))&&Number(p.price)>0&&quotableProduct(p));}
+  function available(){return S.catalog.filter(p=>p.active===true&&Number(p.price)>0&&(((p.approved===true||isFotusCandidate(p))&&quotableProduct(p))||(SOO_PREVIEW_HOST&&isSooDraft(p))));}
   // O mesmo título/geração pode corresponder a inversores de fabricantes ou potências diferentes.
   // O SKU é a fonte da identidade comercial da composição selecionada.
   // Só o rótulo público muda: ID canônico permanece nos pedidos e na base.
@@ -220,7 +223,23 @@
       // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
       items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot()];
     }
-    return enrichDevKitDetails(items);
+    const enriched=await enrichDevKitDetails(items);
+    if(!SOO_PREVIEW_HOST)return enriched;
+    const response=await fetch('./dados/soollar-cc-dev.json',{cache:'no-store'});
+    if(!response.ok)throw Error('Prévia Soollar indisponível');
+    const body=await response.json();
+    if(body.status!=='HOMOLOGACAO_SOO'||!Array.isArray(body.items)||body.items.length!==20)
+      throw Error('Prévia Soollar inválida');
+    const ids=new Set(enriched.map(p=>p.id));
+    for(const p of body.items){
+      if(!/^WW-SOO-FOR-\d{2}$/.test(p.id)||ids.has(p.id)||p.kind!=='kit'||
+        p.active!==true||p.approved!==false||!isSooDraft(p)||!Number.isFinite(p.price)||p.price<=0||
+        !Number.isInteger(p.payload.placas)||p.payload.placas<=0||
+        Math.abs(p.payload.potenciaKwp-p.payload.placas*p.payload.moduloWp/1000)>0.001)
+        throw Error('Kit Soollar inválido');
+      ids.add(p.id);
+    }
+    return [...enriched,...body.items];
   }
   async function showPublicCatalog(){
     let publicItems,source='rpc',snapshotDate='';
@@ -631,6 +650,7 @@
       card.dataset.productId=p.id;
       card.setAttribute('aria-label',cardTitle+'. Módulos: '+identity.modules+'. Inversor: '+identity.inverter);
       const top=el('div',undefined,'kit-top ww-kit-head');
+      if(isSooDraft(p))top.append(el('span','Prévia Soollar · revisão técnica pendente','kit-status ww-kit-quote'));
       if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3',cardTitle,'ww-kit-title'));
@@ -751,7 +771,8 @@
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if((S.user||GUEST_QUOTE_MODE) )detailPanel.append(addButton);
+      if(isSooDraft(p))detailPanel.append(el('p','Prévia comercial. A compatibilidade elétrica e mecânica precisa de validação antes da instalação. Cotação indisponível nesta prévia.','ww-kit-detail-note'));
+      if((S.user||GUEST_QUOTE_MODE)&&quotableProduct(p))detailPanel.append(addButton);
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
@@ -910,7 +931,7 @@
   function add(id){
     if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(id);return;}
     const product=available().find(p=>p.id===id);
-    if(!product){status('Este produto não está disponível.');return;}
+    if(!product||!quotableProduct(product)){status('Este produto não está disponível para cotação.');return;}
 
     const next=S.lines.map(x=>({...x}));
     const row=next.find(x=>x.id===id);
@@ -1122,8 +1143,8 @@
     S.query='';S.page=0;$('client-search').value='';
     setKind('kit');setTarget(target,true);
     const sku=new URLSearchParams(window.location.search).get('economia_sku');
-    const exact=sku&&/^[-A-Za-z0-9]{1,100}$/.test(sku)?available().find(p=>p.id===sku&&p.kind==='kit'&&C.estimatedGeneration(p)>=target):null;
-    const kit=exact||C.recommendedKit(available(),S.target);
+    const exact=sku&&/^[-A-Za-z0-9]{1,100}$/.test(sku)?available().find(p=>quotableProduct(p)&&p.id===sku&&p.kind==='kit'&&C.estimatedGeneration(p)>=target):null;
+    const kit=exact||C.recommendedKit(available().filter(quotableProduct),S.target);
     const card=kit?Array.from($('client-product-grid').children).find(node=>node.dataset.productId===kit.id):null;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       (card||$('catalogo'))?.scrollIntoView?.({behavior:'smooth',block:'start'});
@@ -1467,3 +1488,4 @@
   });
   init();
 })();
+
