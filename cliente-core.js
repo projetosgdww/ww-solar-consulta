@@ -516,7 +516,9 @@
     if(!Number.isFinite(t)||t<=0)return [];
     return (Array.isArray(products)?products:[])
       .filter(p=>p?.kind==='kit'&&p.active===true&&
-        (p.approved===true||(options.includeHomologationCandidates===true&&p.payload?.statusHomologacao==='CANDIDATO_STC'))&&
+        (p.approved===true||
+         (options.includeHomologationCandidates===true&&p.payload?.statusHomologacao==='CANDIDATO_STC')||
+         (options.includeSoollarCandidates===true&&p.payload?.statusHomologacao==='CANDIDATO_SOO_CC'))&&
         Number(p.price)>0)
       .map(p=>({product:p,generation:estimatedGeneration(p)}))
       .filter(x=>x.generation!==null&&x.generation>=t)
