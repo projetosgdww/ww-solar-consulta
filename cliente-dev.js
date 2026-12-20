@@ -662,6 +662,8 @@
     min.value=String(lo);max.value=String(hi);
     min.setAttribute('aria-valuetext',euro(lo));
     max.setAttribute('aria-valuetext',euro(hi));
+    const activePrice=$('catalog-price-active');
+    if(activePrice)activePrice.hidden=priceMin===null&&priceMax===null;
     $('client-price-min-label').textContent=euro(lo);
     $('client-price-max-label').textContent=euro(hi);
     const span=Math.max(1,priceBoundsMax-priceBoundsMin);
@@ -735,7 +737,14 @@
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    $('client-result-count').textContent='Mostrando '+number(products.length)+' de '+number(filtered.length)+' '+(filtered.length===1?'kit':'kits')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês'+(priceRangeSelected?'':', priorizados pela menor diferença'):'')+(priceRangeSelected?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
+    $('client-result-count').textContent=products.length===filtered.length
+      ?number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')
+      :'Mostrando '+number(products.length)+' de '+number(filtered.length)+' kits';
+    const filterDetails=(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês':'')+
+      (priceRangeSelected?' · menor preço primeiro':'')+
+      (brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'');
+    const filterNote=$('catalog-filter-note');
+    if(filterNote){filterNote.hidden=!filterDetails;filterNote.textContent=filterDetails.trim().replace(/^·\\s*/, '')+' · preço sujeito a confirmação';}
     syncFilterActionsState();
     if(!products.length){
       $('client-pagination').replaceChildren();
