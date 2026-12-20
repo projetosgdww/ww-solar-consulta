@@ -40,6 +40,12 @@ export async function applyStableNavigation(out,branch){
   if(['artigos','tarifa-hora-certa'].includes(page)){
    html=html.replace('</body>','<script src="/public-header-nav.js" defer></script></body>');
   }
+  if(!html.includes('/catalogo-precos-mobile.css')){
+   html=html.replace('</head>','<link rel="stylesheet" href="/catalogo-precos-mobile.css?v=20261220-1"></head>');
+  }
+  if(!html.includes('/catalogo-mobile-nav.js')){
+   html=html.replace('</body>','<script src="/catalogo-mobile-nav.js?v=20261220-1" defer></script></body>');
+  }
   await writeFile(file,html);
  }
  await writeFile(join(out,'ww-stable-navigation.css'),await readFile(new URL('../ww-stable-navigation.css',import.meta.url),'utf8'));
