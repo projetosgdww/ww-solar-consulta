@@ -1,4 +1,4 @@
-/* Faixas de preço com duas alças vermelhas — DEV, controles simplificados. */
+/* Faixas de preço com duas alças vermelhas — publicação aprovada e isolada. */
 #catalogo .catalog-price-filter {
   display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
   min-width:0; margin:12px 0; padding:16px 20px;
