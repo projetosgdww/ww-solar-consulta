@@ -16,7 +16,7 @@ execFileSync(process.execPath,['--check','consumo-ui.js'],{stdio:'inherit'});
 const root=process.cwd();
 const out=resolve(root,'dist-cliente-dev');
 const allowed=[
-  'baterias-solares.html','bateria-autonomia.js','baterias-solares-ui.js','artigos.html','artigos-gd.css','artigos-gd.js','tarifa-hora-certa.html','tarifa-hora-certa.css','tarifa-hora-certa.js',
+  'baterias-solares.html','bateria-autonomia.js','baterias-solares-ui.js','artigos.html','ampliacao-gd.webp','artigos-gd.css','artigos-gd.js','tarifa-hora-certa.html','tarifa-hora-certa.css','tarifa-hora-certa.js',
   'cliente-brand-logos.js','cliente-brand-filters.js','cliente-brand-filters.css','ww-platform-logo.png',
   'ww-platform-mark.svg',
   'cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','public-header-nav.js','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
