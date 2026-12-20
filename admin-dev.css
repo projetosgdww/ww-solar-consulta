@@ -276,7 +276,7 @@ body.ww-admin-page.admin-session-active{
   padding-left:clamp(24px,2.4vw,36px);
 }
 .admin-content .admin-session-bar{
-  position:sticky;top:0;z-index:5;background:#f6f8f7;padding:6px 0;
+  position:static;padding:6px 0;
 }
 .admin-content>#admin-footer{margin-top:24px;border-radius:9px}
 .admin-content>#admin-footer .footer-inner{width:calc(100% - 32px);min-height:0;gap:12px}
