@@ -204,7 +204,7 @@
    ['Disjuntor da categoria',c.disjuntor+' A'],
    ['Capacidade nominal teórica',fmt(c.capacidade)+' kVA'],
    ['Ponto de conexão',c.ponto]
-  ],'Categoria ilustrativa pela potência CA. O padrão definitivo depende da carga instalada, demanda, corrente máxima do inversor e condições da rede.');
+  ],'Comparação ilustrativa pela corrente CA estimada. O Anexo F classifica o padrão pela carga instalada. A categoria não confirma o atendimento da geração. C7 a C9 dependem de consulta de disponibilidade e viabilidade técnica à Enel. Confirme também a carga, a demanda e as correntes máximas dos equipamentos.');
   const historico=compararMateriais(c.categoria);
   group('1. Ramal de conexão — responsabilidade da Enel',[
    ['Ramal de conexão — '+(c.fases===1?'fase':'fases'),formatFases(c.fases,c.conexao.split('+')[0].trim().split('×').pop().trim())],
