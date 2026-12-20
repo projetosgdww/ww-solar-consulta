@@ -28,6 +28,7 @@ if(official){
  await writeFile(join(out,'admin.html'),admin);
  await writeFile(join(out,'index.html'),'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=https://catalogo.wwplatform.com.br/admin"><title>WW Solar | Painel comercial</title></head><body><p>Abra as propostas no <a href="https://catalogo.wwplatform.com.br/admin">painel comercial da WW Solar</a>.</p></body></html>');
 }else{
+ for(const file of ['multi-inversores.html','multi-inversores.mjs'])await copyFile(join(here,file),join(out,file));
  await copyFile(join(here,'preview-entry.mjs'),join(out,'preview-entry.mjs'));
  await copyFile(join(here,'preview.html'),join(out,'index.html'));
  await copyFile(join(here,'technical-admin.html'),join(out,'admin.html'));
