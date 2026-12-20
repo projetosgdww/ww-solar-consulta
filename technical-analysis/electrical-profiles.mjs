@@ -52,6 +52,20 @@ export function findModuleCandidates(payload, identity, description) {
  const make = String(payload.moduloFabricante || '').trim();
  const code = identity.code?.toUpperCase();
  const text = (payload.tipoModulo || '') + ' ' + description;
+ if (/^ELITE(?:\s+SOLAR)?$/i.test(make) && payload.moduloWp===620 && code==='ET-NR66TBH620GL') {
+  // Same printed code appears in two manufacturer documents with different construction.
+  // Evaluate both until the supplied revision is confirmed.
+  const common={model:code,manufacturer:'Elite Solar',wp:620,bifacial:true,
+   vocTempCoefficient:-0.0022,vmpTempCoefficient:null,maxSystemV:1500,seriesFuseA:30};
+  return [
+   {...common,frame:'vidro 30 mm',voc:48.3,vmp:41.4,imp:14.98,isc:15.92,
+    document:'Elite Solar ET-NR66TBH605–625GL · ficha M/ET-PD-EN2024Y2, versão de 30 mm.',
+    documentUrl:'https://tienda.citsolar.mx/wp-content/uploads/2025/07/ET-NR66TBH605-625GL-2.pdf'},
+   {...common,frame:'vidro reforçado 35 mm',voc:49.1,vmp:40.82,imp:15.19,isc:16.06,
+    document:'Elite Solar ET-NR66TBH610–630GL · ficha de vidro reforçado 35 mm.',
+    documentUrl:'https://cdn.elite-solar.com/uploads/20260623/4b1694f01d7b5cd5471139997e8361e3.pdf'}
+  ];
+ }
  if (/^SOLAR\s+N\s+PLUS$/i.test(make) && payload.moduloWp === 620 && code === solarNPlus.model) return [solarNPlus];
  if (/^RONMA(?:\s+SOLAR)?$/i.test(make) && payload.moduloWp === 620 && (!code || code === ronma620.model)
   && /\bbifacial\b/i.test(text) && /comp[oó]sito/i.test(text) && !/alum[ií]nio/i.test(text)) return [ronma620];
@@ -69,6 +83,32 @@ export function findModuleCandidates(payload, identity, description) {
 }
 
 const inverters = [
+ {
+  model:'ASN-30TL-G2',manufacturer:'Auxsol',acW:30000,maxDcW:45000,maxDcV:1100,
+  mpptMinV:150,mpptMaxV:1000,startupV:160,stringsByMppt:[2,2,2],
+  mpptMaxImp:[40,32,32],mpptMaxIsc:[50,40,40],maxStringImp:null,expectedMppts:3,
+  alias:/^Auxsol\s+30\s*kW\s*\(TL-G2\)/i,
+  documentUrl:'https://www.auxsol.com/data-file-view/2c91838099c93095019b67f45aee0123',
+  document:'Auxsol ASN-30TL-G2 · manual oficial, seção 7, p. 46–47.',
+  configurationNote:'O código TL-G2 do catálogo foi associado ao ASN-30TL-G2 trifásico de 380 V e 3 MPPTs. Confirmar a etiqueta, o mapa das entradas e os limites de cada conector.'
+ },
+ {
+  model:'SG30CX-P2',manufacturer:'Sungrow',acW:30000,maxDcW:42000,dcPowerRecommended:true,maxDcV:1100,
+  mpptMinV:160,mpptMaxV:1000,startupV:200,stringsByMppt:[2,2,2],
+  mpptMaxImp:[30,30,30],mpptMaxIsc:[40,40,40],maxStringImp:30,expectedMppts:3,
+  alias:/^Sungrow\s+30\s*kW\s*\(SG-CX-P2\)/i,
+  documentUrl:'https://info-support.sungrowpower.com/application/pdf/2024/09/13/DS_20240709_SG25_30_33CX-P2_Datasheet_V5_EN.pdf',
+  document:'Sungrow SG30CX-P2 · datasheet oficial V5, p. 2. Potência CC máxima recomendada.',
+  configurationNote:'Confirmar a versão CX-P2 na etiqueta e os limites de corrente, inclusive o ganho bifacial.'
+ },
+ {
+  model:'ASW30K-LT-G3',manufacturer:'Solplanet',acW:30000,maxDcW:45000,maxDcV:1100,
+  mpptMinV:180,mpptMaxV:1000,minInputV:200,startupV:160,stringsByMppt:[2,2,2],
+  mpptMaxImp:[32,32,32],mpptMaxIsc:[48,48,48],maxStringImp:null,expectedMppts:3,
+  documentUrl:'https://solplanet.net/wp-content/uploads/2020/11/Brochura-Portugue%CC%82s-102024.pdf',
+  document:'Solplanet ASW30K-LT-G3 · catálogo técnico BR, p. 21–22.',
+  configurationNote:'Confirmar o código LT-G3 na etiqueta e os limites individuais das entradas.'
+ },
  {
   model:'GW30K-SDT-C30',manufacturer:'GoodWe',acW:30000,maxDcW:54000,maxDcV:1100,
   mpptMinV:140,mpptMaxV:1000,startupV:160,stringsByMppt:[2,2],

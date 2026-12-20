@@ -145,7 +145,7 @@ function buildStudy(total, modules, inverter, protectionV) {
 }
 
 // Divide o kit em unidades independentes. Só retorna um estudo quando
-// cada unidade tem uma distribuição que atende aos limites conhecidos.
+// Exibe também estudos com limites excedidos, identificados como restritos.
 function buildMultiStudy(total,count,modules,inverter,protectionV){
  if(!Number.isSafeInteger(count)||count<2||count>32||total<count||total>512)return null;
  const base=Math.floor(total/count),extra=total%count,cache=new Map(),units=[];
@@ -153,15 +153,16 @@ function buildMultiStudy(total,count,modules,inverter,protectionV){
   const quantity=base+(i<extra?1:0);
   if(!cache.has(quantity))cache.set(quantity,buildStudy(quantity,modules,inverter,protectionV));
   const study=cache.get(quantity);
-  if(!study||study.status!=='preliminary_unvalidated')return null;
+  if(!study)return null;
   units.push({unit:i+1,layout:study});
  }
  let index=0;
  const mppts=units.flatMap(({unit,layout})=>layout.mppts.map(x=>({...x,inverterUnit:unit,localMppt:x.mppt,mppt:++index})));
+ const restricted=units.some(u=>u.layout.status!=='preliminary_unvalidated');
  return {totalModules:total,strings:units.reduce((n,u)=>n+u.layout.strings,0),mppts,units,minCellC,
   protectionVoltageLimitV:protectionV,minSeriesAtStc:units[0].layout.minSeriesAtStc,
-  maxSeriesByKnownVoltage:units[0].layout.maxSeriesByKnownVoltage,status:'preliminary_unvalidated',
-  alerts:[],bifacialScenario:bifacialScenario(modules)};
+  maxSeriesByKnownVoltage:units[0].layout.maxSeriesByKnownVoltage,status:restricted?'constraint_exceeded':'preliminary_unvalidated',
+  alerts:units.flatMap(u=>u.layout.alerts.map(a=>'Inversor '+u.unit+': '+a)),bifacialScenario:bifacialScenario(modules)};
 }
 
 function buildMicroStudy(total, count, modules, micro) {

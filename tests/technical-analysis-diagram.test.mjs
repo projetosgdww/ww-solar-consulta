@@ -33,6 +33,37 @@ test('127 módulos e dois GoodWe SDT-C30 mantêm MPPTs e strings por inversor',(
  assert.notEqual(autoEngineeringForKit(other)?.inverter?.model,'GW30K-SDT-C30');
 });
 
+test('kits de dois inversores de 30 kW mostram unidades e limites da variante',()=>{
+ const cases=[
+  ['Auxsol','ASN-30TL-G2','preliminary_unvalidated'],
+  ['Solplanet','ASW30K-LT-G3','preliminary_unvalidated'],
+  ['Sungrow','SG30CX-P2','constraint_exceeded']
+ ];
+ for(const [brand,model,status] of cases){
+  for(const elite of [false,true]){
+   const module=elite?'PAINEL ELITE 620W (ET-NR66TBH620GL)':'SOLAR N PLUS | 620W N-TYPE BIFACIAL | FRAME DE FIBRA DE VIDRO';
+   const result=autoEngineeringForKit({payload:{placas:127,moduloWp:620,moduloFabricante:elite?'Elite':'Solar N Plus',
+    inversor:brand+' | '+model+' | 2 × 30 kW | Trifásico 380 V',
+    componentesIncluidos:['127 × '+module,'2 × '+brand+' | '+model+' | 2 × 30 kW | Trifásico 380 V']}});
+   assert.equal(result.inverter.model,model);assert.equal(result.status,status);
+   assert.deepEqual(result.layout.units.map(u=>u.layout.totalModules),[64,63]);
+   for(const u of result.layout.units)assert.equal(buildWiringDiagramModel(u.layout).rows.length,3);
+   if(status==='constraint_exceeded')assert.ok(result.layout.alerts.some(a=>a.includes('corrente')));
+   if(elite)assert.equal(result.moduleCandidates.length,2);
+  }
+ }
+});
+
+test('Auxsol comercial de 3 MPPT não confunde outra geração',()=>{
+ const kit={payload:{placas:127,moduloWp:620,moduloFabricante:'Solar N Plus',
+  inversor:'INVERSOR AUXSOL 30KW (TL-G2) TRIFÁSICO 380V (3 MPPT) C/ AFCI',
+  componentesIncluidos:['127 × SOLAR N PLUS 620W N-TYPE BIFACIAL FRAME DE FIBRA DE VIDRO',
+   '2 × INVERSOR AUXSOL 30KW (TL-G2) TRIFÁSICO 380V (3 MPPT) C/ AFCI']}};
+ assert.equal(autoEngineeringForKit(kit).inverter.model,'ASN-30TL-G2');
+ kit.payload.inversor=kit.payload.inversor.replace('3 MPPT','2 MPPT');
+ assert.notEqual(autoEngineeringForKit(kit)?.inverter?.model,'ASN-30TL-G2');
+});
+
 const kit3600 = (inversor) => ({payload:{
  placas:6,moduloWp:600,potenciaKwp:3.6,moduloFabricante:'PULLING ENERGY',
  tipoModulo:'N-Type bifacial 600 W',quantidadeInversores:1,inversor,

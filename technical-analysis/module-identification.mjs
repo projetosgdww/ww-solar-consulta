@@ -8,7 +8,7 @@ export function resolveModuleModel(payload){
  const type=clean(p.tipoModulo);
  for(const key of candidates){const v=clean(p[key]);if(v&&v.length<=160)return {model:v,code:v,confidence:'declared',source:'Código informado no cadastro ('+key+'); validar contra a ficha do lote.',url:null};}
  // A full printed factory code is stronger evidence than wattage or module family.
- const printed=components.match(/\b(?:PU\d{3}[A-Z0-9-]{5,18}|SP-N\d{1,3}[A-Z]?\/[A-Z0-9-]{4,18})\b/i);
+ const printed=components.match(/\b(?:PU\d{3}[A-Z0-9-]{5,18}|SP-N\d{1,3}[A-Z]?\/[A-Z0-9-]{4,18}|ET-NR66TBH\d{3}GL)\b/i);
  if(printed)return {model:printed[0].toUpperCase(),code:printed[0].toUpperCase(),confidence:'description',source:'Código identificado na composição; documento e variante ainda precisam ser conferidos.',url:null};
  const combined=(manufacturer+' '+type+' '+components);
  const solar=/\bSOLAR\s+N\s+PLUS\b/i.test(combined)&&wp===620&&/\b(?:fibra\s*de\s*vidro|comp[oó]sito)\b/i.test(components);
