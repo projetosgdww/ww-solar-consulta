@@ -1,7 +1,9 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),cfg=window.WWSOLAR_CLIENTE_CONFIG||{};
-const proposalOrigin=location.hostname==='feat-vendedores-propostas-pa.ww-solar.pages.dev'
+const proposalOrigin=location.hostname==='feat-modais-catalogo-viewport-dev-20261220.ww-solar.pages.dev'
+ ?'https://feat-modais-viewport-dev-20261220.ww-solar-propostas.pages.dev'
+ :location.hostname==='feat-vendedores-propostas-pa.ww-solar.pages.dev'
  ?'https://ww-solar-propostas-preview.pages.dev'
  :'https://propostas.wwplatform.com.br';
 let db=null,ready=false,sellerReady=false,superAdmin=false,pendingSellerUser=null,saleKits=[];
@@ -423,9 +425,34 @@ function setSidebarCollapsed(collapsed){const root=$('admin-workspace'),toggle=$
 try{setSidebarCollapsed(localStorage.getItem('wwsolar.admin.sidebar')==='collapsed');}catch{}
 $('admin-sidebar-toggle').addEventListener('click',()=>{const next=!$('admin-workspace').classList.contains('is-collapsed');setSidebarCollapsed(next);try{localStorage.setItem('wwsolar.admin.sidebar',next?'collapsed':'expanded');}catch{}});
 $('admin-tab-sellers')?.addEventListener('click',()=>showPanel('sellers'));
+// O iframe de propostas acompanha a altura do conteúdo. Enviamos a área
+// visível do painel para que os diálogos apareçam junto à posição atual.
+function sendProposalDialogViewport(){
+ const frame=$('admin-proposals-frame'),content=document.querySelector('.admin-content');
+ if(!frame?.hasAttribute('src')||!frame.getBoundingClientRect||!content?.getBoundingClientRect)return;
+ const f=frame.getBoundingClientRect(),c=content.getBoundingClientRect();
+ const bar=content.querySelector('.admin-session-bar')?.getBoundingClientRect?.();
+ const stickyBottom=bar&&bar.top<=c.top+1&&bar.bottom>c.top?bar.bottom:c.top;
+ const top=Math.max(0,f.top,c.top,stickyBottom);
+ const bottom=Math.min(window.innerHeight,f.bottom,c.bottom);
+ if(bottom-top<80)return;
+ frame.contentWindow?.postMessage({type:'wwsolar:dialog-viewport',top:Math.max(0,top-f.top),height:bottom-top},proposalOrigin);
+}
+let proposalViewportQueued=false;
+function scheduleProposalDialogViewport(){
+ if(proposalViewportQueued)return;
+ proposalViewportQueued=true;
+ window.requestAnimationFrame(()=>{proposalViewportQueued=false;sendProposalDialogViewport();});
+}
+document.querySelector('.admin-content')?.addEventListener?.('scroll',scheduleProposalDialogViewport,{passive:true});
+window.addEventListener('resize',scheduleProposalDialogViewport);
+$('admin-proposals-frame')?.addEventListener?.('load',scheduleProposalDialogViewport);
 window.addEventListener('message',async event=>{
  const frame=$('admin-proposals-frame');
  if(event.origin!==proposalOrigin||event.source!==frame.contentWindow)return;
+ if(event.data?.type==='wwsolar:dialog-viewport-request'){
+  sendProposalDialogViewport();return;
+ }
  if(event.data?.type==='wwsolar:proposal-height'){
   const height=event.data.height;
   if(frame.hasAttribute('src')&&Number.isSafeInteger(height)&&height>0&&height<100000)
