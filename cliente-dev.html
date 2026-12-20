@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2&amp;search=20261219-v1&amp;top=20261220-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
 <link rel="stylesheet" href="./cliente-brand-filters.css?v=20261220-unificado-v1">
 <link rel="stylesheet" href="/catalogo-precos-mobile.css?v=20261220-slider-v1">
-<link rel="stylesheet" href="/catalogo-filtros-unificados.css?v=20261220-filtros-v1">
+<link rel="stylesheet" href="/catalogo-filtros-unificados.css?v=20261220-compacto-v2">
 </head>
 <body>
 <a class="skip-link" href="#client-main">Ir para o conteúdo</a>
@@ -94,66 +94,54 @@
       <div class="shell">
         <div class="section-title catalogue-heading"><div><h2 id="catalogo-title">Escolha seu kit gerador.</h2><p>Os estudos e o dimensionamento são preliminares. A validação final depende da avaliação do técnico no local da instalação.</p></div><div class="catalogue-counter"><strong id="client-available-count">—</strong><small>kits geradores para cotação</small></div></div>
 <div class="client-category-tabs" id="client-category-tabs" role="group" aria-label="Categorias de peças" hidden></div>
-<section class="catalog-filter-workspace" id="client-filter-workspace" aria-labelledby="catalog-filter-title">
-  <div class="client-finder-copy catalog-filter-intro">
-    <span class="catalog-filter-eyebrow">ESCOLHA SEU SISTEMA SOLAR</span>
-    <h3 id="catalog-filter-title">Encontre um kit para sua necessidade</h3>
-    <p>Compare as opções de geração e valor em um só lugar.</p>
-  </div>
-  <div class="filterbar catalog-search-bar catalog-filter-search">
-    <label class="search-wrap catalog-search-wrap" for="client-search">
-      <span class="catalog-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg></span>
-      <span class="catalog-search-fields"><span class="catalog-search-label">O que você procura?</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência, fabricante ou modelo..." autocomplete="off"></span>
-    </label>
-  </div>
-  <div class="catalog-filter-grid">
-    <div class="client-finder catalog-filter-panel" id="client-finder">
-      <div class="catalog-panel-heading">
+<section class="catalog-filter-workspace catalog-filter-compact" id="client-filter-workspace" aria-labelledby="catalog-filter-title">
+  <div class="client-finder" id="client-finder">
+    <div class="catalog-finder-head">
+      <div class="client-finder-copy">
+        <h3 id="catalog-filter-title">Encontre um kit para sua necessidade</h3>
         <label class="client-finder-label" for="client-target">Geração mensal desejada</label>
-        <small>Quanto de energia você precisa gerar?</small>
       </div>
       <div class="client-finder-controls">
         <div class="target-input-wrap"><input id="client-target" type="number" min="300" max="10100" step="1" inputmode="numeric" placeholder="Ex.: 750" aria-label="Geração mensal desejada em quilowatt-hora" aria-describedby="client-finder-help"><span>kWh/mês</span></div>
+        <button type="button" id="client-target-apply" class="button button-accent">Encontrar kit</button>
+        <button type="button" id="client-target-clear" class="button button-outline" hidden>Limpar filtros</button>
       </div>
-      <input id="client-target-slider" type="range" min="300" max="10100" step="1" value="750" aria-label="Ajustar geração mensal desejada" aria-describedby="client-finder-help">
-      <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">10.100 kWh</span></div>
-      <small class="client-finder-help" id="client-finder-help">Indicamos o próximo kit que alcance ou supere a geração informada.</small>
     </div>
-    <fieldset class="catalog-price-filter catalog-filter-panel">
-      <legend>Faixa de preço</legend>
-      <p class="catalog-panel-caption">Qual é o orçamento para os equipamentos?</p>
-      <div class="catalog-price-slider" role="group" aria-label="Selecionar faixa de preço">
-        <div class="catalog-price-slider-track" id="client-price-track">
-          <span class="catalog-price-slider-active" aria-hidden="true"></span>
-          <input id="client-price-min" type="range" min="0" max="100" value="0" step="1" aria-label="Preço mínimo" aria-describedby="client-price-status">
-          <input id="client-price-max" type="range" min="0" max="100" value="100" step="1" aria-label="Preço máximo" aria-describedby="client-price-status">
-        </div>
-        <div class="catalog-price-slider-values">
-          <output id="client-price-min-label" for="client-price-min">R$ 0,00</output>
-          <output id="client-price-max-label" for="client-price-max">R$ 0,00</output>
-        </div>
-      </div>
-      <p id="client-price-status" class="price-status" aria-live="polite"></p>
-      <small class="catalog-price-help">Valores exibidos conforme os kits disponíveis.</small>
-    </fieldset>
+    <input id="client-target-slider" type="range" min="300" max="10100" step="1" value="750" aria-label="Ajustar geração mensal desejada" aria-describedby="client-finder-help">
+    <div class="slider-endpoints"><span id="client-target-min">300 kWh</span><span id="client-target-max">10.100 kWh</span></div>
+    <small class="client-finder-help" id="client-finder-help">Os resultados priorizam o kit mais próximo sem ficar abaixo do valor informado.</small>
   </div>
-  <details class="catalog-brand-details" id="catalog-brand-details">
-    <summary class="catalog-brand-summary">
-      <span class="catalog-brand-summary-label">
-        <span class="catalog-brand-summary-title">Filtrar por fabricante</span>
-        <span class="catalog-brand-summary-hint">Opcional · inversores e módulos</span>
-      </span>
-      <span id="catalog-brand-selection-count" class="catalog-brand-selection-count" hidden></span>
-      <svg class="catalog-brand-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </summary>
+  <!-- Mantém compatibilidade com as rotas antigas, mas retira a pesquisa digitada da interface. -->
+  <input type="search" id="client-search" hidden aria-hidden="true" tabindex="-1" autocomplete="off">
+  <div class="catalog-filter-toolbar">
+    <details id="catalog-price-dropdown" class="catalog-price-dropdown">
+      <summary class="catalog-price-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 8.5c-.9-.7-4.5-1-4.5 1.6 0 2.1 4.8.9 4.8 3.5 0 2.3-3.4 2.5-5.6 1M12 6v12"/></svg>
+        <span>Faixa de preço</span>
+        <span class="catalog-price-active-dot" id="catalog-price-active" hidden aria-label="Filtro de preço ativo"></span>
+        <svg class="catalog-price-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <fieldset class="catalog-price-filter catalog-filter-panel">
+        <legend>Selecione a faixa de preço</legend>
+        <div class="catalog-price-slider" role="group" aria-label="Selecionar faixa de preço">
+          <div class="catalog-price-slider-track" id="client-price-track">
+            <span class="catalog-price-slider-active" aria-hidden="true"></span>
+            <input id="client-price-min" type="range" min="0" max="100" value="0" step="1" aria-label="Preço mínimo" aria-describedby="client-price-status">
+            <input id="client-price-max" type="range" min="0" max="100" value="100" step="1" aria-label="Preço máximo" aria-describedby="client-price-status">
+          </div>
+          <div class="catalog-price-slider-values">
+            <output id="client-price-min-label" for="client-price-min">R$ 0,00</output>
+            <output id="client-price-max-label" for="client-price-max">R$ 0,00</output>
+          </div>
+        </div>
+        <p id="client-price-status" class="price-status" aria-live="polite"></p>
+      </fieldset>
+    </details>
     <section id="client-brand-filters" class="catalog-brand-filters" aria-label="Filtrar kits por fabricante" hidden></section>
-  </details>
-  <div class="catalog-filter-actions">
-    <button type="button" id="client-target-clear" class="button button-outline" hidden>Limpar filtros</button>
-    <button type="button" id="client-target-apply" class="button button-accent">Encontrar kit <span aria-hidden="true">→</span></button>
+    <div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
   </div>
+  <p class="catalog-filter-note" id="catalog-filter-note" hidden></p>
 </section>
-<div class="result-count" id="client-result-count" aria-live="polite">Carregando catálogo...</div>
 <div class="kit-grid client-product-grid" id="client-product-grid"></div><nav id="client-pagination" class="client-pagination" aria-label="Paginação dos kits"></nav>
       </div>
     </section>
@@ -340,8 +328,8 @@
 <script src="./cliente-core.js?v=20261220-saj-filtro-v1" defer></script>
 <script src="./padrao-entrada-enel-ce.js?v=20261216-kit-rda-modal-v13" defer></script>
 <script src="./cliente-brand-logos.js?v=20261220-1" defer></script>
-<script src="./cliente-brand-filters.js?v=20261220-unificado-v1" defer></script>
-<script src="./cliente-dev.js?v=20261217-ux-v1&amp;brands=20261219-1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;estudo=20261219-v1&amp;top=20261220-v1&amp;preco=20261220-filtros-unificados-v1" defer></script>
+<script src="./cliente-brand-filters.js?v=20261220-compacto-v2" defer></script>
+<script src="./cliente-dev.js?v=20261217-ux-v1&amp;brands=20261219-1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;estudo=20261219-v1&amp;top=20261220-v1&amp;preco=20261220-compacto-v2" defer></script>
 <script src="./consumo-core.js?v=20261117-consumo-v3" defer></script>
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>
