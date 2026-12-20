@@ -40,7 +40,7 @@ test('geração anunciada é arredondada para baixo sem tocar na geração técn
   const roundDown=value=>Math.floor(value/50)*50;
   for(const [real,shown] of [[317,300],[486,450],[714,700],[968,950],[1287,1250]])
     assert.equal(roundDown(real),shown);
-  assert.match(client,/C\.matchingKits\(items,target,\{includeHomologationCandidates:true\}\)/);
+  assert.match(client,/C\.matchingKits\(items,target,\{includeHomologationCandidates:true,includeSoollarCandidates:true\}\)/);
   assert.match(client,/const monthly=C\.estimatedGeneration\(p\)/);
   assert.match(client,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
   assert.match(client,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
