@@ -51,7 +51,7 @@ test('aviso sobre geração apresenta só as variações de localidade, instala�
  const html=read('cliente-dev.html');
  const info=html.match(/<div class="client-finder"[\s\S]*?<small[^>]*id="client-finder-help"[^>]*>([\s\S]*?)<\/small>/)?.[1];
  assert.ok(info);
- assert.match(info,/próximo kit que alcance ou supere a geração informada/);
+ assert.match(info,/priorizam o kit mais próximo sem ficar abaixo do valor informado/);
  assert.doesNotMatch(info,/kWp|128|kWh\/kWp|consumo e energia compensada|Estimativa mensal/);
  assert.match(read('cliente-dev.js'),/128/); // cálculo preservado
 });
