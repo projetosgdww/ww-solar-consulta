@@ -532,12 +532,12 @@
   }
   function syncTargetRange({preserveField=false}={}){
     const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
-    const max=Math.max(catalogTargetMax(),importedTarget??TARGET_MIN);
+    const max=catalogTargetMax();
     const prior=Number($('client-target-slider').value)||750;
-    if(S.target!==null)S.target=Math.max(min,Math.min(max,S.target));
+    if(S.target!==null)S.target=Math.max(min,Math.min(100000,S.target));
     const displayTarget=S.target===null?Math.max(min,Math.min(max,prior)):S.target;
     const field=$('client-target'),slider=$('client-target-slider');
-    field.min=slider.min=String(min);field.max=slider.max=String(max);
+    field.min=slider.min=String(min);field.max='100000';slider.max=String(max);
     if(!preserveField)field.value=S.target===null?'':String(S.target);
     slider.value=String(displayTarget);
     slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
@@ -555,7 +555,7 @@
       S.target=n;
     }else{
       importedTarget=null;
-      S.target=Math.max(TARGET_MIN,Math.min(max,rounded));
+      S.target=Math.max(TARGET_MIN,Math.min(100000,rounded));
     }
     syncTargetRange({preserveField});
     // Quando a digitação ultrapassa a faixa disponível, alinhar o campo ao limite aplicado.
