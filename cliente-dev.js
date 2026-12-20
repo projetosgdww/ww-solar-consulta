@@ -532,12 +532,12 @@
   }
   function syncTargetRange({preserveField=false}={}){
     const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
-    const max=Math.max(catalogTargetMax(),importedTarget??TARGET_MIN);
+    const max=catalogTargetMax();
     const prior=Number($('client-target-slider').value)||750;
-    if(S.target!==null)S.target=Math.max(min,Math.min(max,S.target));
-    const displayTarget=S.target===null?Math.max(min,Math.min(max,prior)):S.target;
+    if(S.target!==null)S.target=Math.max(min,Math.min(100000,S.target));
+    const displayTarget=Math.max(min,Math.min(max,S.target===null?prior:S.target));
     const field=$('client-target'),slider=$('client-target-slider');
-    field.min=slider.min=String(min);field.max=slider.max=String(max);
+    field.min=slider.min=String(min);field.max='100000';slider.max=String(max);
     if(!preserveField)field.value=S.target===null?'':String(S.target);
     slider.value=String(displayTarget);
     slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
@@ -555,7 +555,7 @@
       S.target=n;
     }else{
       importedTarget=null;
-      S.target=Math.max(TARGET_MIN,Math.min(max,rounded));
+      S.target=Math.max(TARGET_MIN,Math.min(100000,rounded));
     }
     syncTargetRange({preserveField});
     // Quando a digitação ultrapassa a faixa disponível, alinhar o campo ao limite aplicado.
@@ -678,6 +678,9 @@
       box.append(el('p',S.target!==null
         ?'Nenhum kit disponível atende à geração informada. Tente uma geração diferente ou consulte outras marcas.'
         :'Nenhum kit corresponde à marca selecionada. Experimente outra marca.'));
+      const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
+      contact.href='https://wa.me/5585992723637?text='+encodeURIComponent('Olá! Gostaria de cotar um kit solar'+(S.target!==null?' para '+S.target+' kWh/mês':'')+'.');
+      contact.target='_blank';contact.rel='noopener noreferrer';box.append(contact);
       grid.append(box);return;
     }
 
@@ -817,6 +820,11 @@
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
+      if(isSoollarDraft(p)){
+        const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
+        contact.href='https://wa.me/5585992723637?text='+encodeURIComponent('Olá! Gostaria de cotar o kit '+cardTitle+' ('+displaySku(p.id)+').');
+        contact.target='_blank';contact.rel='noopener noreferrer';detailPanel.append(contact);
+      }
       if((S.user||GUEST_QUOTE_MODE)&&quotableProduct(p))detailPanel.append(addButton);
 
 
