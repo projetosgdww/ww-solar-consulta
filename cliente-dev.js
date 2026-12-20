@@ -595,7 +595,7 @@
     return icon;
   }
 
-  let priceMin=null,priceMax=null,priceOrder='default';
+  let priceMin=null,priceMax=null;
   let priceBoundsMin=0,priceBoundsMax=100;
   // Os limites são derivados dos preços públicos dos kits carregados, sem usar valores ilustrativos.
   function syncPriceControls(){
@@ -616,7 +616,6 @@
     track.style.setProperty('--price-start',start+'%');
     track.style.setProperty('--price-end',end+'%');
     min.style.zIndex=start>92?'5':'3';max.style.zIndex='4';
-    $('client-price-clear').disabled=priceMin===null&&priceMax===null&&priceOrder==='default';
   }
   function syncPriceBounds(kits){
     let lowest=Infinity,highest=-Infinity;
@@ -646,7 +645,6 @@
       .filter(p=>(priceMin===null||Number(p.price)>=priceMin)&&(priceMax===null||Number(p.price)<=priceMax))
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
-    if(priceOrder!=='default')filtered.sort((a,b)=>(Number(a.price)-Number(b.price))*(priceOrder==='asc'?1:-1));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
@@ -1486,16 +1484,6 @@
     });
     $(id).addEventListener('change',finishPriceResults);
   }
-  $('client-price-order').addEventListener('change',()=>{
-    priceOrder=$('client-price-order').value;
-    finishPriceResults();
-  });
-  $('client-price-clear').addEventListener('click',()=>{
-    priceMin=null;priceMax=null;priceOrder='default';
-    $('client-price-order').value='default';
-    syncPriceControls();
-    finishPriceResults();
-  });
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));
