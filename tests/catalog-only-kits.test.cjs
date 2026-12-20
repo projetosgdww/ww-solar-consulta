@@ -21,7 +21,7 @@ test('vitrine exibe somente kits geradores, sem aba nem navegação de peças av
 test('cliente autenticado filtra peças avulsas também quando a tabela privada as retorna',()=>{
  assert.ok(js.includes("const quotableProduct=p=>!isSoollarDraft(p)&&(p?.kind==='kit' ||"));
  assert.ok(js.includes("p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)"));
- assert.ok(js.includes('Number(p.price)>0&&quotableProduct(p)'));
+ assert.ok(js.includes("Number(p.price)>0&&(((p.approved===true||isFotusCandidate(p))&&quotableProduct(p))||isSoollarDraft(p))"));
  assert.ok(js.includes("S.kind='kit';"));
  assert.doesNotMatch(js,/\$\('client-pieces-link'\)\.addEventListener/);
 });
