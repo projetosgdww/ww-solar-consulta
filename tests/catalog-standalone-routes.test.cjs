@@ -15,5 +15,5 @@ test('menu superior usa rotas reais, preserva Ver kits e marca',async()=>{
  }
  const js=fs.readFileSync('cliente-dev.js','utf8');assert.match(js,/if\(dedicatedRoute==='simular'&&S\.target!==null\)openCatalogForTarget\(S\.target\)/);assert.match(js,/if\(dedicatedRoute==='consumo'\)\{openCatalogForTarget\(kwh,id\)/);
  assert.doesNotMatch(home,/<section\b[^>]*\bid="simulador"/);
- assert.match(home,/id="client-finder"[\s\S]*?id="client-target-apply"[\s\S]*?id="client-search"/);
+ assert.match(home,/id="client-filter-workspace"[\s\S]*?id="client-search"[\s\S]*?id="client-finder"[\s\S]*?id="client-target-apply"/);
 });
