@@ -21,7 +21,8 @@ const solarNPlus = {
 const ronma620 = {
  model:'RM-620W-182R/132TB',manufacturer:'RONMA SOLAR',wp:620,frame:'compósito',bifacial:true,
  voc:49.60,vmp:41.40,imp:14.99,isc:15.91,vocTempCoefficient:-0.0025,vmpTempCoefficient:null,
- maxSystemV:1500,seriesFuseA:30,document:'Ronma SKYMAX · ficha SOO-860006121, moldura compósita · tabela STC 620 W'
+ maxSystemV:1500,seriesFuseA:30,document:'Ronma SKYMAX RM-620W-182R/132TB · ficha do fabricante, moldura compósita, tabela STC 620 W',
+ documentUrl:'https://prod-platform-api.s3.amazonaws.com/components/697a6ae933ae29bbc92559c9/DATASHEET%20-%20IMO00303%20-%20RM620W-182R132TB.pdf'
 };
 const dmegc625 = {
  model:'DM625G12RT-B66HBW-P',manufacturer:'DMEGC',wp:625,bifacial:true,
@@ -50,8 +51,28 @@ export function findEmbrastecBoxReference(description) {
 
 export function findModuleCandidates(payload, identity, description) {
  const make = String(payload.moduloFabricante || '').trim();
- const code = identity.code?.toUpperCase();
  const text = (payload.tipoModulo || '') + ' ' + description;
+ const code = identity.code?.toUpperCase();
+ // TCL official HSM-ND66-GR datasheet, STC and BNPI by wattage.
+ const tclValues={
+  605:[48.28,40.39,14.98,15.90,48.28,16.48,17.49],
+  610:[48.50,40.59,15.03,15.95,48.50,16.53,17.55],
+  615:[48.72,40.79,15.08,16.00,48.72,16.59,17.60],
+  620:[48.94,40.98,15.13,16.05,48.94,16.64,17.66],
+  625:[49.16,41.18,15.18,16.10,49.16,16.70,17.71],
+  630:[49.38,41.37,15.23,16.15,49.38,16.75,17.77]
+ };
+ const tv=tclValues[payload.moduloWp];
+ if(/^TCL(?:\s+SOLAR)?$/i.test(make)&&tv&&code==='HSM-ND66-GR'+payload.moduloWp&&
+  /\bbifacial\b/i.test(text)&&/\b(?:alum[ií]nio|30\s*mm)\b/i.test(text)){
+  const [voc,vmp,imp,isc,bvoc,bimp,bisc]=tv;
+  return [{model:code,manufacturer:'TCL Solar',wp:payload.moduloWp,bifacial:true,
+   voc,vmp,imp,isc,vocTempCoefficient:-0.0024,vmpTempCoefficient:null,maxSystemV:1000,
+   seriesFuseA:30,bifacial10:{voc:bvoc,imp:bimp,isc:bisc},
+   document:'TCL HSM-ND66-GR · ficha oficial, dados STC e ganho bifacial de 10%. Tensão de sistema conservadora de 1000 V até confirmar a versão de 1000/1500 V na etiqueta.',
+   documentUrl:'https://www.tcl.com/content/dam/brandsite/region/global/guangfu/residential-pv-system/document/tcl-residential-pv-system-datasheet-en.pdf'}];
+ }
+
  if (/^ELITE(?:\s+SOLAR)?$/i.test(make) && payload.moduloWp===620 && code==='ET-NR66TBH620GL') {
   // Same printed code appears in two manufacturer documents with different construction.
   // Evaluate both until the supplied revision is confirmed.
@@ -83,6 +104,32 @@ export function findModuleCandidates(payload, identity, description) {
 }
 
 const inverters = [
+ ...[12,20].map(kw=>({
+  model:'ASW'+kw+'K-LT-G2-PRO',manufacturer:'Solplanet',acW:kw*1000,maxDcW:kw*1500,
+  maxDcV:1100,mpptMinV:150,mpptMaxV:1000,minInputV:125,startupV:180,
+  stringsByMppt:kw===12?[2,1]:[2,2],mpptMaxImp:kw===12?[32,20]:[32,32],
+  mpptMaxIsc:kw===12?[48,30]:[48,48],maxStringImp:null,expectedMppts:2,
+  documentUrl:'https://solplanet.net/wp-content/uploads/2022/05/Datasheet-ASW-ASW-12-20K-LT-G2-Pro-Series-Global-EN_0924_web-2.pdf',
+  document:'Solplanet ASW LT-G2 Pro · ficha oficial setembro 2024, p. 2. Potência FV indicada em STC.',
+  configurationNote:'Confirmar revisão, limites individuais dos conectores e condições de operação.'
+ })),
+ ...[15,20].map(kw=>({
+  model:'SG'+kw+'RT-P2',manufacturer:'Sungrow',acW:kw*1000,maxDcW:kw*1500,
+  dcPowerRecommended:true,maxDcV:1100,mpptMinV:160,mpptMaxV:1000,minInputV:160,startupV:180,
+  stringsByMppt:[2,2],mpptMaxImp:[32,32],mpptMaxIsc:[40,40],maxStringImp:null,
+  documentUrl:'https://info-support.sungrowpower.com/application/pdf/2023/11/24/DS_20231113_SG15_17_20RT-P2_Datasheet_V2_EN.pdf',
+  document:'Sungrow SG15/17/20RT-P2 · ficha oficial V2, p. 2. Potência FV máxima recomendada.',
+  configurationNote:'Confirmar revisão e limites individuais dos conectores.'
+ })),
+ {
+  model:'S5-GC-60K',manufacturer:'Solis',acW:60000,maxDcW:90000,maxDcV:1100,
+  mpptMinV:180,mpptMaxV:1000,startupV:195,stringsByMppt:[2,2,2,2,2,2],
+  mpptMaxImp:[32,32,32,32,32,32],mpptMaxIsc:[40,40,40,40,40,40],maxStringImp:null,
+  documentUrl:'https://www.ginlong.com/uploads/file/Solis_Manual_S5-GC%2850-70%29K_EUR_ESP_V1%2C2.pdf',
+  document:'Solis S5-GC-60K · manual oficial V1.2, tabela técnica.',
+  configurationNote:'Confirmar revisão e limites individuais dos conectores; não aplicar à variante HV.'
+ },
+
  {
   model:'ASN-30TL-G2',manufacturer:'Auxsol',acW:30000,maxDcW:45000,maxDcV:1100,
   mpptMinV:150,mpptMaxV:1000,startupV:160,stringsByMppt:[2,2,2],

@@ -8,14 +8,18 @@ export function inferCommercialFields(row){
  const p=row?.payload||{},lines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(x=>typeof x==='string');
  const listed=lines.map(line=>{const m=line.trim().match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),text:m[2].trim()}:null;}).filter(Boolean);
  const get=re=>listed.find(x=>re.test(x.text));
- const module=get(/^(?:m[oó]dulos?|pain[eé]is?)\b/i),structure=listed.find(x=>isStructureKitDescription(x.text)),protection=get(/^string\s*box\b/i);
+ const module=get(/^(?:m[oó]dulos?|pain[eé]l|pain[eé]is)\b/i),structure=listed.find(x=>isStructureKitDescription(x.text)),protection=get(/^string\s*box\b/i);
  const inverter=clean(p.inversor),fixation=clean(p.fixacao);
  const inverterComponent=get(/^(?:inversor|micro ?inversor)\b/i)||listed.find(x=>x.text===inverter);
- const inverterMatches=listed.filter(x=>/^(?:inversor|micro ?inversor)\b/i.test(x.text)||x.text===inverter);
+ const inverterBrand=inverter.split('|')[0].trim().toUpperCase();
+ const inverterMatches=listed.filter(x=>/^(?:inversor|micro ?inversor)\b/i.test(x.text)||x.text===inverter||
+  (inverter.includes('|')&&inverterBrand.length>2&&x.text.toUpperCase().startsWith(inverterBrand+' |')));
  const reportedCount=inverterMatches.length===1?inverterMatches[0].quantity:null;
  const make=first(inverter,/\b(?:Solplanet|Auxsol|Deye|Solis|SAJ|Leapton|Growatt|Goodwe|Rockcore|Sungrow|Huawei|Fronius|Hoymiles|Tsuness)\b/i);
  const rate=inverter.match(/(?:\bGW|\b)(\d+(?:[,.]\d+)?)\s*k\s*w\b/i);
- const moduleDesc=module?.text||'';
+ const namedModules=listed.filter(x=>clean(p.moduloFabricante)&&x.text.toUpperCase().startsWith(clean(p.moduloFabricante).toUpperCase()+' ')&&
+  new RegExp('\\b'+Number(p.moduloWp)+'\\s*W\\b','i').test(x.text));
+ const moduleDesc=module?.text||(namedModules.length===1?namedModules[0].text:'');
  const rated=rate?decimal(rate[1]):null;
  const identity=resolveModuleModel(p),moduleModel=identity.model;
  const inverterProfile=findInverterProfile(inverter,make,rated,inverterComponent?.text);

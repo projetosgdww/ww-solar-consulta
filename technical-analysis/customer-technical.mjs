@@ -47,15 +47,22 @@ export function equipmentFacts(e,s,synthetic,engineering=s.technical,structure=s
   if(mppts)rows.push(['MPPTs',String(mppts)]);
   else if(declaredMppts)rows.push(['MPPTs',declaredMppts+' · catálogo']);
   if(engineering?.micro)rows.push(['Entradas por unidade',String(engineering.micro.inputs)]);
-  if(spec?.maxDcV)rows.push(['Tensão CC máxima',fmt(spec.maxDcV,0)+' V']);
+  if(spec?.maxDcV){
+   rows.push(['Tensão CC máxima',fmt(spec.maxDcV,0)+' V']);
+   if(spec.mpptMinV&&spec.mpptMaxV)rows.push(['Faixa MPPT',fmt(spec.mpptMinV,0)+'–'+fmt(spec.mpptMaxV,0)+' V']);
+  }
   else rows.push(['Limites CC','Confirmar ficha da variante']);
   return rows;
  }
  if(e.kind==='Estrutura'){
   const rows=[];
+  if(structure?.installation&&structure.installation!=='A confirmar')rows.push(['Instalação',structure.installation]);
+  if(structure?.suppliedSets)rows.push(['Conjuntos cadastrados',String(structure.suppliedSets)]);
   if(structure?.capacityPerSet)rows.push(['Capacidade por conjunto',structure.capacityPerSet+' módulos']);
   if(structure?.totalCapacity)rows.push(['Capacidade nominal total',structure.totalCapacity+' módulos']);
-  rows.push(['Montagem','Confirmar modelo e montagem']);
+  if(structure?.fixationItems?.length)rows.push(['Itens de fixação',String(structure.fixationItems.reduce((n,x)=>n+x.quantity,0))]);
+  if(!structure?.capacityPerSet&&structure?.fixation)rows.push(['Fixação cadastrada',structure.fixation]);
+  rows.push(['Montagem','Confirmar compatibilidade mecânica']);
   return rows;
  }
  const rows=[],ports=portsOf(e),volts=e.model.match(/\b(\d{3,4})\s*V(?:CC|DC)?\b/i)?.[1];
@@ -198,7 +205,12 @@ function documentedMpptPanel(s,engineering) {
  const rear=layout.bifacialScenario||(Number.isFinite(layout.rearCurrentGainPercent)?'Ganho hipotético de corrente de '+fmt(layout.rearCurrentGainPercent,0)+'%.':'');
  const assumptions='Correntes comparadas diretamente com as fichas, sem fator adicional. Voc considera célula a '+layout.minCellC+' °C como hipótese a confirmar. '+rear;
  for(const item of [assumptions,...(engineering.documentSources||[]),engineering.structureReview].filter(Boolean))list.append(el('li',item));
- if(v.documentUrl && /^https:\/\/(?:info-support\.sungrowpower\.com|www\.sungrowpower\.com|solplanet\.net|www\.auxsol\.com)\//.test(v.documentUrl)){
+ for(const module of modules){
+  if(!module?.documentUrl||!/^https:\/\/(?:www\.tcl\.com|cdn\.elite-solar\.com|prod-platform-api\.s3\.amazonaws\.com)\//.test(module.documentUrl))continue;
+  const item=el('li'),link=el('a','Consultar ficha de referência · '+module.model);
+  link.href=module.documentUrl;link.target='_blank';link.rel='noopener noreferrer';item.append(link);list.append(item);
+ }
+ if(v.documentUrl && /^https:\/\/(?:info-support\.sungrowpower\.com|www\.sungrowpower\.com|solplanet\.net|www\.auxsol\.com|www\.ginlong\.com)\//.test(v.documentUrl)){
   const item=el('li'),link=el('a','Consultar documento oficial do inversor');
   link.href=v.documentUrl;link.target='_blank';link.rel='noopener noreferrer';item.append(link);list.append(item);
  }
@@ -211,7 +223,8 @@ export function structurePanel(s,a=null){
  if(!a){panel.append(facts([['Capacidade nominal','Pendente de identificação do kit'],['Compatibilidade','Não confirmada']]));return panel;}
  const display=(v,suffix='')=>v===null?'A confirmar':String(v)+suffix;
  panel.append(facts([
- ['Fabricante',a.brand||'Não identificado'],['Tipo',a.installation],
+ ['Fabricante',a.brand||'Não identificado no cadastro'],['Tipo',a.installation],
+ ['Fixação cadastrada',a.fixation||'Não informada'],
  ['Conjuntos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',display(a.capacityPerSet)],
  ['Capacidade nominal',display(a.totalCapacity,' módulos')],['Módulos previstos',String(a.modules)],
  ['Conjuntos mínimos teóricos',display(a.requiredSets)],
@@ -225,6 +238,7 @@ export function structurePanel(s,a=null){
  }
  if(a.remainingPositions>0)panel.append(el('p','Atenção: '+a.remainingPositions+' posição(ões) nominais livres não significa(m) que uma mesa parcialmente ocupada possa ser montada sem validação.','ta-tech-note'));
  if(a.nominalStatus==='deficit')panel.append(el('p','Capacidade nominal insuficiente — revisar os conjuntos fornecidos.','ta-tech-note'));
+ if(a.fixationItems?.length)panel.append(facts(a.fixationItems.map(x=>['Fixação cadastrada',x.quantity+' × '+x.description])));
  if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Compatibilidade com fixação','Pendente']]));
  const list=el('ul');
  for(const warning of a.warnings)list.append(el('li',warning));

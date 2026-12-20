@@ -8,11 +8,19 @@ export function resolveModuleModel(payload){
  const type=clean(p.tipoModulo);
  for(const key of candidates){const v=clean(p[key]);if(v&&v.length<=160)return {model:v,code:v,confidence:'declared',source:'Código informado no cadastro ('+key+'); validar contra a ficha do lote.',url:null};}
  // A full printed factory code is stronger evidence than wattage or module family.
- const printed=components.match(/\b(?:PU\d{3}[A-Z0-9-]{5,18}|SP-N\d{1,3}[A-Z]?\/[A-Z0-9-]{4,18}|ET-NR66TBH\d{3}GL)\b/i);
- if(printed)return {model:printed[0].toUpperCase(),code:printed[0].toUpperCase(),confidence:'description',source:'Código identificado na composição; documento e variante ainda precisam ser conferidos.',url:null};
+ const printed=components.match(/\b(?:HSM-ND66-GR(?:605|610|615|620|625|630)?|PU\d{3}[A-Z0-9-]{5,18}|SP-N\d{1,3}[A-Z]?\/[A-Z0-9-]{4,18}|ET-NR66TBH\d{3}GL)\b/i);
+ if(printed){
+  const raw=printed[0].toUpperCase();
+  const code=/^HSM-ND66-GR$/.test(raw)&&Number.isFinite(wp)?raw+wp:raw;
+  return {model:code,code,confidence:'description',source:'Código identificado na composição; documento e variante ainda precisam ser conferidos.',url:null};
+ }
  const combined=(manufacturer+' '+type+' '+components);
  const solar=/\bSOLAR\s+N\s+PLUS\b/i.test(combined)&&wp===620&&/\b(?:fibra\s*de\s*vidro|comp[oó]sito)\b/i.test(components);
  if(solar)return {model:'SP-N16B/132HG620W',code:'SP-N16B/132HG620W',confidence:'associated',source:'Datasheet Solar N Plus V4.1 associado por descrição; conferir modelo fornecido.',url:null};
+ if(/^RONMA(?:\s+SOLAR)?$/i.test(manufacturer)&&wp===620&&/\bbifacial\b/i.test(combined)&&/comp[oó]sito/i.test(combined))
+  return {model:'RM-620W-182R/132TB',code:'RM-620W-182R/132TB',confidence:'associated',
+   source:'Ficha Ronma SKYMAX de moldura compósita associada pela descrição. Confirmar a etiqueta do lote.',
+   url:'https://prod-platform-api.s3.amazonaws.com/components/697a6ae933ae29bbc92559c9/DATASHEET%20-%20IMO00303%20-%20RM620W-182R132TB.pdf'};
  const pulling=/\bPULLING(?:\s+ENERGY)?\b/i.test(manufacturer);
  const bifacial=/\bbifacial\b/i.test(combined)&&!/\bmonofacial\b/i.test(combined);
  // The supplied 2.40 kWp composition specifies 72 full cells (72×2 half cells)
