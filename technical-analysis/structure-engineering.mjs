@@ -73,3 +73,15 @@ export function analyzeKitStructure(row){
   nominalStatus:diff===null?'unknown':diff<0?'deficit':'sufficient',
   manual:null,moduleDimensions:dimensions,withinNominalEnvelope:null,warnings};
 }
+
+// A reference describes theoretical complete sets, not confirmed supplied sets.
+export function structureCapacitySummary(a){
+ if(!a||!valid(a.modules)||a.modules<1)return null;
+ const actual=valid(a.totalCapacity)&&a.totalCapacity>0;
+ const r=a.reference;
+ const capacity=actual?a.totalCapacity:r?.referencePositions;
+ if(!valid(capacity)||capacity<1)return null;
+ const free=Math.max(0,capacity-a.modules),missing=Math.max(0,a.modules-capacity);
+ return {capacity,occupied:Math.min(a.modules,capacity),free,missing,
+  percent:Math.min(100,100*a.modules/capacity),reference:!actual};
+}

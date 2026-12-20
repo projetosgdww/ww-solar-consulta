@@ -30,3 +30,17 @@ test('PRATYC gancho madeira usa referência colonial sem atribuir classe de vent
  assert.equal(a.reference.capacityPerSet,4);assert.equal(a.reference.referenceSets,5);
  assert.equal(a.reference.windMs,null);assert.equal(a.fixationItems[0].quantity,5);
 });
+
+import {structureCapacitySummary} from '../technical-analysis/structure-engineering.mjs';
+test('barra mostra vagas nominais de referência sem confirmar conjuntos fornecidos',()=>{
+ const a=analyzeKitStructure(row('PRISIONEIRO PARA METAL COM PERFIL EM ALUMINIO 2,40m P/ TELHADOS C/ TELHAS METÁLICAS - 50m/s - PRATYC'));
+ a.modules=17;
+ assert.deepEqual(structureCapacitySummary(a),{capacity:20,occupied:17,free:3,missing:0,percent:85,reference:true});
+ assert.equal(a.totalCapacity,null);
+});
+test('barra diferencia lotação, déficit e capacidade desconhecida',()=>{
+ assert.equal(structureCapacitySummary({modules:20,totalCapacity:20}).free,0);
+ const over=structureCapacitySummary({modules:21,totalCapacity:20});
+ assert.equal(over.missing,1);assert.equal(over.percent,100);assert.equal(over.reference,false);
+ assert.equal(structureCapacitySummary({modules:17,totalCapacity:null}),null);
+});

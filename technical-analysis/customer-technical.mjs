@@ -2,6 +2,7 @@ import {evaluateElectrical} from './core.mjs';
 import {findInverterProfile} from './electrical-profiles.mjs';
 import {renderWiringSvg, renderUnassignedWiringSvg, renderMicroWiringSvg} from './wiring-visual.mjs';
 import {reportModal} from './report-modal.mjs';
+import {structureCapacitySummary} from './structure-engineering.mjs';
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function demoSpec(snapshot,synthetic){
@@ -229,20 +230,28 @@ export function structurePanel(s,a=null){
  panel.append(el('h3','Dimensionamento das estruturas'),el('p','Capacidade nominal calculada automaticamente. Verificações de engenharia e montagem continuam necessárias.'));
  if(!a){panel.append(facts([['Capacidade nominal','Pendente de identificação do kit'],['Compatibilidade','Não confirmada']]));return panel;}
  const display=(v,suffix='')=>v===null?'A confirmar':String(v)+suffix;
+ const capacity=structureCapacitySummary(a);
  panel.append(facts([
  ['Fabricante',a.brand||'Não identificado no cadastro'],['Tipo',a.installation],
  ['Fixação cadastrada',shortStructureName(a.fixation)||'Não informada'],
  ...(a.reference&&a.fixationItems?.length?[['Itens de fixação cadastrados',String(a.fixationItems.reduce((n,x)=>n+x.quantity,0))]]:[]),
  ['Conjuntos completos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',a.reference?a.reference.capacityPerSet+' · referência':display(a.capacityPerSet)],
- ['Capacidade nominal',display(a.totalCapacity,' módulos')],['Módulos previstos',String(a.modules)],
+ ['Capacidade nominal',capacity?capacity.capacity+' módulos'+(capacity.reference?' · referência':''):display(a.totalCapacity,' módulos')],['Módulos previstos',String(a.modules)],
  ['Conjuntos mínimos teóricos',a.reference?a.reference.referenceSets+' · referência':display(a.requiredSets)],
- ['Saldo nominal',a.remainingPositions===null?'Pendente':a.remainingPositions<0?(-a.remainingPositions)+' posições faltantes':a.remainingPositions+' posições não utilizadas']
+ ['Saldo nominal',capacity?(capacity.missing?capacity.missing+' posições faltantes':capacity.free+' vagas livres'+(capacity.reference?' · referência':'')):'A confirmar']
  ]));
- if(a.totalCapacity!==null&&a.totalCapacity>0){
+ if(capacity){
   const visual=el('div',undefined,'ta-structure-visual'),bar=el('div',undefined,'ta-structure-track'),fill=el('div',undefined,'ta-structure-fill');
-  fill.style.width=Math.min(100,100*a.modules/a.totalCapacity).toFixed(3)+'%';
-  bar.append(fill);visual.append(bar,el('p',Math.min(a.modules,a.totalCapacity)+' de '+a.totalCapacity+' posições nominais. Representação quantitativa, não da disposição física.'));
+  const status=capacity.missing?capacity.missing+' posições faltantes':capacity.free+' vagas livres';
+  const label=a.modules+' de '+capacity.capacity+' posições nominais · '+status+(capacity.reference?' · referência':'');
+  fill.style.width=capacity.percent.toFixed(3)+'%';
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Ocupação nominal das estruturas');
+  bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(capacity.capacity));
+  bar.setAttribute('aria-valuenow',String(capacity.occupied));bar.setAttribute('aria-valuetext',label);
+  bar.append(fill);visual.append(el('strong',label),bar,el('p','Representação quantitativa. Confirmar a composição e a montagem dos conjuntos.'));
   panel.append(visual);
+ }else{
+  panel.append(el('p','Capacidade e vagas livres a confirmar com a composição da estrutura.','ta-tech-note'));
  }
  if(a.remainingPositions>0)panel.append(el('p','Atenção: '+a.remainingPositions+' posição(ões) nominais livres não significa(m) que uma mesa parcialmente ocupada possa ser montada sem validação.','ta-tech-note'));
  if(a.nominalStatus==='deficit')panel.append(el('p','Capacidade nominal insuficiente — revisar os conjuntos fornecidos.','ta-tech-note'));
