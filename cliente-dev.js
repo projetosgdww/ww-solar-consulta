@@ -69,11 +69,12 @@
      && /^55\d{10,11}$/.test(cfg.whatsapp||'');
   // A vitrine oficial vende kits geradores; serviços PRJ-B continuam opcionais.
   // As peças avulsas permanecem no banco para o montador interno, jamais no checkout.
-  const quotableProduct=p=>p?.kind==='kit' ||
-    (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id));
+  const isSoollarDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC';
+  const quotableProduct=p=>!isSoollarDraft(p)&&(p?.kind==='kit' ||
+    (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
   function isProductionFotusCandidate(p){return FOTUS_PRODUCTION_HOST&&isFotusCandidate(p);}
-  function available(){return S.catalog.filter(p=>p.active===true&&(p.approved===true||isFotusCandidate(p))&&Number(p.price)>0&&quotableProduct(p));}
+  function available(){return S.catalog.filter(p=>p.active===true&&Number(p.price)>0&&(((p.approved===true||isFotusCandidate(p))&&quotableProduct(p))||isSoollarDraft(p)));}
   // O mesmo título/geração pode corresponder a inversores de fabricantes ou potências diferentes.
   // O SKU é a fonte da identidade comercial da composição selecionada.
   // Só o rótulo público muda: ID canônico permanece nos pedidos e na base.
@@ -223,13 +224,29 @@
     }
     return validatePublicItems(C.souSnapshotItems(await response.json()),3000,true);
   }
+  async function readSoollarSnapshot(){
+    try{
+      const response=await fetch('./dados/soollar-cc-dev.json',{cache:'no-store'});
+      if(!response.ok)throw Error('Prévia Soollar indisponível');
+      const body=await response.json();
+      if(body.status!=='HOMOLOGACAO_SOO'||!Array.isArray(body.items)||body.items.length!==20)throw Error('Prévia Soollar inválida');
+      const ids=new Set();
+      for(const p of body.items){
+        if(!/^WW-SOO-FOR-\d{2}$/.test(p.id)||ids.has(p.id)||p.kind!=='kit'||p.active!==true||p.approved!==false||
+          !isSoollarDraft(p)||!Number.isFinite(p.price)||p.price<=0||!Number.isInteger(p.payload.placas)||p.payload.placas<=0||
+          Math.abs(p.payload.potenciaKwp-p.payload.placas*p.payload.moduloWp/1000)>0.001)throw Error('Kit Soollar inválido');
+        ids.add(p.id);
+      }
+      return body.items;
+    }catch(error){console.warn('Prévia Soollar indisponível',error);return [];}
+  }
   async function publicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
       // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
       items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot()];
-      items=[...items,...await readSouPublicSnapshot()];
+      items=[...items,...await readSouPublicSnapshot(),...await readSoollarSnapshot()];
     }
     return enrichDevKitDetails(items);
   }
@@ -638,7 +655,7 @@
     const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
     const filtered=targetResults
       .filter(p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p))
-      .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,C.publicKitCode(p.id)]
+      .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,isSoollarDraft(p)?'Soollar prévia':'',C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
@@ -667,6 +684,7 @@
       card.dataset.productId=p.id;
       card.setAttribute('aria-label',cardTitle+'. Módulos: '+identity.modules+'. Inversor: '+identity.inverter);
       const top=el('div',undefined,'kit-top ww-kit-head');
+      if(isSoollarDraft(p))top.append(el('span','Soollar · revisão técnica pendente','kit-status ww-kit-quote'));
       if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3',cardTitle,'ww-kit-title'));
@@ -788,7 +806,8 @@
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if((S.user||GUEST_QUOTE_MODE) )detailPanel.append(addButton);
+      if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
+      if((S.user||GUEST_QUOTE_MODE)&&quotableProduct(p))detailPanel.append(addButton);
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
@@ -1536,3 +1555,4 @@
   });
   update();
 })();
+
