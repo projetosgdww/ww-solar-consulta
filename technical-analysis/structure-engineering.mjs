@@ -25,7 +25,9 @@ export function analyzeKitStructure(row){
  const h1=/\bgancho\s+para\s+madeira\s+com\s+perfil\s+H1\s+em\s+PRFV\s+2[,.]40\s*m\b/i.test(label)
   && /telhas?\s+cer[aâ]mic/i.test(label);
  const pratycMetal=/\bPRATYC\b/i.test(label)&&
-  /\bprisioneiro\s+para\s+metal\s+com\s+perfil\s+em\s+alum[ií]nio\s+2[,.]40\s*m\b/i.test(label);
+  /\bprisioneiro\s+para\s+metal\b/i.test(label)&&/\bperfil\s+(?:em\s+alum[ií]nio\s+|de\s+)?2[,.]40\s*m\b/i.test(label);
+ const pratycWoodEstimate=/\bPRATYC\b/i.test(label)&&
+  /\bprisioneiro\s+para\s+madeira\b/i.test(label)&&/\bperfil\s+(?:em\s+alum[ií]nio\s+|de\s+)?2[,.]40\s*m\b/i.test(label);
  const pratycWood=/\bPRATYC\b/i.test(label)&&
   /\bgancho\s+para\s+madeira\s+com\s+perfil\s+em\s+alum[ií]nio\s+2[,.]40\s*m\b/i.test(label)&&/telhas?\s+cer[aâ]mic/i.test(label);
  const reference=h1?{
@@ -45,6 +47,12 @@ export function analyzeKitStructure(row){
   url:'https://download.aldo.com.br/pdfprodutos/Produto444794IdArquivo28356.pdf',
   widthExceedsReference:null,
   componentsDescription:'O conjunto de referência inclui 8 hastes completas, 4 perfis, 4 grampos finais, 6 intermediários e 4 emendas completas.'
+ }:pratycWoodEstimate?{
+  name:'PRATYC · estimativa por conjunto de 4 módulos',
+  estimated:true,capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
+  unusedReferencePositions:Math.ceil(count/4)*4-count,maxWidthMm:null,windMs:null,
+  document:'Estimativa por família de perfil. Confirmar o conjunto específico com o fabricante.',
+  url:null,widthExceedsReference:null,componentsDescription:'A quantidade de prisioneiros não comprova a quantidade de conjuntos completos.'
  }:pratycWood?{
   name:'PRATYC · estrutura telha colonial',
   capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
@@ -59,9 +67,9 @@ export function analyzeKitStructure(row){
  if(diff!==null&&diff<0)warnings.push('Capacidade nominal insuficiente: faltam '+(-diff)+' posições.');
  if(diff!==null&&diff>0)warnings.push('Existem '+diff+' posições nominais não utilizadas; montagem parcial de mesa depende de validação do fabricante.');
  if(reference){
-  warnings.push('Referência nominal de 4 módulos por conjunto completo. Conferir a composição fornecida e a montagem com o responsável técnico.');
+  warnings.push((reference.estimated?'Estimativa':'Referência nominal')+' de 4 módulos por conjunto completo. Conferir a composição fornecida e a montagem com o responsável técnico.');
   if(reference.windMs)warnings.push('O manual de referência informa 35 m/s e largura de até 1.130 mm. Conferir a versão cadastrada e o vento de projeto.');
-  else warnings.push('A referência PRATYC consultada é da família indicada no manual. Confirmar o modelo fornecido e a classe de vento indicada no cadastro.');
+  else warnings.push(reference.estimated?'A capacidade por conjunto é uma estimativa de família. Confirmar o modelo e a classe de vento.':'A referência PRATYC consultada é da família indicada no manual. Confirmar o modelo fornecido e a classe de vento indicada no cadastro.');
   if(reference.widthExceedsReference)warnings.push('A largura do módulo cadastrado difere da referência. Avaliar a adaptação em campo com o responsável técnico.');
  }
  warnings.push('Compatibilidade mecânica da estrutura pendente; a capacidade comercial não comprova montagem e fixação.');
@@ -84,4 +92,22 @@ export function structureCapacitySummary(a){
  const free=Math.max(0,capacity-a.modules),missing=Math.max(0,a.modules-capacity);
  return {capacity,occupied:Math.min(a.modules,capacity),free,missing,
   percent:Math.min(100,100*a.modules/capacity),reference:!actual};
+}
+
+// Saved proposals may contain an earlier analysis. Re-evaluate only their
+// structural display from the original public composition without changing the quote.
+export function resolveSnapshotStructure(snapshot){
+ const q=snapshot?.quote,previous=snapshot?.structureAnalysis||null;
+ if(!q)return previous;
+ const module=q.equipment?.find(e=>e.kind==='Módulo');
+ const model=clean(q.structure?.model)||clean(previous?.fixation);
+ const maker=clean(q.structure?.manufacturer);
+ const fixation=model&&maker?maker+' · '+model:model;
+ if(!module||!valid(module.quantity)||!fixation)return previous;
+ const result=analyzeKitStructure({payload:{placas:module.quantity,moduloFabricante:module.manufacturer,
+  moduloWp:Number(snapshot.project?.dcKwp)*1000/module.quantity,fixacao:fixation,
+  componentesIncluidos:Array.isArray(q.composition)?q.composition:[]}});
+ if(!result)return previous;
+ if(structureCapacitySummary(result))return result;
+ return previous;
 }

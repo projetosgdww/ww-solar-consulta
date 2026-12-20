@@ -2,7 +2,7 @@ import {evaluateElectrical} from './core.mjs';
 import {findInverterProfile} from './electrical-profiles.mjs';
 import {renderWiringSvg, renderUnassignedWiringSvg, renderMicroWiringSvg} from './wiring-visual.mjs';
 import {reportModal} from './report-modal.mjs';
-import {structureCapacitySummary} from './structure-engineering.mjs';
+import {structureCapacitySummary,resolveSnapshotStructure} from './structure-engineering.mjs';
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function demoSpec(snapshot,synthetic){
@@ -226,6 +226,8 @@ function documentedMpptPanel(s,engineering) {
  return panel;
 }
 export function structurePanel(s,a=null){
+ const refreshed=resolveSnapshotStructure(s);
+ a=structureCapacitySummary(refreshed)?refreshed:a||refreshed;
  const panel=el('section',undefined,'ta-card ta-structure-panel');panel.id='ta-structure';
  panel.append(el('h3','Dimensionamento das estruturas'),el('p','Capacidade nominal calculada automaticamente. Verificações de engenharia e montagem continuam necessárias.'));
  if(!a){panel.append(facts([['Capacidade nominal','Pendente de identificação do kit'],['Compatibilidade','Não confirmada']]));return panel;}
@@ -243,7 +245,7 @@ export function structurePanel(s,a=null){
  if(capacity){
   const visual=el('div',undefined,'ta-structure-visual'),bar=el('div',undefined,'ta-structure-track'),fill=el('div',undefined,'ta-structure-fill');
   const status=capacity.missing?capacity.missing+' posições faltantes':capacity.free+' vagas livres';
-  const label=a.modules+' de '+capacity.capacity+' posições nominais · '+status+(capacity.reference?' · referência':'');
+  const label=a.modules+' de '+capacity.capacity+' posições nominais · '+status+(capacity.reference?(a.reference?.estimated?' · estimativa':' · referência'):'');
   fill.style.width=capacity.percent.toFixed(3)+'%';
   bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Ocupação nominal das estruturas');
   bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(capacity.capacity));
@@ -268,7 +270,7 @@ export function structurePanel(s,a=null){
   reference.append(el('p','As unidades de fixação cadastradas precisam ter sua composição conferida para confirmar a quantidade de conjuntos completos.'));
   reference.append(el('p','Estimativa por capacidade nominal. Diferenças dimensionais podem ser avaliadas em campo pelo responsável técnico com o fabricante. Confirmar vento, fixadores e composição fornecida antes da montagem.'));
   if(r.widthExceedsReference)reference.append(el('p','A largura cadastrada supera a referência do manual. Validar a adaptação em campo.'));
-  const link=el('a','Consultar manual de referência');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';reference.append(link);
+  if(r.url){const link=el('a','Consultar manual de referência');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';reference.append(link);}
   panel.append(reference);
  }
  if(!a.reference&&a.fixationItems?.length)panel.append(facts(a.fixationItems.map(x=>['Itens de fixação cadastrados',x.quantity+' × '+shortStructureName(x.description)])));

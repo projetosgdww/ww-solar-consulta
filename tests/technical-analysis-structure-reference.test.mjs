@@ -44,3 +44,20 @@ test('barra diferencia lotação, déficit e capacidade desconhecida',()=>{
  assert.equal(over.missing,1);assert.equal(over.percent,100);assert.equal(over.reference,false);
  assert.equal(structureCapacitySummary({modules:17,totalCapacity:null}),null);
 });
+
+import {resolveSnapshotStructure} from '../technical-analysis/structure-engineering.mjs';
+test('proposta antiga de 17 módulos recupera referência PRATYC e três vagas',()=>{
+ const model='PRISIONEIRO PARA METAL COM PERFIL EM ALUMINIO 2,40m P/ TELHADOS C/ TELHAS CERÂMICAS|METÁLICAS|FIBROCIMENTO - 45m/s - PRATYC';
+ const snapshot={project:{dcKwp:10.455},quote:{structure:{manufacturer:'PRATYC',model},
+  equipment:[{kind:'Módulo',quantity:17,manufacturer:'TCL'}],composition:['5 × '+model]}};
+ const result=resolveSnapshotStructure(snapshot);
+ assert.equal(result.modules,17);
+ assert.deepEqual(structureCapacitySummary(result),{capacity:20,occupied:17,free:3,missing:0,percent:85,reference:true});
+ assert.equal(snapshot.structureAnalysis,undefined);
+});
+test('PRATYC prisioneiro madeira identifica estimativa sem contar peças como conjuntos',()=>{
+ const a=analyzeKitStructure(row('PRISIONEIRO PARA MADEIRA COM PERFIL EM ALUMINIO 2,40m P/ TELHADOS C/ TELHAS CERÂMICAS - 45m/s - PRATYC'));
+ assert.equal(a.reference.estimated,true);
+ assert.equal(a.totalCapacity,null);
+ assert.equal(structureCapacitySummary(a).capacity,20);
+});
