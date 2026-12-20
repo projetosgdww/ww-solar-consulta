@@ -50,8 +50,8 @@ test('campo e controle deslizante atualizam resultados localmente após debounce
  assert.equal(timers[0].cancelled,true);assert.equal(timers[1].delay,300);assert.equal(renders,0);
  timers[1].fn();assert.equal(S.target,700);assert.equal(renders,1);
  assert.equal($('client-target').value,'700');assert.equal($('client-target-slider').value,'700');
- ctx.queueTargetFilter('9999',{preserveField:true});assert.equal(timers.length,3);timers[2].fn();
- assert.equal($('client-target').value,String(S.target));assert.equal($('client-target-slider').value,String(S.target));
+ $('client-target').value='9999';ctx.queueTargetFilter('9999',{preserveField:true});assert.equal(timers.length,3);timers[2].fn();
+ assert.equal(S.target,9999);assert.equal($('client-target').value,'9999');assert.equal($('client-target-slider').value,'800');
  ctx.queueTargetFilter('',{preserveField:true});assert.equal(timers.length,3);
 });
 
