@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync('cliente-dev.html','utf8'),js=fs.readFileSync('cliente-dev.js','utf8');
 const C=require('../cliente-core.js');
 
-test('seletor aparece entre contagem e pesquisa, dentro da vitrine',()=>{
+test('seletor de geração permanece entre o título e as marcas, sem busca visual',()=>{
  const catalog=html.slice(html.indexOf('<section class="catalogue-section"'),html.indexOf('<section class="main-section shell client-projects"'));
  const order=['id="catalogo-title"','id="client-available-count"','id="client-finder"','id="client-search"','id="client-product-grid"'];
  let at=-1;for(const token of order){const next=catalog.indexOf(token);assert.ok(next>at,token);at=next;}
@@ -24,10 +24,10 @@ test('resultados priorizam a geração atendida mais próxima e não ficam abaix
  assert.ok(C.matchingKits(products,461,{includeHomologationCandidates:true}).every(p=>C.estimatedGeneration(p)>=461));
 });
 
-test('limpar remove filtro de geração e mantém lista pesquisável',()=>{
+test('limpar remove o filtro de geração e mantém a lista de kits',()=>{
  assert.match(js,/function clearTarget\(\)\{[\s\S]*?S\.target=null;[\s\S]*?renderProducts\(\);/);
- assert.match(js,/const \{items:filtered,brandFallback\}=selectNextKits\(withinPriceAndSearch,S\.target/);
- assert.match(js,/\.filter\(p=>!q\|\|\[p\.id,p\.title,p\.payload\?\.inversor/);
+ assert.match(js,/const \{items:filtered,brandFallback\}=selectNextKits\(kits,S\.target/);
+ assert.doesNotMatch(html,/class="filterbar catalog-search-bar"/);
  assert.match(js,/S\.target!==null\?' · geração estimada ≥ '/);
 });
 
@@ -64,7 +64,7 @@ test('apresentação do seletor mantém o formato acessível, a busca e os contr
  assert.match(catalog,/id="client-target-clear"[^>]*hidden/);
  assert.match(catalog,/id="client-target-slider"[^>]*aria-describedby="client-finder-help"/);
  assert.match(catalog,/id="client-target-max"[^>]*>[\s\S]*?id="client-finder-help"/);
- assert.match(catalog,/id="client-search"[^>]*placeholder="Pesquisar kit por potência ou fabricante/);
+ assert.match(catalog,/type="hidden" id="client-search"/);
  assert.match(css,/#client-app #catalogo \.catalogue-counter\s*\{[\s\S]*?border-left:4px solid #81F002/);
  assert.match(css,/#client-app #catalogo #client-target-apply\s*\{[\s\S]*?background:#FA4100/);
  assert.match(css,/#client-app #catalogo #client-target-clear\[hidden\]\s*\{display:none!important;\}/);

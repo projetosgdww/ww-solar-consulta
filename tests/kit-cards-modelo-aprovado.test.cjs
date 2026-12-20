@@ -9,7 +9,7 @@ const core=require('../cliente-core.js');
 
 const card=js.slice(js.indexOf('function renderProducts(){'),js.indexOf('function showToast('));
 test('cards de kits usam somente dados reais e identidade por SKU',()=>{
- assert.match(card,/selectNextKits\(withinPriceAndSearch,S\.target/);
+ assert.match(card,/selectNextKits\(kits,S\.target/);
  assert.match(card,/const x=p\.payload\|\|\{\}/);
  assert.match(card,/const identity=C\.kitCardIdentity\(p\)/);
  assert.match(card,/const kwp=C\.kitKwp\(p\)/);

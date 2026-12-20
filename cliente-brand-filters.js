@@ -77,5 +77,5 @@
   function matches(product){
     return Object.keys(groups).every(g=>!selected[g]||brandOf(product,g)===selected[g]);
   }
-  window.WWSolarBrandFilters={render,matches};
+  window.WWSolarBrandFilters={render,matches,hasSelection:()=>Object.values(selected).some(Boolean)};
 })();

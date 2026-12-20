@@ -55,11 +55,11 @@ test('hostname oficial permite solicitar cotação mediante confirmação',()=>{
  const checkout=js.slice(js.indexOf('async function checkoutGuest'),js.indexOf('async function checkout(){'));
  assert.ok(checkout.includes('FOTUS_PRODUCTION_HOST&&!window.confirm'));
 });
-test('catálogo mostra candidatos em páginas de 60 e busca nos campos técnicos',()=>{
+test('catálogo mostra candidatos em páginas de 60 e mantém dados técnicos nos cards',()=>{
  assert.match(js,/pageSize=60/);
  assert.match(js,/client-pagination/);
- assert.match(js,/payload\?\.fixacao/);
- assert.match(js,/payload\?\.inversor/);
+ assert.match(js,/const identity=C\.kitCardIdentity\(p\)/);
+ assert.match(js,/Inversor: '\+identity\.inverter/);
  assert.match(js,/pageCount/);
 });
 test('kits candidatos mantêm preço de homologação e não geram pedidos reais',()=>{

@@ -100,7 +100,7 @@ test('seletor integrado filtra a vitrine sem inserir uma seção de recomendaç�
  assert.ok(html.includes('id="client-target-clear"'));
  assert.ok(!html.includes('id="simulador"'));
  assert.ok(!html.includes('class="result-card"'));
-  assert.match(source,/selectNextKits\(withinPriceAndSearch,S\.target/);
+  assert.match(source,/selectNextKits\(kits,S\.target/);
  assert.match(source,/function clearTarget\(\)/);
   assert.match(source,/C\.matchingKits\(items,target,\{includeHomologationCandidates:true\}\)/);
 });

@@ -39,11 +39,14 @@ test('não cria kit inexistente e não exibe opções abaixo da geração',()=>{
  assert.equal(result.brandFallback,false);
  assert.equal(result.items.length,0);
 });
-test('faixa de preço é respeitada antes de buscar a próxima potência',()=>{
- const underBudget=options.filter(p=>p.price<=5500);
- const result=selectNextKits(underBudget,3428,match,p=>p.payload.moduloFabricante==='TCL Solar');
- assert.equal(result.items.length,0);
- assert.equal(result.brandFallback,false);
- assert.ok(app.indexOf('const withinPriceAndSearch=kits')<app.indexOf('selectNextKits(withinPriceAndSearch,S.target'));
- assert.ok(app.indexOf('if(priceRangeSelected)filtered.sort(compareKitPrices)')>app.indexOf('selectNextKits(withinPriceAndSearch,S.target'));
+test('filtrar geração preserva somente kits suficientes e depois ordena por preço',()=>{
+ const chosen=selectNextKits(options,3428,match,()=>true).items;
+ const comparator=app.match(/function compareKitPrices\(a,b\)\{[^\n]+\}/);
+ assert.ok(comparator,'comparador numérico');
+ const compare=vm.runInNewContext('('+comparator[0]+')');
+ assert.deepEqual(Array.from(chosen.sort(compare),p=>p.price),[6000,6500,8500]);
+ assert.ok(chosen.every(p=>C.estimatedGeneration(p)>=3428));
+ const sort=app.indexOf('if(sortingByPrice)filtered.sort(compareKitPrices)');
+ const slice=app.indexOf('const products=filtered.slice');
+ assert.ok(sort>app.indexOf('selectNextKits(kits,S.target')&&slice>sort);
 });
