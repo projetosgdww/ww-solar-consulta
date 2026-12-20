@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WW Solar">
-<link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2&amp;search=20261219-v1&amp;price=20261220-br-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
+<link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2&amp;search=20261219-v1&amp;price=20261220-range-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
 <link rel="stylesheet" href="./cliente-brand-filters.css?v=20261219-5">
 </head>
 <body>
@@ -102,11 +102,20 @@
 </div>
 <div class="filterbar catalog-search-bar"><label class="search-wrap catalog-search-wrap" for="client-search"><span class="catalog-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg></span><span class="catalog-search-fields"><span class="catalog-search-label">Busca de kits</span><input type="search" id="client-search" placeholder="Pesquisar kit por potência ou fabricante..." autocomplete="off"></span></label></div>
 <fieldset class="catalog-price-filter">
-<legend>Filtrar por preço</legend>
-<label>Preço mínimo (R$)<input id="client-price-min" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 3.000,00" aria-describedby="client-price-status"></label>
-<label>Preço máximo (R$)<input id="client-price-max" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 10.000,00" aria-describedby="client-price-status"></label>
-<label>Ordenar por<select id="client-price-order"><option value="default">Ordem padrão</option><option value="asc">Menor preço</option><option value="desc">Maior preço</option></select></label>
-<button type="button" id="client-price-clear">Limpar preço</button>
+<legend>Faixas de preço</legend>
+<div class="catalog-price-slider" role="group" aria-label="Selecionar faixa de preço">
+  <div class="catalog-price-slider-track" id="client-price-track">
+    <span class="catalog-price-slider-active" aria-hidden="true"></span>
+    <input id="client-price-min" type="range" min="0" max="100" value="0" step="1" aria-label="Preço mínimo" aria-describedby="client-price-status">
+    <input id="client-price-max" type="range" min="0" max="100" value="100" step="1" aria-label="Preço máximo" aria-describedby="client-price-status">
+  </div>
+  <div class="catalog-price-slider-values">
+    <output id="client-price-min-label" for="client-price-min">R$ 0,00</output>
+    <output id="client-price-max-label" for="client-price-max">R$ 0,00</output>
+  </div>
+</div>
+<label class="catalog-price-sort">Ordenar por<select id="client-price-order"><option value="default">Ordem padrão</option><option value="asc">Menor preço</option><option value="desc">Maior preço</option></select></label>
+<button type="button" id="client-price-clear">Limpar filtro</button>
 <p id="client-price-status" class="price-status" aria-live="polite"></p>
 </fieldset>
 <section id="client-brand-filters" class="catalog-brand-filters" aria-label="Filtrar kits por fabricante" hidden></section>
@@ -298,7 +307,7 @@
 <script src="./padrao-entrada-enel-ce.js?v=20261216-kit-rda-modal-v13" defer></script>
 <script src="./cliente-brand-logos.js?v=20261219-1" defer></script>
 <script src="./cliente-brand-filters.js?v=20261219-5" defer></script>
-<script src="./cliente-dev.js?v=20261217-ux-v1&amp;brands=20261219-1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;price=20261220-br-v1" defer></script>
+<script src="./cliente-dev.js?v=20261217-ux-v1&amp;brands=20261219-1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;price=20261220-range-v1" defer></script>
 <script src="./consumo-core.js?v=20261117-consumo-v3" defer></script>
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>
