@@ -55,11 +55,6 @@ if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219','feat/modais-ca
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
 }
 // Snapshot público da mesma vitrine, apenas na prévia de navegação.
-if(process.env.CF_PAGES_BRANCH==='feat/modais-catalogo-viewport-dev-20261220'){
-  await mkdir(join(out,'dados'),{recursive:true});
-  for(const file of ['fotus-candidatos-dev.json','ww-kits-sou-20261219.json'])
-    await cp(resolve(root,'dados',file),join(out,'dados',file));
-}
 if(['feat/nav-estavel-dev-20261219','feat/performance-mobile-dev-20261219','feat/logo-rodape-dev-20261219'].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
@@ -113,6 +108,8 @@ for(const [file,body] of Object.entries(seoDiscoveryFiles(branch))){
 }
 await applyStableNavigation(out,branch);
 await applyPerformancePreview(out,branch);
+if(branch==='feat/modais-catalogo-viewport-dev-20261220')
+  await import('./prepare-modal-preview.mjs');
 console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi copiado.');
 
 
