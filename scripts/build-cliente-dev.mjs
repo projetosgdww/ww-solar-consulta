@@ -34,11 +34,11 @@ for(const file of allowed){
 const CLEANUP_PREVIEW_BRANCH='chore/limpeza-legado-catalogo-dev-20261220';
 // O projeto Pages ww-solar vincula a branch oficial ao domínio catalogo.wwplatform.com.br;
 // o cliente exige hostname exato para carregar o snapshot. Qualquer outra branch falha fechada.
-if(['feat/vitrine-publica-controlada-v1',CLEANUP_PREVIEW_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
+if(process.env.CF_PAGES_BRANCH==='feat/vitrine-publica-controlada-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/vitrine-preview.json'),join(out,'dados/vitrine-preview.json'));
 }
-if(['feat/auditoria-catalogo-dev',CLEANUP_PREVIEW_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
+if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
@@ -50,9 +50,17 @@ if(process.env.CF_PAGES_BRANCH==='feat/sou-kits-producao-20261219'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
-if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219',CLEANUP_PREVIEW_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
+if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
+  execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
+}
+// Homologação de limpeza: snapshot explicitamente público e sanitizado, SOMENTE nesta branch.
+// Preserva as gates originais de release e as prévias existentes.
+if(process.env.CF_PAGES_BRANCH===CLEANUP_PREVIEW_BRANCH){
+  await mkdir(join(out,'dados'),{recursive:true});
+  for(const name of ['vitrine-preview.json','fotus-candidatos-dev.json','ww-kits-sou-20261219.json'])
+    await cp(resolve(root,'dados',name),join(out,'dados',name));
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
 }
 // Snapshot público da mesma vitrine, apenas na prévia de navegação.
