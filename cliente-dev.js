@@ -595,6 +595,7 @@
     return icon;
   }
 
+  let priceMin=null,priceMax=null,priceOrder='default';
   function renderProducts(){
     const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
@@ -602,8 +603,10 @@
     const targetResults=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
     const filtered=targetResults
       .filter(p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p))
+      .filter(p=>(priceMin===null||Number(p.price)>=priceMin)&&(priceMax===null||Number(p.price)<=priceMax))
       .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,C.publicKitCode(p.id)]
         .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
+    if(priceOrder!=='default')filtered.sort((a,b)=>(Number(a.price)-Number(b.price))*(priceOrder==='asc'?1:-1));
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
@@ -1416,6 +1419,74 @@
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
+  // Máscara visual de reais: valores digitados como inteiros são reais (3000 -> 3.000,00).
+  // A vírgula permite editar centavos; o filtro sempre usa número normalizado.
+  function formatPriceTyping(field){
+    const original=field.value;
+    const before=original.slice(0,field.selectionStart??original.length);
+    const raw=original.replace(/[^\d,]/g,'');
+    if(!raw){field.value='';return;}
+    const comma=raw.indexOf(',');
+    const wholeRaw=(comma<0?raw:raw.slice(0,comma)).replace(/^0+(?=\d)/,'');
+    const whole=wholeRaw||'0';
+    const cents=comma<0?'00':raw.slice(comma+1).replace(/\D/g,'').slice(0,2).padEnd(2,'0');
+    const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    field.value=grouped+','+cents;
+    if(typeof field.setSelectionRange!=='function')return;
+    let position=0;
+    if(before.includes(',')){
+      const decimalsBefore=(before.slice(before.indexOf(',')+1).match(/\d/g)||[]).length;
+      position=grouped.length+1+Math.min(decimalsBefore,2);
+    }else{
+      const digitsBefore=(before.match(/\d/g)||[]).length;
+      if(digitsBefore){
+        let seen=0;
+        for(;position<grouped.length;position++){
+          if(/\d/.test(grouped[position]))seen++;
+          if(seen>=digitsBefore){position++;break;}
+        }
+      }
+    }
+    field.setSelectionRange(position,position);
+  }
+  function parsePriceBR(field){
+    const value=field.value.trim();
+    if(!value)return null;
+    if(!/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(value))return NaN;
+    return Number(value.replace(/\./g,'').replace(',','.'));
+  }
+  for(const id of ['client-price-min','client-price-max']){
+    $(id)?.addEventListener('input',ev=>formatPriceTyping(ev.target));
+    $(id)?.addEventListener('keydown',ev=>{
+      const field=ev.target,comma=field.value.indexOf(',');
+      if(field.selectionStart!==field.selectionEnd||comma<0)return;
+      if(ev.key==='Backspace'&&field.selectionStart===comma+1){
+        ev.preventDefault();field.setSelectionRange(comma,comma);
+      }else if(ev.key==='Delete'&&field.selectionStart===comma){
+        ev.preventDefault();field.setSelectionRange(comma+1,comma+1);
+      }
+    });
+  }
+  function updatePriceFilter(){
+    const min=$('client-price-min'),max=$('client-price-max'),message=$('client-price-status');
+    if(!min||!max||!message)return;
+    const low=parsePriceBR(min),high=parsePriceBR(max);
+    const invalid=[low,high].some(v=>v!==null&&(!Number.isFinite(v)||v<0));
+    const reversed=low!==null&&high!==null&&low>high;
+    message.setAttribute('role',invalid||reversed?'alert':'status');
+    message.textContent=invalid?'Informe valores positivos válidos.':reversed?'O preço máximo deve ser maior ou igual ao mínimo.':'';
+    min.setAttribute('aria-invalid',String(invalid||reversed));
+    max.setAttribute('aria-invalid',String(invalid||reversed));
+    if(invalid||reversed)return;
+    priceMin=low;priceMax=high;priceOrder=$('client-price-order').value;
+    S.page=0;renderProducts();
+  }
+  for(const id of ['client-price-min','client-price-max','client-price-order'])
+    $(id)?.addEventListener('input',updatePriceFilter);
+  $('client-price-clear')?.addEventListener('click',()=>{
+    $('client-price-min').value='';$('client-price-max').value='';$('client-price-order').value='default';
+    updatePriceFilter();
+  });
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));
