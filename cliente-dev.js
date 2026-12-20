@@ -628,11 +628,11 @@
     // Respeitar geração mínima e marca selecionada. Quando não houver kit suficiente
     // nessa marca, preservar o fallback para outras marcas aprovado anteriormente.
     const {items:filtered,brandFallback}=selectNextKits(kits,S.target,
-      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true}),
+      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true,includeSoollarCandidates:true}),
       p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p));
     // Com a busca textual e a faixa de preço removidas, ordenar automaticamente
     // pelo valor dos equipamentos sempre que geração ou marca estiver selecionada.
-    const sortingByPrice=S.target!==null||Boolean(window.WWSolarBrandFilters?.hasSelection?.());
+    const sortingByPrice=true;
     if(sortingByPrice)filtered.sort(compareKitPrices);
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
@@ -645,6 +645,9 @@
       box.append(el('p',S.target!==null
         ?'Nenhum kit disponível atende à geração informada. Tente uma geração diferente ou consulte outras marcas.'
         :'Nenhum kit corresponde à marca selecionada. Experimente outra marca.'));
+      const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
+      contact.href='https://wa.me/5585992723637?text='+encodeURIComponent('Olá! Gostaria de cotar um kit solar'+(S.target!==null?' para '+S.target+' kWh/mês':'')+'.');
+      contact.target='_blank';contact.rel='noopener noreferrer';box.append(contact);
       grid.append(box);return;
     }
 
@@ -654,7 +657,7 @@
       const identity=C.kitCardIdentity(p);
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
-      const advertised=Math.floor(Math.max(0,Number(monthly)||0)/50)*50;
+      const advertised=Number(monthly)||0;
       const cardTitle='Kit Solar '+decimal(kwp)+' kWp';
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
       const card=el('article',undefined,'kit-card ww-kit-card-v2 ww-kit-simplified-card'+(christmasCard?' ww-christmas-card':''));
@@ -668,9 +671,9 @@
       const generationLine=el('p',undefined,'ww-kit-generation');
       generationLine.append(
         el('span','Geração estimada:','ww-kit-generation-label'),
-        el('strong',number(advertised)+' kWh/mês','ww-kit-generation-value')
+        el('strong',new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(advertised)+' kWh/mês','ww-kit-generation-value')
       );
-      generationLine.setAttribute('aria-label','Geração estimada para comparação: '+number(advertised)+' kWh por mês. A média técnica real está indicada abaixo.');
+      generationLine.setAttribute('aria-label','Geração estimada: '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(advertised)+' kWh por mês.');
       card.append(generationLine);
 
       const stats=el('div',undefined,'ww-kit-stats');
@@ -784,6 +787,11 @@
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
+      if(isSoollarDraft(p)){
+        const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
+        contact.href='https://wa.me/5585992723637?text='+encodeURIComponent('Olá! Gostaria de cotar o kit '+cardTitle+' ('+displaySku(p.id)+').');
+        contact.target='_blank';contact.rel='noopener noreferrer';detailPanel.append(contact);
+      }
       if((S.user||GUEST_QUOTE_MODE)&&quotableProduct(p))detailPanel.append(addButton);
 
 
