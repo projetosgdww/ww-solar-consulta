@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {analyzeKitStructure} from '../technical-analysis/structure-engineering.mjs';
+const row=(fixacao)=>({payload:{placas:18,moduloWp:615,moduloFabricante:'TCL',
+ fixacao,componentesIncluidos:['18 × PAINEL TCL 615W BIFACIAL (HSM-ND66-GR 30MM)','5 × '+fixacao]}});
+test('H1 reference remains separate from supplied hooks and actual capacity',()=>{
+ const a=analyzeKitStructure(row('GANCHO PARA MADEIRA COM PERFIL H1 EM PRFV 2,40m (30mm) P/ TELHADOS C/ TELHAS CERÂMICAS - 40m/s'));
+ assert.equal(a.reference.capacityPerSet,4);assert.equal(a.reference.referenceSets,5);
+ assert.equal(a.reference.widthExceedsReference,true);assert.equal(a.reference.windMs,35);
+ assert.equal(a.totalCapacity,null);assert.equal(a.suppliedSets,null);
+ assert.equal(a.fixationItems[0].quantity,5);assert.equal(a.nominalStatus,'unknown');
+});
+test('unrelated hooks do not inherit H1 reference',()=>{
+ assert.equal(analyzeKitStructure(row('GANCHO PARA TELHADO METÁLICO 2,40m')).reference,null);
+});

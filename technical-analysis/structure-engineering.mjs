@@ -20,15 +20,32 @@ export function analyzeKitStructure(row){
  const solarN=clean(p.moduloFabricante).toUpperCase()==='SOLAR N PLUS'&&Number(p.moduloWp)===620&&text.some(x=>/Solar\s*N\s*Plus.*620\s*W.*(?:fibra\s*de\s*vidro|comp[oó]sito)/i.test(x));
  const tcl=clean(p.moduloFabricante).toUpperCase()==='TCL'&&Number(p.moduloWp)>=605&&Number(p.moduloWp)<=630&&text.some(x=>/HSM-ND66-GR\b/i.test(x));
  const dimensions=tcl?{lengthMm:2382,widthMm:1134,document:'TCL HSM-ND66-GR · ficha oficial'}:solarN?{lengthMm:2382,widthMm:1134,document:'Solar N Plus SP-N16B/132HG620W, ficha V4.1'}:null;
+ // Supplier manual is a reference for a complete assembly, not a count of
+ // the hooks listed in the commercial composition.
+ const h1=/\bgancho\s+para\s+madeira\s+com\s+perfil\s+H1\s+em\s+PRFV\s+2[,.]40\s*m\b/i.test(label)
+  && /telhas?\s+cer[aâ]mic/i.test(label);
+ const reference=h1?{
+  name:'Sou Energy · Gancho cerâmico H1 2,40 m',
+  capacityPerSet:4,referenceSets:Math.ceil(count/4),maxWidthMm:1130,windMs:35,
+  componentsPerSet:{hooks:6,profiles:4,finalClamps:4,intermediateClamps:6,joints:2},
+  document:'Manual Sou Energy, página 16',
+  url:'https://static.souenergy.com.br/catalog/product/file/Manual_-_Gancho_Cer_mico_H1_-_2.40m.pdf',
+  widthExceedsReference:dimensions?dimensions.widthMm>1130:null
+ }:null;
  const warnings=[];
  if(matched.length>1)warnings.push('Há diferentes itens de estrutura; não somar capacidades sem separar suas configurações.');
  if(total===null)warnings.push('Quantidade de conjuntos ou capacidade por conjunto não identificada documentalmente.');
  if(diff!==null&&diff<0)warnings.push('Capacidade nominal insuficiente: faltam '+(-diff)+' posições.');
  if(diff!==null&&diff>0)warnings.push('Existem '+diff+' posições nominais não utilizadas; montagem parcial de mesa depende de validação do fabricante.');
+ if(reference){
+  warnings.push('Referência nominal de 4 módulos por kit completo. A adaptação depende de validação do fabricante e do responsável técnico.');
+  warnings.push('O manual de referência informa 35 m/s e largura de até 1.130 mm. Conferir a versão cadastrada e o vento de projeto.');
+  if(reference.widthExceedsReference)warnings.push('A largura do módulo cadastrado excede a referência do manual. Validar a adaptação antes da montagem.');
+ }
  warnings.push('Compatibilidade mecânica da estrutura pendente; a capacidade comercial não comprova montagem e fixação.');
  warnings.push('Verificar vento local, corrosividade, fixação, fundação e configuração física antes do projeto.');
  const fixationItems=text.map(parse).filter(x=>x&&/^(?:gancho|parafuso|suporte)\b/i.test(x.description));
- return {brand,description,fixation,fixationItems,installation:soil?'Solo':roof?'Cobertura':'A confirmar',
+ return {brand:brand||(reference?'Sou Energy · referência':null),description,fixation,fixationItems,reference,installation:soil?'Solo':roof?'Cobertura':'A confirmar',
   suppliedSets:sets,capacityPerSet:cap,requiredSets:cap?Math.ceil(count/cap):null,
   totalCapacity:total,modules:count,remainingPositions:diff,
   nominalStatus:diff===null?'unknown':diff<0?'deficit':'sufficient',

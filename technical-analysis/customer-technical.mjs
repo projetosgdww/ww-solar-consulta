@@ -225,9 +225,9 @@ export function structurePanel(s,a=null){
  panel.append(facts([
  ['Fabricante',a.brand||'Não identificado no cadastro'],['Tipo',a.installation],
  ['Fixação cadastrada',a.fixation||'Não informada'],
- ['Conjuntos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',display(a.capacityPerSet)],
+ ['Conjuntos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',a.reference?a.reference.capacityPerSet+' · referência':display(a.capacityPerSet)],
  ['Capacidade nominal',display(a.totalCapacity,' módulos')],['Módulos previstos',String(a.modules)],
- ['Conjuntos mínimos teóricos',display(a.requiredSets)],
+ ['Conjuntos mínimos teóricos',a.reference?a.reference.referenceSets+' · referência':display(a.requiredSets)],
  ['Saldo nominal',a.remainingPositions===null?'Pendente':a.remainingPositions<0?(-a.remainingPositions)+' posições faltantes':a.remainingPositions+' posições não utilizadas']
  ]));
  if(a.totalCapacity!==null&&a.totalCapacity>0){
@@ -238,6 +238,19 @@ export function structurePanel(s,a=null){
  }
  if(a.remainingPositions>0)panel.append(el('p','Atenção: '+a.remainingPositions+' posição(ões) nominais livres não significa(m) que uma mesa parcialmente ocupada possa ser montada sem validação.','ta-tech-note'));
  if(a.nominalStatus==='deficit')panel.append(el('p','Capacidade nominal insuficiente — revisar os conjuntos fornecidos.','ta-tech-note'));
+ if(a.reference){
+  const r=a.reference,reference=el('div',undefined,'ta-tech-note');
+  reference.append(el('h4','Dimensionamento nominal de referência'),facts([
+   ['Referência',r.name],['Módulos por kit completo',String(r.capacityPerSet)],
+   ['Kits completos teóricos',String(r.referenceSets)],
+   ['Largura no manual',r.maxWidthMm+' mm'],['Vento no manual',r.windMs+' m/s']
+  ]));
+  reference.append(el('p','O kit completo de referência inclui 6 ganchos, 4 perfis de 2,40 m, 4 grampos finais, 6 intermediários e 2 junções. Os ganchos cadastrados não equivalem a kits completos.'));
+  reference.append(el('p','Estimativa por capacidade nominal. A adaptação pode ser avaliada pelo responsável técnico com o fabricante. Confirmar largura, vento, fixadores e composição fornecida antes da montagem.'));
+  if(r.widthExceedsReference)reference.append(el('p','A largura do módulo cadastrado supera a referência do manual.'));
+  const link=el('a','Consultar manual de referência');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';reference.append(link);
+  panel.append(reference);
+ }
  if(a.fixationItems?.length)panel.append(facts(a.fixationItems.map(x=>['Fixação cadastrada',x.quantity+' × '+x.description])));
  if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Compatibilidade com fixação','Pendente']]));
  const list=el('ul');
