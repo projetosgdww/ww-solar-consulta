@@ -628,11 +628,11 @@
     // Respeitar geração mínima e marca selecionada. Quando não houver kit suficiente
     // nessa marca, preservar o fallback para outras marcas aprovado anteriormente.
     const {items:filtered,brandFallback}=selectNextKits(kits,S.target,
-      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true,includeSoollarCandidates:true}),
+      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true}),
       p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p));
     // Com a busca textual e a faixa de preço removidas, ordenar automaticamente
     // pelo valor dos equipamentos sempre que geração ou marca estiver selecionada.
-    const sortingByPrice=true;
+    const sortingByPrice=S.target!==null||Boolean(window.WWSolarBrandFilters?.hasSelection?.());
     if(sortingByPrice)filtered.sort(compareKitPrices);
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
@@ -657,7 +657,7 @@
       const identity=C.kitCardIdentity(p);
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
-      const advertised=Number(monthly)||0;
+      const advertised=Math.floor(Math.max(0,Number(monthly)||0)/50)*50;
       const cardTitle='Kit Solar '+decimal(kwp)+' kWp';
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
       const card=el('article',undefined,'kit-card ww-kit-card-v2 ww-kit-simplified-card'+(christmasCard?' ww-christmas-card':''));
@@ -671,9 +671,9 @@
       const generationLine=el('p',undefined,'ww-kit-generation');
       generationLine.append(
         el('span','Geração estimada:','ww-kit-generation-label'),
-        el('strong',new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(advertised)+' kWh/mês','ww-kit-generation-value')
+        el('strong',number(advertised)+' kWh/mês','ww-kit-generation-value')
       );
-      generationLine.setAttribute('aria-label','Geração estimada: '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(advertised)+' kWh por mês.');
+      generationLine.setAttribute('aria-label','Geração estimada para comparação: '+number(advertised)+' kWh por mês. A média técnica real está indicada abaixo.');
       card.append(generationLine);
 
       const stats=el('div',undefined,'ww-kit-stats');
