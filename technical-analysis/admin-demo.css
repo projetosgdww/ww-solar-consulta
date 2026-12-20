@@ -220,3 +220,9 @@
 
 /* Nota de referência comercial restrita ao resumo de geração. */
 .ta-proposal-stat-text .ta-monthly-average-note{font-size:.72rem;line-height:1.4;color:#536962;font-weight:400}
+
+/* Keep long commercial descriptions within the available card width. */
+.ta-structure-panel .ta-tech-facts,.ta-structure-panel .ta-tech-facts>div,
+.ta-structure-panel .ta-tech-facts dd{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+.ta-structure-panel .ta-tech-note{min-width:0;overflow-wrap:anywhere}
+.ta-report-modal .ta-modal-body{overflow-wrap:anywhere}

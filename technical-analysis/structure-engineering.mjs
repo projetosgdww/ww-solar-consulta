@@ -24,6 +24,10 @@ export function analyzeKitStructure(row){
  // the hooks listed in the commercial composition.
  const h1=/\bgancho\s+para\s+madeira\s+com\s+perfil\s+H1\s+em\s+PRFV\s+2[,.]40\s*m\b/i.test(label)
   && /telhas?\s+cer[aâ]mic/i.test(label);
+ const pratycMetal=/\bPRATYC\b/i.test(label)&&
+  /\bprisioneiro\s+para\s+metal\s+com\s+perfil\s+em\s+alum[ií]nio\s+2[,.]40\s*m\b/i.test(label);
+ const pratycWood=/\bPRATYC\b/i.test(label)&&
+  /\bgancho\s+para\s+madeira\s+com\s+perfil\s+em\s+alum[ií]nio\s+2[,.]40\s*m\b/i.test(label)&&/telhas?\s+cer[aâ]mic/i.test(label);
  const reference=h1?{
   name:'Sou Energy · Gancho cerâmico H1 2,40 m',
   capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
@@ -31,7 +35,23 @@ export function analyzeKitStructure(row){
   componentsPerSet:{hooks:6,profiles:4,finalClamps:4,intermediateClamps:6,joints:2},
   document:'Manual Sou Energy, página 16',
   url:'https://static.souenergy.com.br/catalog/product/file/Manual_-_Gancho_Cer_mico_H1_-_2.40m.pdf',
-  widthExceedsReference:dimensions?dimensions.widthMm>1130:null
+  widthExceedsReference:dimensions?dimensions.widthMm>1130:null,
+  componentsDescription:'O kit de referência inclui 6 ganchos, 4 perfis de 2,40 m, 4 grampos finais, 6 intermediários e 2 junções.'
+ }:pratycMetal?{
+  name:'PRATYC · estrutura fibrometálica com perfil de 2,40 m',
+  capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
+  unusedReferencePositions:Math.ceil(count/4)*4-count,maxWidthMm:null,windMs:null,
+  document:'Manual PRATYC da família fibrometálica, página 16',
+  url:'https://download.aldo.com.br/pdfprodutos/Produto444794IdArquivo28356.pdf',
+  widthExceedsReference:null,
+  componentsDescription:'O conjunto de referência inclui 8 hastes completas, 4 perfis, 4 grampos finais, 6 intermediários e 4 emendas completas.'
+ }:pratycWood?{
+  name:'PRATYC · estrutura telha colonial',
+  capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
+  unusedReferencePositions:Math.ceil(count/4)*4-count,maxWidthMm:null,windMs:null,
+  document:'Manual PRATYC da família telha colonial ESTC4P',
+  url:'https://techlux.com.br/storage/products/39/k5ELiB4iq7cxwpQDZ1MfyZGnIFQ1PwEyILPHGxXD.pdf',
+  widthExceedsReference:null,componentsDescription:'Confirmar o código do conjunto e as peças fornecidas na composição comercial.'
  }:null;
  const warnings=[];
  if(matched.length>1)warnings.push('Há diferentes itens de estrutura; não somar capacidades sem separar suas configurações.');
@@ -39,13 +59,14 @@ export function analyzeKitStructure(row){
  if(diff!==null&&diff<0)warnings.push('Capacidade nominal insuficiente: faltam '+(-diff)+' posições.');
  if(diff!==null&&diff>0)warnings.push('Existem '+diff+' posições nominais não utilizadas; montagem parcial de mesa depende de validação do fabricante.');
  if(reference){
-  warnings.push('Referência nominal de 4 módulos por kit completo. A adaptação depende de validação do fabricante e do responsável técnico.');
-  warnings.push('O manual de referência informa 35 m/s e largura de até 1.130 mm. Conferir a versão cadastrada e o vento de projeto.');
+  warnings.push('Referência nominal de 4 módulos por conjunto completo. Conferir a composição fornecida e a montagem com o responsável técnico.');
+  if(reference.windMs)warnings.push('O manual de referência informa 35 m/s e largura de até 1.130 mm. Conferir a versão cadastrada e o vento de projeto.');
+  else warnings.push('A referência PRATYC consultada é da família indicada no manual. Confirmar o modelo fornecido e a classe de vento indicada no cadastro.');
   if(reference.widthExceedsReference)warnings.push('A largura do módulo cadastrado difere da referência. Avaliar a adaptação em campo com o responsável técnico.');
  }
  warnings.push('Compatibilidade mecânica da estrutura pendente; a capacidade comercial não comprova montagem e fixação.');
  warnings.push('Verificar vento local, corrosividade, fixação, fundação e configuração física antes do projeto.');
- const fixationItems=text.map(parse).filter(x=>x&&/^(?:gancho|parafuso|suporte)\b/i.test(x.description));
+ const fixationItems=text.map(parse).filter(x=>x&&/^(?:gancho|parafuso|suporte|prisioneiro)\b/i.test(x.description));
  return {brand:brand||(reference?'Sou Energy · referência':null),description,fixation,fixationItems,reference,installation:soil?'Solo':roof?'Cobertura':'A confirmar',
   suppliedSets:sets,capacityPerSet:cap,requiredSets:cap?Math.ceil(count/cap):null,
   totalCapacity:total,modules:count,remainingPositions:diff,

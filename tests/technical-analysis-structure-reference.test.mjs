@@ -13,3 +13,20 @@ test('H1 reference remains separate from supplied hooks and actual capacity',()=
 test('unrelated hooks do not inherit H1 reference',()=>{
  assert.equal(analyzeKitStructure(row('GANCHO PARA TELHADO METÁLICO 2,40m')).reference,null);
 });
+test('PRATYC prisioneiro usa referência de quatro módulos sem presumir conjuntos completos',()=>{
+ const a=analyzeKitStructure(row('PRISIONEIRO PARA METAL COM PERFIL EM ALUMINIO 2,40m P/ TELHADOS C/ TELHAS CERÂMICAS|METÁLICAS|FIBROCIMENTO - 50m/s - PRATYC'));
+ assert.equal(a.brand,'PRATYC');assert.equal(a.reference.capacityPerSet,4);
+ assert.equal(a.reference.referenceSets,5);assert.equal(a.reference.referencePositions,20);
+ assert.equal(a.fixationItems[0].quantity,5);assert.equal(a.suppliedSets,null);
+ assert.equal(a.reference.windMs,null);
+ assert.ok(a.warnings.some(x=>x.includes('classe de vento')));
+});
+test('não aplica referência PRATYC a outro fabricante ou outro comprimento',()=>{
+ assert.equal(analyzeKitStructure(row('PRISIONEIRO PARA METAL COM PERFIL EM ALUMINIO 3,00m - PRATYC')).reference,null);
+ assert.equal(analyzeKitStructure(row('PRISIONEIRO PARA METAL COM PERFIL EM ALUMINIO 2,40m - OUTRA MARCA')).reference,null);
+});
+test('PRATYC gancho madeira usa referência colonial sem atribuir classe de vento',()=>{
+ const a=analyzeKitStructure(row('GANCHO PARA MADEIRA COM PERFIL EM ALUMINIO 2,40m P/ TELHADOS C/ TELHAS CERÂMICAS - 45m/s - PRATYC'));
+ assert.equal(a.reference.capacityPerSet,4);assert.equal(a.reference.referenceSets,5);
+ assert.equal(a.reference.windMs,null);assert.equal(a.fixationItems[0].quantity,5);
+});

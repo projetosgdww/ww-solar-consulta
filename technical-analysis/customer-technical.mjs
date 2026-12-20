@@ -10,6 +10,13 @@ export function demoSpec(snapshot,synthetic){
  return {module:{wp:500,voc:50,vmp:40,imp:12.5,isc:13,vocTempCoefficient:-.0025,vmpTempCoefficient:-.003,maxSystemV:1500},inverter:{acW:8000,maxDcW:12000,maxDcV:1000,mpptMinV:200,mpptMaxV:850,startupV:250,inputs:[{maxStrings:2,maxImp:30,maxIsc:40,maxStringImp:18,maxStringIsc:25,maxDcW:8000},{maxStrings:2,maxImp:20,maxIsc:30,maxStringImp:18,maxStringIsc:25,maxDcW:8000}]},mppts:[[10],[10]],expectedModules:20};
 }
 export function evaluateDemo(spec,minCellC=10,gain=8){return evaluateElectrical({...spec,conditions:{minCellC,maxCellC:65,operatingCurrentFactor:1+gain/100,shortCircuitFactor:1.25*(1+gain/100),voltageFactor:1.01}});}
+function shortStructureName(value){
+ if(!value)return '';
+ const brand=value.match(/\b(PRATYC|CCM|SSM|SOLAR GROUP|TECH ESTRUTURAS)\b/i)?.[1];
+ const type=/\bprisioneiro\b/i.test(value)?'Prisioneiro para metal':/\bgancho\b/i.test(value)?'Gancho':/\bmesa\s+solo\b/i.test(value)?'Mesa de solo':'';
+ const length=value.match(/\b(\d+[,.]\d+)\s*m\b/i)?.[1];
+ return [brand,type,length?'Perfil '+length+' m':''].filter(Boolean).join(' · ')||value;
+}
 function facts(rows){const n=el('dl',undefined,'ta-tech-facts');for(const [k,v] of rows){const x=el('div');x.append(el('dt',k),el('dd',v));n.append(x);}return n;}
 const portsOf=e=>e.model.match(/\b(\d+)\s*E\s*[/–-]\s*(\d+)\s*S\b/i);
 export function equipmentTitle(e,structure){
@@ -224,8 +231,9 @@ export function structurePanel(s,a=null){
  const display=(v,suffix='')=>v===null?'A confirmar':String(v)+suffix;
  panel.append(facts([
  ['Fabricante',a.brand||'Não identificado no cadastro'],['Tipo',a.installation],
- ['Fixação cadastrada',a.fixation||'Não informada'],
- ['Conjuntos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',a.reference?a.reference.capacityPerSet+' · referência':display(a.capacityPerSet)],
+ ['Fixação cadastrada',shortStructureName(a.fixation)||'Não informada'],
+ ...(a.reference&&a.fixationItems?.length?[['Itens de fixação cadastrados',String(a.fixationItems.reduce((n,x)=>n+x.quantity,0))]]:[]),
+ ['Conjuntos completos cadastrados',display(a.suppliedSets)],['Módulos por conjunto',a.reference?a.reference.capacityPerSet+' · referência':display(a.capacityPerSet)],
  ['Capacidade nominal',display(a.totalCapacity,' módulos')],['Módulos previstos',String(a.modules)],
  ['Conjuntos mínimos teóricos',a.reference?a.reference.referenceSets+' · referência':display(a.requiredSets)],
  ['Saldo nominal',a.remainingPositions===null?'Pendente':a.remainingPositions<0?(-a.remainingPositions)+' posições faltantes':a.remainingPositions+' posições não utilizadas']
@@ -244,17 +252,21 @@ export function structurePanel(s,a=null){
    ['Referência',r.name],['Módulos por kit completo',String(r.capacityPerSet)],
    ['Kits completos teóricos',String(r.referenceSets)],
    ['Posições nominais',String(r.referencePositions)],['Posições livres',String(r.unusedReferencePositions)],
-   ['Largura no manual',r.maxWidthMm+' mm'],['Vento no manual',r.windMs+' m/s']
+   ...(r.maxWidthMm?[['Largura no manual',r.maxWidthMm+' mm']]:[]),
+   ...(r.windMs?[['Vento no manual',r.windMs+' m/s']]:[])
   ]));
-  reference.append(el('p','O kit completo de referência inclui 6 ganchos, 4 perfis de 2,40 m, 4 grampos finais, 6 intermediários e 2 junções. Os ganchos cadastrados não equivalem a kits completos.'));
+  reference.append(el('p',r.componentsDescription||'Consultar a composição no manual.'));
+  reference.append(el('p','As unidades de fixação cadastradas precisam ter sua composição conferida para confirmar a quantidade de conjuntos completos.'));
   reference.append(el('p','Estimativa por capacidade nominal. Diferenças dimensionais podem ser avaliadas em campo pelo responsável técnico com o fabricante. Confirmar vento, fixadores e composição fornecida antes da montagem.'));
   if(r.widthExceedsReference)reference.append(el('p','A largura cadastrada supera a referência do manual. Validar a adaptação em campo.'));
   const link=el('a','Consultar manual de referência');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';reference.append(link);
   panel.append(reference);
  }
- if(a.fixationItems?.length)panel.append(facts(a.fixationItems.map(x=>['Fixação cadastrada',x.quantity+' × '+x.description])));
+ if(!a.reference&&a.fixationItems?.length)panel.append(facts(a.fixationItems.map(x=>['Itens de fixação cadastrados',x.quantity+' × '+shortStructureName(x.description)])));
  if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Compatibilidade com fixação','Pendente']]));
  const list=el('ul');
+ if(a.fixation)list.append(el('li','Descrição original · '+a.fixation));
+ if(a.reference?.document)list.append(el('li',a.reference.document));
  for(const warning of a.warnings)list.append(el('li',warning));
  panel.append(reportModal('Pendências e verificações estruturais',list));return panel;
 }
