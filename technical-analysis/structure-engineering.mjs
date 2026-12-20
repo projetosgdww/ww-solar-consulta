@@ -26,7 +26,8 @@ export function analyzeKitStructure(row){
   && /telhas?\s+cer[aâ]mic/i.test(label);
  const reference=h1?{
   name:'Sou Energy · Gancho cerâmico H1 2,40 m',
-  capacityPerSet:4,referenceSets:Math.ceil(count/4),maxWidthMm:1130,windMs:35,
+  capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
+  unusedReferencePositions:Math.ceil(count/4)*4-count,maxWidthMm:1130,windMs:35,
   componentsPerSet:{hooks:6,profiles:4,finalClamps:4,intermediateClamps:6,joints:2},
   document:'Manual Sou Energy, página 16',
   url:'https://static.souenergy.com.br/catalog/product/file/Manual_-_Gancho_Cer_mico_H1_-_2.40m.pdf',
@@ -40,7 +41,7 @@ export function analyzeKitStructure(row){
  if(reference){
   warnings.push('Referência nominal de 4 módulos por kit completo. A adaptação depende de validação do fabricante e do responsável técnico.');
   warnings.push('O manual de referência informa 35 m/s e largura de até 1.130 mm. Conferir a versão cadastrada e o vento de projeto.');
-  if(reference.widthExceedsReference)warnings.push('A largura do módulo cadastrado excede a referência do manual. Validar a adaptação antes da montagem.');
+  if(reference.widthExceedsReference)warnings.push('A largura do módulo cadastrado difere da referência. Avaliar a adaptação em campo com o responsável técnico.');
  }
  warnings.push('Compatibilidade mecânica da estrutura pendente; a capacidade comercial não comprova montagem e fixação.');
  warnings.push('Verificar vento local, corrosividade, fixação, fundação e configuração física antes do projeto.');

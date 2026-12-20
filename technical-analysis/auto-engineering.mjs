@@ -72,7 +72,9 @@ function selectDistribution(total, capacities, minLength, maxLength) {
    const active = lengths.filter(Boolean);
    const strings = counts.reduce((sum, qty) => sum + qty, 0);
    const spread = Math.max(...active) - Math.min(...active);
-   const score = spread * 1000 + (counts.length - active.length) * 12 + strings * .2 + Math.max(...active) * .01;
+   // Prefer independent MPPTs when the electrical limits allow it.
+   const inactive = counts.length - active.length;
+   const score = inactive * 10000000 + spread * 1000 + strings * .2 + Math.max(...active) * .01;
    if (!best || score < best.score) best = {score, counts, lengths, strings};
    return;
   }

@@ -243,11 +243,12 @@ export function structurePanel(s,a=null){
   reference.append(el('h4','Dimensionamento nominal de referência'),facts([
    ['Referência',r.name],['Módulos por kit completo',String(r.capacityPerSet)],
    ['Kits completos teóricos',String(r.referenceSets)],
+   ['Posições nominais',String(r.referencePositions)],['Posições livres',String(r.unusedReferencePositions)],
    ['Largura no manual',r.maxWidthMm+' mm'],['Vento no manual',r.windMs+' m/s']
   ]));
   reference.append(el('p','O kit completo de referência inclui 6 ganchos, 4 perfis de 2,40 m, 4 grampos finais, 6 intermediários e 2 junções. Os ganchos cadastrados não equivalem a kits completos.'));
-  reference.append(el('p','Estimativa por capacidade nominal. A adaptação pode ser avaliada pelo responsável técnico com o fabricante. Confirmar largura, vento, fixadores e composição fornecida antes da montagem.'));
-  if(r.widthExceedsReference)reference.append(el('p','A largura do módulo cadastrado supera a referência do manual.'));
+  reference.append(el('p','Estimativa por capacidade nominal. Diferenças dimensionais podem ser avaliadas em campo pelo responsável técnico com o fabricante. Confirmar vento, fixadores e composição fornecida antes da montagem.'));
+  if(r.widthExceedsReference)reference.append(el('p','A largura cadastrada supera a referência do manual. Validar a adaptação em campo.'));
   const link=el('a','Consultar manual de referência');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';reference.append(link);
   panel.append(reference);
  }

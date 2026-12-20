@@ -41,3 +41,11 @@ test('unknown variants remain pending',()=>{
  const e=autoEngineeringForKit(kit('Solplanet | ASW12K-LT-G2.5 | 12 kW | Trifásico 380 V'));
  assert.ok(!e?.layout);
 });
+test('TCL 615 W and Solplanet 12 kW use independent MPPTs when feasible',()=>{
+ const row=kit('Solplanet | ASW12K-LT-G2-PRO | 12 kW | Trifásico 380 V');
+ const e=autoEngineeringForKit(row);
+ assert.equal(e.status,'preliminary_unvalidated');
+ assert.equal(e.layout.strings,2);
+ assert.deepEqual(e.layout.mppts.map(x=>x.modulesPerString).sort((a,b)=>a-b),[8,9]);
+ assert.ok(e.layout.mppts.every(x=>x.strings===1&&x.impTotal<=x.maxImp&&x.iscTotal<=x.maxIsc));
+});
