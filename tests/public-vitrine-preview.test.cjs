@@ -100,9 +100,9 @@ test('seletor integrado filtra a vitrine sem inserir uma seção de recomendaç�
  assert.ok(html.includes('id="client-target-clear"'));
  assert.ok(!html.includes('id="simulador"'));
  assert.ok(!html.includes('class="result-card"'));
- assert.match(source,/S\.target===null\?kits:C\.matchingKits\(kits,S\.target/);
+  assert.match(source,/selectNextKits\(withinPriceAndSearch,S\.target/);
  assert.match(source,/function clearTarget\(\)/);
- assert.match(source,/C\.matchingKits\(kits,S\.target,\{includeHomologationCandidates:true\}\)/);
+  assert.match(source,/C\.matchingKits\(items,target,\{includeHomologationCandidates:true\}\)/);
 });
 test('preço público e navegação não contradizem a vitrine nem escondem títulos',()=>{
  const css=readFileSync('cliente-dev.css','utf8');
