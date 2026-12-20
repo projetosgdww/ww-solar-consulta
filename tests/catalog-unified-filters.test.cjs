@@ -8,7 +8,7 @@ const brand=fs.readFileSync('cliente-brand-filters.js','utf8');
 const logos=fs.readFileSync('cliente-brand-logos.js','utf8');
 const css=fs.readFileSync('catalogo-filtros-unificados.css','utf8');
 const priceCss=fs.readFileSync('catalogo-precos-mobile.css','utf8');
-const start=html.indexOf('<section class="catalog-filter-workspace"');
+const start=html.indexOf('<section class="catalog-filter-workspace catalog-filter-compact"');
 const end=html.indexOf('<div class="kit-grid client-product-grid"',start);
 const block=html.slice(start,end);
 
