@@ -49,6 +49,12 @@ const standaloneHeaders="/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex,
 const allowedFrameAncestors=modalPreview?'https://catalogo.wwplatform.com.br https://feat-modais-catalogo-viewport-dev-20261220.ww-solar.pages.dev':stagingOfficial?'https://catalogo.wwplatform.com.br https://feat-vendedores-propostas-pa.ww-solar.pages.dev':'https://catalogo.wwplatform.com.br';
 const integrationHeaders=official?['/integracao','/integracao.html'].map(path=>path+"\n  ! X-Frame-Options\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+allowedFrameAncestors+"\n").join('\n'):'';
 await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders);
+if(modalPreview){
+ for(const file of ['modal-demo.html','modal-demo.mjs','modal-demo-frame.html','modal-demo-frame.mjs'])
+  await copyFile(join(here,file),join(out,file));
+ const demoHeaders="\n/modal-demo.html\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"'none'; frame-src 'self'\n/modal-demo-frame.html\n  ! X-Frame-Options\n  ! Content-Security-Policy\n  Content-Security-Policy: "+csp+"'self'\n";
+ await writeFile(join(out,'_headers'),standaloneHeaders+integrationHeaders+demoHeaders);
+}
 await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await writeFile(join(out,'404.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Não encontrado</title><h1>Página não encontrada</h1><a href="/">Voltar</a></html>');
 console.log(official?'Propostas comerciais: emissão exige autorização, preço e versão aprovados no catálogo; alertas técnicos permanecem visíveis.':'DEV: visualizador temporário e API isolada; emissão exige autorização.');
