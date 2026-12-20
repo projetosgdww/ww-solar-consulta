@@ -1,68 +1,38 @@
-# WW Solar — Consulta de Kits Fotovoltaicos (V1)
+# WW Solar — Catálogo Fotovoltaico
 
-Site público estático de consulta de kits, preparado para hospedar no GitHub Pages.
+Catálogo público de kits fotovoltaicos da WW Solar, publicado pelo projeto **Cloudflare Pages `ww-solar`** no domínio [catalogo.wwplatform.com.br](https://catalogo.wwplatform.com.br/).
 
-## O que faz
+## Arquitetura atual
 
-- Simulação por geração desejada ou consumo mensal (kWh/mês), com controle deslizante.
-- Seleção da **menor geração cadastrada que atenda** o valor solicitado, independentemente de marca. Para demandas superiores à base, mostra a maior opção e alerta que está abaixo.
-- Busca por ID, potência, geração e marca de inversor.
-- Filtros por inversor, lista de kits e detalhes da configuração.
-- Preparação de solicitação pelo WhatsApp, incluindo código do kit e dados técnicos.
-- Exibição de preço **somente quando** `precoAprovado` for `true` e `precoVendaAvista` for um número positivo no catálogo público.
-- Site responsivo, sem dependências externas e sem banco de dados.
+- **Branch oficial:** `release/wwsolar-pecas-v1` (publicação manual/validada).
+- **Frontend:** HTML, CSS e JavaScript sem framework, reutilizando `cliente-core.js`.
+- **Página fonte:** `cliente-dev.html`, com lógica em `cliente-dev.js` e estilos em `cliente-dev.css`.
+- **Build:** `node scripts/build-cliente-dev.mjs` produz `dist-cliente-dev/`. O processo cria a home pública (`index.html`), rotas dedicadas, páginas administrativas e arquivos de navegação.
+- **Filtros públicos:** geração desejada e seleção por logomarcas de módulos/inversores; a busca digitada e o slider de preço foram removidos. Quando há filtro de geração ou marca, kits elegíveis são ordenados por **menor preço antes da paginação**.
+- **Navegação mobile:** `catalogo-mobile-bottom-nav.css` e `catalogo-mobile-nav.js`.
+- **Dados públicos:** os snapshots autorizados, conforme a branch e as regras de `scripts/build-cliente-dev.mjs`. Dados comerciais internos, custos de aquisição e margens não podem ser publicados.
+- **Cotação:** fluxo de solicitação, sem pagamento automático; o carrinho e a autenticação continuam separados da vitrine pública.
 
-## IMPORTANTE: arquivos públicos
+## Desenvolvimento e validação
 
-**Nunca envie preços de referência, planilha do fornecedor, margens, CSV privado ou `catalogo-interno.json` para este repositório.** Mesmo arquivos não mostrados nas páginas ficam acessíveis na internet se forem publicados no GitHub Pages.
+1. Criar branch de manutenção baseada na release atual, sem editar diretamente a produção.
+2. Executar os testes do repositório, incluindo os de segurança, precificação, carrinho, simulação, páginas dedicadas e navegação mobile. O build executa testes obrigatórios e verificações sintáticas antes de gerar os arquivos públicos.
+3. Homologar em prévia do Cloudflare Pages. Atenção: dados e funcionalidades podem depender do hostname/branch autorizado.
+4. Só publicar na branch oficial mediante autorização específica. Não presumir que o deploy automático está habilitado.
+5. Validar domínio oficial, cache, geração, marcas, preços, carrinho e rotas após um deploy aprovado.
 
-O projeto público usa apenas os seguintes arquivos de dados:
+**Não usar Docker neste projeto.**
 
-- `dados/catalogo-publico.json`: somente configurações técnicas e preços que **já foram aprovados**.
-- `dados/config-publica.json`: número público do WhatsApp comercial e textos públicos.
+## Compatibilidade e arquivos históricos
 
-Os 58 kits foram preparados inicialmente **sem preço aprovado** e com disponibilidade `a_confirmar`, pois a base enviada não confirma valores finais nem estoque.
+- `index.html` e `app.js` na raiz representam a implementação inicial destinada ao GitHub Pages. **Não são a home nem o JavaScript produzidos pelo build atual**. Permanecem preservados até que outros destinos que possam usá-los sejam descartados formalmente.
+- O gerador de rotas mantém determinados elementos ocultos/inertes para controladores compartilhados. O carrinho HTML oculto também possui nós atualizados pelo JavaScript; não eliminá-los isoladamente.
+- Os scripts de build contêm regras explícitas para branches de prévia históricas. Só removê-las depois de verificar que não são mais necessárias.
+- `catalogo-mobile-bottom-nav.css` contém apenas os estilos de navegação inferior; não deve receber estilos de filtros já removidos.
+- Consulte `docs/auditoria-codigo-legado-20261220.md` para o escopo e os riscos da limpeza em DEV.
 
-## Publicar no GitHub Pages
+## Proteção de informações
 
-1. Crie um repositório **público** chamado `ww-solar-consulta` na conta `projetosgdww`.
-2. Adicione o conteúdo **desta pasta** à raiz do repositório (`index.html`, `app.js`, `styles.css`, `favicon.svg`, `.nojekyll`, pasta `dados/`).
-3. No GitHub, vá a **Settings → Pages → Build and deployment**.
-4. Escolha **Deploy from a branch**, branch `main` e pasta `/ (root)`; salve.
-5. Aguarde a publicação. O endereço previsto, caso o nome seja aceito, é `https://projetosgdww.github.io/ww-solar-consulta/`.
-6. A URL só funcionará quando o GitHub confirmar o Pages ativo.
+Nunca adicionar ao repositório público planilhas privadas, bases de fornecedor, margens, custos de aquisição, chaves, segredos ou dados pessoais. Expor um arquivo publicamente em commits antigos não é corrigido apenas apagando-o na versão atual; qualquer incidente dessa natureza exige tratamento separado.
 
-Não coloque a planilha interna em nenhum commit do repositório público (nem em uma branch depois apagada). Alterações em arquivos já publicados podem permanecer no histórico Git.
-
-## Como habilitar o WhatsApp
-
-Em `dados/config-publica.json`, altere `whatsappNumero` para o contato comercial autorizado, somente dígitos, incluindo o código do Brasil e o DDD. Exemplo **fictício**: `5585999999999`.
-
-Com o campo vazio, o botão de contato copia a solicitação em vez de abrir o WhatsApp. Não há número inventado.
-
-## Como aprovar o preço de um kit
-
-**Somente depois da validação comercial**, substitua os campos públicos do kit correspondente em `dados/catalogo-publico.json`:
-
-```json
-{
-  "id": "KIT-001",
-  "precoVendaAvista": null,
-  "precoAprovado": false
-}
-```
-
-Mude para `true` e informe o preço aprovado numérico (sem símbolo R$), por exemplo apenas após sua confirmação. Nunca preencha o JSON público com os preços de referência internos. A marca da distribuidora não aparece no catálogo.
-
-## Notas técnicas
-
-- A geração é a estimativa cadastrada na tabela recebida, não um resultado de dimensionamento por cidade.
-- Os valores da imagem original (cabeçalho `14/out`, ano desconhecido) **não** foram aprovados nem divulgados.
-- O frete não está incluído. Projeto, homologação e instalação não estão incluídos.
-- A potência DC indicada corresponde aos módulos informados na base. Recomendações são apenas comerciais, não avaliação de compatibilidade técnica.
-- Não há service worker nesta V1 para evitar manter preços antigos em cache offline. O catálogo usa `fetch(..., {cache: 'no-store'})`.
-- O site não coleta dados pessoais; ao usar WhatsApp, o visitante abre um serviço externo por decisão própria.
-
-## Próxima etapa
-
-Criar também um repositório **privado** `ww-solar-dados` para a base de precificação de referência e atualizações que ainda dependem de aprovação. Uma alteração de preço deve ser revisada no repositório privado antes de exportar apenas o valor público autorizado para este site.
+Os preços, a disponibilidade, a geração estimada, o frete e as condições comerciais continuam sujeitos à confirmação. A seleção de kit não substitui o dimensionamento técnico e a verificação de compatibilidade elétrica.
