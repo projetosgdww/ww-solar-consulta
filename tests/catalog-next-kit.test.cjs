@@ -47,3 +47,32 @@ test('faixa de preço é respeitada antes de buscar a próxima potência',()=>{
  assert.ok(app.indexOf('const withinPriceAndSearch=kits')<app.indexOf('selectNextKits(withinPriceAndSearch,S.target'));
  assert.ok(app.indexOf('if(priceRangeSelected)filtered.sort(compareKitPrices)')>app.indexOf('selectNextKits(withinPriceAndSearch,S.target'));
 });
+
+test('SAJ em revisão técnica aparece com filtro TSUN e meta de 300 kWh/mês',()=>{
+ const saj={id:'WW-SOO-FOR-09',kind:'kit',active:true,approved:false,price:5956.53,
+   payload:{potenciaKwp:2.4,moduloFabricante:'TSUN',inversor:'SAJ | R5-3K-S1-15 | 3 kW',statusHomologacao:'CANDIDATO_SOO_CC'}};
+ const ordinary=kit('FOTUS-TEST',3,'Solar N Plus',6600);
+ const select=selectNextKits([ordinary,saj],300,
+   (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true,includeSoollarCandidates:true}),
+   p=>p.payload.moduloFabricante==='TSUN'&&p.payload.inversor.startsWith('SAJ'));
+ assert.deepEqual(Array.from(select.items,p=>p.id),['WW-SOO-FOR-09']);
+ assert.equal(select.brandFallback,false);
+ assert.equal(saj.approved,false,'status de homologação não é alterado');
+});
+test('kits SAJ não passam a estar liberados para cotação por causa da pesquisa',()=>{
+ const saj={id:'WW-SOO-FOR-09',kind:'kit',active:true,approved:false,price:5956.53,
+   payload:{potenciaKwp:2.4,moduloFabricante:'TSUN',inversor:'SAJ',statusHomologacao:'CANDIDATO_SOO_CC'}};
+ assert.equal(C.matchingKits([saj],300).length,0,'core mantém bloqueio por padrão');
+ assert.equal(C.matchingKits([saj],300,{includeHomologationCandidates:true}).length,0,
+   'opção de candidatos FOTUS não libera SAJ');
+ assert.equal(C.matchingKits([saj],300,{includeSoollarCandidates:true}).length,1,
+   'só a vitrine explicitamente autorizada permite localizar a composição SAJ');
+ assert.ok(app.includes("if(isSoollarDraft(p))top.append(el('span','Soollar · revisão técnica pendente'"));
+ assert.ok(app.includes('if((S.user||GUEST_QUOTE_MODE)&&quotableProduct(p))detailPanel.append(addButton)'));
+});
+test('a base pública contém os kits SAJ com módulos TSUN',()=>{
+ const body=JSON.parse(fs.readFileSync('dados/soollar-cc-dev.json','utf8'));
+ const saj=body.items.filter(p=>p.payload?.inversor?.startsWith('SAJ |'));
+ assert.ok(saj.length>0);
+ assert.ok(saj.every(p=>p.payload.moduloFabricante==='TSUN'&&p.payload.statusHomologacao==='CANDIDATO_SOO_CC'));
+});
