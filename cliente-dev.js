@@ -648,45 +648,6 @@
     return icon;
   }
 
-  let priceMin=null,priceMax=null;
-  let priceBoundsMin=0,priceBoundsMax=100;
-  // Os limites são derivados dos preços públicos dos kits carregados, sem usar valores ilustrativos.
-  function syncPriceControls(){
-    const min=$('client-price-min'),max=$('client-price-max'),track=$('client-price-track');
-    if(!min||!max||!track)return;
-    const lo=priceMin??priceBoundsMin,hi=priceMax??priceBoundsMax;
-    for(const input of [min,max]){
-      input.min=String(priceBoundsMin);input.max=String(priceBoundsMax);input.step='1';
-      input.disabled=priceBoundsMax<=priceBoundsMin;
-    }
-    min.value=String(lo);max.value=String(hi);
-    min.setAttribute('aria-valuetext',euro(lo));
-    max.setAttribute('aria-valuetext',euro(hi));
-    $('client-price-min-label').textContent=euro(lo);
-    $('client-price-max-label').textContent=euro(hi);
-    const span=Math.max(1,priceBoundsMax-priceBoundsMin);
-    const start=100*(lo-priceBoundsMin)/span,end=100*(hi-priceBoundsMin)/span;
-    track.style.setProperty('--price-start',start+'%');
-    track.style.setProperty('--price-end',end+'%');
-    min.style.zIndex=start>92?'5':'3';max.style.zIndex='4';
-  }
-  function syncPriceBounds(kits){
-    let lowest=Infinity,highest=-Infinity;
-    for(const kit of kits){
-      const value=Number(kit.price);
-      if(!Number.isFinite(value)||value<0)continue;
-      if(value<lowest)lowest=value;
-      if(value>highest)highest=value;
-    }
-    priceBoundsMin=Number.isFinite(lowest)?Math.floor(lowest):0;
-    priceBoundsMax=Number.isFinite(highest)?Math.max(priceBoundsMin+1,Math.ceil(highest)):100;
-    if(priceMin!==null)priceMin=Math.max(priceBoundsMin,Math.min(priceBoundsMax,priceMin));
-    if(priceMax!==null)priceMax=Math.max(priceBoundsMin,Math.min(priceBoundsMax,priceMax));
-    if(priceMin!==null&&priceMax!==null&&priceMin>priceMax){priceMin=null;priceMax=null;}
-    if(priceMin!==null&&priceMin<=priceBoundsMin)priceMin=null;
-    if(priceMax!==null&&priceMax>=priceBoundsMax)priceMax=null;
-    syncPriceControls();
-  }
   function compareKitPrices(a,b){return Number(a.price)-Number(b.price);}
   function selectNextKits(kits,target,matchGeneration,matchBrand){
     const eligible=target===null?kits:matchGeneration(kits,target);
@@ -695,33 +656,28 @@
     return {items:brandFallback?eligible:branded,brandFallback};
   }
   function renderProducts(){
-    const q=S.query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const kits=available().filter(p=>p.kind==='kit');
-    syncPriceBounds(kits);
     window.WWSolarBrandFilters?.render(kits,()=>{S.page=0;renderProducts();});
-    // Preserve filtros explícitos de busca/preço, mas a geração deve avançar até o
-    // próximo kit disponível. Se a marca selecionada não tiver um kit suficiente,
-    // exiba opções de outras marcas com aviso, nunca kits abaixo da necessidade.
-    const withinPriceAndSearch=kits
-      .filter(p=>(priceMin===null||Number(p.price)>=priceMin)&&(priceMax===null||Number(p.price)<=priceMax))
-      .filter(p=>!q||[p.id,p.title,p.payload?.inversor,p.payload?.categoria,p.payload?.fixacao,p.payload?.moduloFabricante,isSoollarDraft(p)?'Soollar prévia':'',C.publicKitCode(p.id)]
-        .some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
-    const {items:filtered,brandFallback}=selectNextKits(withinPriceAndSearch,S.target,
+    // Respeitar geração mínima e marca selecionada. Quando não houver kit suficiente
+    // nessa marca, preservar o fallback para outras marcas aprovado anteriormente.
+    const {items:filtered,brandFallback}=selectNextKits(kits,S.target,
       (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true}),
       p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p));
-    const priceRangeSelected=priceMin!==null||priceMax!==null;
-    if(priceRangeSelected)filtered.sort(compareKitPrices);
+    // Com a busca textual e a faixa de preço removidas, ordenar automaticamente
+    // pelo valor dos equipamentos sempre que geração ou marca estiver selecionada.
+    const sortingByPrice=S.target!==null||Boolean(window.WWSolarBrandFilters?.hasSelection?.());
+    if(sortingByPrice)filtered.sort(compareKitPrices);
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês'+(priceRangeSelected?'':', priorizados pela menor diferença'):'')+(priceRangeSelected?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
+    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês':'')+(sortingByPrice?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
     if(!products.length){
       $('client-pagination').replaceChildren();
       const box=el('div',undefined,'empty-state');
       box.append(el('h3',S.kind==='kit'?'Kits em preparação':'Nenhum equipamento encontrado'));
       box.append(el('p',S.target!==null
-        ?'Nenhum kit disponível atende à geração informada com os limites de preço e busca atuais. Ajuste esses filtros ou a geração desejada.'
-        :'Nenhum kit corresponde à pesquisa. Experimente outra potência ou fabricante.'));
+        ?'Nenhum kit disponível atende à geração informada. Tente uma geração diferente ou consulte outras marcas.'
+        :'Nenhum kit corresponde à marca selecionada. Experimente outra marca.'));
       grid.append(box);return;
     }
 
@@ -1526,33 +1482,6 @@
   $('client-target-slider').addEventListener('input',ev=>{$('client-target').value=ev.target.value;ev.target.style.setProperty('--range-progress',(Number(ev.target.max)>Number(ev.target.min)?Math.max(0,Math.min(100,(Number(ev.target.value)-Number(ev.target.min))/(Number(ev.target.max)-Number(ev.target.min))*100)):0)+'%');queueTargetFilter(ev.target.value);});
   $('client-target-clear')?.addEventListener('click',clearTarget);
   $('client-search').addEventListener('input',ev=>{S.query=ev.target.value;S.page=0;renderProducts();});
-  // Arraste os dois controles; aplique filtro com debounce curto para manter a página fluida.
-  let priceRenderTimer=null;
-  function updatePriceResults(){
-    S.page=0;
-    if(priceRenderTimer!==null)clearTimeout(priceRenderTimer);
-    priceRenderTimer=setTimeout(()=>{priceRenderTimer=null;renderProducts();},80);
-  }
-  function finishPriceResults(){
-    if(priceRenderTimer!==null){clearTimeout(priceRenderTimer);priceRenderTimer=null;}
-    S.page=0;renderProducts();
-  }
-  for(const [id,side] of [['client-price-min','min'],['client-price-max','max']]){
-    $(id).addEventListener('input',event=>{
-      const requested=Number(event.target.value);
-      if(!Number.isFinite(requested))return;
-      if(side==='min'){
-        const limited=Math.min(requested,priceMax??priceBoundsMax);
-        priceMin=limited<=priceBoundsMin?null:limited;
-      }else{
-        const limited=Math.max(requested,priceMin??priceBoundsMin);
-        priceMax=limited>=priceBoundsMax?null:limited;
-      }
-      syncPriceControls();
-      updatePriceResults();
-    });
-    $(id).addEventListener('change',finishPriceResults);
-  }
   for(const tab of document.querySelectorAll('[data-kind]'))
     tab.addEventListener('click',()=>setKind(tab.dataset.kind));
   $('client-kits-link').addEventListener('click',()=>setKind('kit'));
