@@ -8,7 +8,7 @@ const app=fs.readFileSync('cliente-dev.js','utf8');
 const start=app.indexOf('  function selectNextKits(');
 const end=app.indexOf('  function renderProducts(){',start);
 assert.ok(start>0&&end>start,'função de fallback de geração presente');
-const selectNextKits=vm.runInNewContext(app.slice(start,end)+'\nthis.selectNextKits=selectNextKits;',{}).selectNextKits;
+const selectNextKits=vm.runInNewContext(app.slice(start,end)+'\nselectNextKits;',{});
 const match=(kits,target)=>C.matchingKits(kits,target,{includeHomologationCandidates:true});
 const kit=(id,kwp,brand,price)=>({id,kind:'kit',active:true,approved:true,price,payload:{potenciaKwp:kwp,moduloFabricante:brand}});
 const options=[
