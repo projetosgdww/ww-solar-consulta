@@ -30,14 +30,15 @@ for(const file of allowed){
   if(!info.isFile())throw Error('Arquivo esperado não encontrado: '+file);
   await cp(source,join(out,file));
 }
-// Snapshot público saneado: só é incluído nos dois destinos autorizados.
+// Snapshot público saneado: incluído somente em branches expressamente autorizadas.
+const CLEANUP_PREVIEW_BRANCH='chore/limpeza-legado-catalogo-dev-20261220';
 // O projeto Pages ww-solar vincula a branch oficial ao domínio catalogo.wwplatform.com.br;
 // o cliente exige hostname exato para carregar o snapshot. Qualquer outra branch falha fechada.
-if(process.env.CF_PAGES_BRANCH==='feat/vitrine-publica-controlada-v1'){
+if(['feat/vitrine-publica-controlada-v1',CLEANUP_PREVIEW_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/vitrine-preview.json'),join(out,'dados/vitrine-preview.json'));
 }
-if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
+if(['feat/auditoria-catalogo-dev',CLEANUP_PREVIEW_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
@@ -49,7 +50,7 @@ if(process.env.CF_PAGES_BRANCH==='feat/sou-kits-producao-20261219'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
-if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(process.env.CF_PAGES_BRANCH)){
+if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219',CLEANUP_PREVIEW_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
