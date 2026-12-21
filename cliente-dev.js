@@ -247,7 +247,9 @@
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
       // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
-      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot()];
+      const approvedFotus30to70=items.filter(item=>item.kind==='kit'&&item.approved===true&&
+        /^WW-FOTUS-(30-40|40-50|50-60|60-70)-(CERAMICA|SOLO)-\d{2}$/.test(item.id));
+      items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot(),...approvedFotus30to70];
       items=[...items,...await readSouPublicSnapshot(),...await readSoollarSnapshot()];
     }
     return enrichDevKitDetails(items);
