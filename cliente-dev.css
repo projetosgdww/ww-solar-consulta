@@ -2331,3 +2331,40 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
   .catalog-back-to-top:hover{background:#eaf5e7;color:#10492d}
   .catalog-back-to-top:focus-visible{outline:3px solid #28764c;outline-offset:3px}
 }
+
+
+/* Navegação visível no celular, em uma faixa logo abaixo da marca. */
+@media (max-width:1100px) {
+  .header:has(#client-nav.audit-nav) .client-mobile-nav-trigger:not([hidden]) {
+    display:none!important;
+  }
+  .header:has(#client-nav.audit-nav):has(.client-mobile-nav-trigger:not([hidden])) #client-nav.audit-nav:not([hidden]) {
+    position:static;
+    order:5;
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    flex:0 0 100%;
+    width:100%;
+    max-height:none;
+    overflow:visible;
+    gap:2px;
+    margin:0;
+    padding:4px 0 0;
+    border:0;
+    border-top:1px solid #55595b;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .header:has(#client-nav.audit-nav) #client-nav.audit-nav a {
+    min-width:0;
+    min-height:44px;
+    justify-content:center;
+    text-align:center;
+    padding:5px 2px;
+    font-size:clamp(10px,2.6vw,13px);
+    line-height:1.12;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+}
