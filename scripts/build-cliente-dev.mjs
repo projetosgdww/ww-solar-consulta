@@ -55,6 +55,12 @@ if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219'].includes(proce
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
 }
+// Dados públicos para testar a faixa de geração.
+if(process.env.CF_PAGES_BRANCH==='feat/ajuste-faixa-geracao-20261221'){
+  await mkdir(join(out,'dados'),{recursive:true});
+  for(const name of ['vitrine-preview.json','fotus-candidatos-dev.json','ww-kits-sou-20261219.json','soollar-cc-dev.json'])
+    await cp(resolve(root,'dados',name),join(out,'dados',name));
+}
 // Snapshot público da mesma vitrine, apenas na prévia de navegação.
 if(['feat/nav-estavel-dev-20261219','feat/performance-mobile-dev-20261219','feat/logo-rodape-dev-20261219'].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
