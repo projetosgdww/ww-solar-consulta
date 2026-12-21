@@ -1400,7 +1400,7 @@
     const target=Number(event.detail?.kwh);
     if(!Number.isFinite(target)||target<=0)return;
     const products=available();
-    const kit=C.recommendedKit(products,target);
+    const kit=C.recommendedKit(products,target,{includeHomologationCandidates:true});
     const max=Math.max(0,...products.filter(p=>p.kind==='kit')
       .map(p=>C.estimatedGeneration(p)).filter(n=>Number.isFinite(n)&&n>0));
     document.dispatchEvent(new CustomEvent('wwsolar:consumo-result',{detail:{
