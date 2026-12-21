@@ -253,18 +253,25 @@ test('seller history is scoped to authenticated owner even when another owner is
  assert.equal((await handleShare(req({action:'history'}),env,options)).status,403);
 });
 
-test('superadmin e vendedor recebem os catálogos públicos atuais sem duplicar IDs',async()=>{
- const {WW_IDS,EXTRA_WW_CODES}=await import('../technical-analysis/fotus-catalog.mjs');
- const fotus=[...WW_IDS.slice(0,1633),...Object.keys(EXTRA_WW_CODES)].map(id=>({id,kind:'kit',title:'Kit',price:1000,active:true,approved:false,payload:{potenciaKwp:2.48,placas:4,moduloWp:620,statusHomologacao:'CANDIDATO_STC',componentesIncluidos:['4 × módulo']}}));
- const sou=Array.from({length:256},(_,i)=>({id:'WW-SE-'+i.toString(16).toUpperCase().padStart(14,'0'),kind:'kit',title:'Kit',price:2000,active:true,approved:false,payload:{potenciaKwp:2.48,placas:4,moduloWp:620,moduloFabricante:'Elite',inversor:'Solis 5 kW',tipoRede:'Trifásico 380 V',fixacao:'Solo',componentesIncluidos:['4 × módulo'],statusHomologacao:'CANDIDATO_STC'}}));
- const publicId='FOTUS-7812-AUXSOL-30X2';
+test('superadmin e vendedor recebem todos os kits publicados sem duplicar IDs',async()=>{
+ const {WW_IDS}=await import('../technical-analysis/fotus-catalog.mjs');
+ const make=id=>({id,kind:'kit',title:'Kit',price:1000,active:true,approved:true,
+  payload:{potenciaKwp:2.48,placas:4,moduloWp:620,moduloFabricante:'Módulo',inversor:'Inversor 3 kW',
+   tipoRede:'Trifásico 380 V',fixacao:'Solo',componentesIncluidos:['4 × módulo']}});
+ const published=[
+  ...WW_IDS.slice(0,1633).map(make),
+  ...Array.from({length:256},(_,i)=>make('WW-SE-'+i.toString(16).toUpperCase().padStart(14,'0'))),
+  ...Array.from({length:20},(_,i)=>({...make('WW-SOO-FOR-'+String(i+1).padStart(2,'0')),
+   payload:{...make('x').payload,statusHomologacao:'CANDIDATO_SOO_CC'}})),
+  ...Array.from({length:40},(_,i)=>make('WW-CAT-TEST-'+i))
+ ];
  for(const role of ['admin','seller']){
-  const {env,fetcher}=makeEnv({role,uid:role==='admin'?adminUid:sellerUid,isSuperAdmin:role==='admin',catalog:[{...approvedKit,id:publicId,price:1},approvedKit]});
-  const upstream=async(url,opts)=>url.includes('/dados/fotus-candidatos-dev.json')?Response.json({status:'HOMOLOGACAO',count:1637,items:fotus}):url.includes('/dados/ww-kits-sou-20261219.json')?Response.json({version:'ww-sou-20261219-v2',status:'HOMOLOGACAO',count:256,items:sou}):fetcher(url,opts);
-  const res=await realHandleShare(req({action:'kits'}),env,{official:true,fetcher:upstream,clock:()=>now,cryptoImpl:webcrypto});
+  const {env,fetcher}=makeEnv({role,uid:role==='admin'?adminUid:sellerUid,isSuperAdmin:role==='admin',catalog:[approvedKit]});
+  const res=await realHandleShare(req({action:'kits'}),env,{official:true,fetcher,readCatalog:async()=>published,clock:()=>now,cryptoImpl:webcrypto});
   assert.equal(res.status,200,role);const {kits}=await res.json();
-  assert.ok(kits.length>=1893,role);assert.equal(new Set(kits.map(k=>k.id)).size,kits.length);
-  assert.equal(kits.find(k=>k.id===publicId)?.price,1000);
-  assert.ok(kits.some(k=>k.id==='FOTUS-7812-SUNGROW-30X2'));assert.ok(kits.some(k=>k.id===sou[255].id));
+  const byId=new Map(kits.map(k=>[k.id,k]));
+  assert.equal(byId.size,kits.length);
+  for(const p of published){assert.equal(byId.get(p.id)?.commercial?.priceCents,100000,role+' '+p.id);}
+  assert.equal(byId.get('WW-SOO-FOR-01').payload.statusHomologacao,'CANDIDATO_SOO_CC');
  }
 });
