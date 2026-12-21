@@ -27,6 +27,10 @@ const publicFields=['placas','moduloWp','potenciaKwp','geracaoMensalKwh','faixaG
  'moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante',
  'moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos',
  'somenteCotacao','statusHomologacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+export function publishedKitTitle(p){
+ const q=p.payload;
+ return 'Kit Solar '+Number(q.potenciaKwp).toLocaleString('pt-BR',{maximumFractionDigits:3})+' kWp · '+String(q.moduloFabricante).trim()+' '+q.moduloWp+' Wp';
+}
 function validatePublishedKit(p){
  const q=p?.payload;
  if(!p||!/^[-A-Za-z0-9_]{3,100}$/.test(p.id||'')||p.kind!=='kit'||p.active!==true||
@@ -36,7 +40,7 @@ function validatePublishedKit(p){
   !q.moduloFabricante||!q.inversor||!q.tipoRede||!q.fixacao||
   !Array.isArray(q.componentesIncluidos)||!q.componentesIncluidos.length||
   q.componentesIncluidos.some(v=>typeof v!=='string'))throw Error('Kit publicado inválido');
- return {...p,price:Number(p.price),approved:true,payload:Object.fromEntries(publicFields.filter(k=>Object.hasOwn(q,k)).map(k=>[k,q[k]]))};
+ return {...p,title:publishedKitTitle(p),price:Number(p.price),approved:true,payload:Object.fromEntries(publicFields.filter(k=>Object.hasOwn(q,k)).map(k=>[k,q[k]]))};
 }
 async function publicRpc(fetcher,key,name){
  if(!key)throw Error('Catálogo comercial não configurado');
