@@ -52,5 +52,7 @@ test('propostas acompanha toda a publicação, inclusive kits em revisão e novo
  const rows=await readPublicKitCatalog(fetcher,'public-test');
  assert.deepEqual(rows.map(x=>x.id),[sool.id,newKit.id]);
  assert.equal(rows[0].payload.statusHomologacao,'CANDIDATO_SOO_CC');
+ assert.equal(rows[0].title,'Kit Solar 1 kWp · A 500 Wp');
+ assert.equal(rows[1].title,'Kit Solar 1 kWp · A 500 Wp');
  assert.equal(rows[1].price,125);
 });
