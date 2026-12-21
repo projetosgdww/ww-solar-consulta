@@ -285,7 +285,14 @@ async function readPublicSaleCatalog(){
   if(!response.ok)throw Error('Catálogo público indisponível.');
   return parse(await response.json());
  }));
- const kits=groups.flat();
+ const {data:live,error}=await db.rpc('wwsolar_public_catalog_v2');
+ if(error||!Array.isArray(live))throw Error('Catálogo público indisponível.');
+ const published=live.filter(p=>p.kind==='kit'&&p.active===true&&p.approved===true&&
+  /^WW-FOTUS-(30-40|40-50|50-60|60-70)-(CERAMICA|SOLO)-\d{2}$/.test(p.id));
+ const {data:details,error:detailsError}=await db.rpc('wwsolar_public_kit_details_dev');
+ if(detailsError||!Array.isArray(details))throw Error('Detalhes do catálogo indisponíveis.');
+ const byId=new Map(details.map(d=>[d.id,d.details]));
+ const kits=[...groups.flat(),...published.map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}))];
  if(new Set(kits.map(p=>p.id)).size!==kits.length)throw Error('Identificação duplicada no catálogo.');
  return kits;
 }
