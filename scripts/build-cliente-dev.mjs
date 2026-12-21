@@ -30,6 +30,10 @@ for(const file of allowed){
   if(!info.isFile())throw Error('Arquivo esperado não encontrado: '+file);
   await cp(source,join(out,file));
 }
+if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
+  execFileSync(process.execPath,['--test','tests/catalogo-publicacao.test.mjs'],{stdio:'inherit'});
+  execFileSync(process.execPath,['scripts/catalogo-publicacao.mjs',join(out,'dados/catalogo-publicacao-v1.json')],{stdio:'inherit'});
+}
 // Snapshot público saneado: só é incluído nos dois destinos autorizados.
 // O projeto Pages ww-solar vincula a branch oficial ao domínio catalogo.wwplatform.com.br;
 // o cliente exige hostname exato para carregar o snapshot. Qualquer outra branch falha fechada.

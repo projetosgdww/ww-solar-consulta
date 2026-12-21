@@ -242,8 +242,43 @@
       return body.items;
     }catch(error){console.warn('Prévia Soollar indisponível',error);return [];}
   }
+  async function readPublishedCatalogManifest(){
+    const response=await fetch('./dados/catalogo-publicacao-v1.json',{cache:'no-store'});
+    if(!response.ok)throw Error('Catálogo publicado indisponível');
+    const manifest=await response.json();
+    if(manifest.version!==1||!Array.isArray(manifest.groups)||typeof manifest.databaseIdPattern!=='string')
+      throw Error('Publicação inválida');
+    const snapshots=[];
+    for(const group of manifest.groups){
+      if(group.type==='fotus'||group.type==='sou'){
+        const body={status:group.status,count:group.count,items:group.items};
+        const rows=group.type==='sou'?C.souSnapshotItems(body):C.fotusSnapshotItems(body);
+        snapshots.push(...validatePublicItems(rows,3000,true));
+      }else if(group.type==='soollar'){
+        if(group.status!=='HOMOLOGACAO_SOO'||!Array.isArray(group.items)||group.items.length!==group.count)
+          throw Error('Publicação Soollar inválida');
+        for(const p of group.items){
+          if(!/^WW-SOO-FOR-\d{2}$/.test(p.id)||p.kind!=='kit'||p.active!==true||p.approved!==false||
+            !isSoollarDraft(p)||!Number.isFinite(p.price)||p.price<=0||
+            !Number.isSafeInteger(p.payload?.placas)||p.payload.placas<1)
+            throw Error('Kit Soollar inválido');
+        }
+        snapshots.push(...group.items);
+      }else throw Error('Origem de publicação desconhecida');
+    }
+    if(snapshots.length!==manifest.count||new Set(snapshots.map(p=>p.id)).size!==snapshots.length)
+      throw Error('Publicação duplicada ou incompleta');
+    return {snapshots,databaseRule:new RegExp(manifest.databaseIdPattern)};
+  }
   async function publicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;
+    if(FOTUS_PRODUCTION_HOST){
+      const {snapshots,databaseRule}=await readPublishedCatalogManifest();
+      const published=items.filter(item=>item.kind==='kit'&&item.approved===true&&databaseRule.test(item.id));
+      const merged=[...items.filter(item=>item.kind!=='kit'),...snapshots,...published];
+      if(new Set(merged.map(p=>p.id)).size!==merged.length)throw Error('Kit publicado duplicado');
+      return enrichDevKitDetails(merged);
+    }
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
       // da vitrine e acrescentar somente o snapshot Fotus explicitamente allowlisted.
