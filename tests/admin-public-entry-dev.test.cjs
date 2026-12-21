@@ -21,7 +21,7 @@ test('administrador possui login exclusivo e navegação separada',()=>{
  assert.match(adminJs,/function enableAdmin\(\)/);
 });
 
-test('painel sincroniza 1.889 kits públicos e pagina cadastros comerciais',async()=>{
+test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerciais',async()=>{
  const vm=require('node:vm'),C=require('../cliente-core.js');
  const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const sou=JSON.parse(fs.readFileSync('dados/ww-kits-sou-20261219.json','utf8'));
@@ -31,18 +31,20 @@ test('painel sincroniza 1.889 kits públicos e pagina cadastros comerciais',asyn
  const nodes=new Map(),ranges=[];
  const make=()=>({children:[],value:'',textContent:'',hidden:false,disabled:false,replaceChildren(){this.children=[];},append(x){this.children.push(x);}});
  const $=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id);};
- const db={from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
+ const published={id:'WW-FOTUS-30-40-CERAMICA-01',kind:'kit',title:'Kit solar 31 kWp',price:52016.50,active:true,approved:true,payload:{potenciaKwp:31}};
+ records.push(published);
+ const db={rpc:async name=>({data:name==='wwsolar_public_catalog_v2'?[published]:[{id:published.id,details:{inversor:'Solplanet'}}],error:null}),from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
  const context={document:{},window:{WWSolarClienteCore:C},location:{hostname:'282dba80.ww-solar.pages.dev'},ready:true,db,$,
    saleKits:[],salePublicKits:[],saleEligible:new Set(),saleCatalogEpoch:0,
    element:(tag,text)=>({tag,text,value:''}),money:String,status:()=>{},fetch:async url=>({ok:true,json:async()=>url.includes('sou-20261219')?sou:snapshot})};
  vm.createContext(context);
  vm.runInContext(adminJs.slice(adminJs.indexOf('const saleSnapshotHost='),adminJs.indexOf('async function saveSale(event){')),context);
  await context.loadSaleKits();
- assert.equal(context.salePublicKits.length,1889);
- assert.equal($('sale-public-kit').children.length,1890);
- assert.equal(context.saleKits.length,2390);
- assert.equal(context.saleEligible.size,1);
- assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
+ assert.equal(context.salePublicKits.length,1890);
+ assert.equal($('sale-public-kit').children.length,1891);
+ assert.equal(context.saleKits.length,2391);
+ assert.equal(context.saleEligible.size,2);
+ assert.ok(context.saleEligible.has(published.id));assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
  assert.equal(ranges.length,2);
  assert.equal($('sale-kit').disabled,false);
  $('sale-public-search').value=second.id;context.renderPublicSaleKits();
