@@ -123,3 +123,9 @@ test('snapshot público sincronizado não autoriza venda sem cadastro comercial 
  const source=JSON.parse(require('node:fs').readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  assert.equal(core.fotusSnapshotItems(source).length,1637);
 });
+
+ test('consumo abaixo do menor kit seleciona a próxima geração incluindo candidatos do catálogo público',()=>{
+  const candidate={id:'FOTUS-TEST',kind:'kit',active:true,approved:false,price:3750.88,payload:{potenciaKwp:1.755,statusHomologacao:'CANDIDATO_STC'}};
+  assert.equal(C.recommendedKit([candidate],105,{includeHomologationCandidates:true})?.id,candidate.id);
+  assert.equal(C.recommendedKit([candidate],300,{includeHomologationCandidates:true}),null);
+ });
