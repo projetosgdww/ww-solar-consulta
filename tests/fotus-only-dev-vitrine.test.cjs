@@ -22,7 +22,8 @@ test('vitrine pública DEV mostra somente os 1.633 kits Fotus elegíveis e prese
   assert.equal(previewHost(immutableHost),true);
   assert.equal(previewHost('catalogo.wwplatform.com.br'),false);
   assert.equal(previewHost('ww-solar.pages.dev'),false);
-  assert.match(client,/items=\[\.\.\.items\.filter\(item=>item\.kind!==['"]kit['"]\),\.\.\.await readFotusPublicSnapshot\(\)\]/);
+  assert.match(client,/items=\[\.\.\.items\.filter\(item=>item\.kind!==['"]kit['"]\),\.\.\.await readFotusPublicSnapshot\(\),\.\.\.approvedFotus30to70\]/);
+  assert.match(client,/const approvedFotus30to70=items\.filter\(item=>item\.kind==='kit'&&item\.approved===true&&/);
   assert.match(client,/async function publicGuestCatalog\(items\)/);
 });
 
