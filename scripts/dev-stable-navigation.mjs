@@ -28,7 +28,7 @@ export async function applyStableNavigation(out,branch){
   if(!/<header[\s>][\s\S]*?<\/header>/.test(html))throw Error('Cabeçalho ausente em '+page);
   html=html.replace(/<header[\s>][\s\S]*?<\/header>/,header)
    .replace('<html lang="pt-BR">','<html lang="pt-BR" data-ww-stable-navigation="1">')
-   .replace('</head>','<link rel="stylesheet" href="/ww-stable-navigation.css?v=20261221-menu"></head>');
+   .replace('</head>','<link rel="stylesheet" href="/ww-stable-navigation.css?v=20261221-menu2"></head>');
   if(['feat/nav-estavel-dev-20261219','feat/performance-mobile-dev-20261219','feat/logo-rodape-dev-20261219'].includes(branch)&&['index','cliente','simular','projetos','consumo'].includes(page)){
    html=html.replace(/(<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+") defer>/,
     `$1 async onload="window.dispatchEvent(new Event('ww-supabase-ready'))">`);
