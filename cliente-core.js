@@ -523,8 +523,8 @@
       .sort((a,b)=>a.generation-b.generation||Number(a.product.price)-Number(b.product.price)||String(a.product.id).localeCompare(String(b.product.id)))
       .map(x=>x.product);
   }
-  function recommendedKit(products,target) {
-    return matchingKits(products,target)[0]||null;
+  function recommendedKit(products,target,options={}) {
+    return matchingKits(products,target,options)[0]||null;
   }
   // Cada projeto de faixa pode pertencer a kits diferentes no mesmo carrinho.
   // linkedKits é a associação explícita; standaloneQty guarda projetos avulsos.
