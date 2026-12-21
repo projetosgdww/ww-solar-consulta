@@ -6,7 +6,7 @@
   // Tema temporário: Natal de 16 a 25 de dezembro (horário local do visitante).
   // Desativa automaticamente a decoração em 26/12; o layout permanente continua ativo.
   const DEV_CHRISTMAS_CARD_TEST=(()=>{const now=new Date();return now.getMonth()===11&&now.getDate()>=16&&now.getDate()<=25;})();
-  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
+  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:200,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
@@ -543,7 +543,7 @@
     slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
     $('client-target-min').textContent=number(min)+' kWh';
     $('client-target-max').textContent=number(max)+' kWh';
-    const clearButton=$('client-target-clear');if(clearButton)clearButton.hidden=S.target===null;
+    const clearButton=$('client-target-clear');if(clearButton)clearButton.hidden=S.target===null||S.target===TARGET_MIN;
   }
   function setTarget(v,fromEconomia=false,{preserveField=false}={}){
     if(String(v).trim()==='')return;
@@ -578,7 +578,7 @@
   }
   function clearTarget(){
     cancelTargetFilter();
-    importedTarget=null;S.target=null;S.page=0;$('client-target').value='';
+    importedTarget=null;S.target=TARGET_MIN;S.page=0;$('client-target').value=String(TARGET_MIN);
     $('client-target-slider').value=String(TARGET_MIN);syncTargetRange();renderProducts();
   }
   function setKind(kind){
