@@ -9,6 +9,8 @@ import {autoEngineeringForDraft} from './auto-engineering.mjs';
 export const DAY_MS=86400000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BASE='https://drutoqwkjzdsirqthdux.supabase.co';
+// Lote comercial aprovado diretamente no catálogo, consultado pela API autenticada.
+const isPublishedFotusBatch=id=>typeof id==='string'&&/^WW-FOTUS-(30-40|40-50|50-60|60-70)-(CERAMICA|SOLO)-\d{2}$/.test(id);
 const HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
 const response=(status,data)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
@@ -113,7 +115,7 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
   structureAnalysis=k.structureAnalysis;
   connectionKit=k.connectionKit;
   technicalIssue=technicalKitIssue(k);
-  const approval=pilot?(isPublicSnapshotId(d.sourceKitId)?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
+  const approval=pilot?((isPublicSnapshotId(d.sourceKitId)||isPublishedFotusBatch(d.sourceKitId)&&rows[0].active===true&&rows[0].approved===true)?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
   const commercialFields=pilot?Object.fromEntries([
    'title','structureManufacturer','structureModel','structureCount','protectionManufacturer','protectionModel','protectionCount'
@@ -266,7 +268,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
-    if(isPublicSnapshotId(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:'Avaliação elétrica preliminar no estudo individual.'};
+    if(isPublicSnapshotId(x.id)||isPublishedFotusBatch(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:'Avaliação elétrica preliminar no estudo individual.'};
     else try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
