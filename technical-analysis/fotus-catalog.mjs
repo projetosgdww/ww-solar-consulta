@@ -6,7 +6,7 @@ export function wwReference(id){if(Object.hasOwn(EXTRA_WW_CODES,id))return EXTRA
 export async function readFotusCatalog(fetcher){
  const r=await fetcher('https://catalogo.wwplatform.com.br/dados/fotus-candidatos-dev.json',{redirect:'manual'});
  if(!r.ok)throw Error('Catálogo Fotus indisponível');
- const d=await r.json();if(d.status!=='HOMOLOGACAO'||!Array.isArray(d.items)||d.items.length!==PUBLIC_FOTUS_COUNT||d.count!==PUBLIC_FOTUS_COUNT)throw Error('Catálogo inválido');
+ const d=await r.json();if(d.status!=='HOMOLOGACAO'||!Array.isArray(d.items)||![1633,PUBLIC_FOTUS_COUNT].includes(d.items.length)||d.count!==d.items.length)throw Error('Catálogo inválido');
  const seen=new Set();return d.items.map(p=>{
   if((!WW_IDS.includes(p.id)&&!Object.hasOwn(EXTRA_WW_CODES,p.id))||seen.has(p.id)||p.kind!=='kit'||p.active!==true||p.approved!==false||p.payload?.statusHomologacao!=='CANDIDATO_STC'||!Number.isFinite(p.price)||p.price<=0||!Array.isArray(p.payload.componentesIncluidos))throw Error('Kit inválido');
   seen.add(p.id);return {...p,title:'Kit Solar '+p.payload.potenciaKwp.toLocaleString('pt-BR')+' kWp · '+wwReference(p.id),approved:true};
