@@ -97,8 +97,8 @@
   <div class="client-finder-copy"><strong>Encontre um kit para sua necessidade</strong></div>
   <label class="client-finder-label" for="client-target">Geração mensal desejada</label>
   <div class="client-finder-controls"><div class="target-input-wrap"><input id="client-target" type="number" min="200" max="2200" step="1" inputmode="numeric" placeholder="Ex.: 750" aria-label="Geração mensal desejada em quilowatt-hora" aria-describedby="client-finder-help"><span>kWh/mês</span></div><button type="button" id="client-target-apply" class="button button-accent">Encontrar kit</button><button type="button" id="client-target-clear" class="button button-outline" hidden>Limpar</button></div>
-  <input id="client-target-slider" type="range" min="200" max="2200" step="1" value="750" aria-label="Ajustar geração mensal desejada" aria-describedby="client-finder-help">
-  <div class="slider-endpoints"><span id="client-target-min">200 kWh</span><span id="client-target-max">2.200 kWh</span></div>
+  <input id="client-target-slider" type="range" min="200" max="10000" step="1" value="200" aria-label="Ajustar geração mensal desejada" aria-describedby="client-finder-help">
+  <div class="slider-endpoints"><span id="client-target-min">200 kWh</span><span id="client-target-max">10.000 kWh</span></div>
   <small class="client-finder-help" id="client-finder-help">Os resultados priorizam o kit mais próximo sem ficar abaixo do valor informado.</small>
 </div>
 <!-- Compatibilidade com os controladores de geração: busca textual desativada no catálogo oficial. -->
@@ -292,7 +292,7 @@
 <script src="./padrao-entrada-enel-ce.js?v=20261216-kit-rda-modal-v13" defer></script>
 <script src="./cliente-brand-logos.js?v=20261220-1" defer></script>
 <script src="./cliente-brand-filters.js?v=20261220-ordenacao-automatica-v1" defer></script>
-<script src="./cliente-dev.js?v=20261217-ux-v1&amp;brands=20261219-1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;estudo=20261219-v1&amp;top=20261220-v1&amp;preco=20261220-ordenacao-automatica-v1" defer></script>
+<script src="./cliente-dev.js?v=20261217-ux-v1&amp;brands=20261219-1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;estudo=20261219-v1&amp;top=20261220-v1&amp;preco=20261220-ordenacao-automatica-v1&amp;geracao=20261221-v1" defer></script>
 <script src="./consumo-core.js?v=20261117-consumo-v3" defer></script>
 <script src="./consumo-ui.js?v=20261117-consumo-v3" defer></script>
 <script src="./cliente-pwa.js?v=20261117-pwa-auto-update-v1" defer></script>
