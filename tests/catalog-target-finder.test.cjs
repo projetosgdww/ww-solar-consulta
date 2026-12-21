@@ -24,8 +24,8 @@ test('resultados priorizam a geração atendida mais próxima e não ficam abaix
  assert.ok(C.matchingKits(products,461,{includeHomologationCandidates:true}).every(p=>C.estimatedGeneration(p)>=461));
 });
 
-test('limpar remove o filtro de geração e mantém a lista de kits',()=>{
- assert.match(js,/function clearTarget\(\)\{[\s\S]*?S\.target=null;[\s\S]*?renderProducts\(\);/);
+test('limpar retorna a geração mínima e mantém a lista de kits',()=>{
+ assert.match(js,/function clearTarget\(\)\{[\s\S]*?S\.target=TARGET_MIN;[\s\S]*?renderProducts\(\);/);
  assert.match(js,/const \{items:filtered,brandFallback\}=selectNextKits\(kits,S\.target/);
  assert.doesNotMatch(html,/class="filterbar catalog-search-bar"/);
  assert.match(js,/S\.target!==null\?' · geração estimada ≥ '/);
@@ -51,7 +51,7 @@ test('campo e controle deslizante atualizam resultados localmente após debounce
  timers[1].fn();assert.equal(S.target,700);assert.equal(renders,1);
  assert.equal($('client-target').value,'700');assert.equal($('client-target-slider').value,'700');
  $('client-target').value='9999';ctx.queueTargetFilter('9999',{preserveField:true});assert.equal(timers.length,3);timers[2].fn();
- assert.equal(S.target,9999);assert.equal($('client-target').value,'9999');assert.equal($('client-target-slider').value,'800');
+ assert.equal(S.target,9999);assert.equal($('client-target').value,'9999');assert.equal($('client-target-slider').value,'9999');
  ctx.queueTargetFilter('',{preserveField:true});assert.equal(timers.length,3);
 });
 
