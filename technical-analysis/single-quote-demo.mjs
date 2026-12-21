@@ -9,6 +9,10 @@ import {autoEngineeringForDraft} from './auto-engineering.mjs';
 import {auditCatalogKits} from './kit-readiness.mjs';
 import {buildGenerationInsights} from './generation-insights.mjs';
 import {reportModal} from './report-modal.mjs';
+export function proposalKitLabel(row){
+ const compact=(v,n)=>{const s=String(v||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s;};
+ return [wwReference(row.id),row.title,compact(row.payload?.inversor,76),compact(row.payload?.fixacao,55)].filter(Boolean).join(' · ');
+}
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
 const fmt=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -421,7 +425,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   closeQuick=()=>{quickPanel.hidden=true;newProposal.setAttribute('aria-expanded','false');};
   newProposal.addEventListener('click',()=>{
    if(!quickPanel.hidden){closeQuick();return;}
-   quickKit.replaceChildren(blank);for(const row of kitRows){const option=el('option',row.title+' · '+String(row.payload?.inversor||'').slice(0,52));option.value=row.id;option.disabled=!!row.commercial?.issue;quickKit.append(option);}
+   quickKit.replaceChildren(blank);for(const row of kitRows){const option=el('option',proposalKitLabel(row));option.value=row.id;option.disabled=!!row.commercial?.issue;quickKit.append(option);}
    quickKit.value='';quickName.value='';quickCity.value='Canindé';modalStatus.textContent='';
    historyOpen=false;historyPanel.hidden=true;historyButton.setAttribute('aria-expanded','false');quickPanel.hidden=false;newProposal.setAttribute('aria-expanded','true');quickPanel.scrollIntoView({block:'nearest'});quickKit.focus();
   });
@@ -561,7 +565,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   ||collator.compare(a.id,b.id));
  const report=auditCatalogKits(kitRows),summary=report.counts,coverage=report.layouts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<kitRows.length;i++){const row=kitRows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
- const opt=el('option',row.title+' · '+inv+' · '+(pilot?(row.commercial?.issue?'Preço não liberado':row.payload?.statusHomologacao?.startsWith('CANDIDATO')?'Proposta disponível · revisão técnica':'Proposta disponível'):audit.label)+' · '+wwReference(row.id));opt.value=row.id;opt.title='Kit '+wwReference(row.id);kitSelect.append(opt);}
+ const opt=el('option',proposalKitLabel(row));opt.value=row.id;opt.title='Kit '+wwReference(row.id);kitSelect.append(opt);}
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits com diagrama · '+(rows.length-coverage.pending)+' com distribuição de strings ou entradas · '+coverage.pending+' com distribuição a definir.';
  if(pilot){
   blank.hidden=true;
