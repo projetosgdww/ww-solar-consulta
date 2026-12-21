@@ -73,6 +73,7 @@
   const isSoollarDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC'||isSoollarReviewed(p);
   const quotableProduct=p=>!isSoollarDraft(p)&&(p?.kind==='kit' ||
     (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)));
+  const recommendableKit=p=>p?.kind==='kit'&&(quotableProduct(p)||isSoollarReviewed(p));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
   function isProductionFotusCandidate(p){return FOTUS_PRODUCTION_HOST&&isFotusCandidate(p);}
   function available(){return S.catalog.filter(p=>p.active===true&&Number(p.price)>0&&(((p.approved===true||isFotusCandidate(p))&&quotableProduct(p))||isSoollarDraft(p)));}
@@ -1436,7 +1437,7 @@
     const target=Number(event.detail?.kwh);
     if(!Number.isFinite(target)||target<=0)return;
     const products=available();
-    const kit=C.recommendedKit(products.filter(quotableProduct),target,{includeHomologationCandidates:true});
+    const kit=C.recommendedKit(products.filter(recommendableKit),target,{includeHomologationCandidates:true});
     const max=Math.max(0,...products.filter(p=>p.kind==='kit')
       .map(p=>C.estimatedGeneration(p)).filter(n=>Number.isFinite(n)&&n>0));
     document.dispatchEvent(new CustomEvent('wwsolar:consumo-result',{detail:{
@@ -1452,7 +1453,7 @@
     const id=String(event.detail?.id||'');
     const kwh=Number(event.detail?.kwh);
     if(!/^[A-Za-z0-9-]{1,100}$/.test(id)||!Number.isFinite(kwh)||kwh<=0)return;
-    const item=available().find(p=>p.id===id&&p.kind==='kit'&&quotableProduct(p));
+    const item=available().find(p=>p.id===id&&recommendableKit(p));
     if(!item||C.estimatedGeneration(item)<kwh)return;
     if(dedicatedRoute==='consumo'){openCatalogForTarget(kwh,id);return;}
     // Reutiliza os filtros de kits existentes, sem selecionar automaticamente compras.
