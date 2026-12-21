@@ -24,8 +24,8 @@ test('resultados priorizam a geração atendida mais próxima e não ficam abaix
  assert.ok(C.matchingKits(products,461,{includeHomologationCandidates:true}).every(p=>C.estimatedGeneration(p)>=461));
 });
 
-test('limpar remove o filtro de geração e mantém a lista de kits',()=>{
- assert.match(js,/function clearTarget\(\)\{[\s\S]*?S\.target=null;[\s\S]*?renderProducts\(\);/);
+test('limpar retorna a geração mínima e mantém a lista de kits',()=>{
+ assert.match(js,/function clearTarget\(\)\{[\s\S]*?S\.target=TARGET_MIN;[\s\S]*?renderProducts\(\);/);
  assert.match(js,/const \{items:filtered,brandFallback\}=selectNextKits\(kits,S\.target/);
  assert.doesNotMatch(html,/class="filterbar catalog-search-bar"/);
  assert.match(js,/S\.target!==null\?' · geração estimada ≥ '/);
