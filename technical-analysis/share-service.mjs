@@ -117,6 +117,8 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
   structureAnalysis=k.structureAnalysis;
   connectionKit=k.connectionKit;
   technicalIssue=technicalKitIssue(k);
+  if(pilot&&['constraint_exceeded','micro_constraint_exceeded'].includes(k.engineering?.status))
+   throw new HttpError(409,'O estudo elétrico deste kit indica limite excedido. A emissão aguarda revisão do dimensionamento.');
   const approval=pilot?(publishedRow?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
   const commercialFields=pilot?Object.fromEntries([
