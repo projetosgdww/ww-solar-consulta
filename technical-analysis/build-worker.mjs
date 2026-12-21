@@ -18,7 +18,7 @@ export async function buildTechnicalWorker(here,{official=false}={}){
  let ready=false,adminSchema=false;try{ready=!!(await env.TECHNICAL_DB.prepare("SELECT 1 AS ok").first())?.ok;await env.TECHNICAL_DB.prepare('SELECT count(*) AS total FROM technical_admins').first();adminSchema=true;}catch{}
  let catalogProbe;
  if(new URL(request.url).searchParams.get('catalog')==='1'){
-  try{const rows=await modules['public-kit-catalog.mjs'].readPublicKitCatalog((...args)=>fetch(...args));catalogProbe={ok:true,count:rows.length};}
+  try{const rows=await modules['public-kit-catalog.mjs'].readPublicKitCatalog((...args)=>fetch(...args),env.CATALOG_PUBLISHABLE_KEY);catalogProbe={ok:true,count:rows.length};}
   catch{catalogProbe={ok:false};}
  }
  let upstream={reachable:false};try{const r=await fetch('https://drutoqwkjzdsirqthdux.supabase.co/auth/v1/health',{headers:{apikey:env.CATALOG_PUBLISHABLE_KEY||''},redirect:'manual'});upstream={reachable:true,status:r.status,redirected:r.status>=300&&r.status<400};}catch(e){upstream={reachable:false,exception:e?.name||'unknown',code:String(e?.message||'').toLowerCase().includes('fetch')?'FETCH_FAILURE':'OTHER'};}

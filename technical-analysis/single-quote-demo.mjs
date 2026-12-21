@@ -561,7 +561,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
   ||collator.compare(a.id,b.id));
  const report=auditCatalogKits(kitRows),summary=report.counts,coverage=report.layouts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<kitRows.length;i++){const row=kitRows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
- const opt=el('option',row.title+' · '+inv+' · '+(pilot?(row.commercial?.issue?'Preço não liberado':'Proposta disponível'):audit.label)+' · '+wwReference(row.id));opt.value=row.id;opt.title='Kit '+wwReference(row.id);kitSelect.append(opt);}
+ const opt=el('option',row.title+' · '+inv+' · '+(pilot?(row.commercial?.issue?'Preço não liberado':row.payload?.statusHomologacao?.startsWith('CANDIDATO')?'Proposta disponível · revisão técnica':'Proposta disponível'):audit.label)+' · '+wwReference(row.id));opt.value=row.id;opt.title='Kit '+wwReference(row.id);kitSelect.append(opt);}
  kitSelect.disabled=false;kitStatus.textContent=rows.length+' kits com diagrama · '+(rows.length-coverage.pending)+' com distribuição de strings ou entradas · '+coverage.pending+' com distribuição a definir.';
  if(pilot){
   blank.hidden=true;

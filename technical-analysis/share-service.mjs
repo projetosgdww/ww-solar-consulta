@@ -95,11 +95,13 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
  }
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
-  let r;
-  if(pilot&&isPublicSnapshotId(d.sourceKitId)){
+  let r,publishedRow=null;
+  if(pilot){
    let catalog;try{catalog=await readCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo público indisponível.');}
-   const row=catalog.find(x=>x.id===d.sourceKitId);if(!row)throw new HttpError(400,'Kit não disponível.');
-   r=new Response(JSON.stringify([row]),{status:200});
+   publishedRow=catalog.find(x=>x.id===d.sourceKitId)||null;
+  }
+  if(publishedRow){
+   r=new Response(JSON.stringify([publishedRow]),{status:200});
   }else if(actor.role==='seller'){
    r=await fetcher(BASE+'/rest/v1/rpc/wwsolar_seller_catalog_kits',{method:'POST',headers:{...actor.headers,'Content-Type':'application/json'},body:JSON.stringify({p_kit_id:d.sourceKitId}),redirect:'manual'});
   }else{
@@ -115,7 +117,7 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
   structureAnalysis=k.structureAnalysis;
   connectionKit=k.connectionKit;
   technicalIssue=technicalKitIssue(k);
-  const approval=pilot?((isPublicSnapshotId(d.sourceKitId)||isPublishedFotusBatch(d.sourceKitId)&&rows[0].active===true&&rows[0].approved===true)?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
+  const approval=pilot?(publishedRow?{issue:null,priceCents:k.storedPriceCents}:commercialApproval(rows[0],k,pilot)):null;
   if(approval?.issue)throw new HttpError(409,approval.issue);
   const commercialFields=pilot?Object.fromEntries([
    'title','structureManufacturer','structureModel','structureCount','protectionManufacturer','protectionModel','protectionCount'
@@ -155,6 +157,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   }
   if(!['create','revoke','session','kits','history','knowledge','knowledge_detail'].includes(data.action))throw new HttpError(400,'Ação inválida.');
   const actor=await authorizeActor(request,env,fetcher,official);
+  const readPublished=()=>readCatalog(fetcher,env.CATALOG_PUBLISHABLE_KEY);
   let pilot=null;
   if(official){
    try{pilot=JSON.parse(env.PILOT_KIT_APPROVALS);}catch{}
@@ -260,15 +263,16 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     }
     if(!complete)throw new HttpError(503,'Catálogo excedeu limite de leitura [KITS_LIMIT].');
    }
-   if(pilot){try{rows.push(...await readCatalog(fetcher));}catch{throw new HttpError(503,'Catálogo público indisponível.');}}
-   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+   let publishedIds=new Set();
+   if(pilot){try{const published=await readPublished();publishedIds=new Set(published.map(p=>p.id));rows.push(...published);}catch{throw new HttpError(503,'Catálogo público indisponível.');}}
+   const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','statusHomologacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    // O catálogo público é a fonte vigente quando o mesmo ID também existe no cadastro comercial.
    const uniqueRows=[...new Map(rows.map(x=>[x.id,x])).values()];
    const kits=uniqueRows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
-    if(isPublicSnapshotId(x.id)||isPublishedFotusBatch(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:'Avaliação elétrica preliminar no estudo individual.'};
+    if(publishedIds.has(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:x.payload?.statusHomologacao?.includes('CANDIDATO')?'Composição em revisão técnica.':'Avaliação elétrica preliminar no estudo individual.'};
     else try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
     return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
    });
@@ -280,7 +284,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    await env.TECHNICAL_DB.prepare('UPDATE technical_links SET revoked_ms=? WHERE report_id IN (SELECT id FROM technical_reports WHERE id=? AND owner_id=?) AND revoked_ms IS NULL').bind(now,data.reportId,actor.id).run();
    return response(200,{ok:true});
   }
-  const snapshot=await validatedDraft(data.draft,actor,fetcher,pilot,readCatalog);
+  const snapshot=await validatedDraft(data.draft,actor,fetcher,pilot,readPublished);
   const id=cryptoImpl.randomUUID(),secret=await generateShareToken(cryptoImpl);
   const token=pilot?await sealShareName(secret,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):secret;
   const historyName=pilot?await sealHistoryName(id,snapshot.project.customerName,env.PILOT_NAME_KEY,cryptoImpl):null;

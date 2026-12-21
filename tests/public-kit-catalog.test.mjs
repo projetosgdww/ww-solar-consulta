@@ -39,3 +39,18 @@ test('invalid Sou Energy snapshots fail closed',async()=>{
   await assert.rejects(readSouCatalog(async()=>Response.json(d)));
  }
 });
+
+import {readPublicKitCatalog} from '../technical-analysis/public-kit-catalog.mjs';
+test('propostas acompanha toda a publicação, inclusive kits em revisão e novos cadastros',async()=>{
+ const make=(id,status='CANDIDATO_SOO_CC')=>({id,kind:'kit',title:'Kit solar',price:125,active:true,approved:false,
+  payload:{placas:2,moduloWp:500,potenciaKwp:1,moduloFabricante:'A',inversor:'B',tipoRede:'220 V',fixacao:'Solo',
+   componentesIncluidos:['2 módulos'],statusHomologacao:status}});
+ const sool=make('WW-SOO-FOR-01'),newKit={...make('WW-CAT-NOVO-001'),approved:true};
+ const manifest={version:1,databaseIdPattern:'^WW-CAT-',count:1,groups:[{count:1,items:[sool]}]};
+ const fetcher=async url=>Response.json(url.includes('catalogo-publicacao')?manifest:
+  url.includes('details_dev')?[{id:newKit.id,details:newKit.payload}]:[newKit]);
+ const rows=await readPublicKitCatalog(fetcher,'public-test');
+ assert.deepEqual(rows.map(x=>x.id),[sool.id,newKit.id]);
+ assert.equal(rows[0].payload.statusHomologacao,'CANDIDATO_SOO_CC');
+ assert.equal(rows[1].price,125);
+});
