@@ -6,7 +6,7 @@
   // Tema temporário: Natal de 16 a 25 de dezembro (horário local do visitante).
   // Desativa automaticamente a decoração em 26/12; o layout permanente continua ativo.
   const DEV_CHRISTMAS_CARD_TEST=(()=>{const now=new Date();return now.getMonth()===11&&now.getDate()>=16&&now.getDate()<=25;})();
-  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:null,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
+  const S={db:null,user:null,admin:false,catalog:[],lines:[],kind:'kit',category:'all',query:'',page:0,target:200,cartUpdatedAt:null,cartInvalid:false,saveQueue:Promise.resolve(),timer:null,toastTimer:null,drawerOpen:false,expiryNotified:false,checkoutPending:false,orderKey:null,recoveryMode:false,pendingProductId:null};
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
@@ -523,7 +523,7 @@
   }
   const number=n=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(Number(n)||0);
   const decimal=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
-  const TARGET_MIN=200,TARGET_FALLBACK_MAX=2200;
+  const TARGET_MIN=200,TARGET_SLIDER_MAX=10000,TARGET_FALLBACK_MAX=2200;
   let importedTarget=null;
   function catalogTargetMax(){
     const generations=available().filter(p=>p.kind==='kit')
@@ -532,8 +532,8 @@
   }
   function syncTargetRange({preserveField=false}={}){
     const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
-    const max=catalogTargetMax();
-    const prior=Number($('client-target-slider').value)||750;
+    const max=TARGET_SLIDER_MAX;
+    const prior=Number($('client-target-slider').value)||TARGET_MIN;
     if(S.target!==null)S.target=Math.max(min,Math.min(100000,S.target));
     const displayTarget=Math.max(min,Math.min(max,S.target===null?prior:S.target));
     const field=$('client-target'),slider=$('client-target-slider');
@@ -543,7 +543,7 @@
     slider.style.setProperty('--range-progress',(max>min?Math.max(0,Math.min(100,(displayTarget-min)/(max-min)*100)):0)+'%');
     $('client-target-min').textContent=number(min)+' kWh';
     $('client-target-max').textContent=number(max)+' kWh';
-    const clearButton=$('client-target-clear');if(clearButton)clearButton.hidden=S.target===null;
+    const clearButton=$('client-target-clear');if(clearButton)clearButton.hidden=S.target===null||S.target===TARGET_MIN;
   }
   function setTarget(v,fromEconomia=false,{preserveField=false}={}){
     if(String(v).trim()==='')return;
@@ -578,8 +578,8 @@
   }
   function clearTarget(){
     cancelTargetFilter();
-    importedTarget=null;S.target=null;S.page=0;$('client-target').value='';
-    $('client-target-slider').value='750';syncTargetRange();renderProducts();
+    importedTarget=null;S.target=TARGET_MIN;S.page=0;$('client-target').value=String(TARGET_MIN);
+    $('client-target-slider').value=String(TARGET_MIN);syncTargetRange();renderProducts();
   }
   function setKind(kind){
     S.kind='kit';
