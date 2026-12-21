@@ -141,7 +141,7 @@ test('D1 commercial approval exposes a price only for the exact reviewed catalog
  assert.equal((await list()).kits[0].commercial.priceCents,null);
 });
 
-test('an approved price issues a proposal while preserving an electrical warning',async()=>{
+test('an approved price cannot override an exceeded electrical limit',async()=>{
  const uid='12345678-1234-1234-1234-123456789abc',revision='2026-11-17T18:38:53.904737Z';
  const kit={id:'FOTUS-2400-SOLIS-3',kind:'kit',title:'Kit 2,40 kWp',price:7857.72,
   updated_at:revision,active:true,approved:true,payload:{placas:4,moduloWp:600,potenciaKwp:2.4,
@@ -163,14 +163,8 @@ test('an approved price issues a proposal while preserving an electrical warning
  const options={official:true,clock:()=>now,fetcher,cryptoImpl:webcrypto};
  const post=data=>handleShare(req(data,{Authorization:'Bearer '+token}),env,options);
  const issued=await post({action:'create',draft});
- assert.equal(issued.status,201,await issued.clone().text());
- const link=await issued.json(),{snapshot}=await(await post({action:'read',token:link.token})).json();
- assert.equal(snapshot.quote.salePriceCents,785772);
- assert.deepEqual(snapshot.connectionKit,{id:kit.id,payload:{tipoRede:'Monofásico 220 V',inversor:kit.payload.inversor,
-  componentesIncluidos:['1 × inversor Solis 3 kW (S6-GR1P-M)']}});
- assert.doesNotMatch(JSON.stringify(snapshot.connectionKit),/privateCostCents|12345/);
- assert.equal(snapshot.technicalReview.issue,'Limite elétrico excedido no cenário analisado.');
- assert.equal(snapshot.technical.layout.status,'constraint_exceeded');
+ assert.equal(issued.status,409);
+ assert.match((await issued.json()).error,/limite excedido/);
 });
 
 test('temporary proposals freeze the selected kit, charts, strings and structural checks',async()=>{
