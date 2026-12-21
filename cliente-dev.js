@@ -523,7 +523,7 @@
   }
   const number=n=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(Number(n)||0);
   const decimal=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
-  const TARGET_MIN=200,TARGET_FALLBACK_MAX=2200;
+  const TARGET_MIN=200,TARGET_SLIDER_MAX=10000,TARGET_FALLBACK_MAX=2200;
   let importedTarget=null;
   function catalogTargetMax(){
     const generations=available().filter(p=>p.kind==='kit')
@@ -532,8 +532,8 @@
   }
   function syncTargetRange({preserveField=false}={}){
     const min=Math.min(TARGET_MIN,importedTarget??TARGET_MIN);
-    const max=catalogTargetMax();
-    const prior=Number($('client-target-slider').value)||750;
+    const max=TARGET_SLIDER_MAX;
+    const prior=Number($('client-target-slider').value)||TARGET_MIN;
     if(S.target!==null)S.target=Math.max(min,Math.min(100000,S.target));
     const displayTarget=Math.max(min,Math.min(max,S.target===null?prior:S.target));
     const field=$('client-target'),slider=$('client-target-slider');
@@ -579,7 +579,7 @@
   function clearTarget(){
     cancelTargetFilter();
     importedTarget=null;S.target=null;S.page=0;$('client-target').value='';
-    $('client-target-slider').value='750';syncTargetRange();renderProducts();
+    $('client-target-slider').value=String(TARGET_MIN);syncTargetRange();renderProducts();
   }
   function setKind(kind){
     S.kind='kit';
