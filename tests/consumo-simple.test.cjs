@@ -82,7 +82,7 @@ test('sugestão utiliza catálogo real com geração igual ou superior, sem inve
  assert.equal(catalog.estimatedGeneration(kits[1]),460.8);
  const app=fs.readFileSync('cliente-dev.js','utf8');
  assert.match(app,/wwsolar:consumo-recommend/);
- assert.match(app,/C\.recommendedKit\(products\.filter\(quotableProduct\),target,\{includeHomologationCandidates:true\}\)/);
+ assert.match(app,/C\.recommendedKit\(products\.filter\(recommendableKit\),target,\{includeHomologationCandidates:true\}\)/);
  assert.match(app,/wwsolar:consumo-open-kit/);
  assert.match(app,/setTarget\(Math\.round\(kwh\),true\)/);
  assert.match(js,/wwsolar:consumo-result/);
@@ -113,3 +113,15 @@ test('limite de geração acompanha kits ativos e aprovados, preserva sincronism
  rows=[{kind:'kit',active:true,approved:true,price:1,payload:{placas:200,moduloWp:620}}];ctx.syncTargetRange();assert.equal(ctx.catalogTargetMax(),15900);assert.equal($('client-target').max,'100000');
  rows=[];assert.equal(ctx.catalogTargetMax(),2200);
 });
+
+ test('recomendação inclui somente o Soollar com composição conferida sem liberar carrinho',()=>{
+  const app=fs.readFileSync('cliente-dev.js','utf8');
+  const match=app.match(/const recommendableKit=p=>[^;]+;/);
+  assert.ok(match);
+  const eligible=Function('quotableProduct','isSoollarReviewed',match[0]+'return recommendableKit;')(
+    p=>p.status==='normal',p=>p.id==='WW-SOO-FOR-07'&&p.status==='conferida');
+  assert.equal(eligible({kind:'kit',id:'WW-SOO-FOR-07',status:'conferida'}),true);
+  assert.equal(eligible({kind:'kit',id:'WW-SOO-FOR-08',status:'rascunho'}),false);
+  assert.equal(eligible({kind:'piece',status:'normal'}),false);
+  assert.match(app,/p\.id===id&&recommendableKit\(p\)/);
+ });
