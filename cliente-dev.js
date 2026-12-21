@@ -69,7 +69,8 @@
      && /^55\d{10,11}$/.test(cfg.whatsapp||'');
   // A vitrine oficial vende kits geradores; serviços PRJ-B continuam opcionais.
   // As peças avulsas permanecem no banco para o montador interno, jamais no checkout.
-  const isSoollarDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC';
+  const isSoollarReviewed=p=>p?.id==='WW-SOO-FOR-07'&&p?.payload?.statusHomologacao==='COMPOSICAO_CONFERIDA';
+  const isSoollarDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC'||isSoollarReviewed(p);
   const quotableProduct=p=>!isSoollarDraft(p)&&(p?.kind==='kit' ||
     (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
@@ -697,7 +698,8 @@
       card.dataset.productId=p.id;
       card.setAttribute('aria-label',cardTitle+'. Módulos: '+identity.modules+'. Inversor: '+identity.inverter);
       const top=el('div',undefined,'kit-top ww-kit-head');
-      if(isSoollarDraft(p))top.append(el('span','Soollar · revisão técnica pendente','kit-status ww-kit-quote'));
+      if(isSoollarReviewed(p))top.append(el('span','Composição conferida','kit-status ww-kit-quote'));
+      else if(isSoollarDraft(p))top.append(el('span','Soollar · revisão técnica pendente','kit-status ww-kit-quote'));
       if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3',cardTitle,'ww-kit-title'));
@@ -819,7 +821,8 @@
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
+      if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, projeto, instalação e ajustes no local à parte, conforme orientação do responsável técnico. Consulte o valor de venda.','ww-kit-detail-note'));
+      else if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
       if(isSoollarDraft(p)){
         const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
         contact.href='https://wa.me/5585992723637?text='+encodeURIComponent('Olá! Gostaria de cotar o kit '+cardTitle+' ('+displaySku(p.id)+').');
@@ -831,8 +834,11 @@
       const commercial=el('div',undefined,'ww-kit-commercial');
       commercial.append(el('span','Valor dos equipamentos','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
-      price.append(el('span','R$','ww-kit-price-currency'));
-      price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
+      if(isSoollarReviewed(p))price.append(el('strong','Sob consulta','ww-kit-price-value'));
+      else {
+        price.append(el('span','R$','ww-kit-price-currency'));
+        price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
+      }
       commercial.append(price);
       // Ao clicar, mostrar detalhes do kit; o carrinho continua com add(p.id).
       // Sem login, manter a autenticação original antes de permitir cotação.
