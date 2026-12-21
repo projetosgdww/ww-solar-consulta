@@ -821,7 +821,7 @@
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, projeto, instalação e ajustes no local à parte, conforme orientação do responsável técnico. Consulte o valor de venda.','ww-kit-detail-note'));
+      if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, projeto, instalação e ajustes no local à parte, conforme orientação do responsável técnico.','ww-kit-detail-note'));
       else if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
       if(isSoollarDraft(p)){
         const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
@@ -834,11 +834,8 @@
       const commercial=el('div',undefined,'ww-kit-commercial');
       commercial.append(el('span','Valor dos equipamentos','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
-      if(isSoollarReviewed(p))price.append(el('strong','Sob consulta','ww-kit-price-value'));
-      else {
-        price.append(el('span','R$','ww-kit-price-currency'));
-        price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
-      }
+      price.append(el('span','R$','ww-kit-price-currency'));
+      price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
       commercial.append(price);
       // Ao clicar, mostrar detalhes do kit; o carrinho continua com add(p.id).
       // Sem login, manter a autenticação original antes de permitir cotação.
