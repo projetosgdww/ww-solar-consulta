@@ -18,7 +18,8 @@ test('cards de kits usam somente dados reais e identidade por SKU',()=>{
  assert.match(card,/card\.dataset\.productId=p\.id/);
  assert.match(card,/SKU: '\+displaySku\(p\.id\)/);
  assert.match(card,/C\.commercialKitName\(p,C\.publicKitCode\(p\.id\)\)/);
- assert.match(card,/Código WW: '\+C\.publicKitCode\(p\.id\)/);
+ assert.doesNotMatch(card,/Código WW: '\+C\.publicKitCode\(p\.id\)/);
+ assert.match(card,/el\('span','SKU: '\+displaySku\(p\.id\),'ww-kit-modal-sku'\)/);
  assert.match(card,/el\('span','Geração estimada:','ww-kit-generation-label'\),\s*el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
  assert.match(card,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
  assert.doesNotMatch(card,/Geração média de '\+number\(advertised\)/);
