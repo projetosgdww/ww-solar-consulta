@@ -17,7 +17,8 @@ test('cards de kits usam somente dados reais e identidade por SKU',()=>{
  assert.match(card,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
  assert.match(card,/card\.dataset\.productId=p\.id/);
  assert.match(card,/SKU: '\+displaySku\(p\.id\)/);
- assert.match(card,/Kit Solar '\+decimal\(kwp\)\+' kWp'/);
+ assert.match(card,/C\.commercialKitName\(p,C\.publicKitCode\(p\.id\)\)/);
+ assert.match(card,/Código WW: '\+C\.publicKitCode\(p\.id\)/);
  assert.match(card,/el\('span','Geração estimada:','ww-kit-generation-label'\),\s*el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
  assert.match(card,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
  assert.doesNotMatch(card,/Geração média de '\+number\(advertised\)/);
