@@ -64,8 +64,9 @@
 .ww-mobile-bottom-nav { display:none; }
 @media (max-width:700px) {
   html.ww-bottom-nav-ready body { padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)); }
-  html.ww-bottom-nav-ready .ww-stable-header #client-mobile-nav-trigger,
-  html.ww-bottom-nav-ready .ww-stable-header #client-nav { display:none !important; }
+  /* Com a navegação inferior disponível, evita o menu duplicado no cabeçalho. */
+  html.ww-bottom-nav-ready #client-mobile-nav-trigger,
+  html.ww-bottom-nav-ready #client-nav { display:none !important; }
   html.ww-bottom-nav-ready .ww-mobile-bottom-nav {
     position:fixed; bottom:0; left:0; right:0; z-index:40;
     display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px;
