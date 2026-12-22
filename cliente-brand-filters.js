@@ -1,81 +1,128 @@
 (() => {
   'use strict';
   const groups={
-    inverter:{label:'Inversor',brands:[['auxsol','Auxsol'],['deye','Deye'],['goodwe','GoodWe'],['solis','Solis'],['solplanet','Solplanet'],['sungrow','Sungrow'],['saj','SAJ'],['tsuness','Tsuness']]},
-    module:{label:'Módulo',brands:[['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar'],['tsun','TSUN'],['renepv','RenePV']]}
+    inverter:{label:'Inversores',brands:[['auxsol','Auxsol'],['deye','Deye'],['goodwe','GoodWe'],['solis','Solis'],['solplanet','Solplanet'],['sungrow','Sungrow'],['saj','SAJ'],['tsuness','Tsuness']]},
+    module:{label:'Módulos',brands:[['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar'],['tsun','TSUN'],['renepv','RenePV']]}
   };
-  const selected={inverter:'',module:''};
+  const structures=[['ceramica','Cerâmica'],['fibrocimento','Fibrocimento'],['fibrometal','Fibrometal'],['metalica','Metálica'],['mini-trilho','Mini trilho'],['laje','Laje'],['solo','Solo'],['outra','Outra estrutura']];
+  const selected={inverter:'',module:'',structure:''};
   const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  function brandOf(product,group){
-    const value=normalize(group==='inverter'?product.payload?.inversor:product.payload?.moduloFabricante);
-    return groups[group].brands.find(([id,name])=>{
-      const terms=id==='solar-n-plus'?['solar n plus']:id==='ronma'?['ronma']:id==='tcl'?['tcl']:[id];
-      return terms.some(term=>new RegExp('(^|[^a-z0-9])'+term+'([^a-z0-9]|$)').test(value));
-    })?.[0]||'';
+  const cache=new WeakMap();
+  function attributes(product){
+    if(cache.has(product))return cache.get(product);
+    const inverter=normalize(product.payload?.inversor),module=normalize(product.payload?.moduloFabricante);
+    function brand(value,group){
+      return groups[group].brands.find(([id])=>{
+        const term=id==='solar-n-plus'?'solar n plus':id;
+        return new RegExp('(^|[^a-z0-9])'+term+'([^a-z0-9]|$)').test(value);
+      })?.[0]||'';
+    }
+    let fix=normalize(product.payload?.fixacao),types=[];
+    if(/mini[\s-]*trilho/.test(fix))types.push('mini-trilho');
+    else {
+      if(/fibro[\s-]*metal/.test(fix)){types.push('fibrometal');fix=fix.replace(/fibro[\s-]*metal/g,'');}
+      if(/\bceramic[oa]s?\b/.test(fix))types.push('ceramica');
+      if(/\bfibrocimento\b/.test(fix))types.push('fibrocimento');
+      if(/\bmetal(?:ic[oa]s?)?\b/.test(fix))types.push('metalica');
+      if(/\blaje\b/.test(fix))types.push('laje');
+      if(/\bsolo\b/.test(fix))types.push('solo');
+    }
+    if(!types.length)types=['outra'];
+    const result={inverter:brand(inverter,'inverter'),module:brand(module,'module'),structure:types};
+    cache.set(product,result);return result;
   }
+  function matches(product,except='',selection=selected){
+    if(!product||typeof product!=='object')return false;
+    const a=attributes(product);
+    return (!selection.inverter||except==='inverter'||a.inverter===selection.inverter)
+      &&(!selection.module||except==='module'||a.module===selection.module)
+      &&(!selection.structure||except==='structure'||a.structure.includes(selection.structure));
+  }
+  function options(kits,selection=selected){
+    const result={inverter:new Set(),module:new Set(),structure:new Set()};
+    for(const p of kits){
+      const a=attributes(p);
+      for(const group of ['inverter','module','structure']){
+        if(!matches(p,group,selection))continue;
+        if(group==='structure')a.structure.forEach(v=>result.structure.add(v));
+        else if(a[group])result[group].add(a[group]);
+      }
+    }
+    return result;
+  }
+  function clear(){for(const g of Object.keys(selected))selected[g]='';}
   let signature='',onChange=()=>{};
   function enableBrandMotion(button){
     button.addEventListener('pointerenter',event=>{
       if(event.pointerType==='mouse'||event.pointerType==='pen')button.classList.add('is-pointer-over');
     });
-    for(const type of ['pointerleave','pointercancel']){
+    for(const type of ['pointerleave','pointercancel'])
       button.addEventListener(type,()=>button.classList.remove('is-pointer-over'));
-    }
   }
   function updateButtons(root){
-    root.querySelectorAll('button[data-brand]').forEach(button=>{
-      const active=button.dataset.group==='all'?Object.values(selected).every(v=>!v):selected[button.dataset.group]===button.dataset.brand;
+    root.querySelectorAll('button[data-filter-group]').forEach(button=>{
+      const group=button.dataset.filterGroup,id=button.dataset.filterValue;
+      const active=group==='all'? !selected.inverter&&!selected.module : selected[group]===id;
       button.setAttribute('aria-pressed',String(active));
     });
   }
   function render(kits,callback){
-    const root=document.getElementById('client-brand-filters');
-    if(!root)return;
+    const root=document.getElementById('client-brand-filters'),structureRoot=document.getElementById('client-structure-filters');
+    if(!root||!structureRoot)return;
     onChange=callback;
-    const available=Object.fromEntries(Object.keys(groups).map(g=>[g,new Set(kits.map(p=>brandOf(p,g)).filter(Boolean))]));
-    const next=JSON.stringify(Object.values(available).map(s=>[...s].sort()));
+    const available=options(kits);
+    const next=JSON.stringify(Object.values(available).map(s=>[...s].sort()).concat([selected]));
     if(next!==signature){
-      signature=next;root.replaceChildren();
-      const heading=document.createElement('p');heading.className='catalog-brand-heading';
-      heading.textContent='Consulte por marca';root.append(heading);
+      signature=next;
+      const focused=document.activeElement,focusGroup=focused?.dataset?.filterGroup,focusValue=focused?.dataset?.filterValue;
+      root.replaceChildren();structureRoot.replaceChildren();
+      const heading=document.createElement('p');heading.className='catalog-brand-heading';heading.textContent='Consulte por marca';root.append(heading);
+      function addButton(container,group,id,name,brand=false){
+        const button=document.createElement('button');button.type='button';
+        button.dataset.filterGroup=group;button.dataset.filterValue=id;
+        button.className=brand?'catalog-brand-button':'catalog-structure-button';
+        button.setAttribute('aria-label',name+(group==='inverter'?' · Inversores':group==='module'?' · Módulos':''));button.title=name;
+        if(brand)enableBrandMotion(button);
+        if(group==='all'){
+          button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+        }else if(brand&&window.WWSOLAR_BRAND_LOGOS?.[id]){
+          const img=document.createElement('img');img.src=window.WWSOLAR_BRAND_LOGOS[id];img.alt='';button.append(img);
+        }else button.textContent=name;
+        button.addEventListener('click',()=>{
+          if(group==='all'){selected.inverter='';selected.module='';}
+          else selected[group]=selected[group]===id?'':id;
+          onChange();
+        });
+        container.append(button);
+      }
       let addedAll=false;
       for(const [group,config] of Object.entries(groups)){
-        if(!available[group].has(selected[group]))selected[group]='';
-        if(!available[group].size)continue;
+        const ids=new Set(available[group]);if(selected[group])ids.add(selected[group]);
+        if(!ids.size)continue;
         const row=document.createElement('div');row.className='catalog-brand-row';
+        const caption=document.createElement('span');caption.className='catalog-brand-caption';caption.textContent=config.label;
         const choices=document.createElement('div');choices.className='catalog-brand-choices';
         choices.setAttribute('role','group');choices.setAttribute('aria-label','Filtrar por '+config.label.toLowerCase());
-        function add(id,name){
-          const button=document.createElement('button');button.type='button';button.dataset.group=group;button.dataset.brand=id;
-          button.className='catalog-brand-button';
-          enableBrandMotion(button);
-          button.setAttribute('aria-label',name+' · '+config.label);
-          if(window.WWSOLAR_BRAND_LOGOS?.[id]){
-            const img=document.createElement('img');img.src=window.WWSOLAR_BRAND_LOGOS[id];img.alt='';button.append(img);
-          }else button.textContent=name;
-          button.addEventListener('click',()=>{selected[group]=selected[group]===id?'':id;updateButtons(root);onChange();});
-          choices.append(button);
-        }
-        if(!addedAll){
-          addedAll=true;
-          const all=document.createElement('button');all.type='button';all.className='catalog-brand-button catalog-brand-all';
-          enableBrandMotion(all);
-          all.dataset.group='all';all.dataset.brand='';all.setAttribute('aria-label','Mostrar todas as marcas');all.title='Mostrar todas as marcas';
-          all.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
-          all.addEventListener('click',()=>{for(const g of Object.keys(selected))selected[g]='';updateButtons(root);onChange();});
-          choices.append(all);
-        }
-        for(const [id,name] of config.brands)if(available[group].has(id))add(id,name);
-        const caption=document.createElement('span');caption.className='catalog-brand-caption';
-        caption.textContent=config.label==='Inversor'?'Inversores':'Módulos';
+        if(!addedAll){addedAll=true;addButton(choices,'all','','Todas as marcas',true);}
+        for(const [id,name] of config.brands)if(ids.has(id))addButton(choices,group,id,name,true);
         row.append(caption,choices);root.append(row);
       }
+      const title=document.createElement('p');title.className='catalog-brand-heading';title.textContent='Filtrar por estrutura';
+      const choices=document.createElement('div');choices.className='catalog-structure-choices';
+      choices.setAttribute('role','group');choices.setAttribute('aria-label','Tipos de estrutura');
+      const ids=new Set(available.structure);if(selected.structure)ids.add(selected.structure);
+      for(const [id,name] of structures)if(ids.has(id))addButton(choices,'structure',id,name);
+      if(ids.size)structureRoot.append(title,choices);
+      if(focusGroup){
+        const buttons=[...root.querySelectorAll('button[data-filter-group]'),...structureRoot.querySelectorAll('button[data-filter-group]')];
+        buttons.find(b=>b.dataset.filterGroup===focusGroup&&b.dataset.filterValue===focusValue)?.focus({preventScroll:true});
+      }
     }
-    updateButtons(root);
-    root.hidden=!root.querySelector('button[data-brand]');
+    updateButtons(root);updateButtons(structureRoot);
+    root.hidden=!root.querySelector('button[data-filter-group]');
+    structureRoot.hidden=!structureRoot.querySelector('button[data-filter-group]');
+    const reset=document.getElementById('client-filters-clear');
+    if(reset){reset.onclick=()=>{clear();onChange('clear');};}
   }
-  function matches(product){
-    return Object.keys(groups).every(g=>!selected[g]||brandOf(product,g)===selected[g]);
-  }
-  window.WWSolarBrandFilters={render,matches,hasSelection:()=>Object.values(selected).some(Boolean)};
+  window.WWSolarBrandFilters={render,matches,options,clear,attributes,hasSelection:()=>Object.values(selected).some(Boolean)};
 })();
