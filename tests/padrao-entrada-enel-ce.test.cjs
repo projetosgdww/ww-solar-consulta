@@ -105,7 +105,7 @@ test('contabiliza os 1.223 kits Fotus sem inferir potência ou quantidade ausent
  assert.equal(d.items.length,1223);
  const counts={};
  for(const kit of d.items){const status=P.avaliarKit(kit).status;counts[status]=(counts[status]||0)+1;}
- assert.deepEqual(counts,{referencia:1509,insuficiente:128});
+ assert.deepEqual(counts,{referencia:1135,insuficiente:88});
 });
 
 test('três trechos com responsabilidades e materiais separados em todas as categorias suportadas',()=>{
