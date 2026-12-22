@@ -1,3 +1,4 @@
+import {missingComponents} from './kit-completeness.mjs';
 import {readFotusCatalog,EXTRA_WW_CODES} from './fotus-catalog.mjs';
 export function isPublicSnapshotId(id){
  return typeof id==='string'&&(id.startsWith('FOTUS-DEV-')||Object.hasOwn(EXTRA_WW_CODES,id)||/^WW-SE-[A-F0-9]{14}$/.test(id));
@@ -87,7 +88,8 @@ export async function readPublicKitCatalog(fetcher,key){
  if(!codes||typeof codes!=='object'||Array.isArray(codes))throw Error('Códigos WW inválidos');
  const byId=new Map(details.map(d=>[d.id,d.details]));
  const database=catalog.filter(p=>p.kind==='kit'&&p.active===true&&p.approved===true&&rule.test(p.id))
-  .map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}));
+  .map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}))
+  .filter(p=>missingComponents(p).length===0);
  const rows=[...snapshots,...database].map(p=>{
   const wwCode=codes[p.id];
   if(typeof wwCode!=='string'||!/^WW-(FOT|SOU|SOO)-[0-9]{5,}-[CSFMTLUO]-[0-9]{4,}$/.test(wwCode))throw Error('Kit sem código WW');
@@ -96,3 +98,4 @@ export async function readPublicKitCatalog(fetcher,key){
  if(new Set(rows.map(p=>p.id)).size!==rows.length)throw Error('Kit publicado duplicado');
  return rows;
 }
+

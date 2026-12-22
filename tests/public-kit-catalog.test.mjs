@@ -41,10 +41,10 @@ test('invalid Sou Energy snapshots fail closed',async()=>{
 });
 
 import {readPublicKitCatalog} from '../technical-analysis/public-kit-catalog.mjs';
-test('propostas acompanha toda a publicação, inclusive kits em revisão e novos cadastros',async()=>{
+test('propostas acompanha a publicação completa e novos cadastros elegíveis',async()=>{
  const make=(id,status='CANDIDATO_SOO_CC')=>({id,kind:'kit',title:'Kit solar',price:125,active:true,approved:false,
   payload:{placas:2,moduloWp:500,potenciaKwp:1,moduloFabricante:'A',inversor:'B',tipoRede:'220 V',fixacao:'Solo',
-   componentesIncluidos:['2 módulos'],statusHomologacao:status}});
+   componentesIncluidos:['2 módulos','1 conector MC4','1 cabo solar vermelho','1 cabo solar preto','1 estrutura solo','2 trilhos'],statusHomologacao:status}});
  const sool=make('WW-SOO-FOR-01'),newKit={...make('WW-CAT-NOVO-001'),approved:true};
  const manifest={version:1,databaseIdPattern:'^WW-CAT-',count:1,groups:[{count:1,items:[sool]}]};
  const fetcher=async url=>Response.json(url.includes('wwsolar_public_kit_codes')?{[sool.id]:'WW-SOO-00100-S-0001',[newKit.id]:'WW-FOT-00100-S-0001'}:url.includes('catalogo-publicacao')?manifest:
@@ -55,4 +55,22 @@ test('propostas acompanha toda a publicação, inclusive kits em revisão e novo
  assert.equal(rows[0].title,'Kit Solar WW 1 kWp · A 500 Wp · Solo');
  assert.equal(rows[1].title,'Kit Solar WW 1 kWp · A 500 Wp · Solo');
  assert.equal(rows[1].price,125);
+});
+
+
+import {missingComponents} from '../technical-analysis/kit-completeness.mjs';
+test('cada componente obrigatório é verificado após enriquecer o cadastro',async()=>{
+ const full=['4 módulos','1 conector MC4','1 cabo solar vermelho','1 cabo solar preto','1 estrutura telhado','4 trilhos'];
+ const make=id=>({id,kind:'kit',title:'Kit',price:100,active:true,approved:true,
+  payload:{placas:4,moduloWp:620,potenciaKwp:2.48,moduloFabricante:'A',inversor:'B',tipoRede:'220 V',fixacao:'Telhado',componentesIncluidos:full}});
+ const rows=['WW-CAT-OK','WW-CAT-MC4','WW-CAT-CABO','WW-CAT-EST','WW-CAT-TRILHO'].map(make);
+ const overrides=[1,3,4,5];
+ overrides.forEach((line,i)=>{rows[i+1].payload={...rows[i+1].payload,componentesIncluidos:full.filter((_,j)=>j!==line&&(line!==4||j!==5))};});
+ const manifest={version:1,databaseIdPattern:'^WW-CAT-',count:0,groups:[]};
+ const codes=Object.fromEntries(rows.map((r,i)=>[r.id,'WW-FOT-00248-C-000'+i]));
+ const fetcher=async url=>Response.json(url.includes('wwsolar_public_kit_codes')?codes:
+  url.includes('catalogo-publicacao')?manifest:url.includes('details_dev')?rows.map(r=>({id:r.id,details:r.payload})):rows);
+ assert.deepEqual((await readPublicKitCatalog(fetcher,'test')).map(r=>r.id),['WW-CAT-OK']);
+ assert.deepEqual(missingComponents({payload:{fixacao:'Solo',componentesIncluidos:['1 microinversor com trilhos','1 RSD perfil']}}),
+  ['MC4','cabos CC','estrutura','trilhos']);
 });

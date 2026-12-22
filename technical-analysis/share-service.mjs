@@ -99,6 +99,7 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
   if(pilot){
    let catalog;try{catalog=await readCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo público indisponível.');}
    publishedRow=catalog.find(x=>x.id===d.sourceKitId)||null;
+   if(!publishedRow)throw new HttpError(400,'Kit fora do catálogo oficial de propostas.');
   }
   if(publishedRow){
    r=new Response(JSON.stringify([publishedRow]),{status:200});
@@ -240,6 +241,13 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    return response(200,{equipment:{id:equipment.id,manufacturer:equipment.manufacturer,model:equipment.model,status:'candidato_nao_validado'},sources:origins,specifications:observations,approvedForCalculation:false});
   }
   if(data.action==='kits'){
+   // Both commercial roles use only the current published catalog.
+   if(pilot){
+    let published;try{published=await readPublished();}catch{throw new HttpError(503,'Catálogo público indisponível.');}
+    const kits=published.map(x=>({...x,commercial:{issue:null,priceCents:Math.round(Number(x.price)*100),
+     technicalIssue:x.payload?.statusHomologacao?.includes('CANDIDATO')?'Composição em revisão técnica.':'Avaliação elétrica preliminar no estudo individual.'}}));
+    return response(200,{kits});
+   }
    const rows=[];
    if(actor.role==='seller'){
     let r;try{r=await fetcher(BASE+'/rest/v1/rpc/wwsolar_seller_catalog_kits',{method:'POST',headers:{...actor.headers,'Content-Type':'application/json'},body:'{}',redirect:'manual'});}catch{throw new HttpError(503,'Catálogo indisponível [KITS_NETWORK].');}
@@ -301,3 +309,4 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
   return response(201,{reportId:id,token,expiresAt:new Date(expires).toISOString()});
  }catch(e){if(e instanceof HttpError)return response(e.status,{error:e.message});return response(503,{error:'Serviço temporariamente indisponível [SHARE_RUNTIME].'});}
 }
+

@@ -102,6 +102,7 @@ function makeEnv({sellerActive=true,passwordChangeRequired=false,role='seller',u
  };
 
  const fetcher=async(url,opts={})=>{
+  if(url==='test-published-catalog')return Response.json(catalog.filter(k=>k.id===approvedKit.id&&k.active&&k.approved));
   if(url.includes('/auth/v1/user')){
    return Response.json({
     id:state.uid,
@@ -185,7 +186,7 @@ test('seller sees empty own history, cannot query knowledge or issue inactive or
 
  // Kit sem aprovação comercial é recusado pelo servidor (409)
  const unapprovedRes=await handleShare(req({action:'create',draft:{...baseDraft,sourceKitId:unapprovedCommercialKit.id}}),env,{official:true,fetcher,clock:()=>now,cryptoImpl:webcrypto});
- assert.equal(unapprovedRes.status,409);
+ assert.equal(unapprovedRes.status,400);
 });
 
 test('seller issues 24h proposal with owner_id authorship, deactivated immediately, history preserved for superadmin',async()=>{
@@ -234,8 +235,8 @@ test('seller issues 24h proposal with owner_id authorship, deactivated immediate
  assert.equal(histData.items[0].customerName,'Ana Cliente');
 });
 
-// These tests exercise the legacy catalog independently of the Fotus snapshot.
-function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async()=>[]});}
+// Supply a published-catalog fixture independently of external services.
+function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async fetcher=>await (await fetcher('test-published-catalog')).json()});}
 
 test('seller history is scoped to authenticated owner even when another owner is requested',async()=>{
  const {env,fetcher,state}=makeEnv({sellerActive:true});
@@ -275,3 +276,4 @@ test('superadmin e vendedor recebem todos os kits publicados sem duplicar IDs',a
   assert.equal(byId.get('WW-SOO-FOR-01').payload.statusHomologacao,'CANDIDATO_SOO_CC');
  }
 });
+

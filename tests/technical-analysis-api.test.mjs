@@ -112,33 +112,24 @@ test('commercial release uses the approved revision and keeps the customer name 
  }
  assert.equal((await post({action:'create',draft:{...draft,municipality:'Quixadá',municipalityIbgeId:findCearaMunicipality('Quixadá').id}})).status,400);
  kit.price=19000;
- assert.equal((await post({action:'create',draft})).status,409);
+ const updated=await post({action:'create',draft});assert.equal(updated.status,201);
+ const refreshed=await (await post({action:'read',token:(await updated.json()).token})).json();
+ assert.equal(refreshed.snapshot.quote.salePriceCents,1900000);
 });
 
-test('D1 commercial approval exposes a price only for the exact reviewed catalog revision',async()=>{
+test('official listing uses the current published price without legacy approvals',async()=>{
  const uid='12345678-1234-1234-1234-123456789abc';
- const revision='2026-11-17T18:38:53.904737+00:00';
- const kit={id:'FOTUS-2400-AUXSOL-3',title:'Kit 2,40 kWp',kind:'kit',price:6946.84,
-  updated_at:revision,active:true,approved:true,payload:{placas:4,moduloWp:600,potenciaKwp:2.4,
-   moduloFabricante:'PULLING ENERGY',tipoModulo:'N-Type bifacial 600 W',inversor:'Auxsol 3 kW (SL)',
-   quantidadeInversores:1,fixacao:'Telhado cerâmico, 4 módulos',somenteCotacao:true,
-   componentesIncluidos:['4 × módulos PULLING ENERGY 600 W N-Type bifacial','1 × inversor Auxsol 3 kW (SL)',
-    '1 × string box Embrastec 1E/1S','1 × kit telhado cerâmico CCM para 4 módulos']}};
- const db={prepare:sql=>({all:async()=>({results:[{kit_id:kit.id,price_cents:694684,catalog_updated_at:revision}]}),
-  bind:()=>({first:async()=>({user_id:uid})})})};
+ const kit={id:'WW-CAT-TEST',title:'Kit',kind:'kit',price:6946.84,active:true,approved:true,payload:{}};
+ const db={prepare:()=>({all:async()=>({results:[]}),bind:()=>({first:async()=>({user_id:uid})})})};
  const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')
   ?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
  const env={TECHNICAL_DB:db,CATALOG_PUBLISHABLE_KEY:'test',PILOT_NAME_KEY:'f'.repeat(64),
-  PILOT_KIT_APPROVALS:JSON.stringify({OTHER:[1,revision]})};
+  PILOT_KIT_APPROVALS:JSON.stringify({OTHER:[1,'2026-01-01']})};
  const list=async()=>await (await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,
   {official:true,fetcher})).json();
  assert.equal((await list()).kits[0].commercial.priceCents,694684);
- kit.payload.inversor='Solis 3 kW (S6-GR1P-M)';
- const pending=await list();
- assert.equal(pending.kits[0].commercial.priceCents,694684);
- assert.equal(pending.kits[0].commercial.technicalIssue,'Limite elétrico excedido no cenário analisado.');
- kit.updated_at='2026-11-18T18:38:53.904737+00:00';
- assert.equal((await list()).kits[0].commercial.priceCents,null);
+ kit.price=7000;
+ assert.equal((await list()).kits[0].commercial.priceCents,700000);
 });
 
 test('an approved price cannot override an exceeded electrical limit',async()=>{
@@ -242,5 +233,6 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
  assert.equal(reports.size,4);
 });
 
-// These tests exercise the legacy catalog independently of the Fotus snapshot.
-function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async()=>[]});}
+// Supply a published-catalog fixture independently of external services.
+function handleShare(request,env,options={}){return realHandleShare(request,env,{...options,readCatalog:async fetcher=>await (await fetcher('test-published-catalog')).json()});}
+
