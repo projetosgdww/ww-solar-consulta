@@ -766,7 +766,6 @@
       card.append(stats);
 
       const identityBlock=el('div',undefined,'ww-kit-identification');
-      identityBlock.append(el('p','Código WW: '+C.publicKitCode(p.id),'ww-kit-structure-summary'));
       identityBlock.append(el('p','Inversor: '+identity.inverter,'ww-kit-inverter-summary'));
       if(identity.structure)identityBlock.append(el('p','Estrutura: '+identity.structure,'ww-kit-structure-summary'));
       card.append(identityBlock);
