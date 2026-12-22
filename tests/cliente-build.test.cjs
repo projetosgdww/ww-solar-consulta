@@ -32,6 +32,7 @@ test('build público só contém arquivos permitidos',()=>{
     assert.ok(snapshot.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   }
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
+  expected.push(...["bateria-autonomia.js","baterias-solares-ui.js","baterias-solares.html","cliente-brand-filters.css","cliente-brand-filters.js","cliente-brand-logos.js","ww-platform-mark.svg"]);
   expected.sort();
   assert.deepEqual(files,expected);
   assert.deepEqual(fs.readFileSync(path.join(out,'public-header-nav.js')),fs.readFileSync('public-header-nav.js'));
