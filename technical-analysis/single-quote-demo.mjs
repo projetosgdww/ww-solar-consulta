@@ -11,11 +11,15 @@ import {buildGenerationInsights} from './generation-insights.mjs';
 import {reportModal} from './report-modal.mjs';
 export function proposalKitLabel(row){
  const compact=(v,n)=>{const s=String(v||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s;};
- const code=String(row.wwCode||''),parts=code.split('-');
- const reference=parts.length===5&&parts[0]==='WW'?parts[1]+'-'+parts[4]:compact(wwReference(row.id),18);
- const title=String(row.title||'');
- const name=title.startsWith('Kit Solar WW ')?title.slice('Kit Solar WW '.length):compact(title,42);
- return [name,reference].filter(Boolean).join(' · ');
+ const q=row.payload||{},title=String(row.title||''),standard=title.startsWith('Kit Solar WW ')?title.slice('Kit Solar WW '.length).split(' · '):[];
+ const power=Number(q.potenciaKwp);
+ const parts=standard.length?standard:[Number.isFinite(power)?power.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kWp':compact(title,35),
+  compact(q.moduloFabricante,22)+(q.moduloWp?' '+q.moduloWp+' Wp':'')];
+ const inverter=String(q.inversor||'');
+ const candidates=[...inverter.split('|').slice(1).map(x=>x.trim()),...Array.from(inverter.matchAll(/\(([A-Z][A-Z0-9./_-]*[0-9][A-Z0-9./_-]*)\)/gi),m=>m[1])];
+ const model=candidates.find(x=>/[A-Z]/i.test(x)&&/[0-9]/.test(x)&&!/[|\s]/.test(x));
+ if(model)parts.splice(standard.length?2:1,0,compact(model,28));
+ return parts.filter(Boolean).join(' · ');
 }
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
