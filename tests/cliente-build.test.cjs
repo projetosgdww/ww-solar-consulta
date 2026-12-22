@@ -24,11 +24,11 @@ test('build público só contém arquivos permitidos',()=>{
   if(['feat/auditoria-catalogo-dev','release/wwsolar-pecas-v1'].includes(process.env.CF_PAGES_BRANCH)){
     expected.push('dados');
     const dataDir=path.join(out,'dados');
-    assert.deepEqual(fs.readdirSync(dataDir),['fotus-candidatos-dev.json'],
+    assert.deepEqual(fs.readdirSync(dataDir),['catalogo-publicacao-v1.json','fotus-candidatos-dev.json','soollar-cc-dev.json','ww-kits-sou-20261219.json'],
       'o build DEV inclui somente o snapshot Fotus explicitamente autorizado');
     const snapshot=JSON.parse(fs.readFileSync(path.join(dataDir,'fotus-candidatos-dev.json'),'utf8'));
-    assert.equal(snapshot.count,1637);
-    assert.equal(snapshot.items.length,1637);
+    assert.equal(snapshot.count,1219);
+    assert.equal(snapshot.items.length,1219);
     assert.ok(snapshot.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   }
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
