@@ -100,9 +100,9 @@ test('Fotus: confirma quantidade pela linha de composição com marca e potênci
  assert.equal(P.avaliarKit(two).categoria.categoria,'A2');
 });
 
-test('contabiliza os 1.637 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
+test('contabiliza os 1.223 kits Fotus sem inferir potência ou quantidade ausentes',()=>{
  const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
- assert.equal(d.items.length,1637);
+ assert.equal(d.items.length,1223);
  const counts={};
  for(const kit of d.items){const status=P.avaliarKit(kit).status;counts[status]=(counts[status]||0)+1;}
  assert.deepEqual(counts,{referencia:1509,insuficiente:128});
@@ -203,22 +203,8 @@ test('referência de entrada para dois inversores trifásicos iguais usa a CA to
  const above=structuredClone(kits[0]);above.payload.inversor=above.payload.inversor.replace('30 kW','40 kW');above.payload.componentesIncluidos=above.payload.componentesIncluidos.map(x=>x.includes(' | ')?x.replace('30 kW','40 kW'):x);assert.equal(P.avaliarKit(above).status,'insuficiente');
 });
 
-test('quatro kits Fotus de solo mantêm referências e usam 127 módulos',()=>{
- const C=require('../cliente-core.js');
+test('kits de solo sem trilhos identificados foram retirados',()=>{
  const d=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
- const expected={
-  'FOTUS-7812-AUXSOL-30X2':[140977.33,'WW-002335'],
-  'FOTUS-7812-SOLPLANET-60':[143444.86,'WW-002336'],
-  'FOTUS-7812-GOODWE-30X2':[144021.45,'WW-002337'],
-  'FOTUS-7812-SUNGROW-30X2':[146494.55,'WW-002338']
- };
- for(const [id,[price,code]] of Object.entries(expected)){
-  const k=d.items.find(p=>p.id===id);assert.ok(k);assert.equal(k.price,price);
-  assert.equal(C.publicKitCode(id),code);assert.match(k.title,/78,74 kWp/);
-  assert.equal(k.payload.placas,127);assert.equal(k.payload.potenciaKwp,78.74);
-  assert.equal(k.payload.geracaoMensalKwh,10791);
-  assert.ok(k.payload.componentesIncluidos.some(x=>x.startsWith('127 × SOLAR N PLUS')));
-  assert.ok(k.payload.componentesIncluidos.includes('16 × KIT ESTRUTURA SOLO | PRATYC | 8 MÓDULOS'));
-  assert.equal(P.avaliarKit(k).ca,60);assert.equal(P.avaliarKit(k).status,'referencia');
- }
+ const excluded=new Set(["FOTUS-DEV-6FDA0836FA299058","FOTUS-DEV-31325B8D7E7C4DE9","FOTUS-DEV-37D8167B724EA2BA","FOTUS-DEV-13AE0F433A5B096A"]);
+ assert.ok(d.items.every(p=>!excluded.has(p.id)));
 });
