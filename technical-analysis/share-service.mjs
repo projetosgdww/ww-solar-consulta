@@ -271,7 +271,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    // O catálogo público é a fonte vigente quando o mesmo ID também existe no cadastro comercial.
    const uniqueRows=[...new Map(rows.map(x=>[x.id,x])).values()];
    const kits=uniqueRows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
-    const kit={id:x.id,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
+    const kit={id:x.id,wwCode:x.wwCode,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
     if(publishedIds.has(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:x.payload?.statusHomologacao?.includes('CANDIDATO')?'Composição em revisão técnica.':'Avaliação elétrica preliminar no estudo individual.'};
