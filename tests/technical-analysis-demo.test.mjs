@@ -7,7 +7,8 @@ test('build fail closed outside dedicated branch; no persistence or network in d
 
 test('opções de propostas exibem geração média após potência',async()=>{
  const {proposalKitLabel}=await import('../technical-analysis/single-quote-demo.mjs');
- const label=proposalKitLabel({title:'Kit Solar WW 2,48 kWp · Deye · Solar N Plus 620 Wp · Cerâmica',payload:{potenciaKwp:2.48,inversor:'Deye | SUN-M225G4-EU-Q0-I | 2,25 kW'}});
+ const label=proposalKitLabel({price:4933.14,title:'Kit Solar WW 2,48 kWp · Deye · Solar N Plus 620 Wp · Cerâmica',payload:{potenciaKwp:2.48,inversor:'Deye | SUN-M225G4-EU-Q0-I | 2,25 kW'}});
  assert.match(label,/^2,48 kWp · 317,44 kWh\/mês · Deye/);
  assert.doesNotMatch(label,/WW-FOT|WW-SOO|WW-SOU/);
+ assert.match(label,/Cerâmica · R\$\s*4\.933,14$/);
 });
