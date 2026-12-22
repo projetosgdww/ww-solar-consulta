@@ -31,3 +31,12 @@
 
 #catalogo .catalog-brand-heading {margin:0 0 4px;text-align:center;font-size:1rem;font-weight:750;color:#172123}
 #catalogo .catalog-brand-caption {display:block;text-align:center;font-size:.72rem;font-weight:650;color:#52615a;margin:3px 0}
+
+#catalogo .catalog-structure-filters {display:grid;gap:7px;margin:14px 0 8px}
+#catalogo .catalog-structure-filters[hidden] {display:none}
+#catalogo .catalog-structure-choices {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#catalogo .catalog-structure-button {border:1px solid #cfd8d2;border-radius:8px;background:#fff;color:#263b31;padding:8px 13px;font:inherit;font-size:.86rem;font-weight:650;cursor:pointer}
+#catalogo .catalog-structure-button[aria-pressed="true"] {border-color:#b93200;background:#fff0e7;color:#a12d00;box-shadow:inset 0 0 0 1px #b93200}
+#catalogo .catalog-structure-button:focus-visible {outline:2px solid #a93400;outline-offset:2px}
+#catalogo .catalog-filters-actions {display:flex;justify-content:center;margin:8px 0 12px}
+#catalogo .catalog-filters-actions button {font-size:.8rem;padding:6px 12px}
