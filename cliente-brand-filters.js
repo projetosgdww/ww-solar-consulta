@@ -5,6 +5,25 @@
     module:{label:'Módulos',brands:[['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar'],['tsun','TSUN'],['renepv','RenePV']]}
   };
   const structures=[['ceramica','Cerâmica'],['fibrocimento','Fibrocimento'],['fibrometal','Fibrometal'],['metalica','Metálica'],['mini-trilho','Mini trilho'],['laje','Laje'],['solo','Solo'],['outra','Outra estrutura']];
+  // Small illustrations keep the structure choices as light as the brand logos.
+  function structureIcon(id){
+    const roof=(fill,stroke,ribs=5)=>'<path d="M5 20 29 5 44 12 20 28Z" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.2" stroke-linejoin="round"/>'+
+      Array.from({length:ribs},(_,i)=>{
+        const x=8+i*4.3,y=20-(x-5)*.625;
+        return '<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' l15 7" fill="none" stroke="'+stroke+'" stroke-width="1.2" opacity=".8"/>';
+      }).join('');
+    const drawings={
+      ceramica:'<path d="M10 22 19 5 34 8 25 27Z" fill="#df7136" stroke="#a94c25" stroke-width="1.2"/><path d="M15 23 24 6M20 25 29 7" stroke="#f5ab70" stroke-width="3" stroke-linecap="round"/><path d="M10 22q3 4 6 1 3 4 6 1 2 3 3 3" fill="none" stroke="#a94c25" stroke-width="1.5"/>',
+      fibrocimento:roof('#b6b9b7','#858b88',6),
+      fibrometal:roof('#aeb5b5','#747e7d',5),
+      metalica:roof('#c6cdcf','#818b90',4),
+      'mini-trilho':'<path d="M6 19 29 6 43 13 20 27Z" fill="#bbc2c2" stroke="#788386"/><path d="m10 21 20-12 4 2-20 12m4 2 20-12 4 2-20 12" fill="#e1e5e4" stroke="#778286" stroke-width="1.2"/>',
+      laje:'<path d="M5 18 28 6 43 13 20 26Z" fill="#b8b9b6" stroke="#818783"/><path d="M5 18v4l15 8 23-13v-4L20 26Z" fill="#929793" stroke="#818783"/>',
+      solo:'<path d="M12 22v8m19-15v9M8 30l9 2m10-8 9 2" stroke="#75827d" stroke-width="1.8" fill="none"/><path d="M4 17 28 5 44 12 20 25Z" fill="#446b88" stroke="#344e65" stroke-width="1.3"/><path d="m12 13 16 8m-8-12 16 8m-24 4 24-12" stroke="#9ab6c8" stroke-width="1"/>',
+      outra:'<path d="M7 20 27 8 41 15 21 27Z" fill="#b8bfbc" stroke="#818b86"/><path d="M16 19h12" stroke="#65716a" stroke-width="2"/>'
+    };
+    return '<svg class="catalog-structure-icon" viewBox="0 0 48 36" aria-hidden="true" focusable="false">'+(drawings[id]||drawings.outra)+'</svg>';
+  }
   const selected={inverter:'',module:'',structure:''};
   const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const cache=new WeakMap();
@@ -82,11 +101,14 @@
         button.dataset.filterGroup=group;button.dataset.filterValue=id;
         button.className=brand?'catalog-brand-button':'catalog-structure-button';
         button.setAttribute('aria-label',name+(group==='inverter'?' · Inversores':group==='module'?' · Módulos':''));button.title=name;
-        if(brand)enableBrandMotion(button);
+        enableBrandMotion(button);
         if(group==='all'){
           button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
         }else if(brand&&window.WWSOLAR_BRAND_LOGOS?.[id]){
           const img=document.createElement('img');img.src=window.WWSOLAR_BRAND_LOGOS[id];img.alt='';button.append(img);
+        }else if(group==='structure'){
+          button.innerHTML=structureIcon(id);
+          const label=document.createElement('span');label.textContent=name;button.append(label);
         }else button.textContent=name;
         button.addEventListener('click',()=>{
           if(group==='all'){selected.inverter='';selected.module='';}
