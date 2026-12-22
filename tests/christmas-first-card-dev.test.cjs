@@ -32,8 +32,8 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.doesNotMatch(client,/Candidato em avaliação técnica e comercial|Em homologação técnica e comercial; indisponível para cotação|Composição informada no cadastro do kit/);
   assert.match(client,/Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra/);
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\\.ww-solar\\.pages\\.dev$/'));
-  assert.equal(fotus.items.length,1633);
-  assert.equal(new Set(fotus.items.map(item=>item.id)).size,1633);
+  assert.equal(fotus.items.length,1219);
+  assert.equal(new Set(fotus.items.map(item=>item.id)).size,1219);
 });
 
 test('geração anunciada é arredondada para baixo sem tocar na geração técnica',()=>{

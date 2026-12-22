@@ -26,7 +26,7 @@ test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerci
  const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const sou=JSON.parse(fs.readFileSync('dados/ww-kits-sou-20261219.json','utf8'));
  const [first,second]=snapshot.items;
- const manifest={version:1,databaseIdPattern:'^WW-FOTUS-',groups:[{...snapshot,type:'fotus'},{...sou,type:'sou'}]};
+ const manifest={version:1,databaseIdPattern:'^WW-FOTUS-',groups:[{...snapshot,type:'fotus'}]};
  const legacy=Array.from({length:501},(_,i)=>({id:'LEG-'+i,title:'Kit legado '+i,price:1000,active:true,approved:true}));
  const records=[{...first,approved:true},{...second,approved:true,price:second.price+10},...legacy];
  const nodes=new Map(),ranges=[];
@@ -42,9 +42,9 @@ test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerci
  vm.createContext(context);
  vm.runInContext(adminJs.slice(adminJs.indexOf('const saleSnapshotHost='),adminJs.indexOf('async function saveSale(event){')),context);
  await context.loadSaleKits();
- assert.equal(context.salePublicKits.length,1890);
- assert.equal($('sale-public-kit').children.length,1891);
- assert.equal(context.saleKits.length,2391);
+ assert.equal(context.salePublicKits.length,1220);
+ assert.equal($('sale-public-kit').children.length,1221);
+ assert.equal(context.saleKits.length,1721);
  assert.equal(context.saleEligible.size,2);
  assert.ok(context.saleEligible.has(published.id));assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
  assert.equal(ranges.length,2);

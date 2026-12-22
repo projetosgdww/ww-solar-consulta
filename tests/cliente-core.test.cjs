@@ -121,7 +121,7 @@ test('snapshot público sincronizado não autoriza venda sem cadastro comercial 
  assert.equal(core.matchesApprovedSaleKit(sample,{...sample,approved:true}),true);
  assert.equal(core.matchesApprovedSaleKit(sample,{...sample,approved:true,price:1001}),false);
  const source=JSON.parse(require('node:fs').readFileSync('dados/fotus-candidatos-dev.json','utf8'));
- assert.equal(core.fotusSnapshotItems(source).length,1633);
+ assert.equal(core.fotusSnapshotItems(source).length,1219);
 });
 
  test('consumo abaixo do menor kit seleciona a próxima geração incluindo candidatos do catálogo público',()=>{
