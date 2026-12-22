@@ -34,10 +34,12 @@ test('build público só contém arquivos permitidos',()=>{
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
   expected.push(...["ampliacao-gd.webp","artigos-gd.css","artigos-gd.js","artigos.html",
     "bateria-autonomia.js","baterias-solares-ui.js","baterias-solares.html","catalogo-mobile-nav.js",
-    "catalogo-precos-mobile.css","catalogo-soft-nav.css","catalogo-soft-nav.js","cliente-brand-filters.css",
+    "catalogo-precos-mobile.css","cliente-brand-filters.css",
     "cliente-brand-filters.js","cliente-brand-logos.js","economia-solar-hora-certa.js","economia-solar-hora-ui.js",
-    "hero-solar-mobile.webp","estrutura-icons","tarifa-hora-certa.css","tarifa-hora-certa.html",
-    "tarifa-hora-certa.js","ww-platform-logo.png","ww-platform-mark.svg","ww-stable-navigation.css","ww-views"]);
+    "estrutura-icons","tarifa-hora-certa.css","tarifa-hora-certa.html",
+    "tarifa-hora-certa.js","ww-platform-logo.png","ww-platform-mark.svg"]);
+  if(process.env.CF_PAGES_BRANCH==="release/wwsolar-pecas-v1")
+    expected.push("catalogo-soft-nav.css","catalogo-soft-nav.js","hero-solar-mobile.webp","ww-stable-navigation.css","ww-views");
   expected.sort();
   assert.deepEqual(files,expected);
   assert.deepEqual(fs.readFileSync(path.join(out,'public-header-nav.js')),fs.readFileSync('public-header-nav.js'));
