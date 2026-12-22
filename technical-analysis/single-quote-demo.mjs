@@ -19,6 +19,8 @@ export function proposalKitLabel(row){
  const candidates=[...inverter.split('|').slice(1).map(x=>x.trim()),...Array.from(inverter.matchAll(/\(([A-Z][A-Z0-9./_-]*[0-9][A-Z0-9./_-]*)\)/gi),m=>m[1])];
  const model=candidates.find(x=>/[A-Z]/i.test(x)&&/[0-9]/.test(x)&&!/[|\s]/.test(x));
  if(model)parts.splice(standard.length?2:1,0,compact(model,28));
+ // Mesma estimativa média utilizada no catálogo público, em kWh por mês.
+ if(Number.isFinite(power)&&power>0)parts.splice(1,0,(Math.round(power*128*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2})+' kWh/mês');
  return parts.filter(Boolean).join(' · ');
 }
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
