@@ -19,7 +19,7 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.match(client,/const christmasCard=DEV_CHRISTMAS_CARD_TEST/);
   assert.match(client,/ww-kit-simplified-card/);
   assert.match(client,/christmasCard\?' ww-christmas-card':''/);
-  assert.match(client,/const cardTitle='Kit Solar '\+decimal\(kwp\)\+' kWp'/);
+  assert.match(client,/const cardTitle=C\.commercialKitName\(p,C\.publicKitCode\(p\.id\)\)/);
   assert.match(client,/card\.setAttribute\('aria-label',cardTitle\+'\. Módulos: '\+identity\.modules\+'\. Inversor: '\+identity\.inverter\)/);
   assert.match(client,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
   assert.match(client,/el\('span','Geração estimada:','ww-kit-generation-label'\),\s*el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
