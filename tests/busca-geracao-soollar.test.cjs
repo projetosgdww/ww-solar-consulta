@@ -2,8 +2,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const C=require('../cliente-core.js');
-const fs=require('node:fs');
-const kits=JSON.parse(fs.readFileSync('dados/soollar-cc-dev.json','utf8')).items;
+// Fixture isolada. Os kits reais são consultados no banco.
+const kits=[{id:'WW-SOO-FOR-07',kind:'kit',active:true,approved:false,price:3750.88,
+ payload:{potenciaKwp:1.755,statusHomologacao:'CANDIDATO_SOO_CC'}}];
 test('busca de 200 inclui candidatos Soollar para consulta',()=>{
  const matches=C.matchingKits(kits,200,{includeHomologationCandidates:true});
  const cheapest=matches.sort((a,b)=>Number(a.price)-Number(b.price))[0];

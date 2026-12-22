@@ -32,7 +32,12 @@ test('build público só contém arquivos permitidos',()=>{
     assert.ok(snapshot.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   }
   if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1')expected.push('robots.txt','sitemap.xml');
-  expected.push(...["bateria-autonomia.js","baterias-solares-ui.js","baterias-solares.html","cliente-brand-filters.css","cliente-brand-filters.js","cliente-brand-logos.js","ww-platform-mark.svg"]);
+  expected.push(...["ampliacao-gd.webp","artigos-gd.css","artigos-gd.js","artigos.html",
+    "bateria-autonomia.js","baterias-solares-ui.js","baterias-solares.html","catalogo-mobile-nav.js",
+    "catalogo-precos-mobile.css","catalogo-soft-nav.css","catalogo-soft-nav.js","cliente-brand-filters.css",
+    "cliente-brand-filters.js","cliente-brand-logos.js","economia-solar-hora-certa.js","economia-solar-hora-ui.js",
+    "hero-solar-mobile.webp","estrutura-icons","tarifa-hora-certa.css","tarifa-hora-certa.html",
+    "tarifa-hora-certa.js","ww-platform-logo.png","ww-platform-mark.svg","ww-stable-navigation.css","ww-views"]);
   expected.sort();
   assert.deepEqual(files,expected);
   assert.deepEqual(fs.readFileSync(path.join(out,'public-header-nav.js')),fs.readFileSync('public-header-nav.js'));
@@ -57,7 +62,11 @@ test('release apresenta URLs limpas e legado redirecionado',()=>{
   const oldCustomer=fs.readFileSync(path.join(out,'cliente-dev.html'),'utf8');
   const oldAdmin=fs.readFileSync(path.join(out,'admin-dev.html'),'utf8');
   assert(home.includes('id="client-login-form"')&&home.includes('id="client-app" hidden'));
-  assert.equal(home,customer);
+  assert.equal(home.slice(home.indexOf("<body>")),customer.slice(customer.indexOf("<body>")));
+  if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
+    assert.equal((home.match(/name="robots"/g)||[]).length,1);
+    assert(home.includes('name="robots" content="index,follow"'));
+  }
   assert.match(home,/id="client-kits-link" aria-current="page">Ver kits/);
   assert(customer.includes('./admin.html')&&!customer.includes('./admin-dev.html'));
   assert(admin.includes('./cliente.html')&&!admin.includes('./cliente-dev.html'));
