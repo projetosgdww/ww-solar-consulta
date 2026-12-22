@@ -1,3 +1,4 @@
+import completeness from './kit-completeness.cjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -15,7 +16,7 @@ const fields=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh','placas','modul
  'quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao',
  'statusHomologacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
 export function publicSnapshotGroup(body,type){
- if(!body||!Array.isArray(body.items)||body.count!==body.items.length||body.count<1||body.count>3000)
+ if(!body||!Array.isArray(body.items)||body.count!==body.items.length||body.count<0||body.count>3000)
   throw Error('Snapshot público inválido');
  const items=body.items.map(p=>{
   const q=p?.payload;
@@ -35,7 +36,9 @@ export async function buildPublication(root,out){
  const groups=[];
  for(const source of PUBLICATION_SOURCES){
   const body=JSON.parse(await readFile(resolve(root,source.file),'utf8'));
-  groups.push(publicSnapshotGroup(body,source.type));
+  const group=publicSnapshotGroup(body,source.type);
+  if(group.items.some(item=>completeness.missingComponents(item).length))throw Error('Kit com composição incompleta: '+source.type);
+  if(group.count)groups.push(group);
  }
  const ids=groups.flatMap(g=>g.items.map(p=>p.id));
  if(new Set(ids).size!==ids.length)throw Error('IDs duplicados na publicação');

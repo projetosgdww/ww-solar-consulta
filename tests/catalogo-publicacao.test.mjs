@@ -14,7 +14,7 @@ test('publicação inclui todos os snapshots atuais e preserva a identidade',asy
  }
  const ids=groups.flatMap(g=>g.items.map(p=>p.id));
  assert.equal(new Set(ids).size,ids.length);
- assert.ok(groups.find(g=>g.type==='soollar').items.some(p=>p.id==='WW-SOO-FOR-07'));
+ assert.ok(groups.every(g=>g.items.every(p=>p.kind==='kit')));
  assert.ok(new RegExp(DATABASE_ID_PATTERN).test('WW-CAT-NOVO-001'));
  assert.ok(new RegExp(DATABASE_ID_PATTERN).test('WW-FOTUS-30-40-CERAMICA-01'));
 });

@@ -5,14 +5,15 @@ const {readFileSync}=require('node:fs');
 
 const client=readFileSync('cliente-dev.js','utf8');
 const fotus=JSON.parse(readFileSync('dados/fotus-candidatos-dev.json','utf8'));
+const {missingComponents}=require('../scripts/kit-completeness.cjs');
 const host='feat-auditoria-catalogo-dev.ww-solar.pages.dev';
 const immutableHost='5dc45365.ww-solar.pages.dev';
 
-test('vitrine pública DEV mostra somente os 1.633 kits Fotus elegíveis e preserva outros tipos',()=>{
+test('vitrine pública DEV mostra somente os 1.219 kits Fotus elegíveis e preserva outros tipos',()=>{
   assert.equal(fotus.status,'HOMOLOGACAO');
-  assert.equal(fotus.count,1633);
-  assert.equal(fotus.items.length,1633);
-  assert.equal(new Set(fotus.items.map(item=>item.id)).size,1633);
+  assert.equal(fotus.count,1219);
+  assert.equal(fotus.items.length,1219);
+  assert.equal(new Set(fotus.items.map(item=>item.id)).size,1219);
   assert.ok(fotus.items.every(item=>item.payload.fixacao!=='Sem estrutura'));
   assert.ok(fotus.items.every(item=>item.kind==='kit'&&item.id.startsWith('FOTUS-')));
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST='));
@@ -50,4 +51,8 @@ test('identidade técnica do kit e paginação são preservadas sem busca textua
  assert.match(client,/pageSize=60/);
  assert.match(client,/client-pagination/);
  assert.match(client,/displaySku\(p.id\)/);
+});
+
+test('composição exige MC4, cabos CC, estrutura e trilhos',()=>{
+ assert.ok(fotus.items.every(item=>missingComponents(item).length===0));
 });
