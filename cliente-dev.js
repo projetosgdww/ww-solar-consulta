@@ -280,7 +280,10 @@
       const published=items.filter(item=>item.kind==='kit'&&item.approved===true&&databaseRule.test(item.id));
       const merged=[...items.filter(item=>item.kind!=='kit'),...snapshots,...published];
       if(new Set(merged.map(p=>p.id)).size!==merged.length)throw Error('Kit publicado duplicado');
-      return enrichDevKitDetails(merged);
+      const enriched=await enrichDevKitDetails(merged);
+      // Kits comerciais adicionais exigem os mesmos componentes explícitos dos snapshots.
+      const publishedIds=new Set(published.map(item=>item.id));
+      return enriched.filter(item=>!publishedIds.has(item.id)||C.missingComponents(item).length===0);
     }
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos

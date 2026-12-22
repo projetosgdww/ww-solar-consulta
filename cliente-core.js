@@ -740,10 +740,21 @@
     if(items.some(p=>!/^WW-SE-[A-F0-9]{14}$/.test(p.id)))throw Error('Identificação Sou inválida');
     return items;
   }
+  function missingComponents(item) {
+   const p=item?.payload;
+   const lines=Array.isArray(p?.componentesIncluidos)?p.componentesIncluidos.filter(x=>typeof x==='string'):[];
+   const mounting=lines.filter(x=>!/microinversor|\bRSD\b/i.test(x));
+   const missing=[];
+   if(!lines.some(x=>/\bMC\s*4\b/i.test(x)))missing.push('MC4');
+   if(!lines.some(x=>/cabo.*vermelho/i.test(x))||!lines.some(x=>/cabo.*preto/i.test(x)))missing.push('cabos CC');
+   if(!p?.fixacao||/sem estrutura/i.test(p.fixacao)||!mounting.some(x=>/telhado|estrutura|trilho|fixa[çc][ãa]o|gancho|prisioneiro|mesa/i.test(x)))missing.push('estrutura');
+   if(!mounting.some(x=>/trilho|perfil/i.test(x)))missing.push('trilhos');
+   return missing;
+  }
   function matchesApprovedSaleKit(candidate,record){
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
 
