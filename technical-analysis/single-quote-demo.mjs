@@ -11,7 +11,11 @@ import {buildGenerationInsights} from './generation-insights.mjs';
 import {reportModal} from './report-modal.mjs';
 export function proposalKitLabel(row){
  const compact=(v,n)=>{const s=String(v||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s;};
- return [row.wwCode||wwReference(row.id),row.title,compact(row.payload?.inversor,76),compact(row.payload?.fixacao,55)].filter(Boolean).join(' · ');
+ const code=String(row.wwCode||''),parts=code.split('-');
+ const reference=parts.length===5&&parts[0]==='WW'?parts[1]+'-'+parts[4]:compact(wwReference(row.id),18);
+ const title=String(row.title||'');
+ const name=title.startsWith('Kit Solar WW ')?title.slice('Kit Solar WW '.length):compact(title,42);
+ return [name,reference].filter(Boolean).join(' · ');
 }
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const el=(t,v,c)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=String(v);if(c)n.className=c;return n;};
