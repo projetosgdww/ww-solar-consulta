@@ -27,7 +27,18 @@ const publicFields=['placas','moduloWp','potenciaKwp','geracaoMensalKwh','faixaG
  'moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante',
  'moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos',
  'somenteCotacao','statusHomologacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+export function commercialKitName(p,code=''){
+    const q=p?.payload||{},power=Number(q.potenciaKwp);
+    const kwp=Number.isFinite(power)?power.toLocaleString('pt-BR',{maximumFractionDigits:3}):'?';
+    const brands={DEYE:'Deye',GOODWE:'GoodWe',SUNGROW:'Sungrow',SOLPLANET:'Solplanet',SOLIS:'Solis',AUXSOL:'Auxsol',TSUNESS:'Tsuness',SAJ:'SAJ',SMA:'SMA',GROWATT:'Growatt'};
+    const match=String(q.inversor||'').toUpperCase().split(/[^A-Z0-9]+/).find(v=>Object.hasOwn(brands,v));
+    const structures={C:'Cerâmica',S:'Solo',F:'Fibrocimento',M:'Metálica',T:'Mini trilho',L:'Laje',U:'Multitelhas',O:'Outra estrutura'};
+    const structure=structures[String(code).split('-')[3]];
+    return ['Kit Solar WW '+kwp+' kWp',match?brands[match]:'',String(q.moduloFabricante||'').trim()+(q.moduloWp?' '+q.moduloWp+' Wp':''),structure||''].filter(Boolean).join(' · ');
+  }
+
 export function publishedKitTitle(p){
+ if(p.wwCode)return commercialKitName(p,p.wwCode);
  const q=p.payload;
  return 'Kit Solar '+Number(q.potenciaKwp).toLocaleString('pt-BR',{maximumFractionDigits:3})+' kWp · '+String(q.moduloFabricante).trim()+' '+q.moduloWp+' Wp';
 }
@@ -66,14 +77,22 @@ export async function readPublicKitCatalog(fetcher,key){
  });
  if(snapshots.length!==manifest.count)throw Error('Publicação incompleta');
  const rule=new RegExp(manifest.databaseIdPattern);
- const [catalog,details]=await Promise.all([
+ const [catalog,details,codesResponse]=await Promise.all([
   publicRpc(fetcher,key,'wwsolar_public_catalog_v2'),
-  publicRpc(fetcher,key,'wwsolar_public_kit_details_dev')
+  publicRpc(fetcher,key,'wwsolar_public_kit_details_dev'),
+  fetcher(SUPABASE+'/rest/v1/rpc/wwsolar_public_kit_codes',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:'{}',redirect:'manual'})
  ]);
+ if(!codesResponse.ok)throw Error('Códigos WW indisponíveis');
+ const codes=await codesResponse.json();
+ if(!codes||typeof codes!=='object'||Array.isArray(codes))throw Error('Códigos WW inválidos');
  const byId=new Map(details.map(d=>[d.id,d.details]));
  const database=catalog.filter(p=>p.kind==='kit'&&p.active===true&&p.approved===true&&rule.test(p.id))
   .map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}));
- const rows=[...snapshots,...database].map(validatePublishedKit);
+ const rows=[...snapshots,...database].map(p=>{
+  const wwCode=codes[p.id];
+  if(typeof wwCode!=='string'||!/^WW-(FOT|SOU|SOO)-[0-9]{5,}-[CSFMTLUO]-[0-9]{4,}$/.test(wwCode))throw Error('Kit sem código WW');
+  return validatePublishedKit({...p,wwCode});
+ });
  if(new Set(rows.map(p=>p.id)).size!==rows.length)throw Error('Kit publicado duplicado');
  return rows;
 }
