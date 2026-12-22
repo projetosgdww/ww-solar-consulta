@@ -9,7 +9,7 @@ export const PUBLICATION_SOURCES=[
  {type:'soollar',file:'dados/soollar-cc-dev.json'}
 ];
 // A mesma regra é entregue à vitrine e ao serviço de propostas.
-export const DATABASE_ID_PATTERN='^(WW-FOTUS-(30-40|40-50|50-60|60-70)-(CERAMICA|SOLO)-\\d{2}|WW-CAT-[A-Za-z0-9_-]+)$';
+export const DATABASE_ID_PATTERN='^(WW-FOTUS-(30-40|40-50|50-60|60-70)-(CERAMICA|SOLO)-\\d{2}|WW-CAT-[A-Za-z0-9_-]+|WW-SOO-(00[1-9]|0[1-6][0-9]|07[0-8]))$';
 const fields=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh','placas','moduloWp',
  'moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel',
  'modeloModuloFabricante','moduloModeloFabricante','inversor','tipoInversor',
