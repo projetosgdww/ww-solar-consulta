@@ -26,6 +26,7 @@ test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerci
  const snapshot=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
  const sou=JSON.parse(fs.readFileSync('dados/ww-kits-sou-20261219.json','utf8'));
  const [first,second]=snapshot.items;
+ const manifest={version:1,databaseIdPattern:'^WW-FOTUS-',groups:[{...snapshot,type:'fotus'},{...sou,type:'sou'}]};
  const legacy=Array.from({length:501},(_,i)=>({id:'LEG-'+i,title:'Kit legado '+i,price:1000,active:true,approved:true}));
  const records=[{...first,approved:true},{...second,approved:true,price:second.price+10},...legacy];
  const nodes=new Map(),ranges=[];
@@ -33,10 +34,11 @@ test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerci
  const $=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id);};
  const published={id:'WW-FOTUS-30-40-CERAMICA-01',kind:'kit',title:'Kit solar 31 kWp',price:52016.50,active:true,approved:true,payload:{potenciaKwp:31}};
  records.push(published);
- const db={rpc:async name=>({data:name==='wwsolar_public_catalog_v2'?[published]:[{id:published.id,details:{inversor:'Solplanet'}}],error:null}),from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
+ const codes=Object.fromEntries([...snapshot.items,...sou.items,published].map((p,i)=>[p.id,'WW-FOT-00248-C-'+String(i+1).padStart(4,'0')]));
+ const db={rpc:async name=>({data:name==='wwsolar_public_kit_codes'?codes:name==='wwsolar_public_catalog_v2'?[published]:[{id:published.id,details:{inversor:'Solplanet'}}],error:null}),from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
  const context={document:{},window:{WWSolarClienteCore:C},location:{hostname:'282dba80.ww-solar.pages.dev'},ready:true,db,$,
    saleKits:[],salePublicKits:[],saleEligible:new Set(),saleCatalogEpoch:0,
-   element:(tag,text)=>({tag,text,value:''}),money:String,status:()=>{},fetch:async url=>({ok:true,json:async()=>url.includes('sou-20261219')?sou:snapshot})};
+   element:(tag,text)=>({tag,text,value:''}),money:String,status:()=>{},fetch:async url=>({ok:true,json:async()=>manifest})};
  vm.createContext(context);
  vm.runInContext(adminJs.slice(adminJs.indexOf('const saleSnapshotHost='),adminJs.indexOf('async function saveSale(event){')),context);
  await context.loadSaleKits();
