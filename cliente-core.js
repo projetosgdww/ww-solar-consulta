@@ -401,7 +401,27 @@
     ['FOTUS-7812-AUXSOL-30X2','WW-002335'],['FOTUS-7812-SOLPLANET-60','WW-002336'],
     ['FOTUS-7812-GOODWE-30X2','WW-002337'],['FOTUS-7812-SUNGROW-30X2','WW-002338']
   ]) WW_FOTUS_CODES.set(id,code);
-  function publicKitCode(id){return WW_FOTUS_CODES.get(String(id))||String(id??'');}
+  const registeredKitCodes=new Map();
+  function registerKitCodes(codes){
+    if(!codes||typeof codes!=='object'||Array.isArray(codes))throw Error('Códigos WW indisponíveis');
+    const entries=Object.entries(codes),seen=new Set();
+    for(const [id,code] of entries){
+      if(!id||typeof code!=='string'||!/^WW-(FOT|SOU|SOO)-[0-9]{5,}-[CSFMTLUO]-[0-9]{4,}$/.test(code)||seen.has(code))
+        throw Error('Registro de códigos WW inválido');
+      seen.add(code);
+    }
+    registeredKitCodes.clear();for(const [id,code] of entries)registeredKitCodes.set(id,code);
+  }
+  function commercialKitName(p,code=''){
+    const q=p?.payload||{},power=Number(q.potenciaKwp);
+    const kwp=Number.isFinite(power)?power.toLocaleString('pt-BR',{maximumFractionDigits:3}):'?';
+    const brands={DEYE:'Deye',GOODWE:'GoodWe',SUNGROW:'Sungrow',SOLPLANET:'Solplanet',SOLIS:'Solis',AUXSOL:'Auxsol',TSUNESS:'Tsuness',SAJ:'SAJ',SMA:'SMA',GROWATT:'Growatt'};
+    const match=String(q.inversor||'').toUpperCase().split(/[^A-Z0-9]+/).find(v=>Object.hasOwn(brands,v));
+    const structures={C:'Cerâmica',S:'Solo',F:'Fibrocimento',M:'Metálica',T:'Mini trilho',L:'Laje',U:'Multitelhas',O:'Outra estrutura'};
+    const structure=structures[String(code).split('-')[3]];
+    return ['Kit Solar WW '+kwp+' kWp',match?brands[match]:'',String(q.moduloFabricante||'').trim()+(q.moduloWp?' '+q.moduloWp+' Wp':''),structure||''].filter(Boolean).join(' · ');
+  }
+  function publicKitCode(id){return registeredKitCodes.get(String(id))||WW_FOTUS_CODES.get(String(id))||String(id??'');}
   function quantity(value) {
     const n=Number(value);
     if (!Number.isInteger(n)||n<1||n>99) throw Error('Quantidade inválida');
@@ -724,6 +744,6 @@
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({publicKitCode,fotusSnapshotItems,souSnapshotItems,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
 
