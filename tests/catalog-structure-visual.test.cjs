@@ -19,5 +19,6 @@ test('estrutura usa ilustrações e o mesmo movimento das marcas',()=>{
  assert.match(js,/enableBrandMotion\(button\)/);
  assert.match(css,/catalog-structure-button\.is-pointer-over/);
  assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(css,/animation:catalog-brand-hop/);
  assert.match(html,/id="client-filters-clear"[^>]*>.*Limpar filtros/);
 });
