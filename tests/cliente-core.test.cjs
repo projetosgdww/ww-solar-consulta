@@ -129,3 +129,12 @@ test('snapshot público sincronizado não autoriza venda sem cadastro comercial 
   assert.equal(C.recommendedKit([candidate],105,{includeHomologationCandidates:true})?.id,candidate.id);
   assert.equal(C.recommendedKit([candidate],300,{includeHomologationCandidates:true}),null);
  });
+
+test('códigos WW permanentes distinguem kits e padronizam o nome comercial',()=>{
+ C.registerKitCodes({'KIT-A':'WW-FOT-00248-C-0001','KIT-B':'WW-SOO-00248-S-0001'});
+ const kit={payload:{potenciaKwp:2.48,moduloFabricante:'Solar N Plus',moduloWp:620,inversor:'MICROINVERSOR DEYE 2,25 kW'}};
+ assert.equal(C.publicKitCode('KIT-A'),'WW-FOT-00248-C-0001');
+ assert.equal(C.commercialKitName(kit,C.publicKitCode('KIT-A')),'Kit Solar WW 2,48 kWp · Deye · Solar N Plus 620 Wp · Cerâmica');
+ assert.equal(C.commercialKitName(kit,C.publicKitCode('KIT-B')),'Kit Solar WW 2,48 kWp · Deye · Solar N Plus 620 Wp · Solo');
+ assert.throws(()=>C.registerKitCodes({'A':'WW-FOT-00248-C-0001','B':'WW-FOT-00248-C-0001'}));
+});
