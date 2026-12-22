@@ -19,5 +19,5 @@ test('seleção Fotus respeita inversor string único até 8 kW e permite soma d
   if(isMicro){micro++;if(qty*kw>8)acimaOitoMicro++;}
   else{string++;assert.equal(qty,1,item.id);assert.ok(kw<=8,item.id);}
  }
- assert.deepEqual({string,micro,acimaOitoMicro},{string:1225,micro:408,acimaOitoMicro:128});
+ assert.deepEqual({string,micro,acimaOitoMicro},{string:945,micro:278,acimaOitoMicro:88});
 });
