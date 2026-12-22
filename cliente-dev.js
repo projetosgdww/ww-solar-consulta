@@ -867,7 +867,7 @@
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if(/^WW-SOO-\d{3}$/.test(p.id)&&x.origemKit==='composicao_orcada')detailPanel.append(el('p','Cotação de equipamentos CC e estrutura. Materiais e proteção CA, aterramento, projeto e instalação são à parte. O responsável técnico deve validar o dimensionamento, as proteções e a compatibilidade para a obra.','ww-kit-detail-note'));
+      if(/^WW-SOO-\d{3}$/.test(p.id))detailPanel.append(el('p','Cotação de equipamentos CC e estrutura. Materiais e proteção CA, aterramento, projeto e instalação são à parte. O responsável técnico deve validar o dimensionamento, as proteções e a compatibilidade para a obra.','ww-kit-detail-note'));
       if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, projeto, instalação e ajustes no local à parte, conforme orientação do responsável técnico.','ww-kit-detail-note'));
       else if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
       if(isSoollarDraft(p)){
