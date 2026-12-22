@@ -47,12 +47,12 @@ test('propostas acompanha toda a publicação, inclusive kits em revisão e novo
    componentesIncluidos:['2 módulos'],statusHomologacao:status}});
  const sool=make('WW-SOO-FOR-01'),newKit={...make('WW-CAT-NOVO-001'),approved:true};
  const manifest={version:1,databaseIdPattern:'^WW-CAT-',count:1,groups:[{count:1,items:[sool]}]};
- const fetcher=async url=>Response.json(url.includes('catalogo-publicacao')?manifest:
+ const fetcher=async url=>Response.json(url.includes('wwsolar_public_kit_codes')?{[sool.id]:'WW-SOO-00100-S-0001',[newKit.id]:'WW-FOT-00100-S-0001'}:url.includes('catalogo-publicacao')?manifest:
   url.includes('details_dev')?[{id:newKit.id,details:newKit.payload}]:[newKit]);
  const rows=await readPublicKitCatalog(fetcher,'public-test');
  assert.deepEqual(rows.map(x=>x.id),[sool.id,newKit.id]);
  assert.equal(rows[0].payload.statusHomologacao,'CANDIDATO_SOO_CC');
- assert.equal(rows[0].title,'Kit Solar 1 kWp · A 500 Wp');
- assert.equal(rows[1].title,'Kit Solar 1 kWp · A 500 Wp');
+ assert.equal(rows[0].title,'Kit Solar WW 1 kWp · A 500 Wp · Solo');
+ assert.equal(rows[1].title,'Kit Solar WW 1 kWp · A 500 Wp · Solo');
  assert.equal(rows[1].price,125);
 });
