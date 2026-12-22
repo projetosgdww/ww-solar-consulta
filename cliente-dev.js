@@ -248,6 +248,9 @@
     const manifest=await response.json();
     if(manifest.version!==1||!Array.isArray(manifest.groups)||typeof manifest.databaseIdPattern!=='string')
       throw Error('Publicação inválida');
+    const {data:codes,error:codesError}=await S.db.rpc('wwsolar_public_kit_codes');
+    if(codesError)throw Error('Códigos WW indisponíveis');
+    C.registerKitCodes(codes);
     const snapshots=[];
     for(const group of manifest.groups){
       if(group.type==='fotus'||group.type==='sou'){
@@ -730,7 +733,7 @@
       const kwp=C.kitKwp(p);
       const monthly=C.estimatedGeneration(p);
       const advertised=Math.floor(Math.max(0,Number(monthly)||0)/50)*50;
-      const cardTitle='Kit Solar '+decimal(kwp)+' kWp';
+      const cardTitle=C.commercialKitName(p,C.publicKitCode(p.id));
       const christmasCard=DEV_CHRISTMAS_CARD_TEST;
       const card=el('article',undefined,'kit-card ww-kit-card-v2 ww-kit-simplified-card'+(christmasCard?' ww-christmas-card':''));
       card.dataset.productId=p.id;
@@ -763,6 +766,7 @@
       card.append(stats);
 
       const identityBlock=el('div',undefined,'ww-kit-identification');
+      identityBlock.append(el('p','Código WW: '+C.publicKitCode(p.id),'ww-kit-structure-summary'));
       identityBlock.append(el('p','Inversor: '+identity.inverter,'ww-kit-inverter-summary'));
       if(identity.structure)identityBlock.append(el('p','Estrutura: '+identity.structure,'ww-kit-structure-summary'));
       card.append(identityBlock);
