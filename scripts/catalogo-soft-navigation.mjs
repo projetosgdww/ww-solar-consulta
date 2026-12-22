@@ -37,7 +37,7 @@ export function shellFor(home){
     html=html.replace(pattern,tag=>tag.slice(0,-1)+' data-ww-section="'+name+'">');
   }
   const bootstrap='<script>document.documentElement.dataset.wwView=('+viewFor.toString()+')(location.pathname,location.hash)||"home";</script>';
-  html=html.replace('</head>',bootstrap+'<link rel="stylesheet" href="/catalogo-soft-nav.css?v=1"></head>');
+  html=html.replace('</head>',bootstrap+'<link rel="stylesheet" href="/catalogo-soft-nav.css?v=2"></head>');
   html=html.replace('</main>','</main><div id="ww-extra-views"></div><p id="ww-view-error" role="alert" hidden>Não foi possível abrir esta página. <button type="button" id="ww-view-retry">Tentar novamente</button></p>');
   html=html.replace('</body>','<script src="/catalogo-soft-nav.js?v=1" defer></script></body>');
   return html;
@@ -51,6 +51,12 @@ html[data-ww-view="consumo"] [data-ww-section]:not([data-ww-section="consumo"]),
 html[data-ww-view="artigos"] [data-ww-section],
 html[data-ww-view="economia"] [data-ww-section],
 #ww-extra-views > [hidden],#ww-view-error[hidden]{display:none!important}
+@media(max-width:700px){
+  html[data-ww-view="artigos"] #client-main,
+  html[data-ww-view="economia"] #client-main{min-height:0!important}
+  html[data-ww-view="artigos"] #client-welcome,
+  html[data-ww-view="economia"] #client-welcome{display:none!important}
+}
 `;
 export function preserveMetadata(shell,original){
   const head=original.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
