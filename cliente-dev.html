@@ -24,6 +24,17 @@
 <link rel="stylesheet" href="./styles.css?v=20261217-ux-v1"><link rel="stylesheet" href="./cliente-dev.css?v=20261217-ux-v1&amp;hero=20261218-v1&amp;header=20261218-v2&amp;finder=20261218-v3&amp;cards=20261218-v4&amp;details=20261218-v5&amp;full=20261218-v6&amp;rda=12&amp;ui=20261213-minimal-v1&amp;audit=2&amp;search=20261219-v1&amp;top=20261220-v1"><link rel="stylesheet" href="./palette-wwsolar.css?v=20261217-ux-v1">
 <link rel="stylesheet" href="./cliente-brand-filters.css?v=20261222-estrutura-3d-v1">
 <link rel="stylesheet" href="/catalogo-precos-mobile.css?v=20261222-nav-inferior-v2">
+<style>
+/* No celular, os destinos ficam na barra inferior. */
+@media (max-width:700px) {
+  html:root body header.header .header-inner nav#client-nav.audit-nav,
+  html:root body header.header .header-inner nav#client-nav.audit-nav:not([hidden]),
+  html:root body header.header .header-inner #client-mobile-nav-trigger {
+    display:none !important;
+    visibility:hidden !important;
+  }
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#client-main">Ir para o conteúdo</a>
