@@ -55,3 +55,9 @@
  #catalogo .catalog-structure-button.is-pointer-over .catalog-structure-icon {transform:none;animation:none;filter:none}
  #catalogo .catalog-structure-button.is-pointer-over {text-decoration:underline}
 }
+
+/* Alinhamento óptico da marca Tsuness no filtro de inversores. */
+#catalogo .catalog-brand-button[data-filter-group="inverter"][data-filter-value="tsuness"] img {position:relative;top:-4px}
+@media(max-width:700px) {
+ #catalogo .catalog-brand-button[data-filter-group="inverter"][data-filter-value="tsuness"] img {top:-3px}
+}
