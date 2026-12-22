@@ -691,20 +691,22 @@
   }
 
   function compareKitPrices(a,b){return Number(a.price)-Number(b.price);}
-  function selectNextKits(kits,target,matchGeneration,matchBrand){
+  function selectNextKits(kits,target,matchGeneration,matchBrand,allowFallback=true){
     const eligible=target===null?kits:matchGeneration(kits,target);
     const branded=eligible.filter(matchBrand);
-    const brandFallback=target!==null&&eligible.length>0&&branded.length===0;
+    const brandFallback=allowFallback&&target!==null&&eligible.length>0&&branded.length===0;
     return {items:brandFallback?eligible:branded,brandFallback};
   }
   function renderProducts(){
     const kits=available().filter(p=>p.kind==='kit');
-    window.WWSolarBrandFilters?.render(kits,()=>{S.page=0;renderProducts();});
+
     // Respeitar geração mínima e marca selecionada. Quando não houver kit suficiente
     // nessa marca, preservar o fallback para outras marcas aprovado anteriormente.
+    const facetKits=S.target===null?kits:C.matchingKits(kits,S.target,{includeHomologationCandidates:true});
+    window.WWSolarBrandFilters?.render(facetKits,reason=>{S.page=0;if(reason==='clear'){clearTarget();return;}renderProducts();});
     const {items:filtered,brandFallback}=selectNextKits(kits,S.target,
-      (items,target)=>C.matchingKits(items,target,{includeHomologationCandidates:true}),
-      p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p));
+      ()=>facetKits,
+      p=>!window.WWSolarBrandFilters||window.WWSolarBrandFilters.matches(p),false);
     // Com a busca textual e a faixa de preço removidas, ordenar automaticamente
     // pelo valor dos equipamentos sempre que geração ou marca estiver selecionada.
     const sortingByPrice=S.target!==null||Boolean(window.WWSolarBrandFilters?.hasSelection?.());
