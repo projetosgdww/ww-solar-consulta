@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow"><title>Simulador híbrido | WW Solar</title>
+<link rel="stylesheet" href="./simulador-hibrido.css">
+<script defer src="./hibrido-simulacao.js"></script><script defer src="./simulador-hibrido.js"></script>
+</head><body>
+<header><div class="wrap top"><a class="brand" href="./">WW<span>SOLAR</span></a><a href="./baterias-solares">Calculadora de baterias</a><a href="./">Catálogo</a></div></header>
+<main class="wrap"><p class="eyebrow">WW SOLAR · SIMULAÇÃO ENERGÉTICA</p><h1>Simulador de sistema híbrido</h1>
+<p>Estime a autonomia dos equipamentos e a recarga da bateria com o excedente solar.</p>
+<div class="layout"><form id="hybrid-form">
+<section class="card"><h2>1. Sistema</h2>
+<label>Referência<select id="preset"><option value="deye-estudo">Fotus · Deye 6 kW + SE-F5-L (estudo)</option><option value="custom">Personalizado</option></select></label>
+<p class="hint">Referência de estudo. O kit ainda depende de validação comercial e técnica.</p>
+<div class="fields">
+<label>Potência solar (kWp)<input id="pv" type="number" min="0.001" max="100000" step="any" value="4.34" required></label>
+<label>Inversor (kW)<input id="inverter" type="number" min="0.001" max="100000" step="any" value="6" required></label>
+<label>Bateria nominal (kWh)<input id="battery" type="number" min="0.001" max="100000" step="any" value="5.12" required></label>
+<label>Limite de carga (kW)<input id="chargeLimit" type="number" min="0.001" max="100000" step="any" value="2.56" required></label>
+<label>Limite de descarga CC (kW)<input id="dischargeLimit" type="number" min="0.001" max="100000" step="any" value="6.144" required></label>
+<label>Descarga permitida (%)<input id="dod" type="number" min="1" max="100" value="80" required></label>
+</div><p class="hint">Limites de potência são premissas editáveis. Confirme ficha, BMS e configuração do equipamento.</p></section>
+<section class="card"><h2>2. Equipamentos à noite</h2><p class="hint">Potências iniciais são exemplos. Ajuste conforme a etiqueta ou medição de cada aparelho.</p>
+<div id="loads"></div><button id="add-load" type="button">+ Adicionar equipamento</button>
+</section>
+<section class="card"><h2>3. Recarga durante o dia</h2><div class="fields">
+<label>Geração média no período (kW)<input id="pvActual" type="number" min="0" max="100000" step="any" value="3" required></label>
+<label>Consumo local da geração (%)<input id="localShare" type="number" min="0" max="100" step="any" value="50" required></label>
+<label>Carga inicial (%)<input id="startSoc" type="number" min="0" max="100" step="any" value="20" required></label>
+<label>Carga desejada (%)<input id="targetSoc" type="number" min="0" max="100" step="any" value="100" required></label>
+<label>Horas nesse cenário<input id="sunHours" type="number" min="0" max="24" step="any" value="4" required></label>
+</div></section>
+<section class="card"><h2>4. Premissas</h2><div class="fields">
+<label>Eficiência de carga (%)<input id="chargeEff" type="number" min="1" max="100" step="any" value="95" required></label>
+<label>Eficiência de descarga (%)<input id="dischargeEff" type="number" min="1" max="100" step="any" value="95" required></label>
+<label>Eficiência do inversor (%)<input id="inverterEff" type="number" min="1" max="100" step="any" value="90" required></label>
+<label>Fator de envelhecimento<input id="aging" type="number" min="1" max="10" step="any" value="1.3" required></label>
+</div></section></form>
+<aside class="results" aria-live="polite"><section class="card"><h2>Autonomia estimada</h2><p id="status" class="notice"></p>
+<div class="metric">Autonomia com carga cheia<strong id="hours">—</strong></div>
+<dl id="night"></dl></section>
+<section class="card"><h2>Recarga e excedente</h2><div class="metric">Tempo até a meta<strong id="charge-time">—</strong></div><p id="charge-status" class="notice"></p><dl id="day"></dl></section></aside></div>
+<article class="card"><h2>Como interpretar</h2><p>A autonomia considera a bateria inicialmente cheia, até a reserva definida pela descarga permitida. As horas de cada equipamento representam uso médio à potência informada. O limite de potência considera todos ligados simultaneamente.</p>
+<p>A recarga usa geração e consumo constantes no período informado. A margem de envelhecimento é aplicada à autonomia, sem alterar a capacidade nominal usada na conta de recarga. A energia excedente poderá ser exportada se a configuração e a conexão permitirem.</p>
+<p>Estimativa preliminar. Variação do sol, temperatura, partidas, consumo próprio, reserva de backup, limites do BMS e perdas reais podem alterar o resultado. A instalação exige validação por profissional habilitado.</p>
+<p>Referências de estudo <a href="https://registro.inmetro.gov.br/consulta/detalhe.aspx?NumeroRegistro=005560%2F2026">Registro Inmetro da bateria</a> · <a href="https://deyeess.com/wp-content/uploads/2025/12/Deye-ESS-User-Manual-SE-F5-EUEN-V09-_20250926.pdf">Manual Deye SE-F5</a></p></article>
+</main></body></html>

@@ -119,7 +119,7 @@
   // A RPC comercial foi ativada no Supabase; a tabela original permanece protegida.
   // Snapshot apenas para falhas temporárias na prévia DEV; produção falha fechada.
   const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
-    'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao'];
+    'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao','hibrido'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
   const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
   function validatePublicItems(rows,max=200,allowHomologationCandidates=false){
@@ -167,7 +167,7 @@
   // Retorna apenas dados técnicos aprovados para demonstração no DEV.
   // O catálogo comercial e seus preços continuam vindo da RPC pública original.
   const TECH_FIELDS=['placas','moduloWp','moduloFabricante','tipoModulo',
-    'inversor','tipoRede','fixacao','componentesIncluidos'];
+    'inversor','tipoRede','fixacao','componentesIncluidos','hibrido'];
   async function enrichDevKitDetails(items){
     if(!GUEST_QUOTE_MODE)return items;
     const {data,error}=await S.db.rpc('wwsolar_public_kit_details_dev');
@@ -181,7 +181,11 @@
       for(const field of TECH_FIELDS){
         const value=item.details[field];
         if(value===undefined||value===null)continue;
-        if(field==='componentesIncluidos'){
+        if(field==='hibrido'){
+          const preset=window.WWSolarHybrid?.kitPreset(value);
+          if(!preset)throw Error('Dados híbridos inválidos');
+          technical[field]=preset;
+        }else if(field==='componentesIncluidos'){
           if(!Array.isArray(value)||value.length>45||
              value.some(v=>typeof v!=='string'||v.length>250))throw Error('Composição inválida');
           technical[field]=value;
@@ -790,6 +794,11 @@
       if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
         const commercialNote='Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra.';
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
+      }
+      const hybridLink=window.WWSolarHybrid?.kitLink(x.hibrido);
+      if(hybridLink){
+        const link=el('a','Simular autonomia e recarga','button button-outline ww-kit-hybrid-link');
+        link.href=hybridLink;detailPanel.append(link);
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if((S.user||GUEST_QUOTE_MODE) )detailPanel.append(addButton);
