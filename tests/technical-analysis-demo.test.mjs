@@ -12,3 +12,13 @@ test('opções de propostas exibem geração média após potência',async()=>{
  assert.doesNotMatch(label,/WW-FOT|WW-SOO|WW-SOU/);
  assert.match(label,/Cerâmica · R\$\s*4\.933,14$/);
 });
+
+
+test('opções ordenam pelo valor de venda, com desempate estável e sem preço ao final',async()=>{
+ const {sortProposalKits,proposalKitLabel}=await import('../technical-analysis/single-quote-demo.mjs');
+ const items=[{id:'K10',price:'5956.53',payload:{potenciaKwp:2.4}},{id:'K2',price:4587.24,payload:{potenciaKwp:2.4}},{id:'K3',price:4844.43,payload:{potenciaKwp:2.4}},{id:'K1',price:'4587.24',payload:{potenciaKwp:9}},{id:'sem',price:null,payload:{potenciaKwp:1}}];
+ const ordered=sortProposalKits(items);
+ assert.deepEqual(ordered.map(row=>row.id),['K1','K2','K3','K10','sem']);
+ assert.deepEqual(items.map(row=>row.id),['K10','K2','K3','K1','sem']);
+ assert.match(proposalKitLabel(ordered[0]),/4\.587,24/);
+});

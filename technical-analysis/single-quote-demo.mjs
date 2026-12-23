@@ -9,6 +9,12 @@ import {autoEngineeringForDraft} from './auto-engineering.mjs';
 import {auditCatalogKits} from './kit-readiness.mjs';
 import {buildGenerationInsights} from './generation-insights.mjs';
 import {reportModal} from './report-modal.mjs';
+// Ordena pelos preços exibidos, mantendo itens sem valor depois dos precificados.
+export function sortProposalKits(rows){
+ const collator=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ const price=row=>{const n=Number(row?.price);return Number.isFinite(n)&&n>0?n:Infinity;};
+ return [...rows].sort((a,b)=>price(a)-price(b)||collator.compare(a.id||'',b.id||''));
+}
 export function proposalKitLabel(row){
  const compact=(v,n)=>{const s=String(v||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s;};
  const q=row.payload||{},title=String(row.title||''),standard=title.startsWith('Kit Solar WW ')?title.slice('Kit Solar WW '.length).split(' · '):[];
@@ -570,11 +576,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  applyMode(quoteMode);}catch(e){selectedReview=null;kitStatus.textContent=e.message;customer.replaceChildren();}}
  kitSelect.addEventListener('change',renderKit);const blank=el('button','Novo kit em branco','button');blank.type='button';kitPanel.append(blank);blank.addEventListener('click',()=>{selectedReview=null;kitSelect.value='';modelInfo.replaceChildren();for(const [k,input] of Object.entries(fields))if(!['municipality','state','year','pr','source'].includes(k))input.value='';compositionInput.value='';kitInfo.replaceChildren();kitDetail.open=false;applyMode('custom');});
  void loadKits().then(rows=>{if(!root.contains(outer))return;
- const collator=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
- const powerOf=({payload})=>Number.isFinite(payload?.potenciaKwp)&&payload.potenciaKwp>0?payload.potenciaKwp:Infinity;
- kitRows=[...rows].sort((a,b)=>powerOf(a)-powerOf(b)
-  ||collator.compare(a.payload?.inversor||'',b.payload?.inversor||'')
-  ||collator.compare(a.id,b.id));
+ kitRows=sortProposalKits(rows);
  const report=auditCatalogKits(kitRows),summary=report.counts,coverage=report.layouts,empty=el('option','Escolher kit…');empty.value='';kitSelect.replaceChildren(empty);
  for(let i=0;i<kitRows.length;i++){const row=kitRows[i],audit=report.items[i],inv=String(row.payload?.inversor||'Inversor a identificar').slice(0,56);
  const opt=el('option',proposalKitLabel(row));opt.value=row.id;opt.title='Kit '+(row.wwCode||wwReference(row.id));kitSelect.append(opt);}
