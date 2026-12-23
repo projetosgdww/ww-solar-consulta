@@ -18,7 +18,7 @@ test('administrador possui login exclusivo e navegação separada',()=>{
  assert.match(adminJs,/db\.auth\.signInWithPassword/);
  assert.match(adminJs,/app_metadata\?\.wwsolar_role!=='admin'/);
  assert.match(adminJs,/db\.auth\.signOut\(\)/);
- assert.match(adminJs,/function enableAdmin\(\)/);
+ assert.match(adminJs,/function enableAdmin\(user\)/);
 });
 
 test('painel sincroniza a base de 1.223 kits, pagina cadastros comerciais e exige conferência individual dos kits',async()=>{

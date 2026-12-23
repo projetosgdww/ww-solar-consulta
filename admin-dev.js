@@ -105,17 +105,18 @@ async function init(){
   $('admin-signin').hidden=false;
   return;
  }
- enableAdmin();
+ enableAdmin(data.user);
 }
-function enableAdmin(){
+function enableAdmin(user){
  ready=true;sellerReady=false;pendingSellerUser=null;
  $('admin-signin').hidden=true;
  $('seller-password-setup').hidden=true;
  $('admin-signin-password').value='';
  $('admin-session-actions').hidden=false;
  $('admin-session-identity').hidden=false;
- $('admin-session-identity').textContent='Administrador';
- $('admin-session-logout').textContent='Sair';
+ const accountName=String(user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email||'Administrador').trim()||'Administrador';
+ $('admin-session-identity').textContent=accountName;
+ $('admin-session-identity').title=accountName;
  setWorkspaceVisible(true);
  $('admin-tabs').hidden=false;
  $('admin-tab-sellers').hidden=true;
@@ -174,9 +175,9 @@ function enableSeller(seller){
  for(const name of ['sales','composer','tariffs','sellers'])
   if($('admin-'+name+'-panel'))$('admin-'+name+'-panel').hidden=true;
  $('admin-session-actions').hidden=false;
- $('admin-session-identity').textContent='Vendedor: '+seller.full_name;
+ $('admin-session-identity').textContent=seller.full_name;
+ $('admin-session-identity').title=seller.full_name;
  $('admin-session-identity').hidden=false;
- $('admin-session-logout').textContent='Sair';
  $('admin-proposals-panel').hidden=false;
  if(!$('admin-proposals-frame').hasAttribute('src'))$('admin-proposals-frame').src=proposalOrigin+'/integracao';
 }
@@ -201,7 +202,7 @@ async function signInAdmin(event){
    throw Error('E-mail ou senha inválidos, ou usuário sem permissão.');
   }
   $('admin-signin-status').textContent='';
-  enableAdmin();
+  enableAdmin(data.user);
  }catch(e){
   $('admin-signin-password').value='';
   $('admin-signin-status').textContent=e.message||'Não foi possível autenticar.';
@@ -221,10 +222,9 @@ async function signOutAdmin(){
  $('admin-tabs').hidden=true;
  $('admin-tab-sellers').hidden=true;
  $('admin-session-actions').hidden=true;
- $('admin-session-actions').open=false;
  $('admin-session-identity').hidden=true;
  $('admin-session-identity').textContent='';
- $('admin-session-logout').textContent='Sair';
+ $('admin-session-identity').title='';
  $('seller-password-setup').hidden=true;
  $('admin-sales-panel').hidden=true;
  $('admin-composer-panel').hidden=true;
@@ -994,7 +994,6 @@ async function probeSuperAdminSellers(){
   const result=await sellersRequest({action:'list'});
   if(!ready)return;
   superAdmin=true;
-  $('admin-session-identity').textContent='Superadministrador';
   sellersList=Array.isArray(result.sellers)?result.sellers:[];
   $('admin-tab-sellers').hidden=false;
   renderSellers();
