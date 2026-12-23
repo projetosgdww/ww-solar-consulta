@@ -755,6 +755,45 @@
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  // Prévia DEV. A faixa usa a soma das potências nominais CA dos inversores.
+  function inverterAcKw(kit){
+    const p=kit?.payload||{}, descriptor=String(p.inversor||'').trim();
+    const powers=s=>Array.from(s.matchAll(/(\d+(?:[.,]\d+)?)\s*kW\b/gi),
+      m=>Number(m[1].replace(',','.')));
+    const values=[...new Set(powers(descriptor))];
+    if(values.length!==1||!Number.isFinite(values[0])||values[0]<=0)return null;
+    const explicit=Number(p.quantidadeInversores);
+    const prefix=descriptor.match(/^\s*(\d+)\s*[×x]\s*/i);
+    const counts=[];
+    if(Number.isSafeInteger(explicit)&&explicit>0)counts.push(explicit);
+    if(prefix)counts.push(Number(prefix[1]));
+    for(const line of Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]){
+      if(typeof line!=='string'||!/(?:inversor(?:es)?|micro[ -]*inversor(?:es)?)/i.test(line))continue;
+      const match=line.match(/^\s*(\d+)\s*[×x]\s*/i);
+      if(match&&powers(line).includes(values[0]))counts.push(Number(match[1]));
+    }
+    if(!counts.length||new Set(counts).size!==1||counts[0]<1||counts[0]>100)return null;
+    return Math.round(values[0]*counts[0]*1000)/1000;
+  }
+  function applyProjectBundlesPreview(items){
+    const projects=items.filter(p=>p.kind==='piece'&&p.active===true&&p.approved===true&&
+      p.payload?.categoria==='projetos'&&Number.isFinite(Number(p.price))&&Number(p.price)>0);
+    return items.map(p=>{
+      if(p.kind!=='kit')return p;
+      const acKw=inverterAcKw(p),tier=projectForKwp(acKw);
+      const dedicated=projects.find(x=>x.id==='PRJ-'+p.id&&x.payload?.kitCodigo===p.id);
+      const project=dedicated||projects.find(x=>x.id===tier?.id&&!x.payload?.kitCodigo);
+      const equipmentCents=Math.round(Number(p.price)*100);
+      const projectCents=project?Math.round(Number(project.price)*100):null;
+      if(!project||!Number.isFinite(equipmentCents)||equipmentCents<=0)
+        return {...p,projectBundlePreview:{status:'quote',acKw}};
+      return {...p,price:(equipmentCents+projectCents)/100,projectBundlePreview:{
+        status:'included',acKw,projectId:project.id,equipmentPrice:equipmentCents/100,
+        projectPrice:projectCents/100
+      }};
+    });
+  }
+  return Object.freeze({registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,inverterAcKw,applyProjectBundlesPreview,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
+
 
