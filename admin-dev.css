@@ -295,3 +295,39 @@ body.ww-admin-page.admin-session-active{
 .admin-account-logout:hover{color:#a7ed50}
 .admin-account-logout:focus-visible{outline:2px solid #81f002;outline-offset:3px;border-radius:3px}
 @media(max-width:700px){.ww-admin-page .header .nav>a{display:none}.ww-admin-page .header .header-inner{gap:8px}.admin-account{max-width:42vw}}
+
+/* No celular, as seções autorizadas ficam na barra inferior. */
+@media (max-width:760px){
+ .ww-admin-page.admin-session-active .admin-workspace{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+ }
+ .ww-admin-page.admin-session-active .admin-workspace>.admin-content{
+  grid-row:1;grid-column:1;padding:10px 8px 20px;
+ }
+ .ww-admin-page.admin-session-active .admin-workspace>.admin-sidebar{
+  grid-row:2;grid-column:1;height:auto;min-height:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));
+  background:#182522;border:0;border-top:2px solid #fa4100;z-index:10;
+ }
+ .admin-workspace .admin-sidebar-heading{display:none}
+ .admin-workspace .admin-tabs{
+  display:flex;flex-direction:row;align-items:stretch;gap:3px;
+  overflow:visible;margin:0;padding:0;
+ }
+ .admin-workspace .admin-tabs[hidden],.admin-workspace .admin-tabs button[hidden]{display:none!important}
+ .admin-workspace .admin-tabs button,.admin-workspace.is-collapsed .admin-tabs button{
+  flex:1 1 0;min-width:0;width:auto;min-height:54px;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:5px 1px;border:0;border-radius:8px;background:transparent;color:#e7efeb;text-align:center;
+ }
+ .admin-workspace .admin-tabs button svg{width:20px;height:20px;color:inherit}
+ .admin-workspace .admin-tabs button strong,.admin-workspace.is-collapsed .admin-tabs button strong{
+  display:block;font-size:clamp(9px,2.6vw,12px);font-weight:650;line-height:1.15;white-space:nowrap;
+ }
+ .admin-workspace .admin-tabs button.active,.admin-workspace .admin-tabs button.active svg{
+  background:#2c3b2a;color:#a7ed50;box-shadow:none;
+ }
+ .admin-workspace .admin-tabs button.active svg{background:transparent}
+ .admin-workspace .admin-tabs button:not(.active):hover{background:#263630;color:#fff}
+ .admin-workspace .admin-tabs button:focus-visible{outline:2px solid #a7ed50;outline-offset:1px}
+}
