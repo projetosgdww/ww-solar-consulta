@@ -274,7 +274,10 @@ export function structurePanel(s,a=null){
   panel.append(reference);
  }
  if(!a.reference&&a.fixationItems?.length)panel.append(facts(a.fixationItems.map(x=>['Itens de fixação cadastrados',x.quantity+' × '+shortStructureName(x.description)])));
- if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],['Compatibilidade com fixação','Pendente']]));
+ if(a.moduleDimensions)panel.append(facts([['Dimensão dos módulos',a.moduleDimensions.lengthMm+' × '+a.moduleDimensions.widthMm+' mm'],
+  ['Compatibilidade dimensional',a.withinNominalEnvelope===true?'Dentro do limite dimensional de referência':
+   a.withinNominalEnvelope===false?'Excede o limite dimensional de referência':'A confirmar'],
+  ['Fixação e montagem','Validar com o fabricante e o responsável técnico']]));
  const list=el('ul');
  if(a.fixation)list.append(el('li','Descrição original · '+a.fixation));
  if(a.reference?.document)list.append(el('li',a.reference.document));
