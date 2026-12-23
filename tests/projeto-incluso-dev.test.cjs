@@ -15,6 +15,9 @@ test('usa a soma da potência CA dos inversores e confere a quantidade',()=>{
   assert.equal(C.inverterAcKw(kit('2 × INVERSOR 30 kW',['1 × INVERSOR 30 kW'])),null);
   assert.equal(C.inverterAcKw(kit('INVERSOR 30 kW')),null);
   assert.equal(C.inverterAcKw(kit('1 × INVERSOR 30 kW / 20 kW')),null);
+  assert.equal(C.inverterAcKw(kit('Microinversor Deye S2.25K-G4 220 V',['1 × Microinversor Deye S2.25K-G4 220 V'])),2.25);
+  assert.equal(C.inverterAcKw(kit('Inversor SAJ 7.3K-R5 mono 220 V',['2 × Inversor SAJ 7.3K-R5 mono 220 V'])),14.6);
+  assert.equal(C.inverterAcKw(kit('1 × GoodWe GW50K-SDT-C30')),50);
 });
 test('faixas usam limites CA e somam o preço do projeto uma vez',()=>{
   for(const [kw,fee] of [[3,300],[3.01,400],[9.99,400],[10,500],[20,600],[30,700],[40,800],[50,900],[60,900]]){
