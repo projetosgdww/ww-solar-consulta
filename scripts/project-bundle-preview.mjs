@@ -26,6 +26,10 @@ const edits={
       "    return {snapshots,databaseRule:new RegExp(manifest.databaseIdPattern)};\n  }\n  async function publicGuestCatalog(items){\n    const catalog=await loadPublicGuestCatalog(items);\n    return PROJECT_BUNDLE_PREVIEW?C.applyProjectBundlesPreview(catalog):catalog;\n  }\n  async function loadPublicGuestCatalog(items){\n    if(!GUEST_QUOTE_MODE)return items;\n    if(FOTUS_PRODUCTION_HOST||PROJECT_BUNDLE_PREVIEW){\n      const {snapshots,databaseRule}=await readPublishedCatalogManifest();\n      const published=items.filter(item=>item.kind==='kit'&&item.approved===true&&databaseRule.test(item.id));\n      const merged=[...items.filter(item=>item.kind!=='kit'),...snapshots,...published];\n"
     ],
     [
+      "    }\n  }\n  async function init(){\n    if(document.documentElement.dataset.wwStableNavigation==='1'&&PREVIEW_HOST&&GUEST_QUOTE_MODE){\n      await showStableNavigationPreview();return;\n    }\n    if(!configOK()||!window.supabase?.createClient||!C){\n",
+      "    }\n  }\n  async function init(){\n    if(!PROJECT_BUNDLE_PREVIEW&&document.documentElement.dataset.wwStableNavigation==='1'&&PREVIEW_HOST&&GUEST_QUOTE_MODE){\n      await showStableNavigationPreview();return;\n    }\n    if(!configOK()||!window.supabase?.createClient||!C){\n"
+    ],
+    [
       "    const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);\n    const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);\n    const grid=$('client-product-grid');grid.replaceChildren();\n    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês':'')+(sortingByPrice?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';\n    if(!products.length){\n      $('client-pagination').replaceChildren();\n",
       "    const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);\n    const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);\n    const grid=$('client-product-grid');grid.replaceChildren();\n    if(PROJECT_BUNDLE_PREVIEW&&!$('ww-project-preview-banner')){\n      const banner=el('section',undefined,'ww-project-preview-banner');\n      banner.id='ww-project-preview-banner';\n      banner.append(el('strong','Projeto de homologação incluso'),\n        el('p','Nos kits com projeto disponível, o preço já inclui o projeto para Grupo B. TRT e instalação à parte. Enquadramento sujeito a confirmação.'));\n      $('catalogo').querySelector('.catalogue-heading').after(banner);\n    }\n    $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês':'')+(sortingByPrice?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';\n    if(!products.length){\n      $('client-pagination').replaceChildren();\n"
     ],
@@ -84,6 +88,11 @@ export async function applyProjectBundlePreview(out){
     for(const file of ['cliente-dev.css','cliente-core.js','cliente-dev.js']){
       html=html.replaceAll('./'+file+'?','./'+file+'?projeto=20261223-v1&amp;');
     }
+    html=html.replace('Compare kits fotovoltaicos e encontre a geração estimada para sua necessidade.',
+      'Compare kits fotovoltaicos com projeto de homologação incluído nas opções sinalizadas.')
+      .replace('Somente equipamentos','Projeto de homologação')
+      .replace('Não inclui instalação, projeto elétrico, homologação ou mão de obra. Projetos são opcionais e cobrados separadamente.',
+        'Nos kits sinalizados, o preço inclui o projeto para Grupo B. TRT e instalação são cobradas à parte.');
     await writeFile(path,html);
   }
 }
