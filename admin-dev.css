@@ -284,3 +284,14 @@ body.ww-admin-page.admin-session-active{
   .admin-workspace>.admin-sidebar{top:auto;min-height:0}
   .ww-admin-page.admin-session-active .admin-workspace>.admin-content{padding-left:8px;scrollbar-gutter:auto}
 }
+
+/* Identificação e saída discretas no cabeçalho autenticado. */
+.ww-admin-page>.header{z-index:30}
+.admin-account{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0;max-width:min(230px,40vw)}
+.admin-account[hidden]{display:none}
+#admin-session-identity{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b7c9c2;font-size:11px;line-height:1.2}
+#admin-session-identity[hidden]{display:none}
+.admin-account-logout{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:2px 0;border:0;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.admin-account-logout:hover{color:#a7ed50}
+.admin-account-logout:focus-visible{outline:2px solid #81f002;outline-offset:3px;border-radius:3px}
+@media(max-width:700px){.ww-admin-page .header .nav>a{display:none}.ww-admin-page .header .header-inner{gap:8px}.admin-account{max-width:42vw}}

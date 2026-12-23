@@ -43,8 +43,10 @@ test('navegação entre vendas, propostas e vendedores preserva o documento e o 
  ctx.ready=false;ctx.sellerReady=true;setUrl('/admin');ctx.restorePanelFromUrl();assert.equal(location.pathname,'/admin/propostas');
 });
 
-test('saída da administração permanece no topo do conteúdo sem acompanhar a rolagem',()=>{
- assert.match(css,/\.admin-content \.admin-session-bar\{\s*position:static;/);
- assert.doesNotMatch(css,/\.admin-content \.admin-session-bar\{[^}]*position:(?:sticky|fixed)/);
- assert.match(html,/id="admin-session-logout"/);
+test('saída da administração fica no cabeçalho sem ocupar a área de conteúdo',()=>{
+ const header=html.slice(html.indexOf('<header'),html.indexOf('</header>'));
+ const content=html.slice(html.indexOf('<div class="admin-content">'));
+ assert.match(header,/id="admin-session-logout"/);
+ assert.match(header,/id="admin-session-identity"/);
+ assert.doesNotMatch(content,/id="admin-session-actions"/);
 });
