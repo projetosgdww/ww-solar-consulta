@@ -36,3 +36,12 @@ test('link do kit exige dados técnicos explícitos e transfere somente valores 
  const url=new URL(H.kitLink(p),'https://example.test');assert.equal(url.pathname,'/simulador-hibrido');assert.equal(url.searchParams.get('battery'),'5.12');
  assert.equal(H.kitLink({...p,battery:'<script>'}),null);
 });
+
+test('interface simples mantém perdas internas e ajustes técnicos recolhidos',()=>{
+ const html=fs.readFileSync('simulador-hibrido.html','utf8'),ui=fs.readFileSync('simulador-hibrido.js','utf8');
+ assert.ok(html.includes('id="appliance"')&&html.includes('id="qty"')&&html.includes('id="hours"'));
+ assert.ok(html.includes('<details><summary>Alterar potência do aparelho'));
+ assert.ok(html.includes('<details class="card extra"><summary>Simular recarga'));
+ assert.ok(!/id="(?:dod|dischargeEff|inverterEff|chargeEff|aging)"/.test(html));
+ assert.ok(ui.includes('dischargeEff:.95')&&ui.includes('inverterEff:.9'));
+});
