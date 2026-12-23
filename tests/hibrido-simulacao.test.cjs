@@ -41,7 +41,8 @@ test('interface simples mantém perdas internas e ajustes técnicos recolhidos',
  const html=fs.readFileSync('simulador-hibrido.html','utf8'),ui=fs.readFileSync('simulador-hibrido.js','utf8');
  assert.ok(html.includes('id="appliance"')&&html.includes('id="qty"')&&html.includes('id="hours"'));
  assert.ok(html.includes('<details><summary>Alterar potência do aparelho'));
- assert.ok(html.includes('<details class="card extra"><summary>Simular recarga'));
+ assert.ok(!html.includes('Simular recarga durante o dia'));
+ assert.ok(!/id="(?:pvActual|localShare|startSoc|sunHours|charge-time|charge-status|export)"/.test(html+ui));
  assert.ok(!/id="(?:dod|dischargeEff|inverterEff|chargeEff|aging)"/.test(html));
  assert.ok(ui.includes('dischargeEff:.95')&&ui.includes('inverterEff:.9'));
 });

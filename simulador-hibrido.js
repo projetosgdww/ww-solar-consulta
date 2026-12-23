@@ -19,10 +19,8 @@
  }
  function inputs(){
   const x={};for(const id of system)x[id]=number(id);
-  for(const id of ['pvActual','sunHours'])x[id]=number(id);
-  for(const id of ['localShare','startSoc'])x[id]=number(id)/100;
-  // Premissas internas de estimativa, sem campos técnicos de perdas na tela.
-  return {...x,dod:.8,dischargeEff:.95,inverterEff:.9,chargeEff:.95,aging:1.3,targetSoc:1,loads};
+  // Premissas internas do motor. A tela do cliente calcula a autonomia.
+  return {...x,pvActual:0,localShare:1,startSoc:.2,sunHours:0,dod:.8,dischargeEff:.95,inverterEff:.9,chargeEff:.95,aging:1.3,targetSoc:1,loads};
  }
  function render(){
   const list=$('items');list.replaceChildren();
@@ -38,19 +36,16 @@
   $('result').hidden=loads.length===0;
   const x=inputs();
   try{
-   // O cálculo de recarga independe dos aparelhos cadastrados.
-   const r=engine.calculate({...x,loads:loads.length?loads:[{watts:1,qty:1,hours:1}]});
+   if(!loads.length)return;
+   const r=engine.calculate(x);
    $('duration').textContent=r.powerOk?duration(r.hours):'Potência insuficiente';
    $('status').textContent=!r.powerOk?'Os aparelhos juntos exigem mais potência que o limite estimado.':r.energyOk?'A bateria pode atender ao tempo informado.':'A energia estimada não cobre todo o tempo informado.';
    $('total').textContent=fmt(r.energy)+' kWh';$('available').textContent=fmt(r.usableAc)+' kWh';
    $('battery-count').textContent='Estimativa por energia · '+r.requiredBatteries+' '+(r.requiredBatteries===1?'bateria':'baterias')+' para o uso informado.';
-   $('charge-time').textContent=duration(r.chargeHours);
-   $('charge-status').textContent=r.targetReached?'A meta de carga pode ser atingida nesse período.':'A sobra solar estimada não atinge a meta nesse período.';
-   $('export').textContent='Excedente potencial para a rede · '+fmt(r.exportEnergy)+' kWh';
+
   }catch(e){
-   $('duration').textContent='—';$('status').textContent='Confira os dados do sistema e da recarga.';
+   $('duration').textContent='—';$('status').textContent='Confira os dados do sistema.';
    $('total').textContent=$('available').textContent='—';$('battery-count').textContent='';
-   $('charge-time').textContent='—';$('charge-status').textContent='Confira os dados de recarga.';$('export').textContent='';
   }
  }
  $('appliance').addEventListener('change',selectAppliance);
@@ -66,6 +61,5 @@
  if(incoming){$('preset').value='custom';for(const [k,v] of Object.entries(incoming))$(k).value=v;}
  $('preset').addEventListener('change',()=>{const p=engine.presets[$('preset').value];if(p.pv)for(const id of system)$(id).value=p[id];render();});
  for(const id of system)$(id).addEventListener('input',()=>{$('preset').value='custom';render();});
- for(const id of ['pvActual','localShare','startSoc','sunHours'])$(id).addEventListener('input',render);
  selectAppliance();render();
 })();

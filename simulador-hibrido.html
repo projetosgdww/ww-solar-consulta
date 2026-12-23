@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow"><title>Simulador híbrido | WW Solar</title>
 <link rel="stylesheet" href="./simulador-hibrido.css?v=2">
-<script defer src="./hibrido-simulacao.js"></script><script defer src="./simulador-hibrido.js?v=2"></script>
+<script defer src="./hibrido-simulacao.js"></script><script defer src="./simulador-hibrido.js?v=3"></script>
 </head><body>
 <header><div class="wrap top"><a class="brand" href="./">WW<span>SOLAR</span></a><a href="./">Voltar ao catálogo</a></div></header>
 <main class="wrap"><p class="eyebrow">WW SOLAR</p><h1>Simulador de bateria híbrida</h1>
@@ -33,15 +33,6 @@
 </div>
 <button id="clear" type="button" hidden>Limpar aparelhos</button>
 </section></div>
-<details class="card extra"><summary>Simular recarga durante o dia</summary>
-<p class="hint">Informe a geração média e a parte usada pelo local durante o período de sol.</p>
-<div class="fields">
-<label>Geração média (kW)<input id="pvActual" type="number" min="0" max="100000" step="any" value="3"></label>
-<label>Consumo local da geração (%)<input id="localShare" type="number" min="0" max="100" step="any" value="50"></label>
-<label>Carga inicial da bateria (%)<input id="startSoc" type="number" min="20" max="100" step="any" value="20"></label>
-<label>Horas nesse cenário<input id="sunHours" type="number" min="0" max="24" step="any" value="4"></label>
-</div><div class="preview"><small>Tempo estimado de recarga</small><strong id="charge-time">—</strong></div>
-<p id="charge-status" class="hint"></p><p id="export" class="hint"></p></details>
 <details class="card extra"><summary>Alterar bateria e sistema</summary>
 <label>Referência<select id="preset"><option value="deye-estudo">Fotus · Deye 6 kW + SE-F5-L (estudo)</option><option value="custom">Personalizado</option></select></label>
 <div class="fields">
