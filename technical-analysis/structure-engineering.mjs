@@ -2,7 +2,7 @@
 const clean=x=>typeof x==='string'?x.trim():'';
 const parse=line=>{const m=clean(line).match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),description:m[2].trim()}:null;};
 const valid=x=>Number.isSafeInteger(x)&&x>=0;
-export const isStructureKitDescription=text=>/^(?:kits?\s+(?:de\s+)?(?:estrutura|solo|telhado|laje|mini[\s-]+trilho|fixa[cç][aã]o|para\s+(?:telhado|solo|laje))|estrutura|mesa\s+(?:de\s+)?solo)\b/i.test(text)
+export const isStructureKitDescription=text=>/^(?:kits?\s+(?:de\s+)?(?:estrutura|solo|telhado|laje|mini[\s-]+trilho|fixa[cç][aã]o|para\s+(?:telhado|solo|laje))|estrutura|mesa\s+(?:de\s+)?solo|fixa[cç][aã]o\s+(?:cer[aâ]mic[oa]|met[aá]lic[oa]|fibrocimento))\b/i.test(text)
  && !/\b(?:micro[\s-]*inversor(?:es)?|RSD)\b/i.test(text);
 export function analyzeKitStructure(row){
  const p=row?.payload||{},text=Array.isArray(p.componentesIncluidos)?p.componentesIncluidos.filter(x=>typeof x==='string'):[];
