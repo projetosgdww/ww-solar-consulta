@@ -9,7 +9,7 @@ export function inferCommercialFields(row){
  const listed=lines.map(line=>{const m=line.trim().match(/^(\d+)\s*(?:[×xX]\s*)?(.+)$/);return m?{quantity:Number(m[1]),text:m[2].trim()}:null;}).filter(Boolean);
  const get=re=>listed.find(x=>re.test(x.text));
  const module=get(/^(?:m[oó]dulos?|pain[eé]l|pain[eé]is)\b/i),structure=listed.find(x=>isStructureKitDescription(x.text)),protection=get(/^string\s*box\b/i);
- const inverter=clean(p.inversor),fixation=clean(p.fixacao);
+ const inverter=clean(p.inversor).replace(/^\d+\s*[×x]\s*/i,''),fixation=clean(p.fixacao);
  const inverterComponent=get(/^(?:inversor|micro ?inversor)\b/i)||listed.find(x=>x.text===inverter);
  const inverterBrand=inverter.split('|')[0].trim().toUpperCase();
  const inverterMatches=listed.filter(x=>/^(?:inversor|micro ?inversor)\b/i.test(x.text)||x.text===inverter||
@@ -24,7 +24,30 @@ export function inferCommercialFields(row){
  const identity=resolveModuleModel(p),moduleModel=identity.model;
  const inverterProfile=findInverterProfile(inverter,make,rated,inverterComponent?.text);
  const microProfile=findMicroinverterProfile(inverter,make,rated);
- const profile=inverterProfile||microProfile;
+ const isSoollarDraft=/^WW-SOO-(?:00[1-9]|0[1-6][0-9]|07[0-8])$/.test(String(row.id||''));
+ const moduleReference=isSoollarDraft&&/^TSUN$/i.test(clean(p.moduloFabricante))&&/bifacial/i.test(moduleDesc)
+  ?p.moduloWp===600?{model:'RIO600W-144BIF-2278',manufacturer:'TSUN POWER',wp:600,bifacial:true,voc:53.30,vmp:44.45,imp:13.50,isc:14.19,vocTempCoefficient:-0.0025,maxSystemV:1500,seriesFuseA:30,document:'Ficha 574558 · RIO600W-144BIF-2278, valores STC. Confirmar etiqueta do lote.'}
+   :p.moduloWp===630?{model:'RIO630W-132BIF-2384',manufacturer:'TSUN POWER',wp:630,bifacial:true,voc:49.48,vmp:41.02,imp:15.36,isc:16.20,vocTempCoefficient:-0.0025,maxSystemV:1500,seriesFuseA:30,document:'Ficha RIO630W-132BIF-2384, valores STC. Confirmar etiqueta do lote.'}:null:null;
+ const soollarMicro=isSoollarDraft&&/^Microinversor Deye S2\.25K-G4 220 V$/i.test(inverter)
+  ?{manufacturer:'Deye',model:'SUN-S225G4-EU-Q0',acW:2250,inputs:4,mppts:2,maxDcV:60,mpptMinV:25,mpptMaxV:55,startupV:20,maxImp:16,maxIsc:24,minWp:210,maxWp:790,document:'Ficha SOOLLAR 655554 · SUN-S225G4-EU-Q0, duas entradas por MPPT. Confirmar etiqueta.'}:null;
+ const soollarInverter=isSoollarDraft&&/^Inversor SAJ 3K-R5 mono 220 V$/i.test(inverter)
+  ?{model:'R5-3K-S1-15',manufacturer:'SAJ',acW:3000,maxDcW:4500,maxDcV:500,mpptMinV:50,mpptMaxV:450,startupV:50,stringsByMppt:[1],mpptMaxImp:[15],mpptMaxIsc:[18],maxStringImp:15,document:'SAJ R5-3K-S1-15. Manual com limite de 4500 Wp e ficha com 6000 Wp; usado limite conservador até confirmar revisão.'}
+  :isSoollarDraft&&/^Inversor SAJ 7\.3K-R5 mono 220 V$/i.test(inverter)
+  ?{model:'R5-7.3K-S2-15',manufacturer:'SAJ',acW:7300,maxDcW:15000,maxDcV:600,mpptMinV:90,mpptMaxV:550,startupV:100,stringsByMppt:[2,1],mpptMaxImp:[30,15],mpptMaxIsc:[36,18],maxStringImp:null,document:'Ficha SOOLLAR 657996 · SAJ R5-7.3K-S2-15. Confirmar versão do lote.'}:null;
+ const isFotusReviewed=/^WW-FOTUS-(?:30-40|40-50|50-60|60-70)-CERAMICA-\d{2}$/.test(String(row.id||''));
+ const fotusProfile=isFotusReviewed&&/^SUNGROW 25KW SG-CX-P2$/i.test(inverter)
+  ?{manufacturer:'Sungrow',model:'SG25CX-P2',acW:25000,maxDcW:35000,dcPowerRecommended:true,maxDcV:1100,mpptMinV:160,mpptMaxV:1000,startupV:200,stringsByMppt:[2,2,2],mpptMaxImp:[30,30,30],mpptMaxIsc:[40,40,40],maxStringImp:20,document:'Sungrow SG25CX-P2, ficha enviada e manual UEN Ver111 202506. Corrente conservadora de 20 A por conector; confirmar revisão.'}
+  :isFotusReviewed&&/^SUNGROW 40KW SG-CX-P2$/i.test(inverter)
+  ?{manufacturer:'Sungrow',model:'SG40CX-P2',acW:40000,maxDcW:56000,dcPowerRecommended:true,maxDcV:1100,mpptMinV:160,mpptMaxV:1000,startupV:200,stringsByMppt:[2,2,2,2],mpptMaxImp:[30,30,30,30],mpptMaxIsc:[40,40,40,40],maxStringImp:20,document:'Sungrow SG40CX-P2, ficha enviada e manual UEN Ver111 202506. Corrente conservadora de 20 A por conector; confirmar revisão.'}
+  :isFotusReviewed&&/^SOLPLANET ASW 25KW LTG2 PRO$/i.test(inverter)
+  ?{manufacturer:'Solplanet',model:'ASW25K-LT-G2-PRO',acW:25000,maxDcW:37500,maxDcV:1100,mpptMinV:150,mpptMaxV:1000,startupV:180,stringsByMppt:[2,2],mpptMaxImp:[40,32],mpptMaxIsc:[60,48],maxStringImp:null,document:'Ficha ASW12K~25K LT-G2 Pro 380 V, coluna 25 kW. Confirmar modelo na etiqueta e limites individuais dos conectores.'}
+  :isFotusReviewed&&/^DEYE 33KW G04P3-EU-CM2$/i.test(inverter)
+  ?{manufacturer:'Deye',model:'SUN-33K-G04P3-EU-CM2',acW:33000,maxDcW:42900,maxDcV:1100,mpptMinV:200,mpptMaxV:1000,startupV:250,stringsByMppt:[3,3],mpptMaxImp:[40,40],mpptMaxIsc:[60,60],maxStringImp:null,document:'Ficha DEYE SUN-33K-G04P3-EU-CM2. Confirmar limites por conector e modelo na etiqueta.'}
+  :isFotusReviewed&&/^DEYE 40KW G04P3-EU-CM3$/i.test(inverter)
+  ?{manufacturer:'Deye',model:'SUN-40K-G04P3-EU-CM3',acW:40000,maxDcW:52000,maxDcV:1100,mpptMinV:200,mpptMaxV:1000,startupV:250,stringsByMppt:[3,3,3],mpptMaxImp:[40,40,40],mpptMaxIsc:[60,60,60],maxStringImp:null,document:'Ficha DEYE SUN-40K-G04P3-EU-CM3. Confirmar limites por conector e modelo na etiqueta.'}
+  :isFotusReviewed&&/^GoodWe GW50K-SDT-C30$/i.test(inverter)
+  ?{manufacturer:'GoodWe',model:'GW50K-SDT-C30',acW:50000,maxDcW:90000,maxDcV:1100,mpptMinV:140,mpptMaxV:1000,startupV:160,stringsByMppt:[2,2,2,2],mpptMaxImp:[40,40,40,40],mpptMaxIsc:[52,52,52,52],maxStringImp:21,document:'Ficha GOODWE GW50K-SDT-C30 380 V. Confirmar modelo na etiqueta e versão fornecida.'}:null;
+ const profile=fotusProfile||soollarInverter||soollarMicro||inverterProfile||microProfile;
  const inverterModel=profile?.model||inverter.replace(new RegExp('^'+make+'\\s*','i'),'').slice(0,180);
  const maker=first(fixation+' '+(structure?.text||''),/\b(?:CCM|PRATYC)\b/i);
  const boxMaker=first(protection?.text||'',/\b(?:Clamper|Embrastec|Proauto)\b/i);
@@ -41,7 +64,7 @@ export function inferCommercialFields(row){
   protectionManufacturer:boxMaker,
   protectionModel:protection?.text||'',
   costReais:'',
-  _moduleCandidates:findModuleCandidates(p,identity,moduleDesc),_inverterProfile:inverterProfile,_microProfile:microProfile,
+  _moduleCandidates:moduleReference?[moduleReference]:findModuleCandidates(p,identity,moduleDesc),_inverterProfile:fotusProfile||soollarInverter||inverterProfile,_microProfile:soollarMicro||microProfile,
   _moduleDescription:moduleDesc,_structureDescription:structure?.text||'',
   _protectionDescription:protection?.text||''
  };

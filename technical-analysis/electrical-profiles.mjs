@@ -143,7 +143,7 @@ const inverters = [
   model:'SG30CX-P2',manufacturer:'Sungrow',acW:30000,maxDcW:42000,dcPowerRecommended:true,maxDcV:1100,
   mpptMinV:160,mpptMaxV:1000,startupV:200,stringsByMppt:[2,2,2],
   mpptMaxImp:[30,30,30],mpptMaxIsc:[40,40,40],maxStringImp:30,expectedMppts:3,
-  alias:/^Sungrow\s+30\s*kW\s*\(SG-CX-P2\)/i,
+  alias:/^Sungrow\s+30\s*kW\s*(?:\(SG-CX-P2\)|SG-CX-P2\b)/i,
   documentUrl:'https://info-support.sungrowpower.com/application/pdf/2024/09/13/DS_20240709_SG25_30_33CX-P2_Datasheet_V5_EN.pdf',
   document:'Sungrow SG30CX-P2 · datasheet oficial V5, p. 2. Potência CC máxima recomendada.',
   configurationNote:'Confirmar a versão CX-P2 na etiqueta e os limites de corrente, inclusive o ganho bifacial.'
