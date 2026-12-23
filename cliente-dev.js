@@ -10,9 +10,7 @@
   // Piloto público restrito à branch DEV; nenhuma alteração no PROD.
   // Gate de preview: permite o alias da branch e os deployments imutáveis de 8 hex do mesmo Pages.
   // A aplicação permanece no DEV; o domínio oficial continua com o fluxo existente.
-  const PROJECT_BUNDLE_PREVIEW=window.location.hostname==='feat-projeto-incluso-dev-20261223.ww-solar.pages.dev' ||
-    ((window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1')&&new URLSearchParams(window.location.search).has('projeto_preview'));
-  const FOTUS_DEV_PREVIEW_HOST=PROJECT_BUNDLE_PREVIEW||/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
+  const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\.ww-solar\.pages\.dev$/.test(window.location.hostname);
   const FOTUS_PRODUCTION_HOST=window.location.hostname==='catalogo.wwplatform.com.br';
   const FOTUS_PUBLIC_CATALOG_HOST=FOTUS_DEV_PREVIEW_HOST||FOTUS_PRODUCTION_HOST;
   const GUEST_QUOTE_MODE=cfg.publicQuoteEnabled===true && (FOTUS_DEV_PREVIEW_HOST || /(^localhost$|^127\.0\.0\.1$|(^|\.)ww-solar-composicao-dev\.pages\.dev$|(^|\.)ww-solar-economia-dev\.pages\.dev$|^catalogo\.wwplatform\.com\.br$)/.test(window.location.hostname));
@@ -23,7 +21,7 @@
     if(sku)url.searchParams.set('economia_sku',sku);
     url.hash='catalogo';window.location.assign(url.href);
   }
-  const GUEST_CART_KEY=PROJECT_BUNDLE_PREVIEW?'wwsolar:project-preview:v1':'wwsolar:guest-quote:v1';
+  const GUEST_CART_KEY='wwsolar:guest-quote:v1';
   function loadGuestCart(){
     try{
       const raw=window.localStorage.getItem(GUEST_CART_KEY);
@@ -127,7 +125,7 @@
   const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
     'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
-  const PREVIEW_HOST=PROJECT_BUNDLE_PREVIEW||/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
+  const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
   function validatePublicItems(rows,max=200,allowHomologationCandidates=false){
     if(!Array.isArray(rows)||rows.length===0||rows.length>max)
       throw Error('Resposta pública inválida');
@@ -276,12 +274,8 @@
     return {snapshots,databaseRule:new RegExp(manifest.databaseIdPattern)};
   }
   async function publicGuestCatalog(items){
-    const catalog=await loadPublicGuestCatalog(items);
-    return PROJECT_BUNDLE_PREVIEW?C.applyProjectBundlesPreview(catalog):catalog;
-  }
-  async function loadPublicGuestCatalog(items){
     if(!GUEST_QUOTE_MODE)return items;
-    if(FOTUS_PRODUCTION_HOST||PROJECT_BUNDLE_PREVIEW){
+    if(FOTUS_PRODUCTION_HOST){
       const {snapshots,databaseRule}=await readPublishedCatalogManifest();
       const published=items.filter(item=>item.kind==='kit'&&item.approved===true&&databaseRule.test(item.id));
       const merged=[...items.filter(item=>item.kind!=='kit'),...snapshots,...published];
@@ -723,13 +717,6 @@
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
     const grid=$('client-product-grid');grid.replaceChildren();
-    if(PROJECT_BUNDLE_PREVIEW&&!$('ww-project-preview-banner')){
-      const banner=el('section',undefined,'ww-project-preview-banner');
-      banner.id='ww-project-preview-banner';
-      banner.append(el('strong','Projeto de homologação incluso'),
-        el('p','Nos kits com projeto disponível, o preço já inclui o projeto para Grupo B. TRT e instalação à parte. Enquadramento sujeito a confirmação.'));
-      $('catalogo').querySelector('.catalogue-heading').after(banner);
-    }
     $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês':'')+(sortingByPrice?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
     if(!products.length){
       $('client-pagination').replaceChildren();
@@ -814,14 +801,10 @@
       );
       const modalPrice=el('div',undefined,'ww-kit-modal-price');
       modalPrice.append(
-        el('span',p.projectBundlePreview?.status==='included'?'Valor com projeto':'Valor dos equipamentos','ww-kit-modal-price-label'),
+        el('span','Valor dos equipamentos','ww-kit-modal-price-label'),
         el('strong',euro(p.price),'ww-kit-modal-price-value')
       );
       modalContext.append(modalIdentity,modalPrice);
-      if(p.projectBundlePreview?.status==='included'){
-        const b=p.projectBundlePreview;
-        detailPanel.append(el('p','Equipamentos: '+euro(b.equipmentPrice)+' · Projeto de homologação: '+euro(b.projectPrice)+' · Inversores: '+b.acKw.toLocaleString('pt-BR')+' kW CA. TRT à parte.','ww-kit-detail-note'));
-      }
       const modalBody=el('div',undefined,'ww-kit-pe-modal-body');modalBody.append(detailPanel);
       kitDialog.append(modalHeader,modalContext,modalBody);
       kitDialog.setAttribute('aria-label','Detalhes do kit');
@@ -876,8 +859,7 @@
 
       if(x.origemKit==='fotus_pronto'){
         detailPanel.append(el('p',
-          (p.projectBundlePreview?.status==='included'?'Kit pronto do fornecedor com projeto de homologação. ':'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. ')+
-          'Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
+          'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
       if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
@@ -897,18 +879,11 @@
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
-      const bundle=p.projectBundlePreview;
-      commercial.append(el('span',bundle?.status==='included'?'Valor do kit com projeto':'Valor dos equipamentos','ww-kit-price-label'));
+      commercial.append(el('span','Valor dos equipamentos','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
       price.append(el('span','R$','ww-kit-price-currency'));
       price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
       commercial.append(price);
-      if(bundle?.status==='included'){
-        commercial.append(el('span','✓ Projeto de homologação incluso','ww-project-preview-badge'),
-          el('small','Projeto: '+euro(bundle.projectPrice),'client-muted'));
-      }else if(bundle?.status==='quote'){
-        commercial.append(el('span','Projeto sob consulta','client-muted'));
-      }
       // Ao clicar, mostrar detalhes do kit; o carrinho continua com add(p.id).
       // Sem login, manter a autenticação original antes de permitir cotação.
       const action=btn('Ver Detalhes do Kit →',()=>{
@@ -942,7 +917,6 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        bundle?.status==='included'?'Projeto Grupo B sujeito a confirmação. TRT e instalação à parte. Preços, disponibilidade e frete sujeitos à confirmação.':
         'Somente equipamentos; projeto elétrico e instalação não inclusos. Preços, disponibilidade e frete sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
@@ -978,8 +952,8 @@
     $('client-checkout').disabled=!ok;
     $('client-drawer-checkout').disabled=!ok;
     const fotusHomologationInCart=!FOTUS_PRODUCTION_HOST&&S.lines.some(line=>isFotusCandidate(S.catalog.find(p=>p.id===line.id)));
-    $('client-drawer-checkout').textContent=PROJECT_BUNDLE_PREVIEW?'Simular cotação DEV':fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação (sem registrar)':'Enviar pelo WhatsApp ↗';
-    $('client-checkout').textContent=PROJECT_BUNDLE_PREVIEW?'Simular cotação DEV':fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação':'Solicitar cotação';
+    $('client-drawer-checkout').textContent=fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação (sem registrar)':'Enviar pelo WhatsApp ↗';
+    $('client-checkout').textContent=fotusHomologationInCart?'Simular cotação (sem registrar)':GUEST_QUOTE_MODE?'Enviar cotação pelo WhatsApp ↗':PREVIEW_HOST?'Simular cotação':'Solicitar cotação';
     // Sincroniza o botão em todo tick, inclusive após trocas de sessão/cache.
     $('client-drawer-clear').disabled=S.lines.length===0;
     $('client-cart-refresh').textContent=expired()?'Renovar cotação':'Atualizar preços';
@@ -1077,7 +1051,6 @@
   // Um projeto PRJ-B pode ser usado por vários kits com a mesma faixa de potência.
   // O vínculo agora é feito por SKU de kit e não pela faixa compartilhada.
   function projectForKit(kit){
-    if(PROJECT_BUNDLE_PREVIEW)return null;
     if(!kit||kit.kind!=='kit'||!quotableProduct(kit))return null;
     const dedicated=available().find(p=>p.id==='PRJ-'+kit.id &&
       p.payload?.categoria==='projetos' && p.payload?.kitCodigo===kit.id);
@@ -1168,8 +1141,6 @@
     label.append(el('strong',itemName));
     const selectedProduct=available().find(p=>p.id===x.id);
     if(selectedProduct?.kind==='kit')label.append(el('div',kitVariantLabel(selectedProduct),'client-muted'));
-    if(selectedProduct?.projectBundlePreview?.status==='included')
-      label.append(el('div','Projeto incluso · '+euro(selectedProduct.projectBundlePreview.projectPrice),'client-muted'));
     label.append(el('p',missing?'Indisponível — remova este item':euro(x.unit/100)+' por unidade','client-muted'));
     if(inDrawer&&!missing&&x.id.startsWith('PRJ-B-')&&
        !S.lines.find(item=>item.id===x.id)?.linkedKits){
@@ -1333,17 +1304,6 @@
     try{
       const latest=await publicGuestCatalog(await readPublicCatalog());
       const sum=C.sumCart(S.lines,latest);
-      if(PROJECT_BUNDLE_PREVIEW){
-        const details=$('client-quote-preview');details.hidden=false;
-        $('client-quote-preview-text').textContent=[
-          'SIMULAÇÃO DEV · nenhum pedido registrado ou enviado.',
-          ...sum.selected.map(x=>'- '+x.qty+' × '+x.title+' — '+euro(x.amount/100)+
-            (latest.find(p=>p.id===x.id)?.projectBundlePreview?.status==='quote'?' · projeto sob consulta':'')),
-          'Total simulado: '+euro(sum.cents/100),
-          'Projetos disponíveis incluídos. TRT e instalação à parte.'
-        ].join('\n');
-        status('Simulação DEV concluída. Confira o resumo.');return;
-      }
       const previous=C.sumCart(S.lines,available());
       const previousUnits=new Map(previous.selected.map(x=>[x.id,x.unit]));
       if(sum.cents!==previous.cents||
@@ -1663,6 +1623,5 @@
   });
   update();
 })();
-
 
 
