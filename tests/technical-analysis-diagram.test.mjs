@@ -36,7 +36,7 @@ test('127 módulos e dois GoodWe SDT-C30 mantêm MPPTs e strings por inversor',(
 test('kits de dois inversores de 30 kW mostram unidades e limites da variante',()=>{
  const cases=[
   ['Auxsol','ASN-30TL-G2','preliminary_unvalidated'],
-  ['Solplanet','ASW30K-LT-G3','preliminary_unvalidated'],
+  ['Solplanet','ASW30K-LT-G3','constraint_exceeded'],
   ['Sungrow','SG30CX-P2','constraint_exceeded']
  ];
  for(const [brand,model,status] of cases){
@@ -48,7 +48,7 @@ test('kits de dois inversores de 30 kW mostram unidades e limites da variante',(
    assert.equal(result.inverter.model,model);assert.equal(result.status,status);
    assert.deepEqual(result.layout.units.map(u=>u.layout.totalModules),[64,63]);
    for(const u of result.layout.units)assert.equal(buildWiringDiagramModel(u.layout).rows.length,3);
-   if(status==='constraint_exceeded')assert.ok(result.layout.alerts.some(a=>a.includes('corrente')));
+   if(status==='constraint_exceeded')assert.ok(result.layout.alerts.some(a=>a.includes(brand==='Solplanet'?'Potência':'corrente')));
    if(elite)assert.equal(result.moduleCandidates.length,2);
   }
  }
