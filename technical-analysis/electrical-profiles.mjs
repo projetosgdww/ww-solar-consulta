@@ -134,7 +134,7 @@ const inverters = [
   model:'ASN-30TL-G2',manufacturer:'Auxsol',acW:30000,maxDcW:45000,maxDcV:1100,
   mpptMinV:150,mpptMaxV:1000,startupV:160,stringsByMppt:[2,2,2],
   mpptMaxImp:[40,32,32],mpptMaxIsc:[50,40,40],maxStringImp:null,expectedMppts:3,
-  alias:/^Auxsol\s+30\s*kW\s*\(TL-G2\)/i,
+  alias:/^Auxsol\s+30\s*kW\s*(?:\(TL-G2\)|TL-G2)(?=\s|$)/i,
   documentUrl:'https://www.auxsol.com/data-file-view/2c91838099c93095019b67f45aee0123',
   document:'Auxsol ASN-30TL-G2 · manual oficial, seção 7, p. 46–47.',
   configurationNote:'O código TL-G2 do catálogo foi associado ao ASN-30TL-G2 trifásico de 380 V e 3 MPPTs. Confirmar a etiqueta, o mapa das entradas e os limites de cada conector.'
@@ -149,12 +149,13 @@ const inverters = [
   configurationNote:'Confirmar a versão CX-P2 na etiqueta e os limites de corrente, inclusive o ganho bifacial.'
  },
  {
-  model:'ASW30K-LT-G3',manufacturer:'Solplanet',acW:30000,maxDcW:45000,maxDcV:1100,
-  mpptMinV:180,mpptMaxV:1000,minInputV:200,startupV:160,stringsByMppt:[2,2,2],
+  model:'ASW30K-LT-G3',manufacturer:'Solplanet',acW:30000,maxDcW:39000,maxDcV:1100,
+  mpptMinV:180,mpptMaxV:1000,minInputV:160,startupV:200,stringsByMppt:[2,2,2],
   mpptMaxImp:[32,32,32],mpptMaxIsc:[48,48,48],maxStringImp:null,expectedMppts:3,
-  documentUrl:'https://solplanet.net/wp-content/uploads/2020/11/Brochura-Portugue%CC%82s-102024.pdf',
-  document:'Solplanet ASW30K-LT-G3 · catálogo técnico BR, p. 21–22.',
-  configurationNote:'Confirmar o código LT-G3 na etiqueta e os limites individuais das entradas.'
+  alias:/^Solplanet\s+ASW\s*30\s*kW\s*(?:\(LT-G3\)|LT-G3)(?=\s|$)/i,
+  documentUrl:'https://static.souenergy.com.br/catalog/product/file/Datasheet_-_Solplanet_ASW30K-LT-G3_-_AFCI.pdf',
+  document:'Solplanet ASW30K-LT-G3 · ficha AFCI BR, 45 kWp. Manual EN informa 39 kWp. Usar 39 kWp até confirmar a revisão.',
+  configurationNote:'Divergência de potência CC entre fichas de 39 e 45 kWp. Confirmar revisão e limite com fabricante antes da emissão.'
  },
  {
   model:'GW30K-SDT-C30',manufacturer:'GoodWe',acW:30000,maxDcW:54000,maxDcV:1100,
