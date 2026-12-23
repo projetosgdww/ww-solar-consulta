@@ -2368,3 +2368,27 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
     overflow-wrap:anywhere;
   }
 }
+
+/* Projeto de homologação incluído, prévia DEV. */
+.ww-project-preview-banner {
+  margin: 1rem 0 1.4rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #8bcf25;
+  border-left: 5px solid #78bf15;
+  border-radius: 12px;
+  background: #eef7e5;
+  color: #173522;
+}
+.ww-project-preview-banner strong { display: block; font-size: 1.2rem; }
+.ww-project-preview-banner p { margin: .35rem 0 0; line-height: 1.5; }
+.ww-project-preview-badge {
+  display: inline-block;
+  width: fit-content;
+  margin: .35rem 0;
+  padding: .3rem .65rem;
+  border-radius: 8px;
+  background: #e5f4d8;
+  color: #245519;
+  font-size: .8rem;
+  font-weight: 700;
+}
