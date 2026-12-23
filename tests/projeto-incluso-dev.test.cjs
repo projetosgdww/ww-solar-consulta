@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const C=require('../cliente-core.js');
+const C=require(require('node:path').join(process.env.WW_PROJECT_PREVIEW_DIR||'..','cliente-core.js'));
 const kit=(inversor,componentesIncluidos=[],price=10000)=>({
   id:'WW-TESTE',kind:'kit',active:true,approved:true,price,
   payload:{inversor,componentesIncluidos}
