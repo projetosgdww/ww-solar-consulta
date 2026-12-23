@@ -113,9 +113,9 @@ function enableAdmin(){
  $('seller-password-setup').hidden=true;
  $('admin-signin-password').value='';
  $('admin-session-actions').hidden=false;
- $('admin-session-identity').hidden=true;
- $('admin-session-identity').textContent='';
- $('admin-session-logout').textContent='Sair da administração';
+ $('admin-session-identity').hidden=false;
+ $('admin-session-identity').textContent='Administrador';
+ $('admin-session-logout').textContent='Sair';
  setWorkspaceVisible(true);
  $('admin-tabs').hidden=false;
  $('admin-tab-sellers').hidden=true;
@@ -221,9 +221,10 @@ async function signOutAdmin(){
  $('admin-tabs').hidden=true;
  $('admin-tab-sellers').hidden=true;
  $('admin-session-actions').hidden=true;
+ $('admin-session-actions').open=false;
  $('admin-session-identity').hidden=true;
  $('admin-session-identity').textContent='';
- $('admin-session-logout').textContent='Sair da administração';
+ $('admin-session-logout').textContent='Sair';
  $('seller-password-setup').hidden=true;
  $('admin-sales-panel').hidden=true;
  $('admin-composer-panel').hidden=true;
@@ -993,6 +994,7 @@ async function probeSuperAdminSellers(){
   const result=await sellersRequest({action:'list'});
   if(!ready)return;
   superAdmin=true;
+  $('admin-session-identity').textContent='Superadministrador';
   sellersList=Array.isArray(result.sellers)?result.sellers:[];
   $('admin-tab-sellers').hidden=false;
   renderSellers();

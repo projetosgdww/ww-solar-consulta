@@ -284,3 +284,17 @@ body.ww-admin-page.admin-session-active{
   .admin-workspace>.admin-sidebar{top:auto;min-height:0}
   .ww-admin-page.admin-session-active .admin-workspace>.admin-content{padding-left:8px;scrollbar-gutter:auto}
 }
+
+/* A conta fica no cabeçalho, deixando mais espaço para o conteúdo. */
+.ww-admin-page>.header{z-index:30}
+.admin-account{position:relative;flex:none}
+.admin-account[hidden]{display:none}
+.admin-account summary{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #657b74;border-radius:9px;color:#fff;cursor:pointer;font-size:13px;font-weight:700;list-style:none;white-space:nowrap}
+.admin-account summary::-webkit-details-marker{display:none}
+.admin-account summary:hover,.admin-account[open] summary{background:#263c37}
+.admin-account summary:focus-visible,.admin-account-menu button:focus-visible{outline:2px solid #81f002;outline-offset:3px}
+.admin-account-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:31;min-width:190px;max-width:min(310px,calc(100vw - 32px));padding:12px;background:#fff;border:1px solid #dce5df;border-radius:10px;box-shadow:0 8px 24px rgba(14,32,35,.18);color:#172123}
+.admin-account-menu span{display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere;margin-bottom:10px}
+.admin-account-menu span[hidden]{display:none}
+.admin-account-menu button{min-height:36px;padding:7px 13px;font-size:13px}
+@media(max-width:700px){.ww-admin-page .header .nav>a{display:none}.ww-admin-page .header .header-inner{gap:8px}.admin-account summary{padding:8px 9px}}
