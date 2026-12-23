@@ -40,9 +40,18 @@ test('link do kit exige dados técnicos explícitos e transfere somente valores 
 test('interface simples mantém perdas internas e ajustes técnicos recolhidos',()=>{
  const html=fs.readFileSync('simulador-hibrido.html','utf8'),ui=fs.readFileSync('simulador-hibrido.js','utf8');
  assert.ok(html.includes('id="appliance"')&&html.includes('id="qty"')&&html.includes('id="hours"'));
- assert.ok(html.includes('<details><summary>Alterar potência do aparelho'));
+ assert.ok(html.includes('id="watts"'));
  assert.ok(!html.includes('Simular recarga durante o dia'));
  assert.ok(!/id="(?:pvActual|localShare|startSoc|sunHours|charge-time|charge-status|export)"/.test(html+ui));
  assert.ok(!/id="(?:dod|dischargeEff|inverterEff|chargeEff|aging)"/.test(html));
  assert.ok(ui.includes('dischargeEff:.95')&&ui.includes('inverterEff:.9'));
+});
+test('autonomia respeita tempos diferentes e desligamento das cargas',()=>{
+ const loads=[{watts:500,qty:1,hours:8},{watts:120,qty:1,hours:8},{watts:100,qty:1,hours:4}];
+ const r=H.calculate({...base,loads});
+ near(r.energy,5.36);assert.equal(r.requiredBatteries,2);near(r.hours,r.usableAc/.72);assert.equal(r.completed,false);
+ const two=H.calculate({...base,loads,battery:10.24});
+ near(two.hours,8);assert.equal(two.completed,true);
+ const later=H.calculate({...base,loads:[{watts:500,qty:1,hours:8},{watts:100,qty:1,hours:1}]});
+ near(later.hours,1+(later.usableAc-.6)/.5);
 });

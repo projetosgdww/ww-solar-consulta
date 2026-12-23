@@ -29,7 +29,7 @@
   loads.forEach((l,i)=>{
    const box=document.createElement('div');box.className='item';
    const text=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('small');
-   title.textContent=l.name;sub.textContent=l.qty+' × '+fmt(l.watts)+' W · '+fmt(l.hours)+' h/noite';
+   title.textContent=l.name;sub.textContent=l.qty+' × '+fmt(l.watts)+' W · '+fmt(l.hours)+' h/noite · '+fmt(l.watts*l.qty*l.hours/1000)+' kWh';
    text.append(title,sub);const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.setAttribute('aria-label','Remover '+l.name);
    remove.addEventListener('click',()=>{loads.splice(i,1);render();});box.append(text,remove);list.append(box);
   });
@@ -38,10 +38,10 @@
   try{
    if(!loads.length)return;
    const r=engine.calculate(x);
-   $('duration').textContent=r.powerOk?duration(r.hours):'Potência insuficiente';
+   $('duration').textContent=r.powerOk?(r.completed?'Até '+duration(r.hours):duration(r.hours)):'Potência insuficiente';
    $('status').textContent=!r.powerOk?'Os aparelhos juntos exigem mais potência que o limite estimado.':r.energyOk?'A bateria pode atender ao tempo informado.':'A energia estimada não cobre todo o tempo informado.';
    $('total').textContent=fmt(r.energy)+' kWh';$('available').textContent=fmt(r.usableAc)+' kWh';
-   $('battery-count').textContent='Estimativa por energia · '+r.requiredBatteries+' '+(r.requiredBatteries===1?'bateria':'baterias')+' para o uso informado.';
+   $('battery-count').textContent='Baterias estimadas por energia · '+r.requiredBatteries+' '+(r.requiredBatteries===1?'bateria':'baterias')+' para o uso informado.';
 
   }catch(e){
    $('duration').textContent='—';$('status').textContent='Confira os dados do sistema.';

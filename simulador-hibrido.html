@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow"><title>Simulador híbrido | WW Solar</title>
 <link rel="stylesheet" href="./simulador-hibrido.css?v=2">
-<script defer src="./hibrido-simulacao.js"></script><script defer src="./simulador-hibrido.js?v=3"></script>
+<script defer src="./hibrido-simulacao.js?v=2"></script><script defer src="./simulador-hibrido.js?v=4"></script>
 </head><body>
 <header><div class="wrap top"><a class="brand" href="./">WW<span>SOLAR</span></a><a href="./">Voltar ao catálogo</a></div></header>
 <main class="wrap"><p class="eyebrow">WW SOLAR</p><h1>Simulador de bateria híbrida</h1>
@@ -16,9 +16,8 @@
 <label>Quantidade<input id="qty" type="number" min="1" max="10000" step="1" value="1" required></label>
 <label>Horas de uso por noite<input id="hours" type="number" min="0.01" max="24" step="any" value="8" required></label>
 </div>
-<details><summary>Alterar potência do aparelho (W)</summary>
 <label>Potência média (W)<input id="watts" type="number" min="0.01" max="1000000" step="any" required></label>
-<p class="hint">A potência inicial é uma referência. Use a etiqueta ou uma medição do seu aparelho.</p></details>
+<p class="hint">Valor de referência. Ajuste conforme o consumo médio do aparelho.</p>
 <div class="preview"><small>Consumo previsto por noite</small><strong id="draft-energy">—</strong></div>
 <button class="primary" type="submit">+ Adicionar equipamento</button>
 </form></section>
@@ -26,10 +25,11 @@
 <p class="hint" id="empty">Adicione um aparelho para calcular a autonomia.</p>
 <div id="items"></div>
 <div id="result" hidden>
-<div class="preview"><small>Autonomia estimada</small><strong id="duration">—</strong></div>
+<div class="preview"><small>Tempo atendido com uma bateria</small><strong id="duration">—</strong></div>
 <p id="status" class="notice"></p>
 <dl><dt>Consumo por noite</dt><dd id="total">—</dd><dt>Energia útil estimada</dt><dd id="available">—</dd></dl>
 <p id="battery-count" class="hint"></p>
+<p class="hint">A estimativa considera que os aparelhos começam a funcionar juntos.</p>
 </div>
 <button id="clear" type="button" hidden>Limpar aparelhos</button>
 </section></div>

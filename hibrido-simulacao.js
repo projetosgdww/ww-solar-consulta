@@ -29,7 +29,16 @@
   if(power<=0||energy<=0)throw Error('Informe consumo e tempo de uso positivos.');
   const usableDc=x.battery*x.dod/x.aging;
   const usableAc=usableDc*x.dischargeEff*x.inverterEff;
-  const hours=usableAc/power;
+  // Todos os aparelhos começam juntos e desligam ao fim do tempo informado.
+  let remaining=usableAc,hours=0,previous=0;
+  const ends=[...new Set(x.loads.map(l=>l.hours))].sort((a,b)=>a-b);
+  for(const end of ends){
+   const active=x.loads.filter(l=>l.hours>previous).reduce((sum,l)=>sum+l.watts*l.qty/1000,0);
+   const interval=end-previous,needed=active*interval;
+   if(active>0&&remaining<needed){hours=previous+remaining/active;break;}
+   remaining-=needed;hours=end;previous=end;
+  }
+  const completed=energy<=usableAc+1e-10;
   const requiredBatteries=Math.ceil((energy*x.aging)/(x.battery*x.dod*x.dischargeEff*x.inverterEff)-1e-10);
   const availablePower=Math.min(x.inverter,x.dischargeLimit*x.inverterEff);
   const local=x.pvActual*x.localShare,surplus=Math.max(0,x.pvActual-local);
@@ -39,7 +48,7 @@
   const activeHours=Math.min(x.sunHours,chargeHours);
   const stored=activeHours*chargeInput*x.chargeEff;
   const exportEnergy=Math.max(0,surplus*x.sunHours-activeHours*chargeInput);
-  return {power,energy,usableAc,hours,requiredBatteries,availablePower,powerOk:power<=availablePower,energyOk:energy<=usableAc,
+  return {power,energy,usableAc,hours,completed,requiredBatteries,availablePower,powerOk:power<=availablePower,energyOk:energy<=usableAc,
    local,surplus,chargeInput,needed,chargeHours,stored,exportEnergy,targetReached:stored>=needed-1e-9};
  }
  const systemKeys=['pv','battery','inverter','chargeLimit','dischargeLimit'];
