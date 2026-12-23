@@ -34,7 +34,19 @@ export function analyzeKitStructure(row){
   /\bprisioneiro\s+para\s+madeira\b/i.test(label)&&/\bperfil\s+(?:em\s+alum[ií]nio\s+|de\s+)?2[,.]40\s*m\b/i.test(label);
  const pratycWood=/\bPRATYC\b/i.test(label)&&
   /\bgancho\s+para\s+madeira\s+com\s+perfil\s+em\s+alum[ií]nio\s+2[,.]40\s*m\b/i.test(label)&&/telhas?\s+cer[aâ]mic/i.test(label);
- const reference=h1?{
+ // A stated capacity describes a complete kit. Individual fasteners do not
+ // establish how many complete kits were supplied.
+ const declaredKit=text.find(x=>/\bkit\s+(?:de\s+)?fixa[çc][aã]o\s+(?:para|p\s*\/)\s*\d{1,2}\s*(?:m[oó]dulos?|pain[eé]is|paineis)\b/i.test(x));
+ const declaredMatch=declaredKit?.match(/\bkit\s+(?:de\s+)?fixa[çc][aã]o\s+(?:para|p\s*\/)\s*(\d{1,2})\s*(?:m[oó]dulos?|pain[eé]is|paineis)\b/i);
+ const declaredCap=declaredMatch?Number(declaredMatch[1]):null;
+ const declaredReference=!entry&&declaredCap>0&&declaredCap<=32?{
+  name:'Kit de fixação · capacidade declarada',capacityPerSet:declaredCap,
+  referenceSets:Math.ceil(count/declaredCap),referencePositions:Math.ceil(count/declaredCap)*declaredCap,
+  unusedReferencePositions:Math.ceil(count/declaredCap)*declaredCap-count,
+  maxWidthMm:null,windMs:null,document:'Descrição comercial do kit de fixação',
+  widthExceedsReference:null,componentsDescription:'A capacidade é por conjunto completo. Confirmar quantos conjuntos completos acompanham a oferta.'
+ }:null;
+ const reference=declaredReference|| (h1?{
   name:'Sou Energy · Gancho cerâmico H1 2,40 m',
   capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
   unusedReferencePositions:Math.ceil(count/4)*4-count,maxWidthMm:1130,windMs:35,
@@ -72,23 +84,23 @@ export function analyzeKitStructure(row){
   document:'Manual PRATYC da família telha colonial ESTC4P',
   url:'https://techlux.com.br/storage/products/39/k5ELiB4iq7cxwpQDZ1MfyZGnIFQ1PwEyILPHGxXD.pdf',
   widthExceedsReference:null,componentsDescription:'Confirmar o código do conjunto e as peças fornecidas na composição comercial.'
- }:null;
+ }:null);
  const warnings=[];
  if(matched.length>1)warnings.push('Há diferentes itens de estrutura; não somar capacidades sem separar suas configurações.');
  if(total===null)warnings.push('Quantidade de conjuntos ou capacidade por conjunto não identificada documentalmente.');
  if(diff!==null&&diff<0)warnings.push('Capacidade nominal insuficiente: faltam '+(-diff)+' posições.');
  if(diff!==null&&diff>0)warnings.push('Existem '+diff+' posições nominais não utilizadas; montagem parcial de mesa depende de validação do fabricante.');
  if(reference){
-  warnings.push((reference.estimated?'Estimativa':'Referência nominal')+' de 4 módulos por conjunto completo. Conferir a composição fornecida e a montagem com o responsável técnico.');
+  warnings.push((reference.estimated?'Estimativa':'Referência nominal')+' de '+reference.capacityPerSet+' módulos por conjunto completo. Conferir a composição fornecida e a montagem com o responsável técnico.');
   if(reference.windMs)warnings.push('O manual de referência informa 35 m/s e largura de até 1.130 mm. Conferir a versão cadastrada e o vento de projeto.');
-  else warnings.push(reference.estimated?'A capacidade por conjunto é uma estimativa de família. Confirmar o modelo e a classe de vento.':'A referência PRATYC consultada é da família indicada no manual. Confirmar o modelo fornecido e a classe de vento indicada no cadastro.');
+  else if(!declaredReference) warnings.push(reference.estimated?'A capacidade por conjunto é uma estimativa de família. Confirmar o modelo e a classe de vento.':'A referência PRATYC consultada é da família indicada no manual. Confirmar o modelo fornecido e a classe de vento indicada no cadastro.');
   if(reference.widthExceedsReference)warnings.push('A largura do módulo cadastrado difere da referência. Avaliar a adaptação em campo com o responsável técnico.');
  }
  warnings.push('Compatibilidade mecânica da estrutura pendente; a capacidade comercial não comprova montagem e fixação.');
  warnings.push('Verificar vento local, corrosividade, fixação, fundação e configuração física antes do projeto.');
  const fixationItems=text.map(parse).filter(x=>x&&/^(?:gancho|parafuso|suporte|prisioneiro)\b/i.test(x.description));
  return {brand:brand||(reference?'Sou Energy · referência':null),description,fixation,fixationItems,reference,installation:soil?'Solo':roof?'Cobertura':'A confirmar',
-  suppliedSets:sets,capacityPerSet:cap,requiredSets:cap?Math.ceil(count/cap):null,
+  suppliedSets:sets,capacityPerSet:cap||reference?.capacityPerSet||null,requiredSets:(cap||reference?.capacityPerSet)?Math.ceil(count/(cap||reference.capacityPerSet)):null,
   totalCapacity:total,modules:count,remainingPositions:diff,
   nominalStatus:diff===null?'unknown':diff<0?'deficit':'sufficient',
   manual:null,moduleDimensions:dimensions,withinNominalEnvelope:reference?.maxLengthMm&&dimensions
