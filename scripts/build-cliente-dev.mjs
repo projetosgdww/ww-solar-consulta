@@ -36,10 +36,7 @@ await mkdir(join(out,'estrutura-icons'),{recursive:true});
 for(const id of ['ceramica','fibrocimento','fibrometal','metalica','mini-trilho','laje','solo']){
   await cp(resolve(root,'estrutura-icons',id+'.webp'),join(out,'estrutura-icons',id+'.webp'));
 }
-if(process.env.CF_PAGES_BRANCH==='feat/projeto-incluso-dev-20261223'){
-  execFileSync(process.execPath,['--test','tests/projeto-incluso-dev.test.cjs'],{stdio:'inherit'});
-}
-if(['release/wwsolar-pecas-v1','feat/projeto-incluso-dev-20261223'].includes(process.env.CF_PAGES_BRANCH)){
+if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
   execFileSync(process.execPath,['--test','tests/catalogo-publicacao.test.mjs'],{stdio:'inherit'});
   execFileSync(process.execPath,['scripts/catalogo-publicacao.mjs',join(out,'dados/catalogo-publicacao-v1.json')],{stdio:'inherit'});
 }
@@ -133,3 +130,13 @@ console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi
 
 
 
+// Prévia isolada. A release oficial mantém o cálculo e o checkout atuais.
+if(branch==='feat/projeto-incluso-dev-20261223'){
+  await applyStableNavigation(out,'release/wwsolar-pecas-v1');
+  execFileSync(process.execPath,['scripts/catalogo-publicacao.mjs',join(out,'dados/catalogo-publicacao-v1.json')],{stdio:'inherit'});
+  const {applyProjectBundlePreview}=await import('./project-bundle-preview.mjs');
+  await applyProjectBundlePreview(out);
+  execFileSync(process.execPath,['--test','tests/projeto-incluso-dev.test.cjs'],{
+    stdio:'inherit',env:{...process.env,WW_PROJECT_PREVIEW_DIR:out}
+  });
+}
