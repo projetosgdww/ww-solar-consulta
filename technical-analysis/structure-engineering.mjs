@@ -19,7 +19,11 @@ export function analyzeKitStructure(row){
  const total=sets!==null&&cap!==null?sets*cap:null,diff=total===null?null:total-count;
  const solarN=clean(p.moduloFabricante).toUpperCase()==='SOLAR N PLUS'&&Number(p.moduloWp)===620&&text.some(x=>/Solar\s*N\s*Plus.*620\s*W.*(?:fibra\s*de\s*vidro|comp[oó]sito)/i.test(x));
  const tcl=clean(p.moduloFabricante).toUpperCase()==='TCL'&&Number(p.moduloWp)>=605&&Number(p.moduloWp)<=630&&text.some(x=>/HSM-ND66-GR\b/i.test(x));
- const dimensions=tcl?{lengthMm:2382,widthMm:1134,document:'TCL HSM-ND66-GR · ficha oficial'}:solarN?{lengthMm:2382,widthMm:1134,document:'Solar N Plus SP-N16B/132HG620W, ficha V4.1'}:null;
+ const ronma=clean(p.moduloFabricante).toUpperCase()==='RONMA SOLAR'&&Number(p.moduloWp)===620&&
+  /bifacial/i.test(label+' '+clean(p.tipoModulo)+' '+text.join(' '))&&/comp[oó]sito/i.test(text.join(' '));
+ const dimensions=tcl?{lengthMm:2382,widthMm:1134,document:'TCL HSM-ND66-GR · ficha oficial'}:solarN?{lengthMm:2382,widthMm:1134,document:'Solar N Plus SP-N16B/132HG620W, ficha V4.1'}:
+  ronma?{lengthMm:2382,widthMm:1134,document:'Ronma RM-620W-182R/132TB · referência associada, confirmar variante'}:null;
+ const ccmSolo=soil&&brand==='CCM'&&/\b860007410\b/.test(label)&&cap===8;
  // Supplier manual is a reference for a complete assembly, not a count of
  // the hooks listed in the commercial composition.
  const h1=/\bgancho\s+para\s+madeira\s+com\s+perfil\s+H1\s+em\s+PRFV\s+2[,.]40\s*m\b/i.test(label)
@@ -39,6 +43,14 @@ export function analyzeKitStructure(row){
   url:'https://static.souenergy.com.br/catalog/product/file/Manual_-_Gancho_Cer_mico_H1_-_2.40m.pdf',
   widthExceedsReference:dimensions?dimensions.widthMm>1130:null,
   componentsDescription:'O kit de referência inclui 6 ganchos, 4 perfis de 2,40 m, 4 grampos finais, 6 intermediários e 2 junções.'
+ }:ccmSolo?{
+  name:'CCM · monoposte de solo para 8 módulos',
+  capacityPerSet:8,referenceSets:Math.ceil(count/8),referencePositions:Math.ceil(count/8)*8,
+  unusedReferencePositions:Math.ceil(count/8)*8-count,maxWidthMm:1134,maxLengthMm:2465,
+  document:'Fotus · ficha CCM monoposte 860007410, dimensão máxima 2465 × 1134 mm.',
+  url:'https://fotus.com.br/suporte/',
+  widthExceedsReference:dimensions?dimensions.widthMm>1134:null,
+  componentsDescription:'Conjunto monoposte de 8 posições. Conferir trilhos, fixação da moldura compósita, vento e fundação.'
  }:pratycMetal?{
   name:'PRATYC · estrutura fibrometálica com perfil de 2,40 m',
   capacityPerSet:4,referenceSets:Math.ceil(count/4),referencePositions:Math.ceil(count/4)*4,
@@ -79,7 +91,8 @@ export function analyzeKitStructure(row){
   suppliedSets:sets,capacityPerSet:cap,requiredSets:cap?Math.ceil(count/cap):null,
   totalCapacity:total,modules:count,remainingPositions:diff,
   nominalStatus:diff===null?'unknown':diff<0?'deficit':'sufficient',
-  manual:null,moduleDimensions:dimensions,withinNominalEnvelope:null,warnings};
+  manual:null,moduleDimensions:dimensions,withinNominalEnvelope:reference?.maxLengthMm&&dimensions
+   ?dimensions.lengthMm<=reference.maxLengthMm&&dimensions.widthMm<=reference.maxWidthMm:null,warnings};
 }
 
 // A reference describes theoretical complete sets, not confirmed supplied sets.
