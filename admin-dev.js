@@ -293,7 +293,9 @@ async function readPublicSaleCatalog(){
  const {data:details,error:detailsError}=await db.rpc('wwsolar_public_kit_details_dev');
  if(detailsError||!Array.isArray(details))throw Error('Detalhes do catálogo indisponíveis.');
  const byId=new Map(details.map(d=>[d.id,d.details]));
- const kits=[...groups.flat(),...published.map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}))];
+ const completePublished=published.map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}))
+  .filter(p=>core.missingComponents(p).length===0);
+ const kits=[...groups.flat(),...completePublished];
  if(new Set(kits.map(p=>p.id)).size!==kits.length)throw Error('Identificação duplicada no catálogo.');
  return kits;
 }
@@ -337,7 +339,8 @@ async function loadSaleKits(){
   }
   if(epoch!==saleCatalogEpoch||!ready)return;
   const byCandidate=new Map(candidates.map(p=>[p.id,p]));
-  saleKits=approved.filter(p=>Number(p.price)>0&&(!byCandidate.has(p.id)||window.WWSolarClienteCore.matchesApprovedSaleKit(byCandidate.get(p.id),p)));
+  saleKits=approved.filter(p=>Number(p.price)>0&&(!saleSnapshotHost()||byCandidate.has(p.id))&&
+   (!byCandidate.has(p.id)||window.WWSolarClienteCore.matchesApprovedSaleKit(byCandidate.get(p.id),p)));
   saleEligible=new Set(saleKits.filter(p=>byCandidate.has(p.id)).map(p=>p.id));
   saleKits.push(...candidates.filter(p=>!saleKits.some(k=>k.id===p.id)));
   salePublicKits=candidates;

@@ -35,7 +35,7 @@ test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerci
  const published={id:'WW-FOTUS-30-40-CERAMICA-01',kind:'kit',title:'Kit solar 31 kWp',price:52016.50,active:true,approved:true,payload:{potenciaKwp:31}};
  records.push(published);
  const codes=Object.fromEntries([...snapshot.items,...sou.items,published].map((p,i)=>[p.id,'WW-FOT-00248-C-'+String(i+1).padStart(4,'0')]));
- const db={rpc:async name=>({data:name==='wwsolar_public_kit_codes'?codes:name==='wwsolar_public_catalog_v2'?[published]:[{id:published.id,details:{inversor:'Solplanet'}}],error:null}),from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
+ const db={rpc:async name=>({data:name==='wwsolar_public_kit_codes'?codes:name==='wwsolar_public_catalog_v2'?[published]:[{id:published.id,details:{inversor:'Solplanet',fixacao:'Cerâmica',componentesIncluidos:['1 × estrutura telhado','1 × perfil alumínio','1 × cabo vermelho','1 × cabo preto','1 × par MC4']}}],error:null}),from(){return {select(){return this;},eq(){return this;},order(){return this;},range(from,to){ranges.push([from,to]);return Promise.resolve({data:records.slice(from,to+1),error:null});}}}};
  const context={document:{},window:{WWSolarClienteCore:C},location:{hostname:'282dba80.ww-solar.pages.dev'},ready:true,db,$,
    saleKits:[],salePublicKits:[],saleEligible:new Set(),saleCatalogEpoch:0,
    element:(tag,text)=>({tag,text,value:''}),money:String,status:()=>{},fetch:async url=>({ok:true,json:async()=>manifest})};
@@ -44,7 +44,7 @@ test('painel sincroniza kits públicos e o lote Fotus e pagina cadastros comerci
  await context.loadSaleKits();
  assert.equal(context.salePublicKits.length,1220);
  assert.equal($('sale-public-kit').children.length,1221);
- assert.equal(context.saleKits.length,1721);
+ assert.equal(context.saleKits.length,1220);
  assert.equal(context.saleEligible.size,2);
  assert.ok(context.saleEligible.has(published.id));assert.ok(context.saleEligible.has(first.id));assert.ok(!context.saleEligible.has(second.id));
  assert.equal(ranges.length,2);
