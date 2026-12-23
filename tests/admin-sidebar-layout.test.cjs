@@ -50,3 +50,13 @@ test('saída da administração fica no cabeçalho sem ocupar a área de conteú
  assert.match(header,/id="admin-session-identity"/);
  assert.doesNotMatch(content,/id="admin-session-actions"/);
 });
+
+test('navegação mobile inferior e cabeçalho com marca à esquerda e conta à direita',()=>{
+ const mobile=css.slice(css.indexOf('/* No celular, as seções autorizadas ficam na barra inferior. */'));
+ assert.match(mobile,/max-width:760px/);
+ assert.match(mobile,/grid-template-rows:minmax\(0,1fr\) auto/);
+ assert.match(mobile,/grid-row:2;grid-column:1/);
+ assert.match(mobile,/\.admin-tabs button\[hidden\]\{display:none!important\}/);
+ assert.match(mobile,/\.header \.brand\{\s*order:0;grid-column:1;grid-row:1;justify-self:start/);
+ assert.match(mobile,/\.header \.nav\{\s*order:0;grid-column:2;grid-row:1;justify-self:end/);
+});
