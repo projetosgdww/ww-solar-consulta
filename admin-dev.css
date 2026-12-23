@@ -331,3 +331,21 @@ body.ww-admin-page.admin-session-active{
  .admin-workspace .admin-tabs button:not(.active):hover{background:#263630;color:#fff}
  .admin-workspace .admin-tabs button:focus-visible{outline:2px solid #a7ed50;outline-offset:1px}
 }
+
+/* No celular, marca à esquerda e conta à direita. */
+@media (max-width:760px){
+ .ww-admin-page.admin-session-active>.header .header-inner{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  gap:8px;flex-wrap:nowrap;
+ }
+ .ww-admin-page.admin-session-active>.header .brand{
+  order:0;grid-column:1;grid-row:1;justify-self:start;min-width:0;
+ }
+ .ww-admin-page.admin-session-active>.header .nav{
+  order:0;grid-column:2;grid-row:1;justify-self:end;
+  justify-content:flex-end;min-width:0;max-width:100%;margin:0;gap:0;
+ }
+ .ww-admin-page.admin-session-active>.header .nav>a{display:none}
+ .ww-admin-page.admin-session-active .admin-account{max-width:100%;align-items:flex-end}
+ .ww-admin-page.admin-session-active #admin-session-identity{max-width:min(42vw,230px)}
+}
