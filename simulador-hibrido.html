@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow"><title>Simulador híbrido | WW Solar</title>
 <link rel="stylesheet" href="./simulador-hibrido.css?v=2">
-<script defer src="./hibrido-simulacao.js?v=2"></script><script defer src="./simulador-hibrido.js?v=4"></script>
+<script defer src="./hibrido-simulacao.js?v=3"></script><script defer src="./simulador-hibrido.js?v=5"></script>
 </head><body>
 <header><div class="wrap top"><a class="brand" href="./">WW<span>SOLAR</span></a><a href="./">Voltar ao catálogo</a></div></header>
 <main class="wrap"><p class="eyebrow">WW SOLAR</p><h1>Simulador de bateria híbrida</h1>
@@ -33,7 +33,7 @@
 </div>
 <button id="clear" type="button" hidden>Limpar aparelhos</button>
 </section></div>
-<details class="card extra"><summary>Alterar bateria e sistema</summary>
+<details class="card extra" id="system-settings"><summary>Alterar bateria e sistema</summary>
 <label>Referência<select id="preset"><option value="deye-estudo">Fotus · Deye 6 kW + SE-F5-L (estudo)</option><option value="custom">Personalizado</option></select></label>
 <div class="fields">
 <label>Bateria nominal (kWh)<input id="battery" type="number" min="0.001" max="100000" step="any" value="5.12"></label>

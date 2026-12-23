@@ -62,6 +62,14 @@
   const p=kitPreset(value);if(!p)return null;
   return './simulador-hibrido?'+new URLSearchParams(p).toString();
  }
- const api=Object.freeze({presets,appliances,calculate,kitPreset,kitLink});
+ function cardKitLink(payload){
+  if(!payload||typeof payload!=='object')return null;
+  const configured=kitLink(payload.hibrido);
+  if(configured)return configured;
+  if(typeof payload.inversor==='string'&&/h[ií]brid[oa]/i.test(payload.inversor))
+   return './simulador-hibrido?manual=1';
+  return null;
+ }
+ const api=Object.freeze({presets,appliances,calculate,kitPreset,kitLink,cardKitLink});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.WWSolarHybrid=api;
 })(typeof globalThis==='object'?globalThis:this);

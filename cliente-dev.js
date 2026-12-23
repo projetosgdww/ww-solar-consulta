@@ -795,10 +795,16 @@
         const commercialNote='Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra.';
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
-      const hybridLink=window.WWSolarHybrid?.kitLink(x.hibrido);
+      const hybridLink=window.WWSolarHybrid?.cardKitLink(x);
       if(hybridLink){
-        const link=el('a','Simular autonomia e recarga','button button-outline ww-kit-hybrid-link');
+        const link=el('a','Calcular autonomia','button button-outline ww-kit-hybrid-link');
         link.href=hybridLink;detailPanel.append(link);
+      }
+      if(hybridLink){
+        const cardLink=el('a','Calcular autonomia','button button-outline ww-kit-hybrid-link');
+        cardLink.href=hybridLink;
+        cardLink.setAttribute('aria-label','Calcular autonomia de '+cardTitle);
+        card.append(cardLink);
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if((S.user||GUEST_QUOTE_MODE) )detailPanel.append(addButton);

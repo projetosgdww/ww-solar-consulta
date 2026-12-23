@@ -55,3 +55,12 @@ test('autonomia respeita tempos diferentes e desligamento das cargas',()=>{
  const later=H.calculate({...base,loads:[{watts:500,qty:1,hours:8},{watts:100,qty:1,hours:1}]});
  near(later.hours,1+(later.usableAc-.6)/.5);
 });
+test('cards híbridos recebem link com dados válidos ou configuração manual',()=>{
+ const p={pv:4.34,battery:5.12,inverter:6,chargeLimit:2.56,dischargeLimit:6.144};
+ assert.equal(H.cardKitLink({hibrido:p}),H.kitLink(p));
+ assert.equal(H.cardKitLink({inversor:'Deye híbrido 7,5 kW'}),'./simulador-hibrido?manual=1');
+ assert.equal(H.cardKitLink({inversor:'Deye on-grid 5 kW'}),null);
+ assert.equal(H.cardKitLink({hibrido:{battery:5}}),null);
+ const js=fs.readFileSync('cliente-dev.js','utf8');
+ assert.ok(js.includes('cardKitLink(x)')&&js.includes('Calcular autonomia'));
+});

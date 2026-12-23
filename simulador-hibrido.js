@@ -59,6 +59,11 @@
  const params=new URLSearchParams(location.search);
  const incoming=engine.kitPreset(Object.fromEntries(system.map(k=>[k,params.has(k)?Number(params.get(k)):NaN])));
  if(incoming){$('preset').value='custom';for(const [k,v] of Object.entries(incoming))$(k).value=v;}
+ else if(params.get('manual')==='1'){
+  $('system-settings').open=true;$('preset').value='custom';
+  for(const id of system)$(id).value='';
+  $('system-settings').querySelector('summary').textContent='Informar bateria e sistema do kit';
+ }
  $('preset').addEventListener('change',()=>{const p=engine.presets[$('preset').value];if(p.pv)for(const id of system)$(id).value=p[id];render();});
  for(const id of system)$(id).addEventListener('input',()=>{$('preset').value='custom';render();});
  selectAppliance();render();
