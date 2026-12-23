@@ -61,3 +61,15 @@ test('PRATYC prisioneiro madeira identifica estimativa sem contar peças como co
  assert.equal(a.totalCapacity,null);
  assert.equal(structureCapacitySummary(a).capacity,20);
 });
+
+test('capacidade declarada de fixação não confunde prisioneiros com conjuntos',()=>{
+ const a=analyzeKitStructure({payload:{placas:26,fixacao:'Madeira · perfil PRFV H1',componentesIncluidos:[
+  '7 × Prisioneiro para estrutura de madeira com perfil PRFV H1 2,40 m (descrição sob kit de fixação para 4 painéis)'
+ ]}});
+ assert.equal(a.capacityPerSet,4);
+ assert.equal(a.requiredSets,7);
+ assert.equal(a.suppliedSets,null);
+ assert.equal(a.totalCapacity,null);
+ assert.equal(a.nominalStatus,'unknown');
+ assert.deepEqual(structureCapacitySummary(a),{capacity:28,occupied:26,free:2,missing:0,percent:100*26/28,reference:true});
+});
