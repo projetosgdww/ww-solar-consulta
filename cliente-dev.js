@@ -123,7 +123,7 @@
   // A RPC comercial foi ativada no Supabase; a tabela original permanece protegida.
   // Snapshot apenas para falhas temporárias na prévia DEV; produção falha fechada.
   const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
-    'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao'];
+    'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao','statusComercial'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
   const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
   function validatePublicItems(rows,max=200,allowHomologationCandidates=false){
@@ -861,6 +861,9 @@
         detailPanel.append(el('p',
           'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
+      }
+      if(p.payload?.statusComercial==='APROVADO_PARA_COTACAO'){
+        detailPanel.append(el('p','Disponível para cotação. O modelo do módulo e a compatibilidade final serão conferidos antes da venda.','ww-kit-detail-note'));
       }
       if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
         const commercialNote='Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra.';

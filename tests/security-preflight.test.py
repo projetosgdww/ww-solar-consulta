@@ -28,6 +28,7 @@ def sample_catalog():
                 "inversor": "modelo", "tipoRede": "string", "fixacao": "telhado",
                 "componentesIncluidos": ["módulos", "inversor"],
                 "statusHomologacao": "candidato",
+                "statusComercial": "APROVADO_PARA_COTACAO",
             },
         }],
     }
