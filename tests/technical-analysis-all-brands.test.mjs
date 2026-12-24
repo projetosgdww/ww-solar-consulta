@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {autoEngineeringForKit,inferCommercialFields} from '../technical-analysis/auto-engineering.mjs';
+import {findModuleCandidates} from '../technical-analysis/electrical-profiles.mjs';
 import {analyzeKitStructure} from '../technical-analysis/structure-engineering.mjs';
 import {equipmentFacts} from '../technical-analysis/customer-technical.mjs';
 const kit=(inverter,n=17,count=1,structure='5 × GANCHO PARA MADEIRA COM PERFIL H1 EM PRFV 2,40m (30mm) P/ TELHADOS C/ TELHAS CERÂMICAS')=>({
@@ -48,4 +49,18 @@ test('TCL 615 W and Solplanet 12 kW use independent MPPTs when feasible',()=>{
  assert.equal(e.layout.strings,2);
  assert.deepEqual(e.layout.mppts.map(x=>x.modulesPerString).sort((a,b)=>a-b),[8,9]);
  assert.ok(e.layout.mppts.every(x=>x.strings===1&&x.impTotal<=x.maxImp&&x.iscTotal<=x.maxIsc));
+});
+
+test('Elite Vanta Pro 2026 V2 resolves the exact 30 mm electrical variant',()=>{
+ const payload={placas:33,moduloWp:620,moduloFabricante:'Elite Solar',
+  modeloModulo:'ET-NR66TBH620GL',tipoModulo:'Elite Solar Vanta Pro 620 W, ET-NR66TBH620GL, 30 mm, M/ET-PD-EN2026V2',
+  potenciaKwp:20.46,inversor:'Sungrow SG15RT-P2 15 kW trifásico 380 V',
+  quantidadeInversores:1,fixacao:'Madeira H1',
+  componentesIncluidos:['33 × painel Elite Solar ET-NR66TBH620GL 620 W']};
+ const e=autoEngineeringForKit({kind:'kit',payload});
+ assert.equal(e.module.voc,49.1);assert.equal(e.module.vmp,40.82);
+ assert.equal(e.module.imp,15.19);assert.equal(e.module.isc,16.06);
+ assert.match(e.module.document,/M\/ET-PD-EN2026V2/);
+ assert.equal(e.layout.status,'preliminary_unvalidated');
+ assert.equal(e.layout.mppts.reduce((n,x)=>n+x.modules,0),33);
 });
