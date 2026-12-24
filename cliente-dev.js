@@ -166,7 +166,7 @@
       ?await S.db.rpc('wwsolar_public_catalog_v2')
       :await S.db.rpc('wwsolar_public_catalog');
     if(error)throw error;
-    return validatePublicItems(data);
+    return validatePublicItems(data, 3000);
   }
   // Retorna apenas dados técnicos aprovados para demonstração no DEV.
   // O catálogo comercial e seus preços continuam vindo da RPC pública original.
