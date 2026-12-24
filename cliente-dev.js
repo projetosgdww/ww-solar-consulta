@@ -71,7 +71,7 @@
   // As peças avulsas permanecem no banco para o montador interno, jamais no checkout.
   const isSoollarReviewed=p=>p?.id==='WW-SOO-FOR-07'&&p?.payload?.statusHomologacao==='COMPOSICAO_CONFERIDA';
   const isSoollarDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC'||isSoollarReviewed(p);
-  const quotableProduct=p=>!isSoollarDraft(p)&&(p?.kind==='kit' ||
+  const quotableProduct=p=>!isSoollarDraft(p)&&((p?.kind==='kit'&&C.inverterSizingPolicy(p.payload).ok) ||
     (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)));
   const recommendableKit=p=>p?.kind==='kit'&&(quotableProduct(p)||isSoollarReviewed(p));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
@@ -283,7 +283,7 @@
       const enriched=await enrichDevKitDetails(merged);
       // Kits comerciais adicionais exigem os mesmos componentes explícitos dos snapshots.
       const publishedIds=new Set(published.map(item=>item.id));
-      return enriched.filter(item=>!publishedIds.has(item.id)||C.missingComponents(item).length===0);
+      return enriched.filter(item=>(!publishedIds.has(item.id)||C.missingComponents(item).length===0)&&(item.kind!=='kit'||C.inverterSizingPolicy(item.payload).ok));
     }
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
@@ -356,7 +356,7 @@
         .select('lines,updated_at').eq('user_id',user.id).maybeSingle();
       if(cartError)throw cartError;
       S.user=user;S.admin=user.app_metadata?.wwsolar_role==='admin';
-      S.catalog=data||[];S.lines=C.cleanLines(cart?.lines||[]);S.cartUpdatedAt=cart?.updated_at||null;
+      S.catalog=(data||[]).filter(p=>p.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok);S.lines=C.cleanLines(cart?.lines||[]);S.cartUpdatedAt=cart?.updated_at||null;
       show('client-entry',false);show('client-app',true);showPrimaryNavigation(true);show('client-cart-top',true);
       show('client-admin-link',S.admin);
       show('client-logout',true);show('client-login-open',false);show('client-preview-disclaimer',false);
@@ -995,7 +995,7 @@
       .select('id,kind,title,price,payload,active,approved')
       .eq('active',true).eq('approved',true).order('title');
     if(error)throw error;
-    return data||[];
+    return (data||[]).filter(p=>p.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok);
   }
   async function save(next,feedback='Carrinho atualizado.'){
     if(!S.user&&!GUEST_QUOTE_MODE)return;
