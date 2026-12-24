@@ -14,7 +14,7 @@ const fields=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh','placas','modul
  'moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel',
  'modeloModuloFabricante','moduloModeloFabricante','inversor','tipoInversor',
  'quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao',
- 'statusHomologacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
+ 'statusHomologacao','statusComercial','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
 export function publicSnapshotGroup(body,type){
  if(!body||!Array.isArray(body.items)||body.count!==body.items.length||body.count<0||body.count>3000)
   throw Error('Snapshot público inválido');
