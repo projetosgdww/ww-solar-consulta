@@ -74,7 +74,7 @@ test('cards exibem geração, média técnica, composição identificada, preço
  assert.match(card,/Inversor: '\+identity\.inverter/);
  assert.match(card,/Estrutura: '\+identity\.structure/);
  assert.match(card,/euro\(p\.price\)\.replace/);
- assert.match(card,/Frete sob consulta/);
+ assert.match(card,/Frete grátis/);
  assert.match(card,/kitDialog\.showModal\(\)/);
  assert.match(card,/Somente equipamentos; projeto elétrico e instalação não inclusos/);
  assert.match(css,/\.ww-kit-generation-value\s*\{[\s\S]*?font-variant-numeric:tabular-nums/);

@@ -30,7 +30,7 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.match(client,/Geração média técnica',new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
   assert.match(client,/modalIdentity\.append\(\s*el\('strong',cardTitle,'ww-kit-modal-product'\),\s*el\('span','SKU: '\+displaySku\(p\.id\),'ww-kit-modal-sku'\)/);
   assert.doesNotMatch(client,/Candidato em avaliação técnica e comercial|Em homologação técnica e comercial; indisponível para cotação|Composição informada no cadastro do kit/);
-  assert.match(client,/Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra/);
+  assert.match(client,/Frete grátis. Preços, disponibilidade e compatibilidade técnica sujeitos à confirmação no momento da compra/);
   assert.ok(client.includes('const FOTUS_DEV_PREVIEW_HOST=/^(?:feat-auditoria-catalogo-dev|[a-f0-9]{8})\\.ww-solar\\.pages\\.dev$/'));
   assert.equal(fotus.items.length,1219);
   assert.equal(new Set(fotus.items.map(item=>item.id)).size,1219);
