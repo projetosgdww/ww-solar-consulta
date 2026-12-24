@@ -74,18 +74,18 @@ export function findModuleCandidates(payload, identity, description) {
  }
 
  if (/^ELITE(?:\s+SOLAR)?$/i.test(make) && payload.moduloWp===620 && code==='ET-NR66TBH620GL') {
-  // Same printed code appears in two manufacturer documents with different construction.
-  // Evaluate both until the supplied revision is confirmed.
+  // The V2 datasheet identifies a 30 mm construction for the same printed code.
   const common={model:code,manufacturer:'Elite Solar',wp:620,bifacial:true,
    vocTempCoefficient:-0.0022,vmpTempCoefficient:null,maxSystemV:1500,seriesFuseA:30};
-  return [
+  const variants=[
    {...common,frame:'vidro 30 mm',voc:48.3,vmp:41.4,imp:14.98,isc:15.92,
     document:'Elite Solar ET-NR66TBH605–625GL · ficha M/ET-PD-EN2024Y2, versão de 30 mm.',
     documentUrl:'https://tienda.citsolar.mx/wp-content/uploads/2025/07/ET-NR66TBH605-625GL-2.pdf'},
-   {...common,frame:'vidro reforçado 35 mm',voc:49.1,vmp:40.82,imp:15.19,isc:16.06,
-    document:'Elite Solar ET-NR66TBH610–630GL · ficha de vidro reforçado 35 mm.',
+   {...common,frame:'vidro 30 mm · Vanta Pro',voc:49.1,vmp:40.82,imp:15.19,isc:16.06,
+    document:'Elite Solar Vanta Pro ET-NR66TBH610–630GL · ficha M/ET-PD-EN2026V2.',
     documentUrl:'https://cdn.elite-solar.com/uploads/20260623/4b1694f01d7b5cd5471139997e8361e3.pdf'}
   ];
+  return /M\/ET-PD-EN2026V2/i.test(String(payload.tipoModulo||''))?[variants[1]]:variants;
  }
  if (/^SOLAR\s+N\s+PLUS$/i.test(make) && payload.moduloWp === 620 && code === solarNPlus.model) return [solarNPlus];
  if (/^RONMA(?:\s+SOLAR)?$/i.test(make) && payload.moduloWp === 620 && (!code || code === ronma620.model)
