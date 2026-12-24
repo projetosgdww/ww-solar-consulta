@@ -296,7 +296,7 @@ async function readPublicSaleCatalog(){
  const byId=new Map(details.map(d=>[d.id,d.details]));
  const completePublished=published.map(p=>({...p,payload:{...p.payload,...(byId.get(p.id)||{})}}))
   .filter(p=>core.missingComponents(p).length===0);
- const kits=[...groups.flat(),...completePublished];
+ const kits=[...groups.flat(),...completePublished].filter(p=>core.inverterSizingPolicy(p.payload).ok);
  if(new Set(kits.map(p=>p.id)).size!==kits.length)throw Error('Identificação duplicada no catálogo.');
  return kits;
 }
