@@ -91,7 +91,7 @@
    $('ww-consumo-suggestion-stats').textContent='Consumo informado: '+core.format(target)+' kWh/mês';
    $('ww-consumo-suggestion-price').textContent='';
    $('ww-consumo-suggestion-explanation').textContent='Podemos preparar uma cotação personalizada para essa necessidade.';
-   const msg='Olá! Minha simulação de equipamentos na WW Solar indicou '+core.format(target)+' kWh/mês. Gostaria de cotar um kit solar personalizado. Sei que a estimativa necessita avaliação técnica e que o frete é sob consulta.';
+   const msg='Olá! Minha simulação de equipamentos na WW Solar indicou '+core.format(target)+' kWh/mês. Gostaria de cotar um kit solar personalizado. Sei que a estimativa necessita avaliação técnica e que o frete é grátis.';
    $('ww-consumo-custom-link').href='https://wa.me/5585992723637?text='+encodeURIComponent(msg);
   }
  });

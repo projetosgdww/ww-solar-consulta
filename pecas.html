@@ -77,7 +77,7 @@
 <div class="shell">
 <div><div class="eyebrow"><span class="pulse"></span> WW SOLAR · EQUIPAMENTOS AVULSOS</div>
 <h1>O equipamento certo <em>para o seu projeto.</em></h1>
-<p>Escolha módulos solares, inversores, estruturas, cabos ou componentes. Confira o valor unitário e solicite confirmação de disponibilidade e frete.</p>
+<p>Escolha módulos solares, inversores, estruturas, cabos ou componentes. Confira o valor unitário e solicite confirmação de disponibilidade. Frete grátis.</p>
 <a class="parts-back" href="./index.html#catalogo">← Procurando um sistema completo? Veja os kits prontos</a>
 </div>
 <div class="parts-hero-count"><strong id="parts-total">—</strong><span>opções de peças<br>no catálogo</span></div>
@@ -103,7 +103,7 @@
 <div class="parts-result-count"><span id="part-count" aria-live="polite">Carregando catálogo...</span><span>Preço por produto ou conjunto indicado</span></div>
 <div class="kit-grid" id="part-grid" aria-live="polite"></div>
 <div class="load-more-wrap"><button id="part-more" type="button" class="button button-outline" hidden>Mostrar mais produtos ↓</button></div>
-<p class="parts-help">Preços anunciados somente para equipamentos. Estoque, valor final, descrição de alguns itens e frete exigem confirmação comercial. Não inclui instalação, projeto ou homologação.</p>
+<p class="parts-help">Preços anunciados somente para equipamentos. Frete grátis. Estoque, valor final e descrição de alguns itens exigem confirmação comercial. Não inclui instalação, projeto ou homologação.</p>
 </div>
 </section>
 <section class="parts-final shell"><div><div class="section-label">SISTEMAS COMPLETOS</div><h2>Prefere um kit pronto?</h2><p>Nosso simulador compara configurações de módulos, inversores e geração mensal estimada.</p></div><a class="button button-dark" href="./index.html#simulador">Abrir simulador ↗</a></section>
@@ -118,7 +118,7 @@
 <label class="parts-q-label" for="part-qty">Quantidade desejada</label>
 <div class="parts-qty"><button type="button" id="qty-minus" aria-label="Diminuir quantidade">−</button><input id="part-qty" type="number" min="1" max="999" step="1" value="1"><button type="button" id="qty-plus" aria-label="Aumentar quantidade">+</button></div>
 <div class="parts-total"><span>Subtotal estimado</span><strong id="part-total-price">—</strong></div>
-<p class="dialog-disclaimer" id="part-warning">Preço, disponibilidade e frete a confirmar. Não inclui instalação, projeto ou homologação.</p>
+<p class="dialog-disclaimer" id="part-warning">Frete grátis. Preço e disponibilidade a confirmar. Não inclui instalação, projeto ou homologação.</p>
 <div class="dialog-actions"><button type="button" class="button button-accent" id="part-contact">Copiar solicitação ↗</button><button type="button" class="button button-outline" id="part-dismiss">Fechar</button></div>
 <p class="dialog-hint" id="part-hint">Confirme preço e disponibilidade durante o atendimento.</p><p class="dialog-direct">Mais informações: <a href="https://wa.me/5585992723637?text=Ol%C3%A1!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20kits%20e%20equipamentos%20fotovoltaicos%20da%20WW%20Solar." target="_blank" rel="noopener noreferrer">WhatsApp (85) 99272-3637 ↗</a></p>
 </div>
@@ -156,7 +156,7 @@ document.querySelectorAll('button[data-cat]').forEach(b=>{let on=b.dataset.cat==
 function details(id){
 let p=s.items.find(x=>x.id===id);if(!p)return;s.current=p;
 $('part-title').textContent=p.nome;$('part-subtitle').textContent=category(p)+' · Referência '+p.id;$('part-unit').textContent=money(p.preco);$('part-qty').value='1';updateTotal();
-$('part-warning').textContent=(p.descricaoIncompleta?'Descrição técnica incompleta: confirmar modelo e características. ':'')+'Preço, estoque e frete sujeitos a confirmação. Não inclui instalação, projeto ou homologação.';
+$('part-warning').textContent=(p.descricaoIncompleta?'Descrição técnica incompleta: confirmar modelo e características. ':'')+'Frete grátis. Preço e estoque sujeitos a confirmação. Não inclui instalação, projeto ou homologação.';
 let hasPhone=/^\d{12,13}$/.test(s.phone);
 $('part-contact').textContent=hasPhone?'Solicitar via WhatsApp ↗':'Copiar solicitação ↗';
 $('part-hint').textContent=hasPhone?'Confirme preço e disponibilidade durante o atendimento.':'WhatsApp ainda não configurado. Copie a solicitação para enviar ao atendimento comercial.';
@@ -166,7 +166,7 @@ let timer;
 function toast(message){let e=$('part-toast');e.textContent=message;e.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>e.classList.remove('show'),3500);}
 async function contact(){
 let p=s.current;if(!p)return;let n=quantity();
-let message=['Olá! Gostaria de consultar uma peça avulsa na WW Solar:','','• Referência: '+p.id,'• Produto: '+p.nome,'• Categoria: '+category(p),'• Quantidade: '+n,'• Preço unitário anunciado: '+money(p.preco),'• Subtotal estimado: '+money(Math.round(p.preco*100)*n/100),'','Poderia confirmar o modelo, preço atualizado, estoque e frete? Não inclui instalação, projeto ou homologação.'].join('\n');
+let message=['Olá! Gostaria de consultar uma peça avulsa na WW Solar:','','• Referência: '+p.id,'• Produto: '+p.nome,'• Categoria: '+category(p),'• Quantidade: '+n,'• Preço unitário anunciado: '+money(p.preco),'• Subtotal estimado: '+money(Math.round(p.preco*100)*n/100),'','Frete grátis. Poderia confirmar o modelo, preço atualizado e estoque? Não inclui instalação, projeto ou homologação.'].join('\n');
 if(/^\d{12,13}$/.test(s.phone)){window.open('https://wa.me/'+s.phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');return;}
 try{await navigator.clipboard.writeText(message);toast('Solicitação copiada!');}catch(e){toast('Não foi possível copiar automaticamente.');}
 }

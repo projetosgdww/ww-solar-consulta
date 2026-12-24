@@ -26,7 +26,7 @@ function buildPublicSnapshot(input){
  equipment:(Array.isArray(a.equipment)&&a.equipment.length>0&&a.equipment.length<=100?a.equipment:(()=>{throw Error("Equipamentos inválidos")})()).map(e=>({kind:str(e.kind,"tipo",50),manufacturer:str(e.manufacturer,"fabricante"),model:str(e.model,"modelo"),quantity:int(e.quantity,"quantidade",1)})),
  technicalStatus:["preliminary","pending","incompatible"].includes(a.technicalStatus)?a.technicalStatus:(()=>{throw Error("Status inválido")})()
  }));
- return {schemaVersion:1,project:{title:str(project.title,"título"),municipality:str(project.municipality,"município"),state:str(project.state,"UF",2),dcKwp,acKw:num(project.acKw,"kW",.001)},generation:{year,source:str(generation.source,"fonte",500),pr,months,annualKwh:total,averageMonthlyKwh:total/12},alternatives:options,disclaimer:"Estimativa e pré-dimensionamento, sujeitos à validação técnica. Equipamentos, frete e serviços conforme condições comerciais expressamente apresentadas."};
+ return {schemaVersion:1,project:{title:str(project.title,"título"),municipality:str(project.municipality,"município"),state:str(project.state,"UF",2),dcKwp,acKw:num(project.acKw,"kW",.001)},generation:{year,source:str(generation.source,"fonte",500),pr,months,annualKwh:total,averageMonthlyKwh:total/12},alternatives:options,disclaimer:"Estimativa e pré-dimensionamento, sujeitos à validação técnica. Frete grátis para os equipamentos. Serviços conforme condições comerciais expressamente apresentadas."};
 }
 
 async function generateShareToken(webCrypto=globalThis.crypto){
