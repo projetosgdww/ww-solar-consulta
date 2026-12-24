@@ -2,7 +2,7 @@
   'use strict';
   const groups={
     inverter:{label:'Inversores',brands:[['auxsol','Auxsol'],['deye','Deye'],['goodwe','GoodWe'],['solis','Solis'],['solplanet','Solplanet'],['sungrow','Sungrow'],['saj','SAJ'],['tsuness','Tsuness']]},
-    module:{label:'Módulos',brands:[['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar'],['tsun','TSUN'],['renepv','RenePV']]}
+    module:{label:'Módulos',brands:[['elite-solar','Elite Solar'],['ronma','Ronma Solar'],['solar-n-plus','Solar N Plus'],['tcl','TCL Solar'],['tsun','TSUN'],['renepv','RenePV']]}
   };
   const structures=[['ceramica','Cerâmica'],['fibrocimento','Fibrocimento'],['fibrometal','Fibrometal'],['metalica','Metálica'],['mini-trilho','Mini trilho'],['laje','Laje'],['solo','Solo'],['outra','Outra estrutura']];
   // Small illustrations keep the structure choices as light as the brand logos.
@@ -14,7 +14,7 @@
     const inverter=normalize(product.payload?.inversor),module=normalize(product.payload?.moduloFabricante);
     function brand(value,group){
       return groups[group].brands.find(([id])=>{
-        const term=id==='solar-n-plus'?'solar n plus':id;
+        const term=id==='solar-n-plus'?'solar n plus':id==='elite-solar'?'elite solar':id;
         return new RegExp('(^|[^a-z0-9])'+term+'([^a-z0-9]|$)').test(value);
       })?.[0]||'';
     }
