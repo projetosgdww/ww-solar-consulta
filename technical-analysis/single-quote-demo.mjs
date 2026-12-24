@@ -138,14 +138,26 @@ function areaEstimateBlock(moduleCount,contextLabel){
  return box;
 }
 
+function proposalBrand(){
+ const brand=el('div',undefined,'preview-brand ta-proposal-brand');
+ const icon=svg('svg',{viewBox:'0 0 44 44',width:40,height:40,fill:'none','aria-hidden':'true'});
+ icon.append(svg('circle',{cx:22,cy:22,r:12,stroke:'currentColor','stroke-width':4}),
+  svg('path',{d:'M22 2v7M22 35v7M2 22h7M35 22h7M8 8l5 5M31 31l5 5M36 8l-5 5M13 31l-5 5',stroke:'currentColor','stroke-width':3.5,'stroke-linecap':'round'}));
+ const text=el('span'),name=el('strong','WW');
+ name.append(el('span','SOLAR'));text.append(name,el('small','PROPOSTA DE ENERGIA SOLAR'));
+ brand.append(icon,text);return brand;
+}
+
 // Apresentação comercial resumida. Os dados vêm da mesma proposta validada.
 export function renderSimpleProposal(root,s,synthetic=false){
  const {project:p,quote:q}=s;
  const wrap=el('article',undefined,'ta-demo ta-simple-proposal');
  const header=el('header',undefined,'ta-simple-cover');
- header.append(el('p','WW Solar · Proposta de energia solar','ta-proposal-kicker'),
-  el('h2','Energia solar para '+p.customerName),
-  el('p',p.municipality+' / '+p.state));
+ const identity=el('div',undefined,'ta-simple-identity');
+ // O relatório compartilhado já apresenta a marca no cabeçalho externo.
+ if(root.id!=='technical-report-root')identity.append(proposalBrand());
+ identity.append(el('h2','Energia solar para '+p.customerName),el('p',p.municipality+' / '+p.state));
+ header.append(identity);
  const price=el('div',undefined,'ta-simple-price');
  price.append(el('span','Investimento em equipamentos'),el('strong',q.priceStatus==='on_request'?'Sob consulta':money(q.salePriceCents)),el('p','Frete grátis.'));
  header.append(price);wrap.append(header);
