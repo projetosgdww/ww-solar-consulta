@@ -71,8 +71,9 @@
   // As peças avulsas permanecem no banco para o montador interno, jamais no checkout.
   const isSoollarReviewed=p=>p?.id==='WW-SOO-FOR-07'&&p?.payload?.statusHomologacao==='COMPOSICAO_CONFERIDA';
   const isSoollarDraft=p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC'||isSoollarReviewed(p);
-  const quotableProduct=p=>!isSoollarDraft(p)&&((p?.kind==='kit'&&C.inverterSizingPolicy(p.payload).ok) ||
-    (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id)));
+  const quotableProduct=p=>!isSoollarDraft(p)&&(p?.kind==='kit' ||
+    (p?.kind==='piece'&&p?.payload?.categoria==='projetos'&&/^PRJ-B-/.test(p.id))) &&
+    (p?.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok);
   const recommendableKit=p=>p?.kind==='kit'&&(quotableProduct(p)||isSoollarReviewed(p));
   function isFotusCandidate(p){return p?.payload?.statusHomologacao==='CANDIDATO_STC';}
   function isProductionFotusCandidate(p){return FOTUS_PRODUCTION_HOST&&isFotusCandidate(p);}
