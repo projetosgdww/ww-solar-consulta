@@ -740,6 +740,27 @@
     if(items.some(p=>!/^WW-SE-[A-F0-9]{14}$/.test(p.id)))throw Error('Identificação Sou inválida');
     return items;
   }
+  function inverterSizingPolicy(p){
+   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+   const kwp=Number(p?.potenciaKwp),desc=normalize(p?.inversor),rede=normalize(p?.tipoRede),phase=rede+' '+desc;
+   const mono=/monofas|\bmono\b/.test(phase)&&!/trifas|\btri\b/.test(phase);
+   const tri=/trifas|\btri\b/.test(phase);
+   const rated=desc.match(/(\d+(?:[.,]\d+)?)\s*kw\b/)||desc.match(/(\d+(?:[.,]\d+)?)\s*k(?=[\s\-]|$)/);
+   const unit=rated?Number(rated[1].replace(',','.')):NaN;
+   if(mono&&Math.abs(unit-10.5)<0.001)return {ok:false,reason:'mono_10_5',unit};
+   if(!Number.isFinite(kwp)||kwp<=0)return {ok:false,reason:'revisar_kwp',unit};
+   if(kwp>10)return {ok:true,reason:'fora_faixa',unit};
+   if(!mono&&!tri)return {ok:false,reason:'revisar_rede',unit};
+   if(!Number.isFinite(unit)||unit<=0)return {ok:false,reason:'revisar_potencia',unit};
+   if(unit>8+0.000001)return {ok:false,reason:'acima_8',unit};
+   const lines=Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[];
+   const invLine=lines.find(s=>typeof s==='string'&&/^\s*\d+\s*[×x]\s*(?:micro\s*inversor|inversor)\b/i.test(normalize(s)));
+   const prefix=normalize(p.inversor).match(/^\s*(\d+)\s*[×x]/)||normalize(invLine).match(/^\s*(\d+)\s*[×x]/);
+   const qty=Number(p.quantidadeInversores)||Number(prefix?.[1])||1;
+   const total=unit*qty;
+   if(total+0.000001<kwp*0.77)return {ok:false,reason:'abaixo_77',unit,qty,total};
+   return {ok:true,reason:'dentro_regra',unit,qty,total};
+  }
   function missingComponents(item) {
    const p=item?.payload;
    const lines=Array.isArray(p?.componentesIncluidos)?p.componentesIncluidos.filter(x=>typeof x==='string'):[];
@@ -755,6 +776,6 @@
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({inverterSizingPolicy,registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
 
