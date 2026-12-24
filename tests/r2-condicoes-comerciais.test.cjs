@@ -7,18 +7,18 @@ const js=fs.readFileSync('cliente-dev.js','utf8');
 const quote=fs.readFileSync('supabase/functions/wwsolar-quote/index.ts','utf8');
 const preview=fs.readFileSync('supabase/functions/wwsolar-quote-preview/index.ts','utf8');
 
-test('R2: frete somente sob consulta em todos os canais, inclusive Canindé',()=>{
+test('Frete grátis em todos os canais, inclusive Canindé',()=>{
  for(const s of [html,js,quote,preview]) {
-   assert.doesNotMatch(s,/frete incluso para Canindé|frete fora de Canindé sob consulta/i);
+   assert.doesNotMatch(s,/frete sob consulta|frete à parte/i);
  }
- assert.match(js,/freightText\.append\(el\('strong','Frete sob consulta'\)\)/);
- assert.match(js,/Frete sob consulta para todas as cidades, inclusive Canindé\/CE/);
- assert.match(quote,/frete sob consulta para todas as cidades, inclusive Canindé\/CE/);
- assert.match(preview,/frete sob consulta para todas as cidades, inclusive Canindé\/CE/);
+ assert.match(js,/freightText\.append\(el\('strong','Frete grátis'\)\)/);
+ assert.match(js,/Frete grátis para todas as cidades, inclusive Canindé\/CE/);
+ assert.match(quote,/frete grátis para todas as cidades, inclusive Canindé\/CE/);
+ assert.match(preview,/frete grátis para todas as cidades, inclusive Canindé\/CE/);
 });
 test('R2: card apresenta limites da venda sem mudar a tipografia',()=>{
  assert.match(js,/Somente equipamentos; projeto elétrico e instalação não inclusos/);
- assert.match(js,/Preços, disponibilidade e frete sujeitos à cotação e confirmação/);
+ assert.match(js,/Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação/);
  assert.match(js,/'ww-kit-disclaimer'/);
  assert.match(js,/Geração estimada; varia conforme local, instalação e clima/);
  assert.match(html,/Projetos são opcionais e cobrados separadamente/);

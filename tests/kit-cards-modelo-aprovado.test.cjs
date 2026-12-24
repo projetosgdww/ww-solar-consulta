@@ -36,7 +36,7 @@ test('modelo aprovado tem faixas visualmente separadas e ícones vetoriais',()=>
  ])assert.ok(card.includes(name),name);
  for(const name of ['truck','power','chart'])
    assert.ok(js.includes("wwKitIcon('"+name+"')")||js.includes("icon:'"+name+"'"),name);
- assert.match(card,/Frete sob consulta/);
+ assert.match(card,/Frete grátis/);
  assert.doesNotMatch(card,/Confirme condições de entrega no atendimento/);
  assert.match(card,/MÓDULOS/);
  assert.match(card,/MÉDIA TÉCNICA/);

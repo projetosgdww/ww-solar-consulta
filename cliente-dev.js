@@ -780,7 +780,7 @@
       const freightIcon=el('span',undefined,'ww-kit-freight-icon');
       freightIcon.append(wwKitIcon('truck'));
       const freightText=el('div',undefined,'ww-kit-freight-copy');
-      freightText.append(el('strong','Frete sob consulta'));
+      freightText.append(el('strong','Frete grátis'));
       freight.append(freightIcon,freightText);
       card.append(freight);
 
@@ -860,14 +860,14 @@
 
       if(x.origemKit==='fotus_pronto'){
         detailPanel.append(el('p',
-          'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete sob consulta para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
+          'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete grátis para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
       if(p.payload?.statusComercial==='APROVADO_PARA_COTACAO'){
         detailPanel.append(el('p','Disponível para cotação. O modelo do módulo e a compatibilidade final serão conferidos antes da venda.','ww-kit-detail-note'));
       }
       if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
-        const commercialNote='Preços, disponibilidade, compatibilidade técnica e frete sujeitos à confirmação no momento da compra.';
+        const commercialNote='Frete grátis. Preços, disponibilidade e compatibilidade técnica sujeitos à confirmação no momento da compra.';
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
@@ -921,7 +921,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Somente equipamentos; projeto elétrico e instalação não inclusos. Preços, disponibilidade e frete sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
+        'Somente equipamentos; projeto elétrico e instalação não inclusos. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }
@@ -1284,7 +1284,7 @@
       await save(S.lines,'Preços consultados e prazo renovado.');
       renderCart();
       if(GUEST_QUOTE_MODE)clearGuestWhatsApp();
-      status('Preços atualizados. O total é de referência; estoque e frete sujeitos à confirmação.');
+      status('Preços atualizados. O total é de referência; estoque sujeito à confirmação. Frete grátis.');
     }catch(e){
       status('Não foi possível conferir os preços atuais. Tente novamente.');
       showToast('Não foi possível atualizar a cotação.');
@@ -1347,7 +1347,7 @@
         '','Total estimado: '+euro(sum.cents/100),
         'Venda de equipamentos; projeto elétrico opcional, instalação e materiais CA não inclusos.',
         'TRT de projeto, quando incluído, paga pelo contratante.',
-        'Frete e disponibilidade sob consulta. Valores sujeitos a confirmação.',
+        'Frete grátis. Disponibilidade e valores sujeitos a confirmação.',
         'Esta é uma solicitação de cotação, não uma compra concluída.'
       ].join('\n');
       if(JSON.stringify({lines:S.lines,updatedAt:S.cartUpdatedAt})!==quoteState){

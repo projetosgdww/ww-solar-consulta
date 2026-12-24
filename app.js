@@ -58,7 +58,7 @@
     $('more-kits').hidden=kits.length<=state.visible;
   }
   function buildMessage(kit){
-    return [`Olá! Gostaria de consultar o valor e a disponibilidade deste kit fotovoltaico da WW Solar:`,``,`• Referência: ${kit.id}`,`• Potência: ${power(kit)}`,`• Geração mensal estimada na tabela: ${number(kit.geracaoMensalKwh)} kWh`, `• Módulos: ${number(kit.placas)} unidades de ${number(kit.moduloWp)} Wp`,`• Inversor: ${inverter(kit)}`,`• Preço anunciado: ${isApproved(kit)?money(kit.precoVendaFinal):'sob consulta'}`,``,`A cotação é somente de equipamentos, sem instalação, projeto, homologação ou frete. Poderia confirmar o preço atual, estoque e frete?`].join('\n');
+    return [`Olá! Gostaria de consultar o valor e a disponibilidade deste kit fotovoltaico da WW Solar:`,``,`• Referência: ${kit.id}`,`• Potência: ${power(kit)}`,`• Geração mensal estimada na tabela: ${number(kit.geracaoMensalKwh)} kWh`, `• Módulos: ${number(kit.placas)} unidades de ${number(kit.moduloWp)} Wp`,`• Inversor: ${inverter(kit)}`,`• Preço anunciado: ${isApproved(kit)?money(kit.precoVendaFinal):'sob consulta'}`,``,`A cotação é somente de equipamentos, sem instalação, projeto ou homologação. Frete grátis. Poderia confirmar o preço atual e estoque?`].join('\n');
   }
   const detail = (label,value) => `<div><small>${escapeHtml(label)}</small><strong>${escapeHtml(value)}</strong></div>`;
   function openDetails(id){
@@ -71,7 +71,7 @@
     $('dialog-availability').textContent='Estoque: '+statusText(kit);
     const hasPhone=phone().length>=12 && phone().length<=13;
     $('dialog-contact').innerHTML= hasPhone?'Solicitar via WhatsApp <span>↗</span>':'Copiar solicitação <span>↗</span>';
-    $('dialog-hint').textContent=hasPhone?'A confirmação de preço, estoque e frete será feita no atendimento.':'WhatsApp comercial ainda não configurado. Você pode copiar o texto da solicitação.';
+    $('dialog-hint').textContent=hasPhone?'Frete grátis. A confirmação de preço e estoque será feita no atendimento.':'WhatsApp comercial ainda não configurado. Você pode copiar o texto da solicitação.';
     $('kit-dialog').showModal();
   }
   async function contact(){
