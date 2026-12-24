@@ -1,3 +1,4 @@
+import clientCore from '../cliente-core.js';
 import completeness from './kit-completeness.cjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
@@ -38,6 +39,8 @@ export async function buildPublication(root,out){
   const body=JSON.parse(await readFile(resolve(root,source.file),'utf8'));
   const group=publicSnapshotGroup(body,source.type);
   if(group.items.some(item=>completeness.missingComponents(item).length))throw Error('Kit com composição incompleta: '+source.type);
+  group.items=group.items.filter(p=>clientCore.inverterSizingPolicy(p.payload).ok);
+  group.count=group.items.length;
   if(group.count)groups.push(group);
  }
  const ids=groups.flatMap(g=>g.items.map(p=>p.id));
