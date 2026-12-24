@@ -53,11 +53,14 @@ export function prepareQuote(d){
 }
 
 export function prepareProposal(draft, snapshot = prepareQuote(draft), technical = null, structureAnalysis = null, connectionKit = null) {
+ const proposalDetail=draft.proposalDetail??'complete';
+ if(!['simple','complete'].includes(proposalDetail))throw Error('Formato de proposta inválido.');
  const customerName=text(draft.customerName).replace(/\s+/g,' ').normalize('NFC');
  if(!customerName||customerName.length>120||/\p{Cc}|\p{Cf}/u.test(customerName))throw Error('Informe um nome de cliente válido, com até 120 caracteres.');
  const {project,generation,quote,disclaimer}=snapshot;
  return {
   schemaVersion:4,project:{...project,customerName},generation,quote,disclaimer,technical,structureAnalysis,
+  ...(proposalDetail==='simple'?{proposalDetail}:{}),
   ...(draft.quoteMode==='catalog'&&connectionKit?{connectionKit}:{} )
  };
 }

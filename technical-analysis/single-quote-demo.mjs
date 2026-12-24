@@ -138,7 +138,46 @@ function areaEstimateBlock(moduleCount,contextLabel){
  return box;
 }
 
+// Apresentação comercial resumida. Os dados vêm da mesma proposta validada.
+export function renderSimpleProposal(root,s,synthetic=false){
+ const {project:p,quote:q}=s;
+ const wrap=el('article',undefined,'ta-demo ta-simple-proposal');
+ const header=el('header',undefined,'ta-simple-cover');
+ header.append(el('p','WW Solar · Proposta de energia solar','ta-proposal-kicker'),
+  el('h2','Energia solar para '+p.customerName),
+  el('p',p.municipality+' / '+p.state));
+ const price=el('div',undefined,'ta-simple-price');
+ price.append(el('span','Investimento em equipamentos'),el('strong',q.priceStatus==='on_request'?'Sob consulta':money(q.salePriceCents)));
+ header.append(price);wrap.append(header);
+ const highlights=el('div',undefined,'ta-simple-highlights');
+ for(const [title,value,explanation] of [
+  ['Geração média estimada',fmtCommercialKwh(commercialGeneration(p.dcKwp).monthlyKwh)+' kWh/mês','Energia que o sistema pode gerar em média. A produção varia ao longo do ano.'],
+  ['Tamanho do sistema',fmt(p.dcKwp,2)+' kWp','Potência instalada dos painéis solares.'],
+  ['Painéis solares',fmt(q.equipment.find(e=>e.kind==='Módulo')?.quantity||0)+' unidades','Os painéis transformam a luz do sol em energia elétrica.']
+ ]){
+  const card=el('section');card.append(el('h3',title),el('strong',value),el('p',explanation));highlights.append(card);
+ }
+ wrap.append(highlights);
+ const equipment=el('section',undefined,'ta-simple-section'),list=el('ul');
+ equipment.append(el('h3','O que vem no sistema'));
+ for(const item of q.equipment){
+  const label=({'Módulo':'Painel solar','Inversor':'Inversor de energia','Estrutura':'Fixação dos painéis','Proteção CC':'Proteção elétrica'})[item.kind]||item.kind;
+  list.append(el('li',fmt(item.quantity)+' × '+label));
+ }
+ equipment.append(list,el('p','A composição detalhada pode ser consultada na versão completa.'));
+ wrap.append(equipment);
+ const warning=el('p',s.technical?.status?.includes('constraint_exceeded')
+  ?'Atenção: há uma restrição técnica no estudo. Consulte a equipe antes de contratar.'
+  :'A geração é uma estimativa. A instalação depende da avaliação técnica do imóvel.','ta-simple-note');
+ wrap.append(warning);
+ const conditions=el('section',undefined,'ta-simple-section');
+ conditions.append(el('h3','Condições'),el('p',synthetic?'Demonstração sem validade comercial.':
+  'Frete, instalação e projeto são cotados separadamente. Estoque sujeito a confirmação. A validade é informada no link da proposta.'));
+ wrap.append(conditions);root.replaceChildren(wrap);
+}
+
 export function renderProposal(root,snapshot,synthetic=false){
+ if(snapshot.proposalDetail==='simple'){renderSimpleProposal(root,snapshot,synthetic);return;}
  if(snapshot.schemaVersion===4){renderCustomer(root,snapshot,synthetic);return;}
  // Previously issued summary links have no historical technical data.
  const proposal=proposalOverview(snapshot),equipment=el('section',undefined,'ta-proposal-equipment');
@@ -292,7 +331,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  }else conclusion.append(el('p','Este ambiente apresenta dados fictícios. Não há envio ao cliente, validade comercial ou contratação ativa.'));
  wrap.append(conclusion);root.replaceChildren(wrap);activateReportNav(root,nav);
 }
-export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null,sellerMode=false,canViewHistory=true}={}){
+export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authenticatedCatalog=false,getAccessToken=null,pilot=null,sellerMode=false,canViewHistory=true,demo=false}={}){
  if(root.querySelector('.ta-single-root'))return;
  const outer=el('div',undefined,'ta-single-root ta-demo'),primary=el('div',undefined,'ta-primary-actions'),toolbar=el('div',undefined,'ta-filter'),newProposal=el('button','Nova proposta'),historyButton=el('button','Histórico'),edit=el('button','Editar detalhes'),view=el('button','Prévia da proposta'),tech=el('button','Análise técnica'),online=el('button','Orçamento online');
  newProposal.type=historyButton.type=edit.type=view.type=tech.type=online.type='button';newProposal.disabled=historyButton.disabled=!!pilot;primary.hidden=!pilot;online.hidden=true;historyButton.hidden=!pilot||!canViewHistory;historyButton.setAttribute('aria-expanded','false');primary.append(newProposal,historyButton);toolbar.append(edit,view,tech,online);outer.append(primary,toolbar);
@@ -455,7 +494,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
    if(!quickName.value.trim()){modalStatus.textContent='Informe o nome do cliente.';quickName.focus();return;}
    kitSelect.value=row.id;renderKit();
    fields.customerName.value=quickName.value.trim();municipalityField.value=quickCity.value;municipalityField.dispatchEvent(new Event('change'));
-   closeQuick();edit.hidden=!!sellerMode;view.hidden=tech.hidden=false;preview();
+   closeQuick();edit.hidden=!!sellerMode;view.hidden=tech.hidden=false;chooseProposal();
   });
  }
  function applyMode(mode){
@@ -481,12 +520,28 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  d.structureManufacturer=d.structureManufacturer.trim()||'Fabricante não identificado';
  d.structureModel=d.structureModel.trim()||'Modelo de fixação não identificado';
  if(hasProtection){d.protectionManufacturer=d.protectionManufacturer.trim()||'Fabricante a confirmar';d.protectionModel=d.protectionModel.trim()||'Modelo a confirmar';}d.municipalityIbgeId=findCearaMunicipality(d.municipality).id;if(quoteMode==='catalog'){d.catalogPriceCents=selectedReview.priceCents;d.catalogQuoteOnly=selectedReview.quoteOnly;d.sourceKitId=selectedReview.sourceKitId;for(const k of CATALOG_FIXED_FIELDS){const v=selectedReview.suggestions[k];if(v!==''&&v!==null&&v!==undefined&&String(d[k])!==String(v))throw Error('Composição alterada: use kit personalizado.');}}d.pr/=100;d.useMunicipalIrradiance=authenticatedCatalog;d.monthlyHsp=inputs.map(i=>Number(i.value));d.reviewedComposition=compositionInput.value.split('\n').map(x=>x.trim()).filter(Boolean);return d;}
- let currentDraft=null,currentProposalKey=null;
+ let currentDraft=null,currentProposalKey=null,proposalDetail='complete';
+ const chooser=el('dialog',undefined,'ta-detail-chooser');
+ const chooserTitle=el('h2','Como deseja ver a proposta?');
+ chooserTitle.id='ta-detail-chooser-title';chooser.setAttribute('aria-labelledby',chooserTitle.id);
+ chooser.append(chooserTitle,el('p','Escolha o formato para visualizar e gerar o link.'));
+ for(const [level,title,description] of [
+  ['simple','Proposta simples','Resumo em linguagem acessível para o cliente.'],
+  ['complete','Proposta completa','Apresentação atual com todos os detalhes técnicos.']
+ ]){
+  const option=el('button',undefined,'ta-detail-option');option.type='button';
+  option.append(el('strong',title),el('span',description));
+  option.addEventListener('click',()=>{proposalDetail=level;chooser.close();preview();});
+  chooser.append(option);
+ }
+ const cancelDetail=el('button','Cancelar','ta-detail-cancel');cancelDetail.type='button';
+ cancelDetail.addEventListener('click',()=>chooser.close());chooser.append(cancelDetail);outer.append(chooser);
+ function chooseProposal(){if(!chooser.open)chooser.showModal();}
  let refreshLink=()=>{};
  function preview(technical=false){
   try{
    if(pilot&&!technical&&selectedReview?.commercialIssue)throw Error('Kit em revisão: '+selectedReview.commercialIssue+' Consulte o estudo técnico enquanto a validação é concluída.');
-   const draft=readDraft(),snapshot=prepareQuote(draft);
+   const draft=readDraft();if(!technical)draft.proposalDetail=proposalDetail;const snapshot=prepareQuote(draft);
    const engineering=quoteMode==='catalog'?selectedReview?.engineering:autoEngineeringForDraft(draft);
    const structure=quoteMode==='catalog'?selectedReview?.structureAnalysis:null;
    if(technical){
@@ -565,7 +620,10 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  }
  selectedReview=review;compositionInput.value=review.lines.join('\n');
  modelInfo.replaceChildren(el('span',review.moduleIdentity.source));
- if(review.moduleIdentity.url){const link=el('a','Consultar registro Inmetro');link.href=review.moduleIdentity.url;link.target='_blank';link.rel='noopener noreferrer';modelInfo.append(link);}for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+(row.wwCode||wwReference(review.sourceKitId))),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));
+ if(review.moduleIdentity.url){const link=el('a','Consultar registro Inmetro');link.href=review.moduleIdentity.url;link.target='_blank';link.rel='noopener noreferrer';modelInfo.append(link);}for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}
+ // The isolated preview uses synthetic kits without a registered manufacturer.
+ if(demo&&!authenticatedCatalog)for(const key of ['moduleManufacturer','moduleModel','inverterManufacturer','inverterModel'])if(!fields[key].value)fields[key].value='Exemplo demonstrativo';
+ customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+(row.wwCode||wwReference(review.sourceKitId))),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));
  if(review.compositionSource)kitInfo.append(el('p',review.compositionSource));
  const readiness=review.readiness;
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));
@@ -630,5 +688,5 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  const tbody=el('tbody');for(const item of report.items){const tr=el('tr');for(const txt of [item.id,item.moduleFamily,item.inverterFamily,item.label,item.structure==='sufficient'?'Capacidade identificada':item.structure==='deficit'?'Insuficiente':'Pendente'])tr.append(el('td',txt));tbody.append(tr);}
  table.append(tbody);auditList.append(table);
  }).catch(()=>{kitStatus.textContent='Consulta indisponível. Nenhum dado importado.';});
- compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',()=>preview());tech.addEventListener('click',()=>preview(true));action.addEventListener('click',()=>preview());form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');if(pilot){edit.hidden=view.hidden=tech.hidden=true;const intro=section('Sua próxima proposta','Escolha Nova proposta para selecionar o kit, o cliente e a cidade.');intro.className+=' ta-start-card';customer.replaceChildren(intro);show('start');}}else{applyMode('custom');preview();}
+ compositionInput.addEventListener('input',()=>{customer.replaceChildren();status.textContent='';});edit.addEventListener('click',()=>show('edit'));view.addEventListener('click',chooseProposal);tech.addEventListener('click',()=>preview(true));action.addEventListener('click',chooseProposal);form.addEventListener('input',()=>{status.textContent='';customer.replaceChildren();});if(authenticatedCatalog||demo){for(const [key,input] of Object.entries(fields))if(!['year','pr','state','source'].includes(key)&&!(pilot&&key==='municipality'))input.value='';if(!pilot){fields.source.value=DEMO_SOURCE;inputs.forEach((input,i)=>{input.value=String(DEMO_HSP[i]);});}applyMode('catalog');if(pilot){edit.hidden=view.hidden=tech.hidden=true;const intro=section('Sua próxima proposta','Escolha Nova proposta para selecionar o kit, o cliente e a cidade.');intro.className+=' ta-start-card';customer.replaceChildren(intro);show('start');}}else{applyMode('custom');preview();}
 }

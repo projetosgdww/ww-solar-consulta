@@ -43,3 +43,26 @@ html[data-ww-dialog-viewport] dialog[open]{
 html[data-ww-dialog-viewport] .ta-report-modal[open]{display:flex;flex-direction:column}
 html[data-ww-dialog-viewport] .ta-report-modal .ta-modal-heading{flex:none}
 html[data-ww-dialog-viewport] .ta-report-modal .ta-modal-body{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+
+/* Formatos da proposta */
+.ta-detail-chooser{width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #c5d9c6;border-top:4px solid #fa4100;border-radius:14px;padding:22px;background:#fff;color:#172123;box-shadow:0 18px 55px #17212344;font:inherit}
+.ta-detail-chooser::backdrop{background:#17212399}
+.ta-detail-chooser h2{margin:0;font-size:1.3rem}
+.ta-detail-chooser p{margin:6px 0 16px;color:#536962}
+.ta-detail-option{display:flex;flex-direction:column;gap:3px;width:100%;margin:8px 0;padding:14px;text-align:left;background:#f8faf7;border:1px solid #c5d9c6;border-radius:9px;color:#172123;font:inherit;cursor:pointer}
+.ta-detail-option:hover,.ta-detail-option:focus-visible{border-color:#fa4100;outline-color:#fa4100}
+.ta-detail-option span{font-size:.86rem;color:#536962}
+.ta-detail-cancel{margin-top:8px;padding:8px 0;border:0;background:transparent;color:#536962;font:inherit;cursor:pointer}
+.ta-simple-proposal{max-width:960px;margin:16px auto;color:#172123}
+.ta-simple-cover{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#172123;color:white;border-radius:16px;padding:clamp(18px,4vw,36px);border-bottom:4px solid #fa4100;flex-wrap:wrap}
+.ta-simple-cover h2,.ta-simple-cover p{margin:4px 0}
+.ta-simple-price{display:flex;flex-direction:column;gap:4px}
+.ta-simple-price span{font-size:.85rem;color:#dce7df}
+.ta-simple-price strong{font-size:clamp(1.4rem,4vw,2rem);color:#81f002}
+.ta-simple-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin:16px 0}
+.ta-simple-highlights section,.ta-simple-section{background:white;border:1px solid #dbe6da;border-radius:12px;padding:16px}
+.ta-simple-highlights h3,.ta-simple-section h3{font-size:1rem;margin:0 0 8px}
+.ta-simple-highlights strong{font-size:1.35rem;color:#196541}
+.ta-simple-highlights p,.ta-simple-section p{font-size:.9rem;color:#536962;margin:6px 0 0}
+.ta-simple-section{margin:12px 0}
+.ta-simple-note{border-left:3px solid #fa4100;padding:10px 14px;background:#fff6ef;border-radius:6px;font-size:.9rem}
