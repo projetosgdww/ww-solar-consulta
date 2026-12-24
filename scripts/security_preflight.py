@@ -20,7 +20,7 @@ ITEM_FIELDS = {"id", "kind", "title", "price", "active", "approved", "payload"}
 PAYLOAD_FIELDS = {
     "potenciaKwp", "geracaoMensalKwh", "faixaGeracaoKwh", "placas",
     "moduloWp", "moduloFabricante", "inversor", "tipoRede", "fixacao",
-    "componentesIncluidos", "statusHomologacao",
+    "componentesIncluidos", "statusHomologacao", "statusComercial",
 }
 EXCLUSION_FIELDS = {"status", "price", "components", "duplicate"}
 
@@ -99,6 +99,8 @@ def validate_catalog_data(data: object, label: str, expected_count: int = 1219) 
         payload = item["payload"]
         if not isinstance(payload, dict) or set(payload) != PAYLOAD_FIELDS:
             fail(f"campos técnicos fora da allowlist: {label} item={index}")
+        if payload["statusComercial"] != "APROVADO_PARA_COTACAO":
+            fail(f"status comercial inválido: {label} item={index}")
         components = payload["componentesIncluidos"]
         if not isinstance(components, list) or any(not isinstance(value, str) for value in components):
             fail(f"composição inválida: {label} item={index}")
