@@ -15,9 +15,10 @@ test('snapshot Fotus DEV tem allowlist explícita sem campos privados',()=>{
   assert.deepEqual(Object.keys(item).sort(),['active','approved','id','kind','payload','price','title'].sort());
   assert.equal(item.kind,'kit');assert.equal(item.active,true);assert.equal(item.approved,false);
   assert.equal(item.payload.statusHomologacao,'CANDIDATO_STC');
+  assert.equal(item.payload.statusComercial,'APROVADO_PARA_COTACAO');
   assert.ok(item.price>0);assert.ok(Array.isArray(item.payload.componentesIncluidos));
   assert.ok(item.payload.componentesIncluidos.every(x=>typeof x==='string'&&x.length<300));
-  assert.deepEqual(Object.keys(item.payload).sort(),['componentesIncluidos','faixaGeracaoKwh','fixacao','geracaoMensalKwh','inversor','moduloFabricante','moduloWp','placas','potenciaKwp','statusHomologacao','tipoRede'].sort());
+  assert.deepEqual(Object.keys(item.payload).sort(),['componentesIncluidos','faixaGeracaoKwh','fixacao','geracaoMensalKwh','inversor','moduloFabricante','moduloWp','placas','potenciaKwp','statusHomologacao','statusComercial','tipoRede'].sort());
  }
  assert.doesNotMatch(JSON.stringify(source),/custo|margem|service_role|fornecedor|custo_total|preco_unitario/i);
 });
