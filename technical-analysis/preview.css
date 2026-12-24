@@ -66,3 +66,9 @@ html[data-ww-dialog-viewport] .ta-report-modal .ta-modal-body{min-height:0;max-h
 .ta-simple-highlights p,.ta-simple-section p{font-size:.9rem;color:#536962;margin:6px 0 0}
 .ta-simple-section{margin:12px 0}
 .ta-simple-note{border-left:3px solid #fa4100;padding:10px 14px;background:#fff6ef;border-radius:6px;font-size:.9rem}
+
+/* Identidade da proposta simples, alinhada ao cabeçalho comercial. */
+.ta-proposal-brand{width:max-content;margin-bottom:12px}
+.ta-proposal-brand svg{flex:none}
+.ta-proposal-brand small,.preview-head .preview-brand small{font-weight:600;letter-spacing:.08em}
+.ta-simple-identity{min-width:0}

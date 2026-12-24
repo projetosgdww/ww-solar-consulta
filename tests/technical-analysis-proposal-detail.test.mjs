@@ -15,3 +15,10 @@ test('proposta simples preserva preço, composição e geração',()=>{
 test('formato desconhecido é rejeitado',()=>{
  assert.throws(()=>prepareProposal({...draft,proposalDetail:'other'}),/Formato de proposta inválido/);
 });
+
+test('cabeçalho do relatório identifica a proposta de energia solar',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const html=await readFile(new URL('../technical-analysis/report.html',import.meta.url),'utf8');
+ assert.match(html,/PROPOSTA DE ENERGIA SOLAR/);
+ assert.doesNotMatch(html,/PAINEL COMERCIAL/);
+});
