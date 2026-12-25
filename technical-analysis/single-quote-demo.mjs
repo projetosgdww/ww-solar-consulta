@@ -102,7 +102,7 @@ function proposalOverview({project,generation,quote},detailed=false){
  heading.append(el('p','Proposta de energia solar','ta-proposal-kicker'),el('h2',project.customerName),
   el('p',project.municipality+' · '+project.state,'ta-proposal-location'));
  const price=el('div',undefined,'ta-proposal-price');
- price.append(el('span','Investimento em equipamentos'),
+ price.append(el('span','Investimento total'),
   el('strong',quote.priceStatus==='on_request'?'Sob consulta':money(quote.salePriceCents)));
  cover.append(heading,price);
 
@@ -159,7 +159,7 @@ export function renderSimpleProposal(root,s,synthetic=false){
  identity.append(el('h2','Energia solar para '+p.customerName),el('p',p.municipality+' / '+p.state));
  header.append(identity);
  const price=el('div',undefined,'ta-simple-price');
- price.append(el('span','Investimento em equipamentos'),el('strong',q.priceStatus==='on_request'?'Sob consulta':money(q.salePriceCents)),el('p','Frete grátis.'));
+ price.append(el('span','Investimento total'),el('strong',q.priceStatus==='on_request'?'Sob consulta':money(q.salePriceCents)),el('p','Frete grátis.'));
  header.append(price);wrap.append(header);
  const highlights=el('div',undefined,'ta-simple-highlights');
  for(const [title,value,explanation] of [
@@ -242,7 +242,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const areaBox=areaEstimateBlock(module?.quantity,p.title);
  if(areaBox)wrap.append(areaBox);
  if(!named){
-  const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO EM EQUIPAMENTOS'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete grátis. Instalação tratada à parte.':'Orçamento único · valor de homologação · instalação conforme condições específicas. Frete grátis.'));wrap.append(price);
+  const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO TOTAL'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete grátis. Instalação tratada à parte.':'Orçamento único · valor de homologação · instalação conforme condições específicas. Frete grátis.'));wrap.append(price);
  }
  const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);if(named)energy.append(el('p','As projeções técnicas consideram a irradiação solar local e as variações sazonais, podendo diferir da estimativa comercial.','ta-detail'));energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
  const equipments=section('Equipamentos incluídos'),grid=el('div',undefined,'ta-equipment-grid');
@@ -531,7 +531,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  d.structureCount=fields.structureCount.value.trim()?Number(fields.structureCount.value):0;
  d.structureManufacturer=d.structureManufacturer.trim()||'Fabricante não identificado';
  d.structureModel=d.structureModel.trim()||'Modelo de fixação não identificado';
- if(hasProtection){d.protectionManufacturer=d.protectionManufacturer.trim()||'Fabricante a confirmar';d.protectionModel=d.protectionModel.trim()||'Modelo a confirmar';}d.municipalityIbgeId=findCearaMunicipality(d.municipality).id;if(quoteMode==='catalog'){d.catalogPriceCents=selectedReview.priceCents;d.catalogQuoteOnly=selectedReview.quoteOnly;d.sourceKitId=selectedReview.sourceKitId;for(const k of CATALOG_FIXED_FIELDS){const v=selectedReview.suggestions[k];if(v!==''&&v!==null&&v!==undefined&&String(d[k])!==String(v))throw Error('Composição alterada: use kit personalizado.');}}d.pr/=100;d.useMunicipalIrradiance=authenticatedCatalog;d.monthlyHsp=inputs.map(i=>Number(i.value));d.reviewedComposition=compositionInput.value.split('\n').map(x=>x.trim()).filter(Boolean);return d;}
+ if(hasProtection){d.protectionManufacturer=d.protectionManufacturer.trim()||'Fabricante a confirmar';d.protectionModel=d.protectionModel.trim()||'Modelo a confirmar';}d.municipalityIbgeId=findCearaMunicipality(d.municipality).id;if(quoteMode==='catalog'){d.projectPricing=selectedReview.projectPricing;d.catalogPriceCents=selectedReview.priceCents;d.catalogQuoteOnly=selectedReview.quoteOnly;d.sourceKitId=selectedReview.sourceKitId;for(const k of CATALOG_FIXED_FIELDS){const v=selectedReview.suggestions[k];if(v!==''&&v!==null&&v!==undefined&&String(d[k])!==String(v))throw Error('Composição alterada: use kit personalizado.');}}d.pr/=100;d.useMunicipalIrradiance=authenticatedCatalog;d.monthlyHsp=inputs.map(i=>Number(i.value));d.reviewedComposition=compositionInput.value.split('\n').map(x=>x.trim()).filter(Boolean);return d;}
  let currentDraft=null,currentProposalKey=null,proposalDetail='complete';
  const chooser=el('dialog',undefined,'ta-detail-chooser');
  const chooserTitle=el('h2','Como deseja ver a proposta?');
@@ -630,12 +630,13 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  review.technicalIssue=technicalKitIssue(review);
   if(!review.commercialIssue){review.priceCents=row.commercial.priceCents;review.quoteOnly=false;}
  }
- selectedReview=review;compositionInput.value=review.lines.join('\n');
+ review.projectPricing=row.projectPricing||null;selectedReview=review;compositionInput.value=review.lines.join('\n');
  modelInfo.replaceChildren(el('span',review.moduleIdentity.source));
  if(review.moduleIdentity.url){const link=el('a','Consultar registro Inmetro');link.href=review.moduleIdentity.url;link.target='_blank';link.rel='noopener noreferrer';modelInfo.append(link);}for(const [k,v] of Object.entries(review.suggestions)){if(fields[k])fields[k].value=String(v??'');}
  // The isolated preview uses synthetic kits without a registered manufacturer.
  if(demo&&!authenticatedCatalog)for(const key of ['moduleManufacturer','moduleModel','inverterManufacturer','inverterModel'])if(!fields[key].value)fields[key].value='Exemplo demonstrativo';
  customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+(row.wwCode||wwReference(review.sourceKitId))),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));
+ if(review.projectPricing)kitInfo.append(el('p','Projeto elétrico incluído · '+money(review.projectPricing.priceCents)+' · '+review.projectPricing.acKw.toLocaleString('pt-BR')+' kW CA. TRT paga pelo contratante.'));
  if(review.compositionSource)kitInfo.append(el('p',review.compositionSource));
  const readiness=review.readiness;
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));

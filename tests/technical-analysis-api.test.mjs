@@ -97,7 +97,7 @@ test('commercial release uses the approved revision and keeps the customer name 
  assert.equal(await openHistoryToken(result.reportId,savedHistory[4],env.PILOT_NAME_KEY,webcrypto),result.token);
  const report=await (await post({action:'read',token:result.token})).json();
  assert.equal(report.snapshot.project.customerName,'Érica Exemplo');
- assert.equal(report.snapshot.quote.salePriceCents,1944705);
+ assert.equal(report.snapshot.quote.salePriceCents,1984705);
  assert.equal(report.snapshot.publication,'official_pilot');
  const altered=result.token.slice(0,-1)+(result.token.endsWith('a')?'b':'a');
  assert.equal((await post({action:'read',token:altered})).status,404);
@@ -114,12 +114,12 @@ test('commercial release uses the approved revision and keeps the customer name 
  kit.price=19000;
  const updated=await post({action:'create',draft});assert.equal(updated.status,201);
  const refreshed=await (await post({action:'read',token:(await updated.json()).token})).json();
- assert.equal(refreshed.snapshot.quote.salePriceCents,1900000);
+ assert.equal(refreshed.snapshot.quote.salePriceCents,1940000);
 });
 
 test('official listing uses the current published price without legacy approvals',async()=>{
  const uid='12345678-1234-1234-1234-123456789abc';
- const kit={id:'WW-CAT-TEST',title:'Kit',kind:'kit',price:6946.84,active:true,approved:true,payload:{}};
+ const kit={id:'WW-CAT-TEST',title:'Kit',kind:'kit',price:6946.84,active:true,approved:true,payload:{inversor:'Solplanet 3 kW',quantidadeInversores:1}};
  const db={prepare:()=>({all:async()=>({results:[]}),bind:()=>({first:async()=>({user_id:uid})})})};
  const fetcher=async endpoint=>Response.json(endpoint.includes('/auth/v1/user')
   ?{id:uid,app_metadata:{wwsolar_role:'admin'}}:[kit]);
@@ -127,9 +127,9 @@ test('official listing uses the current published price without legacy approvals
   PILOT_KIT_APPROVALS:JSON.stringify({OTHER:[1,'2026-01-01']})};
  const list=async()=>await (await handleShare(req({action:'kits'},{Authorization:'Bearer '+token}),env,
   {official:true,fetcher})).json();
- assert.equal((await list()).kits[0].commercial.priceCents,694684);
+ assert.equal((await list()).kits[0].commercial.priceCents,724684);
  kit.price=7000;
- assert.equal((await list()).kits[0].commercial.priceCents,700000);
+ assert.equal((await list()).kits[0].commercial.priceCents,730000);
 });
 
 test('an approved price cannot override an exceeded electrical limit',async()=>{
@@ -206,7 +206,7 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
   const {snapshot}=await read.json();
   assert.equal(snapshot.project.customerName,customerName.trim().replace(/\s+/g,' '));
   assert.equal(snapshot.schemaVersion,4);
-  assert.equal(snapshot.quote.salePriceCents,100000);
+  assert.equal(snapshot.quote.salePriceCents,130000);
   assert.equal(snapshot.quote.equipment[0].quantity,6);
   assert.equal(snapshot.generation.months.length,12);
   assert.equal(snapshot.generation.months[0].hsp,5.4082);
@@ -216,7 +216,8 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
   assert.equal(snapshot.technical.layout.mppts[0].modulesPerString,6);
   assert.equal(snapshot.structureAnalysis.totalCapacity,8);
   assert.equal(snapshot.structureAnalysis.remainingPositions,2);
-  assert.deepEqual(snapshot.quote.composition,kit.payload.componentesIncluidos);
+  assert.deepEqual(snapshot.quote.composition.slice(0,-1),kit.payload.componentesIncluidos);
+  assert.match(snapshot.quote.composition.at(-1),/Projeto elétrico incluído.*300,00/);
   assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|costCents/);
  }
  const mislabeledProtection=await createProposal({customerName:'Cliente Exemplo',structureModel:'Estrutura diferente'});

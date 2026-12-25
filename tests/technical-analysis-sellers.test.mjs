@@ -167,7 +167,7 @@ test('seller sees only active, approved and commercially released kits (never re
  const {kits}=await kitsRes.json();
  assert.deepEqual(kits.map(k=>k.id),[approvedKit.id]);
  assert.equal(kits[0].commercial.issue,null);
- assert.equal(kits[0].commercial.priceCents,1944705);
+ assert.equal(kits[0].commercial.priceCents,1984705);
 });
 
 test('seller sees empty own history, cannot query knowledge or issue inactive or unapproved kits',async()=>{
@@ -257,7 +257,7 @@ test('seller history is scoped to authenticated owner even when another owner is
 test('superadmin e vendedor recebem todos os kits publicados sem duplicar IDs',async()=>{
  const {WW_IDS}=await import('../technical-analysis/fotus-catalog.mjs');
  const make=id=>({id,kind:'kit',title:'Kit',price:1000,active:true,approved:true,
-  payload:{potenciaKwp:2.48,placas:4,moduloWp:620,moduloFabricante:'Módulo',inversor:'Inversor 3 kW',
+  payload:{potenciaKwp:2.48,placas:4,moduloWp:620,moduloFabricante:'Módulo',inversor:'Inversor 3 kW',quantidadeInversores:1,
    tipoRede:'Trifásico 380 V',fixacao:'Solo',componentesIncluidos:['4 × módulo']}});
  const published=[
   ...WW_IDS.slice(0,1633).map(make),
@@ -272,7 +272,7 @@ test('superadmin e vendedor recebem todos os kits publicados sem duplicar IDs',a
   assert.equal(res.status,200,role);const {kits}=await res.json();
   const byId=new Map(kits.map(k=>[k.id,k]));
   assert.equal(byId.size,kits.length);
-  for(const p of published){assert.equal(byId.get(p.id)?.commercial?.priceCents,100000,role+' '+p.id);}
+  for(const p of published){assert.equal(byId.get(p.id)?.commercial?.priceCents,130000,role+' '+p.id);}
   assert.equal(byId.get('WW-SOO-FOR-01').payload.statusHomologacao,'CANDIDATO_SOO_CC');
  }
 });
