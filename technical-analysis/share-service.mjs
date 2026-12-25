@@ -1,3 +1,4 @@
+import {includedProjectPrice} from './project-pricing.mjs';
 import {wwReference} from './fotus-catalog.mjs';
 import {readPublicKitCatalog,isPublicSnapshotId} from './public-kit-catalog.mjs';
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
@@ -125,7 +126,10 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
   const commercialFields=pilot?Object.fromEntries([
    'title','structureManufacturer','structureModel','structureCount','protectionManufacturer','protectionModel','protectionCount'
   ].filter(key=>k.suggestions[key]!==''&&k.suggestions[key]!=null).map(key=>[key,k.suggestions[key]])):{};
-  d={...d,...commercialFields,catalogPriceCents:approval?.priceCents??k.priceCents,catalogQuoteOnly:!pilot&&k.quoteOnly,reviewedComposition:k.lines};
+  const baseCents=approval?.priceCents??k.priceCents;
+  const priced=includedProjectPrice({...rows[0],kind:'kit',price:baseCents===null?null:baseCents/100});
+  if(!priced.projectPricing&&baseCents!==null)throw new HttpError(409,'Faixa do projeto elétrico a confirmar.');
+  d={...d,...commercialFields,catalogPriceCents:priced.price===null?null:Math.round(priced.price*100),catalogQuoteOnly:!pilot&&k.quoteOnly,projectPricing:priced.projectPricing,reviewedComposition:k.lines};
  }
  // Both modes use a server-calculated, allowlisted DTO, not a client snapshot.
  let snapshot;
@@ -244,7 +248,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    // Both commercial roles use only the current published catalog.
    if(pilot){
     let published;try{published=await readPublished();}catch{throw new HttpError(503,'Catálogo público indisponível.');}
-    const kits=published.map(x=>({...x,commercial:{issue:null,priceCents:Math.round(Number(x.price)*100),
+    const kits=published.map(includedProjectPrice).map(x=>({...x,commercial:{issue:x.price===null?'Faixa do projeto elétrico a confirmar.':null,priceCents:x.price===null?null:Math.round(Number(x.price)*100),
      technicalIssue:x.payload?.statusHomologacao?.includes('CANDIDATO')?'Composição em revisão técnica.':'Avaliação elétrica preliminar no estudo individual.'}}));
     return response(200,{kits});
    }
@@ -284,7 +288,9 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
     if(publishedIds.has(x.id))commercial={issue:null,priceCents:Math.round(Number(x.price)*100),technicalIssue:x.payload?.statusHomologacao?.includes('CANDIDATO')?'Composição em revisão técnica.':'Avaliação elétrica preliminar no estudo individual.'};
     else try{const reviewed=reviewImportedKit(kit);commercial={...commercialApproval(x,reviewed,pilot),technicalIssue:technicalKitIssue(reviewed)};}catch{}
-    return {...kit,price:commercial.priceCents===null?null:commercial.priceCents/100,commercial};
+    if(commercial.priceCents===null)return {...kit,price:null,commercial};
+    const priced=includedProjectPrice({...kit,price:commercial.priceCents/100});
+    return {...priced,commercial:{...commercial,issue:priced.price===null?'Faixa do projeto elétrico a confirmar.':commercial.issue,priceCents:priced.price===null?null:Math.round(priced.price*100)}};
    });
    const visibleKits=actor.role==='seller'?kits.filter(k=>k.commercial&&!k.commercial.issue&&Number.isSafeInteger(k.commercial.priceCents)&&k.commercial.priceCents>0):kits;
    return response(200,{kits:visibleKits});
