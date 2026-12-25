@@ -14,6 +14,7 @@ execFileSync(process.execPath,['--check','cliente-dev.js'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','admin-dev.js'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','consumo-core.js'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','consumo-ui.js'],{stdio:'inherit'});
+const LAYOUT_BRANCH='feat/ajuste-artigos-economia-dev-20261225';
 const root=process.cwd();
 const out=resolve(root,'dist-cliente-dev');
 const allowed=[
@@ -71,6 +72,16 @@ if(['feat/nav-estavel-dev-20261219','feat/performance-mobile-dev-20261219','feat
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
 }
+// Prévia de layout com a mesma vitrine pública saneada da release.
+if(process.env.CF_PAGES_BRANCH===LAYOUT_BRANCH){
+  execFileSync(process.execPath,['--test','tests/catalogo-publicacao.test.mjs'],{stdio:'inherit'});
+  execFileSync(process.execPath,['scripts/catalogo-publicacao.mjs',join(out,'dados/catalogo-publicacao-v1.json')],{stdio:'inherit'});
+  await mkdir(join(out,'dados'),{recursive:true});
+  for(const file of ['fotus-candidatos-dev.json','soollar-cc-dev.json','ww-kits-sou-20261219.json']){
+    await cp(resolve(root,'dados',file),join(out,'dados',file));
+  }
+  execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
+}
 execFileSync(process.execPath,['scripts/generate-wwsolar-icons.mjs'],{stdio:'inherit'});
 // URLs comerciais limpas sem mudar IDs internos, scripts ou estilos já homologados.
 // O HTML do cliente permanece noindex em qualquer preview. Somente o
@@ -117,11 +128,11 @@ await writeFile(join(out,'_headers'),seoHeaders(branch));
 for(const [file,body] of Object.entries(seoDiscoveryFiles(branch))){
   await writeFile(join(out,file),body);
 }
-await applyStableNavigation(out,branch===SOFT_BRANCH?'release/wwsolar-pecas-v1':branch);
+await applyStableNavigation(out,[SOFT_BRANCH,LAYOUT_BRANCH].includes(branch)?OFFICIAL_BRANCH:branch);
 await applyPerformancePreview(out,branch);
-if([SOFT_BRANCH,OFFICIAL_BRANCH].includes(branch)){
+if([SOFT_BRANCH,OFFICIAL_BRANCH,LAYOUT_BRANCH].includes(branch)){
   execFileSync(process.execPath,['--test','tests/catalogo-soft-navigation.test.mjs'],{stdio:'inherit'});
-  await applySoftNavigation(out,branch);
+  await applySoftNavigation(out,branch===LAYOUT_BRANCH?OFFICIAL_BRANCH:branch);
 }
 console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi copiado.');
 

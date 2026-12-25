@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {viewFor,fragmentFor,shellFor,applySoftNavigation,preserveMetadata,withInitialView} from '../scripts/catalogo-soft-navigation.mjs';
+import {viewFor,fragmentFor,shellFor,applySoftNavigation,preserveMetadata,withInitialView,softCss} from '../scripts/catalogo-soft-navigation.mjs';
 test('rotas públicas e caminhos fora do catálogo',()=>{
  for(const [path,hash,view] of [
   ['/','', 'home'],['/','#catalogo','kits'],['/simular','', 'simular'],
@@ -28,4 +28,11 @@ test('metadados e conteúdo inicial são preservados',()=>{
  assert.ok(html.includes('content="Artigo"')&&!html.includes('content="Home"'));
  assert.ok(html.includes('index,follow')&&html.includes('href="/artigos"'));
  assert.ok(withInitialView(html,'artigos',{main:'<main>Artigo</main>',css:['/a.css'],styles:[]}).includes('<main>Artigo</main>'));
+});
+
+test('artigos e economia começam após o cabeçalho em qualquer largura',()=>{
+ assert.match(softCss,/html:is\(\[data-ww-view="artigos"\],\[data-ww-view="economia"\]\) #client-main\{\s*min-height:0!important;padding:0!important/);
+ assert.match(softCss,/#client-app\{\s*min-height:0!important/);
+ assert.match(softCss,/#client-welcome\{\s*display:none!important/);
+ assert.ok(!softCss.includes('@media'));
 });
