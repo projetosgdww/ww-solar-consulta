@@ -17,3 +17,10 @@ test('carrinho legado remove apenas projetos vinculados já incluídos',()=>{
  assert.deepEqual(C.migrateIncludedProjects([{id:'WW-KIT',qty:2},{id:'PRJ-B-010',qty:2,standaloneQty:1,linkedKits:['WW-KIT']}]),
   [{id:'WW-KIT',qty:2},{id:'PRJ-B-010',qty:1}]);
 });
+
+test('kit retirado não recebe preço e não afeta os demais',()=>{
+ const row={id:'WW-FOTUS-60-70-SOLO-40',kind:'kit',price:1000,payload:payload(33,2)};
+ assert.equal(C.isExcludedKit(row),true);
+ assert.equal(C.includedProjectPrice(row).price,null);
+ assert.equal(C.isExcludedKit({...row,id:'WW-FOTUS-60-70-SOLO-39'}),false);
+});
