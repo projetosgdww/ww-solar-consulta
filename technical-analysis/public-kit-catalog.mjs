@@ -1,3 +1,4 @@
+import {isExcludedKit} from './project-pricing.mjs';
 import {missingComponents} from './kit-completeness.mjs';
 import {readFotusCatalog,EXTRA_WW_CODES} from './fotus-catalog.mjs';
 export function isPublicSnapshotId(id){
@@ -96,6 +97,6 @@ export async function readPublicKitCatalog(fetcher,key){
   return validatePublishedKit({...p,wwCode});
  });
  if(new Set(rows.map(p=>p.id)).size!==rows.length)throw Error('Kit publicado duplicado');
- return rows;
+ return rows.filter(p=>!isExcludedKit(p));
 }
 

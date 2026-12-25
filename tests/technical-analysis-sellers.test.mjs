@@ -277,3 +277,15 @@ test('superadmin e vendedor recebem todos os kits publicados sem duplicar IDs',a
  }
 });
 
+
+test('kit retirado não aparece e não pode emitir proposta',async()=>{
+ const removed={...approvedKit,id:'WW-FOTUS-60-70-SOLO-40'};
+ const {env,fetcher}=makeEnv();
+ const options={official:true,fetcher,readCatalog:async()=>[removed,approvedKit],clock:()=>now,cryptoImpl:webcrypto};
+ const list=await realHandleShare(req({action:'kits'}),env,options);
+ assert.equal(list.status,200);
+ assert.deepEqual((await list.json()).kits.map(k=>k.id),[approvedKit.id]);
+ const create=await realHandleShare(req({action:'create',draft:{quoteMode:'catalog',sourceKitId:removed.id,
+  presentation:'proposal',officialConfirmed:true,state:'CE',municipality:'Canindé',municipalityIbgeId:'2302800'}}),env,options);
+ assert.equal(create.status,400);
+});
