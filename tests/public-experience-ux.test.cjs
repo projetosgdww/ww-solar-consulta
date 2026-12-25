@@ -115,3 +115,16 @@ test('acabamento integral mantém ids e escopo visual do carrinho, projetos, con
  assert.match(legal,/\.document h1\s*\{border-left:5px solid #81F002/);
 });
 
+
+test('banner oferece WhatsApp comercial direto sem alterar a cotação',()=>{
+ const hero=html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0];
+ const link=hero.match(/<a class="client-hero-whatsapp" href="([^"]+)" target="_blank" rel="noopener noreferrer">/);
+ assert.ok(link,'contato direto deve ser um link acessível');
+ const url=new URL(link[1]);
+ assert.equal(url.origin,'https://wa.me');
+ assert.equal(url.pathname,'/5585992723637');
+ assert.match(url.searchParams.get('text'),/WW Solar.*kits fotovoltaicos/);
+ assert.match(hero,/Fale pelo WhatsApp/);
+ assert.match(css,/#client-app > \.hero \.hero-actions \.client-hero-whatsapp\s*\{[\s\S]*?min-height:48px/);
+ assert.ok(html.includes('id="client-drawer-checkout"'));
+});
