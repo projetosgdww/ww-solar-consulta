@@ -1,4 +1,4 @@
-import {includedProjectPrice} from './project-pricing.mjs';
+import {includedProjectPrice,isExcludedKit} from './project-pricing.mjs';
 import {wwReference} from './fotus-catalog.mjs';
 import {readPublicKitCatalog,isPublicSnapshotId} from './public-kit-catalog.mjs';
 import {prepareQuote,prepareProposal} from './quote-core.mjs';
@@ -96,6 +96,7 @@ async function validatedDraft(d,actor,fetcher,pilot,readCatalog){
  }
  if(d.quoteMode==='catalog'){
   if(typeof d.sourceKitId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(d.sourceKitId))throw new HttpError(400,'Kit inválido.');
+  if(isExcludedKit(d.sourceKitId))throw new HttpError(400,'Kit retirado do catálogo.');
   let r,publishedRow=null;
   if(pilot){
    let catalog;try{catalog=await readCatalog(fetcher);}catch{throw new HttpError(503,'Catálogo público indisponível.');}
@@ -248,7 +249,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    // Both commercial roles use only the current published catalog.
    if(pilot){
     let published;try{published=await readPublished();}catch{throw new HttpError(503,'Catálogo público indisponível.');}
-    const kits=published.map(includedProjectPrice).map(x=>({...x,commercial:{issue:x.price===null?'Faixa do projeto elétrico a confirmar.':null,priceCents:x.price===null?null:Math.round(Number(x.price)*100),
+    const kits=published.filter(x=>!isExcludedKit(x)).map(includedProjectPrice).map(x=>({...x,commercial:{issue:x.price===null?'Faixa do projeto elétrico a confirmar.':null,priceCents:x.price===null?null:Math.round(Number(x.price)*100),
      technicalIssue:x.payload?.statusHomologacao?.includes('CANDIDATO')?'Composição em revisão técnica.':'Avaliação elétrica preliminar no estudo individual.'}}));
     return response(200,{kits});
    }
@@ -282,7 +283,7 @@ export async function handleShare(request,env,{clock=Date.now,fetcher=(...args)=
    const keys=['placas','moduloWp','potenciaKwp','moduloFabricante','tipoModulo','modeloModulo','moduloModelo','moduleModel','modeloModuloFabricante','moduloModeloFabricante','inversor','quantidadeInversores','tipoRede','fixacao','componentesIncluidos','somenteCotacao','statusHomologacao','moduleSku','moduloSku','module_id','inverterSku','inversorSku','inverter_id'];
    // O catálogo público é a fonte vigente quando o mesmo ID também existe no cadastro comercial.
    const uniqueRows=[...new Map(rows.map(x=>[x.id,x])).values()];
-   const kits=uniqueRows.filter(x=>x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
+   const kits=uniqueRows.filter(x=>!isExcludedKit(x)&&x.kind==='kit'&&x.active===true&&x.approved===true).map(x=>{
     const kit={id:x.id,wwCode:x.wwCode,kind:x.kind,title:x.title,price:x.price,active:true,approved:true,payload:Object.fromEntries(keys.filter(k=>Object.hasOwn(x.payload||{},k)).map(k=>[k,x.payload[k]]))};
     if(!pilot)return kit;
     let commercial={issue:'Cadastro do kit precisa de revisão.',priceCents:null,technicalIssue:null};
