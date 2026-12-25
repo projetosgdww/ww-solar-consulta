@@ -1114,29 +1114,6 @@ body:has(.ww-kit-pe-dialog[open]){overflow:hidden}
   text-decoration:underline;
   text-underline-offset:6px;
 }
-/* Contato comercial direto: sem carrinho, cadastro ou intervenção no menu fixo. */
-#client-app > .hero .hero-actions .client-hero-whatsapp {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  min-height:48px;
-  max-width:100%;
-  padding:11px 15px;
-  border:1px solid #81F002;
-  border-radius:9px;
-  color:#d8ffae;
-  background:#151c17;
-  font-size:15px;
-  font-weight:750;
-  line-height:1.35;
-  text-decoration:none;
-}
-#client-app > .hero .hero-actions .client-hero-whatsapp:hover {
-  background:#28421a;
-  color:#fff;
-}
-#client-app > .hero .hero-actions .client-hero-whatsapp svg {flex:none;}
 #client-app > .hero .hero-actions a:focus-visible {
   outline:3px solid #ffcd4d;
   outline-offset:4px;
@@ -2389,5 +2366,40 @@ body:has(#client-main) .footer-inner,body.audit-page .footer-inner,body.eco-dash
     line-height:1.12;
     white-space:normal;
     overflow-wrap:anywhere;
+  }
+}
+
+/* WhatsApp flutuante no catálogo. */
+.catalog-whatsapp {
+  position:fixed;
+  right:max(18px,env(safe-area-inset-right,0px));
+  bottom:max(24px,env(safe-area-inset-bottom,0px));
+  z-index:35;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:48px;
+  height:48px;
+  border:1px solid #08733e;
+  border-radius:50%;
+  color:#fff;
+  background:#128c50;
+  box-shadow:0 3px 14px #183b2940;
+  text-decoration:none;
+}
+.catalog-whatsapp:hover {background:#08733e;color:#fff;}
+.catalog-whatsapp:focus-visible {outline:3px solid #f0a900;outline-offset:3px;}
+.catalog-whatsapp svg {flex:none;}
+body.client-drawer-open .catalog-whatsapp,
+body:has(dialog[open]) .catalog-whatsapp {display:none;}
+@media (min-width:901px) and (hover:hover) and (pointer:fine) {
+  body:has(.catalog-back-to-top:not([hidden])) .catalog-whatsapp {
+    bottom:calc(80px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media (max-width:700px) {
+  html.ww-bottom-nav-ready .catalog-whatsapp {
+    bottom:calc(88px + env(safe-area-inset-bottom,0px));
+    right:max(16px,env(safe-area-inset-right,0px));
   }
 }

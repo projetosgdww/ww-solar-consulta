@@ -116,15 +116,15 @@ test('acabamento integral mantém ids e escopo visual do carrinho, projetos, con
 });
 
 
-test('banner oferece WhatsApp comercial direto sem alterar a cotação',()=>{
+test('catálogo oferece WhatsApp flutuante sem alterar a cotação',()=>{
  const hero=html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0];
- const link=hero.match(/<a class="client-hero-whatsapp" href="([^"]+)" target="_blank" rel="noopener noreferrer">/);
- assert.ok(link,'contato direto deve ser um link acessível');
- const url=new URL(link[1]);
- assert.equal(url.origin,'https://wa.me');
- assert.equal(url.pathname,'/5585992723637');
- assert.match(url.searchParams.get('text'),/WW Solar.*kits fotovoltaicos/);
- assert.match(hero,/Fale pelo WhatsApp/);
- assert.match(css,/#client-app > \.hero \.hero-actions \.client-hero-whatsapp\s*\{[\s\S]*?min-height:48px/);
+ assert.ok(hero && !hero.includes('client-hero-whatsapp'));
+ assert.match(js,/link\.className = 'catalog-whatsapp'/);
+ assert.match(js,/https:\/\/wa\.me\/5585992723637\?text=/);
+ assert.match(js,/Olá! Vim pelo catálogo da WW Solar e gostaria de saber mais sobre os kits fotovoltaicos\./);
+ assert.match(js,/link\.setAttribute\('aria-label', 'Fale pelo WhatsApp'\)/);
+ assert.match(css,/\.catalog-whatsapp:focus-visible/);
+ assert.match(css,/body:has\(\.catalog-back-to-top:not\(\[hidden\]\)\) \.catalog-whatsapp/);
+ assert.match(css,/html\.ww-bottom-nav-ready \.catalog-whatsapp/);
  assert.ok(html.includes('id="client-drawer-checkout"'));
 });
