@@ -115,3 +115,16 @@ test('acabamento integral mantém ids e escopo visual do carrinho, projetos, con
  assert.match(legal,/\.document h1\s*\{border-left:5px solid #81F002/);
 });
 
+
+test('catálogo oferece WhatsApp flutuante sem alterar a cotação',()=>{
+ const hero=html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0];
+ assert.ok(hero && !hero.includes('client-hero-whatsapp'));
+ assert.match(js,/link\.className = 'catalog-whatsapp'/);
+ assert.match(js,/https:\/\/wa\.me\/5585992723637\?text=/);
+ assert.match(js,/Olá! Vim pelo catálogo da WW Solar e gostaria de saber mais sobre os kits fotovoltaicos\./);
+ assert.match(js,/link\.setAttribute\('aria-label', 'Fale pelo WhatsApp'\)/);
+ assert.match(css,/\.catalog-whatsapp:focus-visible/);
+ assert.match(css,/body:has\(\.catalog-back-to-top:not\(\[hidden\]\)\) \.catalog-whatsapp/);
+ assert.match(css,/html\.ww-bottom-nav-ready \.catalog-whatsapp/);
+ assert.ok(html.includes('id="client-drawer-checkout"'));
+});

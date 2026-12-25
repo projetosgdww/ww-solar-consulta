@@ -1589,6 +1589,21 @@
 
 
 
+// Contato direto durante a navegação na página inicial.
+(() => {
+  'use strict';
+  if (document.body.dataset.clientRoute || !document.getElementById('catalogo')) return;
+  const link = document.createElement('a');
+  link.className = 'catalog-whatsapp';
+  link.href = 'https://wa.me/5585992723637?text=' + encodeURIComponent('Olá! Vim pelo catálogo da WW Solar e gostaria de saber mais sobre os kits fotovoltaicos.');
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', 'Fale pelo WhatsApp');
+  link.title = 'Fale pelo WhatsApp';
+  link.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a9 9 0 0 1-13.3 7.9L3 21l1.6-4.7A9 9 0 1 1 21 11.5Z\"/><path d=\"M8.5 8.7c.6 2.9 2 4.3 4.8 5.6l1.5-1.1 2.1 1.2c-.2 1.3-1 2-2.2 2-3.7-.3-7.1-3.7-7.4-7.1 0-1.2.6-1.9 1.8-2.2l1.3 2.2-1.9 1.4\"/></svg>";
+  document.body.append(link);
+})();
+
 // Retorno ao topo do catálogo em telas com ponteiro de precisão.
 (() => {
   'use strict';
