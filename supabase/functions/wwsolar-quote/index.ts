@@ -1,7 +1,7 @@
 // WW Solar DEV — pedidos/cotacoes. Somente backend possui chave privilegiada.
 // Snapshot e total calculados AQUI a partir do catálogo aprovado do Supabase.
 import {createClient} from "npm:@supabase/supabase-js@2.119.0";
-import {includedProjectPrice} from "./project-pricing.mjs";
+import {includedProjectPrice,isExcludedKit} from "./project-pricing.mjs";
 import {verifyProjectAssociations,projectAssociationNotes,BadProjectAssociation} from "./quote-links.mjs";
 const url=Deno.env.get("SUPABASE_URL")||"";
 const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -126,6 +126,7 @@ Deno.serve(async req=>{
       return result(422,{error:"bad_line"},origin);
    unique.add(l.id);
  }
+ if([...unique].some(id=>isExcludedKit(id)))return result(409,{error:"kit_excluded"},origin);
  const {data:products,error:catalogError}=await admin.from("wwsolar_catalog")
    .select("id,title,price,kind,payload,active,approved").in("id",[...unique])
    .eq("active",true).eq("approved",true);

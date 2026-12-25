@@ -29,7 +29,9 @@ export function projectPricingForPayload(p){
   totalW<50000?[50,'PRJ-B-050',80000]:[60,'PRJ-B-060',90000];
  return {acKw:totalW/1000,quantity:count,tierId:tier[1],priceCents:tier[2]};
 }
+export function isExcludedKit(value){return (typeof value==='string'?value:value?.id)==='WW-FOTUS-60-70-SOLO-40';}
 export function includedProjectPrice(row){
+ if(isExcludedKit(row))return {...row,price:null,projectPricingApplied:true,projectPricing:null};
  if(row?.kind!=='kit')return row;
  if(row.projectPricingApplied===true)return row;
  const project=projectPricingForPayload(row.payload);
