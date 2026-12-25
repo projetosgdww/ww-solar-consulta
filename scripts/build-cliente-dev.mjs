@@ -47,7 +47,7 @@ if(process.env.CF_PAGES_BRANCH==='feat/vitrine-publica-controlada-v1'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/vitrine-preview.json'),join(out,'dados/vitrine-preview.json'));
 }
-if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
+if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'||process.env.CF_PAGES_BRANCH==='feat/whatsapp-direto-home-20261225'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
