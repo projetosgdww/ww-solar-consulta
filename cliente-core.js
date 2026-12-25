@@ -5,6 +5,45 @@
   else root.WWSolarClienteCore=api;
 })(typeof globalThis==='undefined'?this:globalThis,function(){
   'use strict';
+  // Projeto elétrico WW Solar. Faixas pela potência CA total dos inversores.
+  function projectPricingForPayload(p){
+   if(!p||typeof p.inversor!=='string')return null;
+   const clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
+   const description=clean(p.inversor);
+   const rated=description.match(/(?:^|[^\d.,])(\d+(?:[.,]\d+)?)\s*K\s*W\b/)||
+  (/\b(?:DEYE|SAJ|GOODWE)\b/.test(description)?description.match(/(?:^|[^\d.,])(\d+(?:[.,]\d+)?)K(?=-|\s|$)/):null);
+   if(!rated)return null;
+   const unit=Number(rated[1].replace(',','.'));
+   const brand=description.split('|')[0].trim();
+   const lines=(Array.isArray(p.componentesIncluidos)?p.componentesIncluidos:[]).filter(s=>typeof s==='string');
+   const matches=lines.map(s=>clean(s).match(/^(\d+)\s*(?:[×X]\s*)?(.+)$/)).filter(Boolean)
+    .filter(m=>/^(?:MICRO\s*INVERSOR|INVERSOR)\b/.test(m[2])||
+     (brand.length>=3&&description.includes('|')&&m[2].startsWith(brand+' |')));
+   const stated=Number.isSafeInteger(p.quantidadeInversores)&&p.quantidadeInversores>0?p.quantidadeInversores:null;
+   if(matches.length>1)return null;
+   const listed=matches.length===1?Number(matches[0][1]):null;
+   if(stated&&listed&&stated!==listed)return null;
+   const count=stated||listed;
+   if(!Number.isSafeInteger(count)||count<1||!Number.isFinite(unit)||unit<=0)return null;
+   // Watts inteiros evitam erros nas fronteiras das faixas.
+   const unitW=Math.round(unit*1000),totalW=unitW*count;
+   if(Math.abs(unitW-unit*1000)>0.001||!Number.isSafeInteger(totalW)||totalW<=0||totalW>60000)return null;
+   const tier=totalW<=3000?[3,'PRJ-B-003',30000]:
+    totalW<10000?[10,'PRJ-B-010',40000]:
+    totalW<20000?[20,'PRJ-B-020',50000]:
+    totalW<30000?[30,'PRJ-B-030',60000]:
+    totalW<40000?[40,'PRJ-B-040',70000]:
+    totalW<50000?[50,'PRJ-B-050',80000]:[60,'PRJ-B-060',90000];
+   return {acKw:totalW/1000,quantity:count,tierId:tier[1],priceCents:tier[2]};
+  }
+  function includedProjectPrice(row){
+   if(row?.kind!=='kit')return row;
+   if(row.projectPricingApplied===true)return row;
+   const project=projectPricingForPayload(row.payload);
+   const base=Math.round(Number(row.price)*100);
+   if(!project||!Number.isSafeInteger(base)||base<=0)return {...row,price:null,projectPricingApplied:true,projectPricing:null};
+   return {...row,price:(base+project.priceCents)/100,projectPricingApplied:true,projectPricing:project};
+  }
   // Registro público permanente. Não renumerar nem reutilizar; novos IDs são acrescentados ao fim.
   const WW_FOTUS_CODES=new Map((
     '051E453E9BEF9D6D F024C810ED00059D CB72CFFA735CE253 B34D04823DB873B9 03EE168F9920D01A 0DAC5DB40EC62AE3 3FEB1EE0680A55A9 240934438382C7DA 4C5A6BE15C7B1636 E277BA31ABEE3E02 C51505D2D6A793EC FDC267A802EF8BC4' +
@@ -452,6 +491,17 @@
     }
     return {selected, cents};
   }
+  function migrateIncludedProjects(input){
+    const lines=cleanLines(input),ids=new Set(lines.map(x=>x.id));
+    return cleanLines(lines.flatMap(line=>{
+      if(line.id.startsWith('PRJ-WW-')&&ids.has(line.id.slice(4)))return [];
+      if(/^PRJ-B-\d{3}$/.test(line.id)&&Array.isArray(line.linkedKits)){
+        const qty=line.standaloneQty||0;
+        return qty>0?[{id:line.id,qty}]:[];
+      }
+      return [line];
+    }));
+  }
   // Valores do serviço de projeto informados pelo proprietário (13/11/2026).
   // A TRT não integra estes preços e é paga separadamente pelo contratante.
   const PROJECT_TIERS=Object.freeze([
@@ -776,6 +826,6 @@
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({inverterSizingPolicy,registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({projectPricingForPayload,includedProjectPrice,migrateIncludedProjects,inverterSizingPolicy,registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
 

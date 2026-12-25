@@ -123,7 +123,7 @@
   // A vitrine só recebe os campos comerciais explicitamente públicos.
   // A RPC comercial foi ativada no Supabase; a tabela original permanece protegida.
   // Snapshot apenas para falhas temporárias na prévia DEV; produção falha fechada.
-  const PUBLIC_KIT_FIELDS=['potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
+  const PUBLIC_KIT_FIELDS=['quantidadeInversores','potenciaKwp','faixaGeracaoKwh','geracaoMensalKwh',
     'freteInclusoParaCaninde','prazoEntregaDiasUteis','prazoAdicionalDiasUteis','placas','moduloWp','moduloFabricante','inversor','tipoRede','fixacao','componentesIncluidos','statusHomologacao','statusComercial'];
   const PUBLIC_CATEGORIES=new Set(['projetos']);
   const PREVIEW_HOST=/(^localhost$|^127\.0\.0\.1$|^[a-f0-9]{8}\.ww-solar\.pages\.dev$|^feat-auditoria-catalogo-dev\.ww-solar\.pages\.dev$)/.test(window.location.hostname);
@@ -171,7 +171,7 @@
   }
   // Retorna apenas dados técnicos aprovados para demonstração no DEV.
   // O catálogo comercial e seus preços continuam vindo da RPC pública original.
-  const TECH_FIELDS=['placas','moduloWp','moduloFabricante','tipoModulo',
+  const TECH_FIELDS=['quantidadeInversores','placas','moduloWp','moduloFabricante','tipoModulo',
     'inversor','tipoRede','fixacao','componentesIncluidos'];
   async function enrichDevKitDetails(items){
     if(!GUEST_QUOTE_MODE)return items;
@@ -190,7 +190,7 @@
           if(!Array.isArray(value)||value.length>45||
              value.some(v=>typeof v!=='string'||v.length>250))throw Error('Composição inválida');
           technical[field]=value;
-        }else if(field==='placas'||field==='moduloWp'){
+        }else if(field==='placas'||field==='moduloWp'||field==='quantidadeInversores'){
           if(!Number.isFinite(Number(value))||Number(value)<0||Number(value)>5000)throw Error('Quantidade inválida');
           technical[field]=Number(value);
         }else{
@@ -275,7 +275,7 @@
     return {snapshots,databaseRule:new RegExp(manifest.databaseIdPattern)};
   }
   async function publicGuestCatalog(items){
-    if(!GUEST_QUOTE_MODE)return items;
+    if(!GUEST_QUOTE_MODE)return items.map(C.includedProjectPrice);
     if(FOTUS_PRODUCTION_HOST){
       const {snapshots,databaseRule}=await readPublishedCatalogManifest();
       const published=items.filter(item=>item.kind==='kit'&&item.approved===true&&databaseRule.test(item.id));
@@ -284,7 +284,7 @@
       const enriched=await enrichDevKitDetails(merged);
       // Kits comerciais adicionais exigem os mesmos componentes explícitos dos snapshots.
       const publishedIds=new Set(published.map(item=>item.id));
-      return enriched.filter(item=>(!publishedIds.has(item.id)||C.missingComponents(item).length===0)&&(item.kind!=='kit'||C.inverterSizingPolicy(item.payload).ok));
+      return enriched.filter(item=>(!publishedIds.has(item.id)||C.missingComponents(item).length===0)&&(item.kind!=='kit'||C.inverterSizingPolicy(item.payload).ok)).map(C.includedProjectPrice);
     }
     if(FOTUS_PUBLIC_CATALOG_HOST){
       // Nos destinos autorizados, manter serviços e itens não-kit, retirar os kits antigos
@@ -294,7 +294,7 @@
       items=[...items.filter(item=>item.kind!=='kit'),...await readFotusPublicSnapshot(),...approvedFotus30to70];
       items=[...items,...await readSouPublicSnapshot(),...await readSoollarSnapshot()];
     }
-    return enrichDevKitDetails(items);
+    return (await enrichDevKitDetails(items)).map(C.includedProjectPrice);
   }
   async function showPublicCatalog(){
     let publicItems,source='rpc',snapshotDate='';
@@ -309,7 +309,7 @@
     publicItems=await publicGuestCatalog(publicItems);
     const guest=GUEST_QUOTE_MODE?loadGuestCart():{lines:[],updatedAt:null};
     S.user=null;S.admin=false;S.catalog=publicItems;
-    S.lines=guest.lines;S.cartUpdatedAt=guest.updatedAt;
+    S.lines=C.migrateIncludedProjects(guest.lines);S.cartUpdatedAt=guest.updatedAt;
     show('client-entry',false);show('client-app',true);showPrimaryNavigation(true);
     show('client-cart-top',GUEST_QUOTE_MODE);show('client-admin-link',false);
     show('client-logout',false);show('client-login-open',!GUEST_QUOTE_MODE);
@@ -357,7 +357,7 @@
         .select('lines,updated_at').eq('user_id',user.id).maybeSingle();
       if(cartError)throw cartError;
       S.user=user;S.admin=user.app_metadata?.wwsolar_role==='admin';
-      S.catalog=(data||[]).filter(p=>p.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok);S.lines=C.cleanLines(cart?.lines||[]);S.cartUpdatedAt=cart?.updated_at||null;
+      S.catalog=(data||[]).filter(p=>p.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok).map(C.includedProjectPrice);S.lines=C.migrateIncludedProjects(cart?.lines||[]);S.cartUpdatedAt=cart?.updated_at||null;
       show('client-entry',false);show('client-app',true);showPrimaryNavigation(true);show('client-cart-top',true);
       show('client-admin-link',S.admin);
       show('client-logout',true);show('client-login-open',false);show('client-preview-disclaimer',false);
@@ -399,10 +399,10 @@
     show('client-app',true);showPrimaryNavigation(true);show('client-cart-top',true);
     show('client-entry',false);show('client-preview-disclaimer',true);
     $('client-preview-disclaimer').textContent='Prévia DEV · catálogo público de referência. Preços sujeitos à confirmação.';
-    const guest=loadGuestCart();S.lines=guest.lines;S.cartUpdatedAt=guest.updatedAt;
+    const guest=loadGuestCart();S.lines=C.migrateIncludedProjects(guest.lines);S.cartUpdatedAt=guest.updatedAt;
     try{
       const [fotus,sou,soolar]=await Promise.all([readFotusPublicSnapshot(),readSouPublicSnapshot(),readSoollarSnapshot()]);
-      S.catalog=[...fotus,...sou,...soolar];S.user=null;S.admin=false;
+      S.catalog=[...fotus,...sou,...soolar].map(C.includedProjectPrice);S.user=null;S.admin=false;
       renderAll();
       if(!S.timer)S.timer=setInterval(updateClock,1000);
     }catch(_){
@@ -802,7 +802,7 @@
       );
       const modalPrice=el('div',undefined,'ww-kit-modal-price');
       modalPrice.append(
-        el('span','Valor dos equipamentos','ww-kit-modal-price-label'),
+        el('span','Valor com projeto elétrico','ww-kit-modal-price-label'),
         el('strong',euro(p.price),'ww-kit-modal-price-value')
       );
       modalContext.append(modalIdentity,modalPrice);
@@ -812,6 +812,7 @@
       const modalHost={dialog:kitDialog,header:modalHeader,title:modalTitle,close:modalClose,context:modalContext,body:modalBody,overview:detailPanel,overviewTitle:'Detalhes do kit'};
       const detailTitle=el('strong','Configuração do kit','ww-kit-detail-title');
       detailPanel.append(detailTitle);
+      if(p.projectPricing)detailPanel.append(el('p','Projeto elétrico incluído · '+euro(p.projectPricing.priceCents/100)+' · Potência CA total '+p.projectPricing.acKw.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kW. TRT paga pelo contratante.','ww-kit-detail-note'));
       const detailSpecs=el('dl',undefined,'ww-kit-detail-specs');
       const moduleBrand=typeof x.moduloFabricante==='string'?x.moduloFabricante.trim():'';
       const moduleSpecs=x.placas?number(x.placas)+' × '+number(x.moduloWp)+' Wp':'A confirmar';
@@ -860,7 +861,7 @@
 
       if(x.origemKit==='fotus_pronto'){
         detailPanel.append(el('p',
-          'Kit pronto do fornecedor · Venda somente dos equipamentos; projeto elétrico e instalação não inclusos. Frete grátis para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
+          'Kit pronto do fornecedor · Projeto elétrico incluído. Instalação não inclusa. Frete grátis para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
       if(p.payload?.statusComercial==='APROVADO_PARA_COTACAO'){
@@ -872,7 +873,7 @@
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
       if(/^WW-SOO-\d{3}$/.test(p.id))detailPanel.append(el('p','Cotação de equipamentos CC e estrutura. Materiais e proteção CA, aterramento, projeto e instalação são à parte. O responsável técnico deve validar o dimensionamento, as proteções e a compatibilidade para a obra.','ww-kit-detail-note'));
-      if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, projeto, instalação e ajustes no local à parte, conforme orientação do responsável técnico.','ww-kit-detail-note'));
+      if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, instalação e ajustes no local à parte, conforme orientação do responsável técnico.','ww-kit-detail-note'));
       else if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
       if(isSoollarDraft(p)){
         const contact=el('a','Solicitar cotação pelo WhatsApp · (85) 99272-3637','button button-accent');
@@ -883,7 +884,7 @@
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
-      commercial.append(el('span','Valor dos equipamentos','ww-kit-price-label'));
+      commercial.append(el('span','Valor com projeto elétrico','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
       price.append(el('span','R$','ww-kit-price-currency'));
       price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
@@ -921,7 +922,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Somente equipamentos; projeto elétrico e instalação não inclusos. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
+        'Projeto elétrico incluído. Instalação não inclusa. TRT paga pelo contratante. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }
@@ -996,7 +997,7 @@
       .select('id,kind,title,price,payload,active,approved')
       .eq('active',true).eq('approved',true).order('title');
     if(error)throw error;
-    return (data||[]).filter(p=>p.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok);
+    return (data||[]).filter(p=>p.kind!=='kit'||C.inverterSizingPolicy(p.payload).ok).map(C.includedProjectPrice);
   }
   async function save(next,feedback='Carrinho atualizado.'){
     if(!S.user&&!GUEST_QUOTE_MODE)return;
@@ -1150,23 +1151,8 @@
        !S.lines.find(item=>item.id===x.id)?.linkedKits){
       label.append(el('small','Projeto avulso sem kit definido. Para vincular a um kit, remova esta linha e marque a opção no kit desejado.','client-muted'));
     }
-    if(inDrawer&&!missing&&available().some(p=>p.id===x.id&&p.kind==='kit')){
-      const kit=available().find(p=>p.id===x.id),project=projectForKit(kit);
-      if(project){
-        const option=el('label',undefined,'client-project-option');
-        const checkbox=el('input');checkbox.type='checkbox';
-        const projectLine=S.lines.find(item=>item.id===project.id);
-        checkbox.checked=project.id==='PRJ-'+x.id
-          ?!!projectLine:!!projectLine?.linkedKits?.includes(x.id);
-        checkbox.setAttribute('aria-label','Incluir projeto e homologação para '+x.title+' ('+kitVariantLabel(kit)+')');
-        checkbox.addEventListener('change',()=>setKitProject(x.id,checkbox.checked));
-        const caption=el('span');
-        caption.append(el('strong','Incluir projeto e homologação · '+euro(project.price)),
-          el('small',project.id==='PRJ-'+x.id
-            ?'Projeto opcional vinculado ao kit · TRT paga pelo contratante'
-            :'Projeto somente para este kit · TRT paga pelo contratante'));
-        option.append(checkbox,caption);label.append(option);
-      }
+    if(!missing&&selectedProduct?.kind==='kit'&&selectedProduct.projectPricing){
+      label.append(el('small','Projeto elétrico incluído · '+euro(selectedProduct.projectPricing.priceCents/100)+' por kit · TRT paga pelo contratante','client-muted'));
     }
     if(!isLinkedService){
       tools.append(btn('−',()=>quantity(x.id,-1)),el('output',x.qty),btn('+',()=>quantity(x.id,1)));
@@ -1345,7 +1331,7 @@
         ...sum.selected.map(x=>'- '+x.qty+' × '+x.title+' ['+C.publicKitCode(x.id)+'] — '+euro(x.amount/100)),
         ...(note?['',note]:[]),
         '','Total estimado: '+euro(sum.cents/100),
-        'Venda de equipamentos; projeto elétrico opcional, instalação e materiais CA não inclusos.',
+        'Projeto elétrico incluído nos kits. Instalação e materiais CA não inclusos.',
         'TRT de projeto, quando incluído, paga pelo contratante.',
         'Frete grátis. Disponibilidade e valores sujeitos a confirmação.',
         'Esta é uma solicitação de cotação, não uma compra concluída.'
@@ -1386,17 +1372,22 @@
         renderCart();
         return;
       }
-      const storedLines=C.cleanLines(cart.lines||[]);
+      const storedLines=C.migrateIncludedProjects(cart.lines||[]);
+      if(JSON.stringify(storedLines)!==JSON.stringify(C.cleanLines(cart.lines||[]))){
+        await save(storedLines,'Projeto já incluído no preço do kit. Carrinho atualizado.');
+        await S.saveQueue;status('Confira o total atualizado antes de solicitar.');return;
+      }
       if(JSON.stringify(storedLines)!==JSON.stringify(S.lines)){
         S.lines=storedLines;S.cartUpdatedAt=cart.updated_at;S.orderKey=null;
         renderCart();
         status('Seu carrinho mudou. Confira os itens antes de solicitar a cotação.');
         return;
       }
-      const {data:fresh,error:catalogError}=await S.db.from('wwsolar_catalog')
+      const {data:rawFresh,error:catalogError}=await S.db.from('wwsolar_catalog')
         .select('id,title,price,kind,active,approved,payload')
         .in('id',S.lines.map(x=>x.id)).eq('active',true).eq('approved',true);
       if(catalogError)throw catalogError;
+      const fresh=(rawFresh||[]).map(C.includedProjectPrice);
       if(S.lines.some(line=>!(fresh||[]).some(p=>p.id===line.id&&quotableProduct(p)))){
         S.catalog=S.catalog.map(p=>(fresh||[]).find(v=>v.id===p.id)||p);
         renderCart();

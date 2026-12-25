@@ -71,7 +71,7 @@ test('rodapé preserva avisos, estado do acesso e WhatsApp sem duplicar elemento
    'deverá ser paga pelo contratante',
    'Para instalações enquadradas no Grupo A ou acima de 60 kW',
    'O enquadramento é confirmado na análise da unidade consumidora.',
-   'Entre na sua conta para incluir somente o projeto no carrinho',
+   'Entre na sua conta para solicitar somente o projeto ou escolha um kit com projeto incluído',
    'Projetos GD WW · Projetos elétricos · (85) 99272-3637 ↗'
  ])assert.ok(section.includes(content),content);
  assert.equal((section.match(/id="client-projects-hint"/g)||[]).length,1);

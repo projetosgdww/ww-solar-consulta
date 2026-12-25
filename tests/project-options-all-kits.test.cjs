@@ -12,15 +12,14 @@ test('kit de fornecedor 4,20 kWp seleciona projeto Grupo B R$ 400',()=>{
   assert.equal(C.kitKwp(kit),4.2);
   assert.deepEqual(C.projectForKwp(C.kitKwp(kit)),{upTo:10,id:'PRJ-B-010',price:400});
 });
-test('a opção do projeto aparece para qualquer kit no carrinho lateral',()=>{
-  assert.match(js,/function projectForKit\(kit\)/);
-  assert.match(js,/const tier=C\.projectForKwp\(C\.kitKwp\(kit\)\)/);
-  assert.match(js,/p\.id===tier\.id/);
-  assert.match(js,/if\(inDrawer&&!missing&&available\(\)\.some\(p=>p\.id===x\.id&&p\.kind==='kit'\)\)/);
-  assert.doesNotMatch(js,/if\(inDrawer&&!missing&&x\.id\.startsWith\('WW-'\)\)/);
-  assert.match(js,/Projeto somente para este kit/);
-  assert.ok(js.includes("projectLine?.linkedKits?.includes(x.id)"));
-  assert.ok(js.includes("if(project.id==='PRJ-'+kitId)"));
+test('projeto incluído por potência CA aparece no carrinho sem opção de cobrança duplicada',()=>{
+  assert.match(js,/selectedProduct\.projectPricing\.priceCents/);
+  assert.match(js,/Projeto elétrico incluído/);
+  const kit={kind:'kit',price:1000,payload:{inversor:'MICROINVERSOR DEYE 2.25KW',componentesIncluidos:['4 × MICROINVERSOR DEYE 2.25KW']}};
+  const priced=C.includedProjectPrice(kit);
+  assert.equal(priced.projectPricing.acKw,9);
+  assert.equal(priced.price,1400);
+  assert.deepEqual(C.includedProjectPrice(priced),priced);
 });
 test('serviços WW continuam com vínculo dedicado e carrinho cabeçalho extremo direito',()=>{
   assert.match(js,/const dedicated=available\(\)\.find\(p=>p\.id==='PRJ-'\+kit\.id/);

@@ -1,6 +1,7 @@
 // WW Solar DEV — pedidos/cotacoes. Somente backend possui chave privilegiada.
 // Snapshot e total calculados AQUI a partir do catálogo aprovado do Supabase.
 import {createClient} from "npm:@supabase/supabase-js@2.119.0";
+import {includedProjectPrice} from "./project-pricing.mjs";
 import {verifyProjectAssociations,projectAssociationNotes,BadProjectAssociation} from "./quote-links.mjs";
 const url=Deno.env.get("SUPABASE_URL")||"";
 const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -32,7 +33,7 @@ function messageFor(order:{
  ...order.items.map(x=>"- "+x.qty+" × "+x.title+" ["+x.sku+"] — "+brl(x.subtotal_cents)),
  projectAssociationNotes(order.items),
  "", "Total de referência: "+brl(order.total_cents),
- "Kits: venda somente dos equipamentos; projeto elétrico e instalação não inclusos no valor dos kits. Projetos opcionais, quando selecionados, são cobrados separadamente. Frete grátis para todas as cidades.",
+ "Kits com projeto elétrico incluído. TRT paga pelo contratante. Instalação não inclusa. Frete grátis para todas as cidades.",
  "Pedido registrado na WW Solar. Frete grátis. Confirme preço final, estoque e condições.",
  ...(order.items.some(x=>x.sku.startsWith("FOTUS-"))?[
    "Kits prontos Fotus: frete grátis para todas as cidades, inclusive Canindé/CE.",
@@ -143,7 +144,13 @@ Deno.serve(async req=>{
      return result(422,{error:"invalid_project_association"},origin);
    return result(500,{error:"association_validation_failed"},origin);
  }
- const byId=new Map(products.map(p=>[String(p.id),p]));
+ if(lines.some((l:Record<string,unknown>)=>Array.isArray(l.linkedKits)&&l.linkedKits.length>0||
+   typeof l.id==="string"&&l.id.startsWith("PRJ-WW-")&&unique.has(l.id.slice(4))))
+   return result(409,{error:"project_already_included"},origin);
+ const pricedProducts=products.map(p=>includedProjectPrice(p));
+ if(pricedProducts.some(p=>p.kind==="kit"&&p.price===null))
+   return result(409,{error:"project_price_on_request"},origin);
+ const byId=new Map(pricedProducts.map(p=>[String(p.id),p]));
  let total=0;
  const items=[];
  for(const l of lines){
