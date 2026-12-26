@@ -2403,3 +2403,8 @@ body:has(dialog[open]) .catalog-whatsapp {display:none;}
     right:max(16px,env(safe-area-inset-right,0px));
   }
 }
+
+
+/* Contraste dos textos da vitrine e da paginação. */
+#client-app #catalogo{color:#263b36}
+#client-app #catalogo .client-pagination span{color:#43564e}

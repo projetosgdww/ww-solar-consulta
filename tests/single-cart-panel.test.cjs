@@ -17,8 +17,9 @@ test('carrinho lateral mantém checkout, mensagens e ações',()=>{
     assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
   }
   assert.equal((html.match(/id="client-action-status"/g)||[]).length,1);
-  const aside=html.slice(html.indexOf('<aside id="client-cart-drawer"'),html.indexOf('</aside>'));
-  assert.match(aside,/id="client-action-status"/);
+  const drawer=html.match(/<div id="client-cart-drawer"[\s\S]*?(?=<div id="client-toast")/)[0];
+  assert.match(drawer,/id="client-action-status"/);
+  assert.match(drawer,/role="dialog"/);
   assert.match(js,/\$\('client-drawer-checkout'\)\.addEventListener\('click',checkout\)/);
   assert.match(js,/const status=\(m,id='client-action-status'\)/);
 });

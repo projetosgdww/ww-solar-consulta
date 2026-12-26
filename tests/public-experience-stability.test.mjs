@@ -36,3 +36,8 @@ test('falha de carregamento encerra a reserva e informa o visitante',async()=>{
  assert.match(js,/grid.replaceChildren\(\);grid.setAttribute\('aria-busy','false'\)/);
  assert.match(js,/clearPublicLoading\(\);[\s\S]*?client-startup-error/);
 });
+test('carrinho usa diálogo acessível e paginação tem contraste explícito',async()=>{
+ const css=await readFile('cliente-dev.css','utf8');
+ assert.match(source,/<div id="client-cart-drawer"[^>]*role="dialog"/);
+ assert.match(css,/#client-app #catalogo \.client-pagination span\{color:#43564e\}/);
+});
