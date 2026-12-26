@@ -33,7 +33,7 @@ function messageFor(order:{
  ...order.items.map(x=>"- "+x.qty+" × "+x.title+" ["+x.sku+"] — "+brl(x.subtotal_cents)),
  projectAssociationNotes(order.items),
  "", "Total de referência: "+brl(order.total_cents),
- "Kits com projeto elétrico incluído. TRT paga pelo contratante. Instalação não inclusa. Frete grátis para todas as cidades.",
+ "Kits com projeto elétrico de homologação incluído. TRT paga pelo contratante. Instalação não inclusa. Frete grátis para todas as cidades.",
  "Pedido registrado na WW Solar. Frete grátis. Confirme preço final, estoque e condições.",
  ...(order.items.some(x=>x.sku.startsWith("FOTUS-"))?[
    "Kits prontos Fotus: frete grátis para todas as cidades, inclusive Canindé/CE.",
@@ -133,7 +133,7 @@ Deno.serve(async req=>{
  if(catalogError)return result(500,{error:"catalog_read_failed"},origin);
  if(products?.length!==unique.size)return result(409,{error:"product_unavailable"},origin);
  // Peças avulsas continuam no catálogo interno do montador, mas não são cotáveis.
- // Projetos PRJ-B permanecem opcionais para kits e solicitações de serviço.
+ // Projetos PRJ-B continuam disponíveis para solicitações avulsas.
  if(products.some(p=>p.kind!=="kit" &&
    !(p.kind==="piece"&&p.payload?.categoria==="projetos"&&/^PRJ-B-/.test(String(p.id)))))
    return result(409,{error:"item_removed_from_catalog"},origin);

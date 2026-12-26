@@ -17,11 +17,11 @@ test('Frete grátis em todos os canais, inclusive Canindé',()=>{
  assert.match(preview,/frete grátis para todas as cidades, inclusive Canindé\/CE/);
 });
 test('R2: card apresenta limites da venda sem mudar a tipografia',()=>{
- assert.match(js,/Projeto elétrico incluído. Instalação não inclusa. TRT paga pelo contratante/);
+ assert.match(js,/Projeto elétrico de homologação incluído. Instalação não inclusa. TRT paga pelo contratante/);
  assert.match(js,/Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação/);
  assert.match(js,/'ww-kit-disclaimer'/);
  assert.match(js,/Geração estimada; varia conforme local, instalação e clima/);
- assert.match(html,/O valor do projeto elétrico é calculado pela potência CA total dos inversores/);
- assert.match(quote,/Kits com projeto elétrico incluído/);
+ assert.match(html,/O valor do projeto elétrico de homologação é calculado pela potência CA total dos inversores/);
+ assert.match(quote,/Kits com projeto elétrico de homologação incluído/);
  assert.match(quote,/Total de referência/);
 });

@@ -36,7 +36,7 @@ await mkdir(join(out,'estrutura-icons'),{recursive:true});
 for(const id of ['ceramica','fibrocimento','fibrometal','metalica','mini-trilho','laje','solo']){
   await cp(resolve(root,'estrutura-icons',id+'.webp'),join(out,'estrutura-icons',id+'.webp'));
 }
-const PRICE_BRANCH='feat/preco-projeto-economia-dev-20261225';
+const PRICE_BRANCH='feat/projeto-homologacao-dev-20261225';
 if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'||process.env.CF_PAGES_BRANCH===PRICE_BRANCH){
   execFileSync(process.execPath,['--test','tests/catalogo-publicacao.test.mjs'],{stdio:'inherit'});
   execFileSync(process.execPath,['scripts/catalogo-publicacao.mjs',join(out,'dados/catalogo-publicacao-v1.json')],{stdio:'inherit'});

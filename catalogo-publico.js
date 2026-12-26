@@ -33,7 +33,7 @@
         }
       }else payload.categoria=item.payload.categoria;
       clean.push({
-        id:item.id,kind:item.kind,title:item.title,
+        id:item.id,kind:item.kind,title:item.kind==='piece'?C.includedProjectPrice(item).title:item.title,
         price:Number(item.price),payload,active:true,approved:item.approved===true
       });
     }

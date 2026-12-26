@@ -67,6 +67,6 @@ export function projectAssociationNotes(items){
       notes.push('- '+item.standalone_qty+' projeto(s) avulso(s) da faixa '+String(item.sku));
   }
   return notes.length
-    ?['','Projetos elétricos vinculados aos kits (TRT não inclusa):',...notes].join('\n')
+    ?['','Projetos elétricos de homologação vinculados aos kits (TRT não inclusa):',...notes].join('\n')
     :'';
 }

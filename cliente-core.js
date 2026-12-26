@@ -5,7 +5,7 @@
   else root.WWSolarClienteCore=api;
 })(typeof globalThis==='undefined'?this:globalThis,function(){
   'use strict';
-  // Projeto elétrico WW Solar. Faixas pela potência CA total dos inversores.
+  // Projeto elétrico de homologação WW Solar. Faixas pela potência CA total dos inversores.
   function projectPricingForPayload(p){
    if(!p||typeof p.inversor!=='string')return null;
    const clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
@@ -39,7 +39,11 @@
   function isExcludedKit(value){return (typeof value==='string'?value:value?.id)==='WW-FOTUS-60-70-SOLO-40';}
   function includedProjectPrice(row){
    if(isExcludedKit(row))return {...row,price:null,projectPricingApplied:true,projectPricing:null};
-   if(row?.kind!=='kit')return row;
+   if(row?.kind==='piece'&&/^PRJ-B-\d{3}$/.test(String(row.id))){
+   const title=String(row.title||'').replace(/projeto elétrico(?: fotovoltaico)?(?: de homologação)?/i,'Projeto elétrico de homologação');
+   return {...row,title};
+  }
+  if(row?.kind!=='kit')return row;
    if(row.projectPricingApplied===true)return row;
    const project=projectPricingForPayload(row.payload);
    const base=Math.round(Number(row.price)*100);
@@ -706,7 +710,7 @@
       }
     }
     return notes.length
-      ?'Projetos elétricos associados a cada kit (TRT não inclusa):\n'+notes.join('\n')
+      ?'Projetos elétricos de homologação associados a cada kit (TRT não inclusa):\n'+notes.join('\n')
       :'';
   }
   function buildMessage(userEmail,selected,cents) {

@@ -694,7 +694,7 @@
       );
       const modalPrice=el('div',undefined,'ww-kit-modal-price');
       modalPrice.append(
-        el('span','Valor com projeto elétrico','ww-kit-modal-price-label'),
+        el('span','Valor com projeto elétrico de homologação','ww-kit-modal-price-label'),
         el('strong',euro(p.price),'ww-kit-modal-price-value')
       );
       modalContext.append(modalIdentity,modalPrice);
@@ -704,7 +704,7 @@
       const modalHost={dialog:kitDialog,header:modalHeader,title:modalTitle,close:modalClose,context:modalContext,body:modalBody,overview:detailPanel,overviewTitle:'Detalhes do kit'};
       const detailTitle=el('strong','Configuração do kit','ww-kit-detail-title');
       detailPanel.append(detailTitle);
-      if(p.projectPricing)detailPanel.append(el('p','Projeto elétrico incluído · '+euro(p.projectPricing.priceCents/100)+' · Potência CA total '+p.projectPricing.acKw.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kW. TRT paga pelo contratante.','ww-kit-detail-note'));
+      if(p.projectPricing)detailPanel.append(el('p','Projeto elétrico de homologação incluído · '+euro(p.projectPricing.priceCents/100)+' · Potência CA total '+p.projectPricing.acKw.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kW. TRT paga pelo contratante.','ww-kit-detail-note'));
       const detailSpecs=el('dl',undefined,'ww-kit-detail-specs');
       const moduleBrand=typeof x.moduloFabricante==='string'?x.moduloFabricante.trim():'';
       const moduleSpecs=x.placas?number(x.placas)+' × '+number(x.moduloWp)+' Wp':'A confirmar';
@@ -753,7 +753,7 @@
 
       if(x.origemKit==='fotus_pronto'){
         detailPanel.append(el('p',
-          'Kit pronto do fornecedor · Projeto elétrico incluído. Instalação não inclusa. Frete grátis para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
+          'Kit pronto do fornecedor · Projeto elétrico de homologação incluído. Instalação não inclusa. Frete grátis para todas as cidades, inclusive Canindé/CE. Prazo previsto: até 15 dias úteis, podendo acrescentar até 5 dias úteis após confirmação do pedido e da disponibilidade.',
           'ww-kit-detail-note'));
       }
       if(p.payload?.statusComercial==='APROVADO_PARA_COTACAO'){
@@ -764,7 +764,7 @@
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
-      if(/^WW-SOO-\d{3}$/.test(p.id))detailPanel.append(el('p','Cotação de equipamentos CC e estrutura. Projeto elétrico incluído no preço do kit. TRT paga pelo contratante. Materiais e proteção CA, aterramento e instalação são à parte. O responsável técnico deve validar o dimensionamento, as proteções e a compatibilidade para a obra.','ww-kit-detail-note'));
+      if(/^WW-SOO-\d{3}$/.test(p.id))detailPanel.append(el('p','Cotação de equipamentos CC e estrutura. Projeto elétrico de homologação incluído no preço do kit. TRT paga pelo contratante. Materiais e proteção CA, aterramento e instalação são à parte. O responsável técnico deve validar o dimensionamento, as proteções e a compatibilidade para a obra.','ww-kit-detail-note'));
       if(isSoollarReviewed(p))detailPanel.append(el('p','Equipamentos e estrutura conforme composição. Materiais CA, aterramento, instalação e ajustes no local à parte, conforme orientação do responsável técnico.','ww-kit-detail-note'));
       else if(isSoollarDraft(p))detailPanel.append(el('p','Composição comercial com itens CC e estrutura. Materiais CA e instalação à parte. Cotação indisponível até revisão técnica.','ww-kit-detail-note'));
       if(isSoollarDraft(p)){
@@ -776,7 +776,7 @@
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
-      commercial.append(el('span','Valor com projeto elétrico','ww-kit-price-label'));
+      commercial.append(el('span','Valor com projeto elétrico de homologação','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
       price.append(el('span','R$','ww-kit-price-currency'));
       price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
@@ -814,7 +814,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Projeto elétrico incluído. Instalação não inclusa. TRT paga pelo contratante. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
+        'Projeto elétrico de homologação incluído. Instalação não inclusa. TRT paga pelo contratante. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }
@@ -1034,7 +1034,7 @@
   function makeCartRow(x,missing=false,inDrawer=false){
     const row=el('div',undefined,'client-cart-line'),label=el('div'),tools=el('div',undefined,'client-qty');
     const isLinkedService=x.id.startsWith('PRJ-WW-');
-    const itemName=isLinkedService?'Projeto elétrico do kit ('+x.id.slice(7)+')':x.title;
+    const itemName=isLinkedService?'Projeto elétrico de homologação do kit ('+x.id.slice(7)+')':x.title;
     label.append(el('strong',itemName));
     const selectedProduct=available().find(p=>p.id===x.id);
     if(selectedProduct?.kind==='kit')label.append(el('div',kitVariantLabel(selectedProduct),'client-muted'));
@@ -1044,7 +1044,7 @@
       label.append(el('small','Projeto avulso sem kit definido. Para vincular a um kit, remova esta linha e marque a opção no kit desejado.','client-muted'));
     }
     if(!missing&&selectedProduct?.kind==='kit'&&selectedProduct.projectPricing){
-      label.append(el('small','Projeto elétrico incluído · '+euro(selectedProduct.projectPricing.priceCents/100)+' por kit · TRT paga pelo contratante','client-muted'));
+      label.append(el('small','Projeto elétrico de homologação incluído · '+euro(selectedProduct.projectPricing.priceCents/100)+' por kit · TRT paga pelo contratante','client-muted'));
     }
     if(!isLinkedService){
       tools.append(btn('−',()=>quantity(x.id,-1)),el('output',x.qty),btn('+',()=>quantity(x.id,1)));
@@ -1086,7 +1086,7 @@
     }
     if(!S.lines.length){
       area.append(el('p','Seu carrinho está vazio.','client-muted'));
-      drawer.append(el('p','Seu carrinho está vazio. Escolha um kit gerador ou projeto elétrico para solicitar uma cotação.','client-muted'));
+      drawer.append(el('p','Seu carrinho está vazio. Escolha um kit gerador ou projeto elétrico de homologação para solicitar uma cotação.','client-muted'));
       preview.append(el('p','Nenhum item adicionado.','client-muted'));
     }else{
       for(const x of visibleRows.slice(0,3)){
@@ -1223,7 +1223,7 @@
         ...sum.selected.map(x=>'- '+x.qty+' × '+x.title+' ['+C.publicKitCode(x.id)+'] — '+euro(x.amount/100)),
         ...(note?['',note]:[]),
         '','Total estimado: '+euro(sum.cents/100),
-        'Projeto elétrico incluído nos kits. Instalação e materiais CA não inclusos.',
+        'Projeto elétrico de homologação incluído nos kits. Instalação e materiais CA não inclusos.',
         'TRT de projeto, quando incluído, paga pelo contratante.',
         'Frete grátis. Disponibilidade e valores sujeitos a confirmação.',
         'Esta é uma solicitação de cotação, não uma compra concluída.'
@@ -1440,7 +1440,7 @@
       if(!project){status('Projeto indisponível.');return;}
       if(!S.user&&!GUEST_QUOTE_MODE){requestLoginFor(id);return;}
       add(id);
-      status('Projeto elétrico adicionado. Você pode cotar apenas esse serviço; TRT não inclusa.');
+      status('Projeto elétrico de homologação adicionado. Você pode cotar apenas esse serviço; TRT não inclusa.');
       openDrawer();
     });
   }

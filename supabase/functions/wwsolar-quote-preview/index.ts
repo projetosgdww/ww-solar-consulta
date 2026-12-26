@@ -29,7 +29,7 @@ function messageFor(order:{
  ...order.items.map(x=>"- "+x.qty+" × "+x.title+" ["+x.sku+"] — "+brl(x.subtotal_cents)),
  projectAssociationNotes(order.items),
  "", "Total de referência: "+brl(order.total_cents),
- "Kits: venda somente dos equipamentos; projeto elétrico e instalação não inclusos no valor dos kits. Projetos opcionais, quando selecionados, são cobrados separadamente. Frete grátis para todas as cidades.",
+ "Kits com projeto elétrico de homologação incluído no preço. TRT paga pelo contratante. Instalação não inclusa. Frete grátis para todas as cidades.",
  "Pedido registrado na WW Solar. Frete grátis. Confirme preço final, estoque e condições.",
  ...(order.items.some(x=>x.sku.startsWith("FOTUS-"))?[
    "Kits prontos Fotus: frete grátis para todas as cidades, inclusive Canindé/CE.",

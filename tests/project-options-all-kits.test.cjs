@@ -14,7 +14,7 @@ test('kit de fornecedor 4,20 kWp seleciona projeto Grupo B R$ 400',()=>{
 });
 test('projeto incluído por potência CA aparece no carrinho sem opção de cobrança duplicada',()=>{
   assert.match(js,/selectedProduct\.projectPricing\.priceCents/);
-  assert.match(js,/Projeto elétrico incluído/);
+  assert.match(js,/Projeto elétrico de homologação incluído/);
   const kit={kind:'kit',price:1000,payload:{inversor:'MICROINVERSOR DEYE 2.25KW',componentesIncluidos:['4 × MICROINVERSOR DEYE 2.25KW']}};
   const priced=C.includedProjectPrice(kit);
   assert.equal(priced.projectPricing.acKw,9);
