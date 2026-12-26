@@ -694,7 +694,7 @@
       );
       const modalPrice=el('div',undefined,'ww-kit-modal-price');
       modalPrice.append(
-        el('span','Valor com projeto elétrico','ww-kit-modal-price-label'),
+        el('span','Valor com projeto elétrico de homologação','ww-kit-modal-price-label'),
         el('strong',euro(p.price),'ww-kit-modal-price-value')
       );
       modalContext.append(modalIdentity,modalPrice);
@@ -704,7 +704,8 @@
       const modalHost={dialog:kitDialog,header:modalHeader,title:modalTitle,close:modalClose,context:modalContext,body:modalBody,overview:detailPanel,overviewTitle:'Detalhes do kit'};
       const detailTitle=el('strong','Configuração do kit','ww-kit-detail-title');
       detailPanel.append(detailTitle);
-      if(p.projectPricing)detailPanel.append(el('p','Projeto elétrico incluído · '+euro(p.projectPricing.priceCents/100)+' · Potência CA total '+p.projectPricing.acKw.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kW. TRT paga pelo contratante.','ww-kit-detail-note'));
+      if(p.projectPricing)detailPanel.append(el('p','Projeto elétrico de homologação incluído · '+euro(p.projectPricing.priceCents/100)+' · Potência CA total '+p.projectPricing.acKw.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kW. TRT paga pelo contratante.','ww-kit-detail-note'));
+      if(!p.projectPricing)detailPanel.append(el('p','Projeto elétrico de homologação incluído. TRT paga pelo contratante.','ww-kit-detail-note'));
       const detailSpecs=el('dl',undefined,'ww-kit-detail-specs');
       const moduleBrand=typeof x.moduloFabricante==='string'?x.moduloFabricante.trim():'';
       const moduleSpecs=x.placas?number(x.placas)+' × '+number(x.moduloWp)+' Wp':'A confirmar';
@@ -776,7 +777,7 @@
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
-      commercial.append(el('span','Valor com projeto elétrico','ww-kit-price-label'));
+      commercial.append(el('span','Valor do kit','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
       price.append(el('span','R$','ww-kit-price-currency'));
       price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
@@ -814,7 +815,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Projeto elétrico incluído. Instalação não inclusa. TRT paga pelo contratante. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
+        'Instalação não inclusa. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }

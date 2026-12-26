@@ -41,7 +41,9 @@ test('modelo aprovado tem faixas visualmente separadas e ícones vetoriais',()=>
  assert.match(card,/MÓDULOS/);
  assert.match(card,/MÉDIA TÉCNICA/);
  assert.doesNotMatch(card,/Detalhes e cotação disponíveis sem cadastro/);
- assert.match(card,/Projeto elétrico incluído. Instalação não inclusa. TRT paga pelo contratante/);
+ assert.match(card,/Instalação não inclusa. Frete grátis/);
+ assert.match(card,/Valor do kit/);
+ assert.match(card,/Valor com projeto elétrico de homologação/);
  assert.match(card,/Geração estimada; varia conforme local, instalação e clima/);
 });
 test('preço e ações originais de login e carrinho são preservados',()=>{
