@@ -639,7 +639,6 @@
       const top=el('div',undefined,'kit-top ww-kit-head');
       if(isSoollarReviewed(p))top.append(el('span','Composição conferida','kit-status ww-kit-quote'));
       else if(isSoollarDraft(p))top.append(el('span','Soollar · revisão técnica pendente','kit-status ww-kit-quote'));
-      if(p.approved===true)top.append(el('span','Disponível para cotação','kit-status ww-kit-quote'));
       if(top.childNodes.length)card.append(top);
       card.append(el('h3',cardTitle,'ww-kit-title'));
       const generationLine=el('p',undefined,'ww-kit-generation');

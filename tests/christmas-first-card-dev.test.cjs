@@ -23,7 +23,7 @@ test('layout simplificado é aplicado uniformemente aos cards Fotus',()=>{
   assert.match(client,/card\.setAttribute\('aria-label',cardTitle\+'\. Módulos: '\+identity\.modules\+'\. Inversor: '\+identity\.inverter\)/);
   assert.match(client,/const advertised=Math\.floor\(Math\.max\(0,Number\(monthly\)\|\|0\)\/50\)\*50/);
   assert.match(client,/el\('span','Geração estimada:','ww-kit-generation-label'\),\s*el\('strong',number\(advertised\)\+' kWh\/mês','ww-kit-generation-value'\)/);
-  assert.match(client,/if\(p\.approved===true\)top\.append\(el\('span','Disponível para cotação'/);
+  assert.doesNotMatch(client,/top\.append\(el\('span','Disponível para cotação'/);
   assert.doesNotMatch(client,/KIT FOTUS · HOMOLOGAÇÃO/);
   assert.doesNotMatch(client,/Detalhes e cotação disponíveis sem cadastro/);
   assert.match(client,/MÉDIA TÉCNICA',value:new Intl\.NumberFormat\('pt-BR',\{maximumFractionDigits:2\}\)\.format\(Number\(monthly\)\|\|0\)/);
