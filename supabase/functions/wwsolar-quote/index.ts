@@ -2,7 +2,7 @@
 // Snapshot e total calculados AQUI a partir do catálogo aprovado do Supabase.
 import {createClient} from "npm:@supabase/supabase-js@2.119.0";
 import {includedProjectPrice,isExcludedKit} from "./project-pricing.mjs";
-import {verifyProjectAssociations,projectAssociationNotes,BadProjectAssociation} from "./quote-links.mjs";
+import {verifyProjectAssociations,projectAssociationNotes,BadProjectAssociation,freightOnRequest} from "./quote-links.mjs";
 const url=Deno.env.get("SUPABASE_URL")||"";
 const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
 const origins=new Set((Deno.env.get("WWSOLAR_ALLOWED_ORIGINS")||
@@ -33,8 +33,8 @@ function messageFor(order:{
  ...order.items.map(x=>"- "+x.qty+" × "+x.title+" ["+x.sku+"] — "+brl(x.subtotal_cents)),
  projectAssociationNotes(order.items),
  "", "Total de referência: "+brl(order.total_cents),
- "Kits com projeto elétrico incluído. TRT paga pelo contratante. Instalação não inclusa. Frete grátis para todas as cidades.",
- "Pedido registrado na WW Solar. Frete grátis. Confirme preço final, estoque e condições.",
+ "Kits com projeto elétrico incluído. TRT paga pelo contratante. Instalação não inclusa. "+(order.items.some(freightOnRequest)?"Frete sob consulta para kits Soollar com inversor SAJ. Frete grátis para os demais kits.":"Frete grátis para todas as cidades."),
+ "Pedido registrado na WW Solar. Confirme preço final, estoque e condições.",
  ...(order.items.some(x=>x.sku.startsWith("FOTUS-"))?[
    "Kits prontos Fotus: frete grátis para todas as cidades, inclusive Canindé/CE.",
    "Entrega prevista em até 15 dias úteis, com possibilidade de mais 5 dias úteis após confirmação do pedido e disponibilidade."

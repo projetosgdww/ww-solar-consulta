@@ -70,3 +70,9 @@ export function projectAssociationNotes(items){
     ?['','Projetos elétricos vinculados aos kits (TRT não inclusa):',...notes].join('\n')
     :'';
 }
+
+export function freightOnRequest(item) {
+    const id=String(item?.id||item?.sku||'');
+    const inverter=String(item?.payload?.inversor||item?.title||'');
+    return /^WW-SOO-\d{3}$/.test(id)&&/\bSAJ\b/i.test(inverter);
+  }

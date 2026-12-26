@@ -15,7 +15,7 @@ test('SEO público contém título, descrição e cidades atendidas sem prometer
  assert.match(html,/<title>[^<]*Ceará: Canindé, Paramoti e Caridade<\/title>/);
  assert.match(html,/<link rel="canonical" href="https:\/\/catalogo\.wwplatform\.com\.br\/">/);
  assert.match(html,/Consultas de kits solares em Canindé, Paramoti, Caridade e demais cidades do Ceará/);
- assert.match(html,/frete grátis/);
+ assert.match(html,/Consulte a condição de frete indicada em cada kit/);
  assert.match(html,/<meta property="og:title"/);
  assert.match(html,/<meta name="twitter:card"/);
  const ld=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);

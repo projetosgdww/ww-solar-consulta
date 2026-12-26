@@ -667,11 +667,12 @@
       if(identity.structure)identityBlock.append(el('p','Estrutura: '+identity.structure,'ww-kit-structure-summary'));
       card.append(identityBlock);
 
+      const freightLabel=C.freightOnRequest(p)?'Frete sob consulta':'Frete grátis';
       const freight=el('div',undefined,'ww-kit-freight');
       const freightIcon=el('span',undefined,'ww-kit-freight-icon');
       freightIcon.append(wwKitIcon('truck'));
       const freightText=el('div',undefined,'ww-kit-freight-copy');
-      freightText.append(el('strong','Frete grátis'));
+      freightText.append(el('strong',freightLabel));
       freight.append(freightIcon,freightText);
       card.append(freight);
 
@@ -760,7 +761,7 @@
         detailPanel.append(el('p','Disponível para cotação. O modelo do módulo e a compatibilidade final serão conferidos antes da venda.','ww-kit-detail-note'));
       }
       if(GUEST_QUOTE_MODE||isFotusCandidate(p)){
-        const commercialNote='Frete grátis. Preços, disponibilidade e compatibilidade técnica sujeitos à confirmação no momento da compra.';
+        const commercialNote=freightLabel+'. Preços, disponibilidade e compatibilidade técnica sujeitos à confirmação no momento da compra.';
         detailPanel.append(el('p',commercialNote,'ww-kit-detail-note'));
       }
       const addButton=btn('Adicionar à cotação +',()=>{kitDialog.close();add(p.id);},'button button-accent ww-kit-add');
@@ -814,7 +815,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Instalação não inclusa. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
+        'Instalação não inclusa. '+freightLabel+'. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }
@@ -1162,7 +1163,7 @@
       await save(S.lines,'Preços consultados e prazo renovado.');
       renderCart();
       if(GUEST_QUOTE_MODE)clearGuestWhatsApp();
-      status('Preços atualizados. O total é de referência; estoque sujeito à confirmação. Frete grátis.');
+      status('Preços atualizados. O total é de referência; estoque sujeito à confirmação. Consulte as condições de frete dos kits.');
     }catch(e){
       status('Não foi possível conferir os preços atuais. Tente novamente.');
       showToast('Não foi possível atualizar a cotação.');
@@ -1225,7 +1226,7 @@
         '','Total estimado: '+euro(sum.cents/100),
         'Projeto elétrico incluído nos kits. Instalação e materiais CA não inclusos.',
         'TRT de projeto, quando incluído, paga pelo contratante.',
-        'Frete grátis. Disponibilidade e valores sujeitos a confirmação.',
+        sum.selected.some(C.freightOnRequest)?'Frete sob consulta para kits Soollar com inversor SAJ. Frete grátis para os demais kits. Disponibilidade e valores sujeitos a confirmação.':'Frete grátis. Disponibilidade e valores sujeitos a confirmação.',
         'Esta é uma solicitação de cotação, não uma compra concluída.'
       ].join('\n');
       if(JSON.stringify({lines:S.lines,updatedAt:S.cartUpdatedAt})!==quoteState){

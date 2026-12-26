@@ -320,7 +320,8 @@ function renderBudgetKits(){
   const card=kitEl('article',undefined,'eco-kit-option'),delta=v.invest-p.price,pct=p.generation/v.geracao*100,fit=delta>=-0.000001;
   card.append(kitEl('span',p.label,'eco-kit-role'),kitEl('h4','Kit solar '+qty(p.kwp)+' kWp'),kitEl('strong',money(p.price),'eco-kit-price'),kitEl('p',qty(p.generation)+' kWh/mês · '+qty(pct)+'% da geração desejada','eco-hint'));
   if(p.inverter)card.append(kitEl('p',p.inverter,'eco-hint'));
-  card.append(kitEl('p','Projeto elétrico incluído · frete grátis. TRT paga pelo contratante.','eco-hint'));
+  const freight=globalThis.WWSolarClienteCore.freightOnRequest({id:p.id,title:p.inverter})?'frete sob consulta':'frete grátis';
+  card.append(kitEl('p','Projeto elétrico incluído · '+freight+'. TRT paga pelo contratante.','eco-hint'));
   card.append(kitEl('p','SKU: '+globalThis.WWSolarClienteCore.publicKitCode(p.id),'eco-hint'));
   const progress=kitEl('progress');progress.max=100;progress.value=Math.min(100,pct);progress.setAttribute('aria-label','Atendimento da geração desejada');card.append(progress);
   card.append(kitEl('strong',fit?'Saldo para demais custos: '+money(Math.max(0,delta)):'Acima do investimento: '+money(-delta),fit?'eco-kit-fit':'eco-kit-over'));

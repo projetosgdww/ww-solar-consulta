@@ -74,9 +74,9 @@ test('cards exibem geração, média técnica, composição identificada, preço
  assert.match(card,/Inversor: '\+identity\.inverter/);
  assert.match(card,/Estrutura: '\+identity\.structure/);
  assert.match(card,/euro\(p\.price\)\.replace/);
- assert.match(card,/Frete grátis/);
+ assert.match(card,/C\.freightOnRequest\(p\)\?'Frete sob consulta':'Frete grátis'/);
  assert.match(card,/kitDialog\.showModal\(\)/);
- assert.match(card,/Instalação não inclusa. Frete grátis/);
+ assert.match(card,/Instalação não inclusa\. '\+freightLabel/);
  assert.match(card,/Valor do kit/);
  assert.match(card,/Valor com projeto elétrico de homologação/);
  assert.match(css,/\.ww-kit-generation-value\s*\{[\s\S]*?font-variant-numeric:tabular-nums/);

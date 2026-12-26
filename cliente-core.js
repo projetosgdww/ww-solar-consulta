@@ -709,6 +709,11 @@
       ?'Projetos elétricos associados a cada kit (TRT não inclusa):\n'+notes.join('\n')
       :'';
   }
+  function freightOnRequest(item) {
+    const id=String(item?.id||item?.sku||'');
+    const inverter=String(item?.payload?.inversor||item?.title||'');
+    return /^WW-SOO-\d{3}$/.test(id)&&/\bSAJ\b/i.test(inverter);
+  }
   function buildMessage(userEmail,selected,cents) {
     const email=String(userEmail||'').trim();
     if(!email.includes('@')||selected.length<1) throw Error('Pedido incompleto');
@@ -717,7 +722,7 @@
       'Cliente: '+email,'',
       ...selected.map(p=>'- '+p.qty+' × '+p.title+(p.id.startsWith('WW-')?'':' ['+p.id+']')+' — '+money(p.amount/100)),
       '', 'Total de referência: '+money(cents/100),
-      'Frete grátis. Confirmar preço final, disponibilidade e condições de pagamento.',
+      selected.some(freightOnRequest)?'Frete sob consulta para kits Soollar com inversor SAJ. Frete grátis para os demais kits. Confirmar preço final e disponibilidade.':'Frete grátis. Confirmar preço final, disponibilidade e condições de pagamento.',
       'Pedido para negociação; não é compra concluída.'
     ];
     return lines.join('\n');
@@ -828,6 +833,6 @@
     return Boolean(candidate&&record&&candidate.id===record.id&&candidate.title===record.title&&
       record.active===true&&record.approved===true&&Number(record.price)===Number(candidate.price));
   }
-  return Object.freeze({isExcludedKit,projectPricingForPayload,includedProjectPrice,migrateIncludedProjects,inverterSizingPolicy,registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
+  return Object.freeze({freightOnRequest,isExcludedKit,projectPricingForPayload,includedProjectPrice,migrateIncludedProjects,inverterSizingPolicy,registerKitCodes,commercialKitName,publicKitCode,fotusSnapshotItems,souSnapshotItems,missingComponents,matchesApprovedSaleKit,quantity,money,sumCart,PROJECT_TIERS,projectForKwp,GENERATION_FACTOR,kitKwp,estimatedGeneration,AREA_PER_MODULE_M2,AREA_DISCLAIMER,estimatedArea,kitCardIdentity,matchingKits,recommendedKit,cartDisplayRows,setProjectForKit,removeKitProjectLinks,quoteSnapshotMatches,linkedProjectNote,buildMessage,cleanLines,quoteRemainingMs,quoteClock,QUOTE_MINUTES});
 });
 

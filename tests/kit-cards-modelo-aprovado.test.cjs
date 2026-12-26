@@ -36,12 +36,12 @@ test('modelo aprovado tem faixas visualmente separadas e ícones vetoriais',()=>
  ])assert.ok(card.includes(name),name);
  for(const name of ['truck','power','chart'])
    assert.ok(js.includes("wwKitIcon('"+name+"')")||js.includes("icon:'"+name+"'"),name);
- assert.match(card,/Frete grátis/);
+ assert.match(card,/C\.freightOnRequest\(p\)\?'Frete sob consulta':'Frete grátis'/);
  assert.doesNotMatch(card,/Confirme condições de entrega no atendimento/);
  assert.match(card,/MÓDULOS/);
  assert.match(card,/MÉDIA TÉCNICA/);
  assert.doesNotMatch(card,/Detalhes e cotação disponíveis sem cadastro/);
- assert.match(card,/Instalação não inclusa. Frete grátis/);
+ assert.match(card,/Instalação não inclusa\. '\+freightLabel/);
  assert.match(card,/Valor do kit/);
  assert.match(card,/Valor com projeto elétrico de homologação/);
  assert.match(card,/Geração estimada; varia conforme local, instalação e clima/);
