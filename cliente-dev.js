@@ -302,7 +302,7 @@
     }
   }
   async function init(){
-    if(document.documentElement.dataset.wwStableNavigation==='1'&&PREVIEW_HOST&&GUEST_QUOTE_MODE){
+    if(document.documentElement.dataset.wwStableNavigation==='1'&&PREVIEW_HOST&&GUEST_QUOTE_MODE&&!publishedMode()){
       await showStableNavigationPreview();return;
     }
     if(!configOK()||!window.supabase?.createClient||!C){

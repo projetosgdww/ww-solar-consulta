@@ -25,3 +25,8 @@ test('catálogo e Economia recebem o mesmo preço com projeto uma única vez',as
 test('não sugere kit sem valor de projeto calculável',()=>{
  assert.equal(C.includedProjectPrice({...raw,payload:raw.payload}).price,null);
 });
+
+test('prévia da vitrine publicada usa a fonte comercial ao navegar ao catálogo',()=>{
+ const fs=require('node:fs'),client=fs.readFileSync('cliente-dev.js','utf8');
+ assert.match(client,/GUEST_QUOTE_MODE&&!publishedMode\(\)/);
+});
