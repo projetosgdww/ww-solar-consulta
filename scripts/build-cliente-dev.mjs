@@ -1,3 +1,4 @@
+import {applyPublicStability,STABILITY_PREVIEW,STABILITY_RELEASE} from './public-experience-stability.mjs';
 import { cp, mkdir, rm, writeFile, stat, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -6,6 +7,12 @@ import { routes, standalonePage } from './catalog-standalone-routes.mjs';
 import { applyStableNavigation } from './dev-stable-navigation.mjs';
 import { applyPerformancePreview } from './performance-preview.mjs';
 import { applySoftNavigation, SOFT_BRANCH, OFFICIAL_BRANCH } from './catalogo-soft-navigation.mjs';
+
+// A prévia reproduz a saída comercial em domínio de preview sem indexação.
+const requestedBranch=process.env.CF_PAGES_BRANCH;
+if(requestedBranch===STABILITY_PREVIEW)process.env.CF_PAGES_BRANCH=STABILITY_RELEASE;
+
+execFileSync(process.execPath,['--test','tests/public-experience-stability.test.mjs'],{stdio:'inherit'});
 
 // A geração por kWp e o filtro de kits devem passar nos testes antes do deploy.
 execFileSync(process.execPath,['--test','--test-reporter=spec','tests/release-public-audit.test.cjs','tests/public-quote-whatsapp-dev.test.cjs','tests/admin-public-entry-dev.test.cjs','tests/admin-sidebar-layout.test.cjs','tests/sellers-access.test.cjs','tests/area-estimada.test.cjs','tests/cliente-core.test.cjs','tests/kit-line-commercial-v2.test.cjs','tests/kit-line-eight-review.test.cjs','tests/password-setup.test.cjs','tests/fotus-kits-presentation.test.cjs','tests/fotus-public-static-dev.test.cjs','tests/fotus-only-dev-vitrine.test.cjs','tests/projects-standalone.test.cjs','tests/single-cart-panel.test.cjs','tests/project-options-all-kits.test.cjs','tests/catalogo-preco-projeto.test.cjs','tests/project-pricing.test.cjs','tests/header-navigation-right.test.cjs','tests/brand-icon-color.test.cjs','tests/grouped-cart-project.test.cjs','tests/access-whatsapp-login.test.cjs','tests/public-vitrine-preview.test.cjs','tests/quote-project-associations.test.cjs','tests/checkout-commercial-readiness.test.cjs','tests/catalog-only-kits.test.cjs','tests/kit-cards-modelo-aprovado.test.cjs','tests/project-cards-visual.test.cjs','tests/seo-indexacao-local.test.cjs','tests/admin-composition-simple.test.cjs','tests/r2-condicoes-comerciais.test.cjs','tests/pwa-auto-update.test.cjs','tests/consumo-simple.test.cjs','tests/sku-exibicao-inversor.test.cjs','tests/detalhes-kit-ca-modulos.test.cjs','tests/economia-solar-core.test.cjs','tests/economia-solar-ecr.test.cjs','tests/economia-solar-hora-certa.test.cjs','tests/padrao-entrada-enel-ce.test.cjs','tests/auditoria-catalogo-dev.test.cjs','tests/referencia-tarifaria.test.cjs','tests/catalog-standalone-routes.test.cjs','tests/catalog-target-finder.test.cjs','tests/catalog-next-kit.test.cjs','tests/catalog-structure-filters.test.cjs','tests/catalog-structure-visual.test.cjs','tests/christmas-first-card-dev.test.cjs','tests/public-experience-ux.test.cjs','tests/fotus-modal-scroll.test.cjs','tests/artigos-gd.test.js','tests/tarifa-hora-certa.test.cjs','tests/bateria-autonomia.test.cjs','tests/fontes-artigos.test.cjs','tests/performance-preview.test.mjs'],{stdio:'inherit'});
@@ -138,4 +145,17 @@ if(branch===PRICE_BRANCH){
     const html=await readFile(file,'utf8');
     await writeFile(file,html.replace('<html lang="pt-BR"','<html lang="pt-BR" data-ww-published-catalog="1"'));
   }
+}
+
+
+await applyPublicStability(out,requestedBranch);
+if(requestedBranch===STABILITY_PREVIEW){
+  for(const page of ['index','cliente','simular','artigos','economia-solar','projetos','consumo']){
+    const file=join(out,page+'.html');
+    let html=await readFile(file,'utf8');
+    html=html.replace('<html lang="pt-BR"','<html lang="pt-BR" data-ww-published-catalog="1"')
+      .replaceAll('<meta name="robots" content="index,follow">','<meta name="robots" content="noindex,nofollow">');
+    await writeFile(file,html);
+  }
+  await writeFile(join(out,'_headers'),seoHeaders(STABILITY_PREVIEW));
 }

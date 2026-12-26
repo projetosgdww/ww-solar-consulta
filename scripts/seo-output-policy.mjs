@@ -17,7 +17,8 @@ export function publicCatalogHtml(source,branch){
     :source;
 }
 export function seoHeaders(branch){
-  const base='/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/*.html\n  Cache-Control: no-store\n\n/sw.js\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n';
+  const security="  Strict-Transport-Security: max-age=31536000\n  X-Frame-Options: DENY\n  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'\n  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://drutoqwkjzdsirqthdux.supabase.co wss://drutoqwkjzdsirqthdux.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\n";
+  const base='/*\n'+(['release/wwsolar-pecas-v1','feat/estabilidade-mobile-20261226'].includes(branch)?security:'')+'  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/*.html\n  Cache-Control: no-store\n\n/sw.js\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n';
   const assets='\n/*.js\n  Cache-Control: no-store\n\n/*.css\n  Cache-Control: no-store\n\n/pwa-release.json\n  Cache-Control: no-store\n';
   const hidden=['/admin.html','/admin','/admin/propostas','/admin/propostas.html','/admin/propostas/','/admin-dev.html','/cliente-dev.html','/404.html']
     .map(path=>path+'\n  X-Robots-Tag: noindex, nofollow\n').join('\n');
@@ -38,5 +39,6 @@ export function seoDiscoveryFiles(branch){
       +'</urlset>\n',
   };
 }
+
 
 

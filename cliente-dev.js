@@ -301,11 +301,23 @@
       $('client-product-grid').textContent='Não foi possível carregar os kits da prévia. Recarregue a página para tentar novamente.';
     }
   }
+  function clearPublicLoading(){
+    for(const id of ['client-brand-filters','client-structure-filters']){
+      const node=$(id);if(node){node.replaceChildren();node.hidden=true;}
+    }
+    const grid=$('client-product-grid');
+    if(grid){grid.replaceChildren();grid.setAttribute('aria-busy','false');}
+    $('client-result-count').textContent='Catálogo temporariamente indisponível.';
+  }
   async function init(){
     if(document.documentElement.dataset.wwStableNavigation==='1'&&PREVIEW_HOST&&GUEST_QUOTE_MODE&&!publishedMode()){
       await showStableNavigationPreview();return;
     }
     if(!configOK()||!window.supabase?.createClient||!C){
+      if(document.documentElement.dataset.wwStableShell==='1'){
+        clearPublicLoading();
+        const error=$('client-startup-error');if(error)error.hidden=false;
+      }
       $('client-login-submit').disabled=true;
       status('Ambiente DEV ainda não configurado. Não informe senha nesta etapa.','client-login-status');
       return;
@@ -321,9 +333,13 @@
       try{await showPublicCatalog();}
       catch(_){
         show('client-entry',false);
-        show('client-app',false);
-        showPrimaryNavigation(false);
-        show('client-cart-top',false);
+        if(document.documentElement.dataset.wwStableShell==='1'){
+          clearPublicLoading();
+        }else{
+          show('client-app',false);
+          showPrimaryNavigation(false);
+          show('client-cart-top',false);
+        }
         // Nunca mostrar autenticação do cliente quando a vitrine pública está indisponível.
         const error=$('client-startup-error');
         if(error)error.hidden=false;
@@ -609,7 +625,7 @@
     if(sortingByPrice)filtered.sort(compareKitPrices);
     const pageSize=60,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));S.page=Math.min(S.page,pageCount-1);
     const products=filtered.slice(S.page*pageSize,(S.page+1)*pageSize);
-    const grid=$('client-product-grid');grid.replaceChildren();
+    const grid=$('client-product-grid');grid.replaceChildren();grid.setAttribute('aria-busy','false');
     $('client-result-count').textContent=number(filtered.length)+' '+(filtered.length===1?'kit encontrado':'kits encontrados')+(S.target!==null?' · geração estimada ≥ '+number(S.target)+' kWh/mês':'')+(sortingByPrice?' · menor preço primeiro':'')+(brandFallback?' · nenhuma opção da marca selecionada: exibindo outras marcas compatíveis':'')+' · preço sujeito a confirmação';
     if(!products.length){
       $('client-pagination').replaceChildren();
@@ -1526,5 +1542,6 @@
   });
   update();
 })();
+
 
 
