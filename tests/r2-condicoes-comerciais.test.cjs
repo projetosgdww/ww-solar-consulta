@@ -17,7 +17,8 @@ test('Frete grátis em todos os canais, inclusive Canindé',()=>{
  assert.match(preview,/frete grátis para todas as cidades, inclusive Canindé\/CE/);
 });
 test('R2: card apresenta limites da venda sem mudar a tipografia',()=>{
- assert.match(js,/Projeto elétrico de homologação incluído. Instalação não inclusa. TRT paga pelo contratante/);
+ assert.match(js,/Projeto elétrico de homologação incluído · /);
+ assert.match(js,/commercial.append\(el\('span','Valor do kit','ww-kit-price-label'\)\)/);
  assert.match(js,/Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação/);
  assert.match(js,/'ww-kit-disclaimer'/);
  assert.match(js,/Geração estimada; varia conforme local, instalação e clima/);

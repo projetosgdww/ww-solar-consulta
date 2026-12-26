@@ -76,7 +76,8 @@ test('cards exibem geração, média técnica, composição identificada, preço
  assert.match(card,/euro\(p\.price\)\.replace/);
  assert.match(card,/Frete grátis/);
  assert.match(card,/kitDialog\.showModal\(\)/);
- assert.match(card,/Projeto elétrico de homologação incluído. Instalação não inclusa. TRT paga pelo contratante/);
+ assert.match(card,/Instalação não inclusa. Frete grátis/);
+ assert.doesNotMatch(card.slice(card.indexOf('const commercial=el(')),/Projeto elétrico de homologação incluído/);
  assert.match(css,/\.ww-kit-generation-value\s*\{[\s\S]*?font-variant-numeric:tabular-nums/);
  assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card \.ww-kit-commercial\s*\{\s*margin-top:auto/);
  assert.match(css,/\.ww-kit-card-v2\.ww-kit-simplified-card \.ww-kit-cta\s*\{[\s\S]*?min-height:48px/);

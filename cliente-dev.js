@@ -776,7 +776,7 @@
 
 
       const commercial=el('div',undefined,'ww-kit-commercial');
-      commercial.append(el('span','Valor com projeto elétrico de homologação','ww-kit-price-label'));
+      commercial.append(el('span','Valor do kit','ww-kit-price-label'));
       const price=el('div',undefined,'ww-kit-price');
       price.append(el('span','R$','ww-kit-price-currency'));
       price.append(el('strong',euro(p.price).replace(/^R\$\s*/,''),'ww-kit-price-value'));
@@ -814,7 +814,7 @@
       commercial.append(action);
       card.append(commercial,kitDialog);
       card.append(el('p',
-        'Projeto elétrico de homologação incluído. Instalação não inclusa. TRT paga pelo contratante. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
+        'Instalação não inclusa. Frete grátis. Preços e disponibilidade sujeitos à cotação e confirmação. Geração estimada; varia conforme local, instalação e clima.',
         'ww-kit-disclaimer'));
       grid.append(card);
     }
