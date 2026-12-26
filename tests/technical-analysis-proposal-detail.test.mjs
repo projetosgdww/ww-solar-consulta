@@ -26,7 +26,7 @@ test('cabeçalho do relatório identifica a proposta de energia solar',async()=>
 test('condições comerciais simples e completas informam frete e projeto incluído',async()=>{
  const {readFile}=await import('node:fs/promises');
  const source=await readFile(new URL('../technical-analysis/single-quote-demo.mjs',import.meta.url),'utf8');
- for(const start of ['Frete grátis. Projeto de homologação incluso. Instalação à parte. TRT paga pelo contratante.'])
+ for(const start of ['Frete grátis. Projeto elétrico de homologação incluso. Instalação à parte. TRT paga pelo contratante.'])
   assert.equal(source.split(start).length-1,2);
  assert.doesNotMatch(source,/Instalação e projeto (?:são cotados separadamente|à parte)/);
 });

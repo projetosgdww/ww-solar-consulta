@@ -217,7 +217,7 @@ test('temporary proposals freeze the selected kit, charts, strings and structura
   assert.equal(snapshot.structureAnalysis.totalCapacity,8);
   assert.equal(snapshot.structureAnalysis.remainingPositions,2);
   assert.deepEqual(snapshot.quote.composition.slice(0,-1),kit.payload.componentesIncluidos);
-  assert.match(snapshot.quote.composition.at(-1),/Projeto elétrico incluído.*300,00/);
+  assert.match(snapshot.quote.composition.at(-1),/Projeto elétrico de homologação incluído.*300,00/);
   assert.doesNotMatch(JSON.stringify(snapshot),/PRIVATE|private@example\.com|costCents/);
  }
  const mislabeledProtection=await createProposal({customerName:'Cliente Exemplo',structureModel:'Estrutura diferente'});

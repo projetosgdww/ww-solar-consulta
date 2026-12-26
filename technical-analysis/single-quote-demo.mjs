@@ -184,7 +184,7 @@ export function renderSimpleProposal(root,s,synthetic=false){
  wrap.append(warning);
  const conditions=el('section',undefined,'ta-simple-section');
  conditions.append(el('h3','Condições'),el('p',synthetic?'Demonstração sem validade comercial.':
-  'Frete grátis. Projeto de homologação incluso. Instalação à parte. TRT paga pelo contratante. Estoque sujeito a confirmação. A validade é informada no link da proposta.'));
+  'Frete grátis. Projeto elétrico de homologação incluso. Instalação à parte. TRT paga pelo contratante. Estoque sujeito a confirmação. A validade é informada no link da proposta.'));
  wrap.append(conditions);root.replaceChildren(wrap);
 }
 
@@ -242,7 +242,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
  const areaBox=areaEstimateBlock(module?.quantity,p.title);
  if(areaBox)wrap.append(areaBox);
  if(!named){
-  const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO TOTAL'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete grátis. Projeto de homologação incluso. Instalação à parte.':'Orçamento único · valor de homologação · instalação conforme condições específicas. Frete grátis.'));wrap.append(price);
+  const price=el('section',undefined,'ta-investment');price.append(el('small','INVESTIMENTO TOTAL'),el('strong',q.priceStatus==='on_request'?'Valor sob consulta':money(q.salePriceCents)),el('p',q.priceStatus==='on_request'?'Prévia técnica sem preço fechado. A proposta comercial deverá ter seu valor confirmado antes de ser apresentada como oferta.':s.publication==='official_pilot'?'Frete grátis. Projeto elétrico de homologação incluso. Instalação à parte.':'Orçamento único · valor de homologação · instalação conforme condições específicas. Frete grátis.'));wrap.append(price);
  }
  const energy=section('Quanto o sistema pode gerar?','A produção varia durante o ano. Barras: energia em kWh. Linha laranja: irradiação média diária.');const info=el('p',undefined,'ta-detail');const select=i=>{const m=g.months[i];info.textContent=months[i]+' · '+m.days+' dias · '+fmt(m.kwh,1)+' kWh · '+fmt(m.hsp,3)+' HSP';};energy.append(chart(g.months.map((m,i)=>({label:months[i],value:m.kwh,hsp:m.hsp})),{dual:true,onSelect:select,name:'Geração e irradiação mensal'}),info);select(0);if(named)energy.append(el('p','As projeções técnicas consideram a irradiação solar local e as variações sazonais, podendo diferir da estimativa comercial.','ta-detail'));energy.id='ta-energy';const losses=section('Desempenho e perdas globais','A parcela total de perdas é estimada pelo PR. A divisão por componentes exige dados técnicos específicos.');losses.append(globalLossChart(g.pr),el('p',fmt((1-g.pr)*100,1)+'% de perdas estimadas'));const energyGrid=el('div',undefined,'ta-energy-layout');energyGrid.append(energy,losses);wrap.append(energyGrid);
  const equipments=section('Equipamentos incluídos'),grid=el('div',undefined,'ta-equipment-grid');
@@ -322,7 +322,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
    ['Equipamentos','Valor para os itens listados. Substituições serão informadas antes da contratação.'],
    ['Validade','Proposta e preço válidos até a data e hora indicadas no topo.'],
    ['Estoque e cotação','Sem reserva de estoque. Confirme a disponibilidade e peça uma cotação atualizada pelo ',true],
-   ['Serviços e geração','Frete grátis. Projeto de homologação incluso. Instalação à parte. TRT paga pelo contratante. Geração estimada para a cidade, sujeita às condições do imóvel.']
+   ['Serviços e geração','Frete grátis. Projeto elétrico de homologação incluso. Instalação à parte. TRT paga pelo contratante. Geração estimada para a cidade, sujeita às condições do imóvel.']
   ]){
    const card=el('div',undefined,'ta-condition-item'),descriptionNode=el('p',description);
    if(contact){const link=el('a','WhatsApp (85) 99272-3637');link.href='https://wa.me/5585992723637?text='+encodeURIComponent(availabilityMessage(s));link.target='_blank';link.rel='noopener noreferrer';descriptionNode.append(link);}
@@ -330,7 +330,7 @@ export function renderCustomer(root,s,synthetic=false,engineering=null,structure
   }
   conclusion.append(grid);
   const footer=el('div',undefined,'ta-conditions-footer'),supplier=el('p',undefined,'ta-supplier');
-  supplier.append(el('strong','WW Solar'),el('span','70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Canindé, CE'));
+  supplier.append(el('strong','WW Solar'),el('span','70.097.847 Francisco Welingson Sales Silva · CNPJ 70.097.847/0001-11 · Rua Projetada 01, nº 1431, Conj. Jardim das Oliveira, Bela Vista, Canindé/CE, CEP 62700-000'));
   const links=el('div',undefined,'ta-conditions-links');
   for(const [label,url] of [
    ['Falar com WW Solar','https://wa.me/5585992723637'],
@@ -636,7 +636,7 @@ export function mountSingleQuoteDemo(root,{loadKits=async()=>syntheticKits,authe
  // The isolated preview uses synthetic kits without a registered manufacturer.
  if(demo&&!authenticatedCatalog)for(const key of ['moduleManufacturer','moduleModel','inverterManufacturer','inverterModel'])if(!fields[key].value)fields[key].value='Exemplo demonstrativo';
  customer.replaceChildren();kitInfo.replaceChildren(el('p','Kit: '+(row.wwCode||wwReference(review.sourceKitId))),el('p','Módulo: '+(review.moduleDescription||'Descrição pendente')),el('p','Inversor: '+(review.inverterDescription||'Descrição pendente')),el('p','Fixação: '+(review.fixation||'Pendente')));const list=el('ul');review.lines.forEach(line=>list.append(el('li',line)));kitInfo.append(list);for(const ref of [review.moduleReference,review.inverterReference])if(ref)kitInfo.append(el('p',ref.sku+' · '+(ref.model||ref.manufacturer)+' · referência preliminar, variante não confirmada'));
- if(review.projectPricing)kitInfo.append(el('p','Projeto elétrico incluído · '+money(review.projectPricing.priceCents)+' · '+review.projectPricing.acKw.toLocaleString('pt-BR')+' kW CA. TRT paga pelo contratante.'));
+ if(review.projectPricing)kitInfo.append(el('p','Projeto elétrico de homologação incluído · '+money(review.projectPricing.priceCents)+' · '+review.projectPricing.acKw.toLocaleString('pt-BR')+' kW CA. TRT paga pelo contratante.'));
  if(review.compositionSource)kitInfo.append(el('p',review.compositionSource));
  const readiness=review.readiness;
  kitInfo.append(el('p','Situação técnica: '+readiness.label),el('p','Estruturas: '+(readiness.structure==='sufficient'?'Capacidade nominal identificada':readiness.structure==='deficit'?'Capacidade nominal insuficiente':'Capacidade a confirmar')));

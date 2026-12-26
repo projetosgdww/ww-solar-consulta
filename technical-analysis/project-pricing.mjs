@@ -1,4 +1,4 @@
-// Projeto elétrico WW Solar. Faixas pela potência CA total dos inversores.
+// Projeto elétrico de homologação WW Solar. Faixas pela potência CA total dos inversores.
 export function projectPricingForPayload(p){
  if(!p||typeof p.inversor!=='string')return null;
  const clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();

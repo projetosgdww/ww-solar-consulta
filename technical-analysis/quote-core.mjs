@@ -47,7 +47,7 @@ export function prepareQuote(d){
  const composition=Array.isArray(d.reviewedComposition)?d.reviewedComposition.map(v=>{if(typeof v!=='string'||!v.trim()||v.length>250||/R\$|preço de custo|margem comercial/i.test(v))throw Error('Revise a descrição pública dos componentes');return v.trim();}):[];
  if(mode==='catalog'&&d.projectPricing&&Number.isSafeInteger(d.projectPricing.priceCents)&&
    [30000,40000,50000,60000,70000,80000,90000].includes(d.projectPricing.priceCents)){
-  composition.push('Projeto elétrico incluído · '+(d.projectPricing.priceCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' · TRT paga pelo contratante');
+  composition.push('Projeto elétrico de homologação incluído · '+(d.projectPricing.priceCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' · TRT paga pelo contratante');
  }
  if(composition.length>100)throw Error('Composição extensa demais');
  const publicGeneration=d.useMunicipalIrradiance===true
