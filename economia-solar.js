@@ -272,7 +272,7 @@ const setText=(id,value)=>{byId(id).textContent=value;};
 /* Read only: catalogo publico aprovado. Nenhum dado do formulario e enviado ao banco. */
 let kitRows=null,kitLoading=false,kitError=false,kitFetchedAt=0;
 function normalizeBudgetKits(rows,C){
- if(!Array.isArray(rows)||rows.length>200)throw Error('Catalogo invalido');
+ if(!Array.isArray(rows)||rows.length>3000)throw Error('Catalogo invalido');
  const ids=new Set(),clean=[];
  for(const p of rows){
   if(p?.kind!=='kit'||p.active!==true||p.approved!==true)continue;
@@ -320,6 +320,7 @@ function renderBudgetKits(){
   const card=kitEl('article',undefined,'eco-kit-option'),delta=v.invest-p.price,pct=p.generation/v.geracao*100,fit=delta>=-0.000001;
   card.append(kitEl('span',p.label,'eco-kit-role'),kitEl('h4','Kit solar '+qty(p.kwp)+' kWp'),kitEl('strong',money(p.price),'eco-kit-price'),kitEl('p',qty(p.generation)+' kWh/mês · '+qty(pct)+'% da geração desejada','eco-hint'));
   if(p.inverter)card.append(kitEl('p',p.inverter,'eco-hint'));
+  card.append(kitEl('p','Projeto elétrico incluído · frete grátis. TRT paga pelo contratante.','eco-hint'));
   card.append(kitEl('p','SKU: '+globalThis.WWSolarClienteCore.publicKitCode(p.id),'eco-hint'));
   const progress=kitEl('progress');progress.max=100;progress.value=Math.min(100,pct);progress.setAttribute('aria-label','Atendimento da geração desejada');card.append(progress);
   card.append(kitEl('strong',fit?'Saldo para demais custos: '+money(Math.max(0,delta)):'Acima do investimento: '+money(-delta),fit?'eco-kit-fit':'eco-kit-over'));
@@ -338,9 +339,21 @@ async function refreshBudgetKits(){
   if(cfg.publicQuoteEnabled!==true||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl||'')||typeof cfg.publishableKey!=='string'||!C)throw Error('Catalogo nao configurado');
   const headers={'apikey':cfg.publishableKey,'Content-Type':'application/json'};
   if(cfg.publishableKey.startsWith('eyJ'))headers.Authorization='Bearer '+cfg.publishableKey;
-  const response=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/wwsolar_public_catalog_v2',{method:'POST',headers,body:'{}',signal:controller.signal,cache:'no-store',credentials:'omit'});
-  if(!response.ok)throw Error('Catalogo indisponivel');
-  kitRows=normalizeBudgetKits(await response.json(),C);kitFetchedAt=Date.now();
+  const db={async rpc(name){
+   const response=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/'+name,{method:'POST',headers,body:'{}',signal:controller.signal,cache:'no-store',credentials:'omit'});
+   if(!response.ok)return {data:null,error:true};
+   return {data:await response.json(),error:null};
+  }};
+  const {data,error}=await db.rpc('wwsolar_public_catalog_v2');
+  if(error)throw Error('Catalogo indisponivel');
+  const catalog=globalThis.WWSolarPublicCatalog.create({C,getDb:()=>db,
+   isSoollarDraft:p=>p?.payload?.statusHomologacao==='CANDIDATO_SOO_CC'||(p?.id==='WW-SOO-FOR-07'&&p?.payload?.statusHomologacao==='COMPOSICAO_CONFERIDA'),
+   fetchResource:(url,options)=>fetch(url,{...options,signal:controller.signal,credentials:'omit'})
+  });
+  const raw=catalog.validatePublicItems(data,3000);
+  const published=location.hostname==='catalogo.wwplatform.com.br'||document.documentElement.dataset.wwPublishedCatalog==='1';
+  const rows=published?await catalog.publishedCatalog(raw):(await catalog.enrichDevKitDetails(raw)).map(C.includedProjectPrice);
+  kitRows=normalizeBudgetKits(rows,C);kitFetchedAt=Date.now();
  }catch{kitRows=null;kitError=true;}
  finally{clearTimeout(timer);kitLoading=false;byId('eco-kits-refresh').disabled=false;renderBudgetKits();}
 }

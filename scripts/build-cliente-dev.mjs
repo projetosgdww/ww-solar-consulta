@@ -8,7 +8,7 @@ import { applyPerformancePreview } from './performance-preview.mjs';
 import { applySoftNavigation, SOFT_BRANCH, OFFICIAL_BRANCH } from './catalogo-soft-navigation.mjs';
 
 // A geração por kWp e o filtro de kits devem passar nos testes antes do deploy.
-execFileSync(process.execPath,['--test','--test-reporter=spec','tests/release-public-audit.test.cjs','tests/public-quote-whatsapp-dev.test.cjs','tests/admin-public-entry-dev.test.cjs','tests/admin-sidebar-layout.test.cjs','tests/sellers-access.test.cjs','tests/area-estimada.test.cjs','tests/cliente-core.test.cjs','tests/kit-line-commercial-v2.test.cjs','tests/kit-line-eight-review.test.cjs','tests/password-setup.test.cjs','tests/fotus-kits-presentation.test.cjs','tests/fotus-public-static-dev.test.cjs','tests/fotus-only-dev-vitrine.test.cjs','tests/projects-standalone.test.cjs','tests/single-cart-panel.test.cjs','tests/project-options-all-kits.test.cjs','tests/project-pricing.test.cjs','tests/header-navigation-right.test.cjs','tests/brand-icon-color.test.cjs','tests/grouped-cart-project.test.cjs','tests/access-whatsapp-login.test.cjs','tests/public-vitrine-preview.test.cjs','tests/quote-project-associations.test.cjs','tests/checkout-commercial-readiness.test.cjs','tests/catalog-only-kits.test.cjs','tests/kit-cards-modelo-aprovado.test.cjs','tests/project-cards-visual.test.cjs','tests/seo-indexacao-local.test.cjs','tests/admin-composition-simple.test.cjs','tests/r2-condicoes-comerciais.test.cjs','tests/pwa-auto-update.test.cjs','tests/consumo-simple.test.cjs','tests/sku-exibicao-inversor.test.cjs','tests/detalhes-kit-ca-modulos.test.cjs','tests/economia-solar-core.test.cjs','tests/economia-solar-ecr.test.cjs','tests/economia-solar-hora-certa.test.cjs','tests/padrao-entrada-enel-ce.test.cjs','tests/auditoria-catalogo-dev.test.cjs','tests/referencia-tarifaria.test.cjs','tests/catalog-standalone-routes.test.cjs','tests/catalog-target-finder.test.cjs','tests/catalog-next-kit.test.cjs','tests/catalog-structure-filters.test.cjs','tests/catalog-structure-visual.test.cjs','tests/christmas-first-card-dev.test.cjs','tests/public-experience-ux.test.cjs','tests/fotus-modal-scroll.test.cjs','tests/artigos-gd.test.js','tests/tarifa-hora-certa.test.cjs','tests/bateria-autonomia.test.cjs','tests/fontes-artigos.test.cjs','tests/performance-preview.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--test','--test-reporter=spec','tests/release-public-audit.test.cjs','tests/public-quote-whatsapp-dev.test.cjs','tests/admin-public-entry-dev.test.cjs','tests/admin-sidebar-layout.test.cjs','tests/sellers-access.test.cjs','tests/area-estimada.test.cjs','tests/cliente-core.test.cjs','tests/kit-line-commercial-v2.test.cjs','tests/kit-line-eight-review.test.cjs','tests/password-setup.test.cjs','tests/fotus-kits-presentation.test.cjs','tests/fotus-public-static-dev.test.cjs','tests/fotus-only-dev-vitrine.test.cjs','tests/projects-standalone.test.cjs','tests/single-cart-panel.test.cjs','tests/project-options-all-kits.test.cjs','tests/catalogo-preco-projeto.test.cjs','tests/project-pricing.test.cjs','tests/header-navigation-right.test.cjs','tests/brand-icon-color.test.cjs','tests/grouped-cart-project.test.cjs','tests/access-whatsapp-login.test.cjs','tests/public-vitrine-preview.test.cjs','tests/quote-project-associations.test.cjs','tests/checkout-commercial-readiness.test.cjs','tests/catalog-only-kits.test.cjs','tests/kit-cards-modelo-aprovado.test.cjs','tests/project-cards-visual.test.cjs','tests/seo-indexacao-local.test.cjs','tests/admin-composition-simple.test.cjs','tests/r2-condicoes-comerciais.test.cjs','tests/pwa-auto-update.test.cjs','tests/consumo-simple.test.cjs','tests/sku-exibicao-inversor.test.cjs','tests/detalhes-kit-ca-modulos.test.cjs','tests/economia-solar-core.test.cjs','tests/economia-solar-ecr.test.cjs','tests/economia-solar-hora-certa.test.cjs','tests/padrao-entrada-enel-ce.test.cjs','tests/auditoria-catalogo-dev.test.cjs','tests/referencia-tarifaria.test.cjs','tests/catalog-standalone-routes.test.cjs','tests/catalog-target-finder.test.cjs','tests/catalog-next-kit.test.cjs','tests/catalog-structure-filters.test.cjs','tests/catalog-structure-visual.test.cjs','tests/christmas-first-card-dev.test.cjs','tests/public-experience-ux.test.cjs','tests/fotus-modal-scroll.test.cjs','tests/artigos-gd.test.js','tests/tarifa-hora-certa.test.cjs','tests/bateria-autonomia.test.cjs','tests/fontes-artigos.test.cjs','tests/performance-preview.test.mjs'],{stdio:'inherit'});
 
 execFileSync(process.execPath,['--check','cliente-dev.js'],{stdio:'inherit'});
 execFileSync(process.execPath,['--check','admin-dev.js'],{stdio:'inherit'});
@@ -21,7 +21,7 @@ const allowed=[
   'catalogo-precos-mobile.css','catalogo-mobile-nav.js','cliente-brand-logos.js','cliente-brand-filters.js','cliente-brand-filters.css','ww-platform-logo.png',
   'ww-platform-mark.svg',
   'cliente-dev.html','cliente-dev.js','cliente-dev.css','hero-solar-ww.webp','public-header-nav.js','palette-wwsolar.css','cliente-dev-config.js','cliente-pwa.js',
-  'cliente-core.js','consumo-core.js','consumo-ui.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-hora-certa.js','economia-solar-hora-ui.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js'
+  'cliente-core.js','catalogo-publico.js','consumo-core.js','consumo-ui.js','manifest.webmanifest','sw.js','pwa-release.json','privacidade.html','termos.html','legal.css','admin-dev.html','admin-dev.js','admin-dev.css','styles.css','favicon.svg','economia-solar.html','economia-solar.js','economia-solar-ecr.js','economia-solar-hora-certa.js','economia-solar-hora-ui.js','economia-solar-core.js','economia-solar-tarifas.js','economia-solar-aneel.js','padrao-entrada-enel-ce.js'
 ];
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
@@ -36,7 +36,8 @@ await mkdir(join(out,'estrutura-icons'),{recursive:true});
 for(const id of ['ceramica','fibrocimento','fibrometal','metalica','mini-trilho','laje','solo']){
   await cp(resolve(root,'estrutura-icons',id+'.webp'),join(out,'estrutura-icons',id+'.webp'));
 }
-if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'){
+const PRICE_BRANCH='feat/preco-projeto-economia-dev-20261225';
+if(process.env.CF_PAGES_BRANCH==='release/wwsolar-pecas-v1'||process.env.CF_PAGES_BRANCH===PRICE_BRANCH){
   execFileSync(process.execPath,['--test','tests/catalogo-publicacao.test.mjs'],{stdio:'inherit'});
   execFileSync(process.execPath,['scripts/catalogo-publicacao.mjs',join(out,'dados/catalogo-publicacao-v1.json')],{stdio:'inherit'});
 }
@@ -51,7 +52,7 @@ if(process.env.CF_PAGES_BRANCH==='feat/auditoria-catalogo-dev'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
-if(['release/wwsolar-pecas-v1',SOFT_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
+if(['release/wwsolar-pecas-v1',SOFT_BRANCH,PRICE_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
   await cp(resolve(root,'dados/soollar-cc-dev.json'),join(out,'dados/soollar-cc-dev.json'));
@@ -60,7 +61,7 @@ if(process.env.CF_PAGES_BRANCH==='feat/sou-kits-producao-20261219'){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/fotus-candidatos-dev.json'),join(out,'dados/fotus-candidatos-dev.json'));
 }
-if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219',SOFT_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
+if(['release/wwsolar-pecas-v1','feat/sou-kits-producao-20261219',SOFT_BRANCH,PRICE_BRANCH].includes(process.env.CF_PAGES_BRANCH)){
   await mkdir(join(out,'dados'),{recursive:true});
   await cp(resolve(root,'dados/ww-kits-sou-20261219.json'),join(out,'dados/ww-kits-sou-20261219.json'));
   execFileSync(process.execPath,['--test','tests/sou-public-catalog.test.cjs'],{stdio:'inherit'});
@@ -117,11 +118,11 @@ await writeFile(join(out,'_headers'),seoHeaders(branch));
 for(const [file,body] of Object.entries(seoDiscoveryFiles(branch))){
   await writeFile(join(out,file),body);
 }
-await applyStableNavigation(out,branch===SOFT_BRANCH?'release/wwsolar-pecas-v1':branch);
-await applyPerformancePreview(out,branch);
-if([SOFT_BRANCH,OFFICIAL_BRANCH].includes(branch)){
+await applyStableNavigation(out,[SOFT_BRANCH,PRICE_BRANCH].includes(branch)?'release/wwsolar-pecas-v1':branch);
+await applyPerformancePreview(out,branch===PRICE_BRANCH?OFFICIAL_BRANCH:branch);
+if([SOFT_BRANCH,OFFICIAL_BRANCH,PRICE_BRANCH].includes(branch)){
   execFileSync(process.execPath,['--test','tests/catalogo-soft-navigation.test.mjs'],{stdio:'inherit'});
-  await applySoftNavigation(out,branch);
+  await applySoftNavigation(out,branch===PRICE_BRANCH?OFFICIAL_BRANCH:branch);
 }
 console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi copiado.');
 
@@ -129,3 +130,12 @@ console.log('Build V1 isolado concluído; nenhum arquivo consolidado privado foi
 
 
 
+
+// A prévia usa a mesma vitrine publicada, mantendo noindex e o fluxo DEV.
+if(branch===PRICE_BRANCH){
+  for(const page of ['index','cliente','simular','projetos','consumo','economia-solar','artigos']){
+    const file=join(out,page+'.html');
+    const html=await readFile(file,'utf8');
+    await writeFile(file,html.replace('<html lang="pt-BR"','<html lang="pt-BR" data-ww-published-catalog="1"'));
+  }
+}

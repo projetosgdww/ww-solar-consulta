@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const js=fs.readFileSync('cliente-dev.js','utf8');
+const js=fs.readFileSync('cliente-dev.js','utf8')+'\n'+fs.readFileSync('catalogo-publico.js','utf8');
 const build=fs.readFileSync('scripts/build-cliente-dev.mjs','utf8');
 const workflow=fs.readFileSync('.github/workflows/wwsolar-dev-security-preflight.yml','utf8');
 const source=JSON.parse(fs.readFileSync('dados/fotus-candidatos-dev.json','utf8'));
